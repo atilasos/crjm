@@ -1,0 +1,14 @@
+[
+  {
+    "level": 5,
+    "sha256": "59cee81d26722de2502a42416a10f25d444f1d6841e35de97d23446cad66a720",
+    "reproduced": 24,
+    "clockCutoffs": 18
+  },
+  {
+    "level": 4,
+    "sha256": "03820aa5bc0198ccb416c87608b4a8af51b02c049d65bd80e51e8fa5ba099ce4",
+    "reproduced": 24,
+    "clockCutoffs": 14
+  }
+]

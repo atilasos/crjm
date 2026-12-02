@@ -17,12 +17,13 @@ export const Y_LEVEL_FIVE_VARIANT: YVariant = 'bridges';
 // Tactical scans, scored placements and completed simulations use one unit each.
 export const Y_LEVEL_FIVE_WORK_LIMITS: Readonly<Record<YPhase, number>> = {
   opening: 11500,
-  midgame: 9000,
-  endgame: 7200,
+  midgame: 22000,
+  endgame: 18000,
 };
 
 export interface YFinalConfig {
   rollout: FinalRollout;
+  bridgeOnly?: boolean;
   rootWidth: number;
   exploration: number;
   rave: number;
@@ -35,9 +36,12 @@ export interface YFinalConfig {
 
 export const Y_FINAL_CONFIG: YFinalConfig = {
   rollout: { samples: 4, guidedPlies: 15, tacticalThreshold: 23, weights: Y_FINAL_INITIAL_WEIGHTS },
-  rootWidth: 30,
-  exploration: 0.38,
-  rave: 32,
+  // Guided scores still order the tree. Bridge repairs alone let the leaf
+  // simulations sample more replies within the same wall-clock limit.
+  bridgeOnly: true,
+  rootWidth: 42,
+  exploration: 0.32,
+  rave: 28,
   policyPrior: 0.08,
   staticPrior: 0.11,
   expandAfter: 2,
@@ -109,6 +113,7 @@ export function searchLevelFive({
   const color = stone(state.cores[state.jogadorAtual]);
   const enemy = opposite(color);
   const variant = options.variant ?? Y_LEVEL_FIVE_VARIANT;
+  const guidedPlayouts = variant === 'bridges' && !config.bridgeOnly;
   const features = new Float64Array(Y_FINAL_POLICY_FEATURES.length);
   const routes = [new Float32Array(size), new Float32Array(size)];
   if (!state.colocacoes || state.podeTrocar) {
@@ -233,9 +238,9 @@ export function searchLevelFive({
         break;
       }
       if (selected.visits < config.expandAfter || !simulation.remaining) {
-        winner = variant === 'bridges'
+        winner = guidedPlayouts
           ? finishFinalPlayout(simulation, turn, selected.node, random, config.rollout, routes, features)
-          : simulation.finish(turn, selected.node, random, false);
+          : simulation.finish(turn, selected.node, random, variant === 'bridges');
         break;
       }
       if (!selected.children) {

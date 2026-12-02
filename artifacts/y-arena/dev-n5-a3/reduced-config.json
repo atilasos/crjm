@@ -1,0 +1,16 @@
+{
+  "4": {
+    "workLimits": {
+      "opening": 1421,
+      "midgame": 656,
+      "endgame": 1635
+    }
+  },
+  "5": {
+    "workLimits": {
+      "opening": 6185,
+      "midgame": 5997,
+      "endgame": 1372
+    }
+  }
+}

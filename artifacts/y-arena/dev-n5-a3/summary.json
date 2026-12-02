@@ -1,0 +1,194 @@
+{
+  "runs": [
+    {
+      "opponent": "reference",
+      "mode": "normal",
+      "seed": "y-n5-dev-a3-confirm-reference-normal-v1",
+      "pairSha256": "3f4e8a0e5d0704476ec15d30a8febc2ab7d2affe733d450d5ecf2d81f37b4a9d",
+      "engineSha256": "bd20b5cc1ab3164d389eb798c08addefde96b7bd5fafb5230c5a85fe69ac070d",
+      "workerSha256": "08666e614299ba1c8e301d0f463afcfb3ef9c3222ab38b816869b0698f87cc43",
+      "referenceSha256": "357306b40e518abfc169c440e7bab4c376daf6cb006b5445ae6ee953fdc71222",
+      "summary": {
+        "wins": {
+          "jogador1": 37,
+          "jogador2": 38
+        },
+        "intervals": {
+          "seed": 430617520,
+          "samples": 20000,
+          "ci9834": [
+            0.65,
+            0.84
+          ],
+          "ci95": [
+            0.67,
+            0.83
+          ]
+        },
+        "distinctPrefixes": 50,
+        "skipped": 0,
+        "swaps": 46,
+        "timeouts": 0,
+        "candidateMoves": 2249,
+        "deadlineReached": 0,
+        "latencyMs": {
+          "p50": 200.74519499999587,
+          "p95": 257.1901309999521,
+          "max": 562.8457400000007
+        }
+      }
+    },
+    {
+      "opponent": "n4",
+      "mode": "normal",
+      "seed": "y-n5-dev-a3-confirm-n4-normal-v1",
+      "pairSha256": "4b714dc5fb176eefa19611be899f0251ec421a2ac3bea377991ea087458da42c",
+      "engineSha256": "bd20b5cc1ab3164d389eb798c08addefde96b7bd5fafb5230c5a85fe69ac070d",
+      "workerSha256": "08666e614299ba1c8e301d0f463afcfb3ef9c3222ab38b816869b0698f87cc43",
+      "referenceSha256": "357306b40e518abfc169c440e7bab4c376daf6cb006b5445ae6ee953fdc71222",
+      "summary": {
+        "wins": {
+          "jogador1": 44,
+          "jogador2": 48
+        },
+        "intervals": {
+          "seed": 3363216969,
+          "samples": 20000,
+          "ci9834": [
+            0.85,
+            0.98
+          ],
+          "ci95": [
+            0.87,
+            0.97
+          ]
+        },
+        "distinctPrefixes": 50,
+        "skipped": 0,
+        "swaps": 52,
+        "timeouts": 0,
+        "candidateMoves": 2313,
+        "deadlineReached": 0,
+        "latencyMs": {
+          "p50": 203.1377199999988,
+          "p95": 255.36187400002382,
+          "max": 585.1946750000006
+        }
+      }
+    },
+    {
+      "opponent": "reference",
+      "mode": "reduced",
+      "seed": "y-n5-dev-a3-confirm-reference-reduced-v1",
+      "pairSha256": "7e007f0932d214852ad0a292117205cd1fec44a404cc8723a4ee1ad37ac2f1f4",
+      "engineSha256": "bd20b5cc1ab3164d389eb798c08addefde96b7bd5fafb5230c5a85fe69ac070d",
+      "workerSha256": "08666e614299ba1c8e301d0f463afcfb3ef9c3222ab38b816869b0698f87cc43",
+      "referenceSha256": "357306b40e518abfc169c440e7bab4c376daf6cb006b5445ae6ee953fdc71222",
+      "summary": {
+        "wins": {
+          "jogador1": 29,
+          "jogador2": 34
+        },
+        "intervals": {
+          "seed": 547360071,
+          "samples": 20000,
+          "ci9834": [
+            0.51,
+            0.74
+          ],
+          "ci95": [
+            0.53,
+            0.72
+          ]
+        },
+        "distinctPrefixes": 50,
+        "skipped": 0,
+        "swaps": 62,
+        "timeouts": 0,
+        "candidateMoves": 2316,
+        "deadlineReached": 0,
+        "latencyMs": {
+          "p50": 50.08732400000008,
+          "p95": 64.8253790000017,
+          "max": 221.29677500000003
+        }
+      }
+    },
+    {
+      "opponent": "n4",
+      "mode": "reduced",
+      "seed": "y-n5-dev-a3-confirm-n4-reduced-v1",
+      "pairSha256": "32d1bc9e02d4d7c57b25957bb4bb4ad43cade486c035c3b47bb9ecc76a1a9741",
+      "engineSha256": "bd20b5cc1ab3164d389eb798c08addefde96b7bd5fafb5230c5a85fe69ac070d",
+      "workerSha256": "08666e614299ba1c8e301d0f463afcfb3ef9c3222ab38b816869b0698f87cc43",
+      "referenceSha256": "357306b40e518abfc169c440e7bab4c376daf6cb006b5445ae6ee953fdc71222",
+      "summary": {
+        "wins": {
+          "jogador1": 41,
+          "jogador2": 37
+        },
+        "intervals": {
+          "seed": 3151171393,
+          "samples": 20000,
+          "ci9834": [
+            0.66,
+            0.88
+          ],
+          "ci95": [
+            0.68,
+            0.87
+          ]
+        },
+        "distinctPrefixes": 50,
+        "skipped": 0,
+        "swaps": 44,
+        "timeouts": 0,
+        "candidateMoves": 2214,
+        "deadlineReached": 0,
+        "latencyMs": {
+          "p50": 56.882070000006934,
+          "p95": 69.97042800000054,
+          "max": 246.61189900000002
+        }
+      }
+    },
+    {
+      "opponent": "n4",
+      "mode": "empty",
+      "seed": "y-n5-dev-a3-confirm-n4-empty-v1",
+      "pairSha256": "c41993fd2e2b3c3643db557cf4179869e891ad673517ea63662bae4249edbebe",
+      "engineSha256": "bd20b5cc1ab3164d389eb798c08addefde96b7bd5fafb5230c5a85fe69ac070d",
+      "workerSha256": "08666e614299ba1c8e301d0f463afcfb3ef9c3222ab38b816869b0698f87cc43",
+      "referenceSha256": "357306b40e518abfc169c440e7bab4c376daf6cb006b5445ae6ee953fdc71222",
+      "summary": {
+        "wins": {
+          "jogador1": 24,
+          "jogador2": 24
+        },
+        "intervals": {
+          "seed": 667851846,
+          "samples": 20000,
+          "ci9834": [
+            0.88,
+            1
+          ],
+          "ci95": [
+            0.9,
+            1
+          ]
+        },
+        "distinctPrefixes": 43,
+        "skipped": 65,
+        "swaps": 31,
+        "timeouts": 0,
+        "candidateMoves": 1188,
+        "deadlineReached": 0,
+        "latencyMs": {
+          "p50": 199.11627800000133,
+          "p95": 253.5312280000071,
+          "max": 601.2052549999999
+        }
+      }
+    }
+  ]
+}
