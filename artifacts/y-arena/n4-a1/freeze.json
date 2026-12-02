@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "attempt": "n4-a1",
+  "engineSha256": "789e48a4c5327d88bae102f04193a25808185a3c55bd8d6f4c80faffa7dbab7e",
+  "manifestSha256": "3aeb564c963ac51478f024e42f7113707d99450cd88343779e8f66a47240a71b",
+  "arenaSha256": "b033c72da225db1361962c09e638c1dd6a689ebf5caae69180e0509a3b50dc99",
+  "frozenAt": "2026-12-02T15:09:55.254Z",
+  "openingTieTolerance": 0,
+  "normal": {},
+  "reduced": {
+    "3": {
+      "workLimits": {
+        "opening": 92,
+        "midgame": 286,
+        "endgame": 194
+      }
+    },
+    "4": {
+      "workLimits": {
+        "opening": 1268,
+        "midgame": 974,
+        "endgame": 1820
+      }
+    }
+  },
+  "mobileEvidenceSha256": "ae5701a0b96ba34760aae1614ca1dbb2b4bfd68054a375d9b84f6c063c3a7303",
+  "lots": {
+    "n4-a1-n4-n3-normal": {
+      "sha256": "93c827d5fab8ba13c8bb9eb315251f3079db0e3c810db66fcf07b051537f0422",
+      "length": 50
+    },
+    "n4-a1-n4-n3-reduced": {
+      "sha256": "beb791cd2d4182cc7a801238cae5a7204df02cedaaf95d9f9e8a05fc476e27d2",
+      "length": 50
+    },
+    "n4-a1-n4-n3-empty": {
+      "sha256": "716297b7c86de927a5bb6203dc69145a5ea9f4da7b237e50376110728b42927c",
+      "length": 25
+    },
+    "n4-a1-tactics": {
+      "sha256": "a86a70207205054a6934d068fc0418ce379f2881fd8694ac1e0625884b7a599a",
+      "length": 25
+    }
+  },
+  "workerSha256": "c5e32ed1bfc5735cabd1bed5741daa4e9dc41f69549028615cf5dc38f615f820",
+  "mobileByLevel": {
+    "3": {
+      "sha256": "8547d7690fd9a743643ceb9f6d97ec3f7468bb16c423154d9210fc6d3e1cb652",
+      "ratio": 4.3779347599041145,
+      "percent": 38.75,
+      "calibration": {
+        "opening": {
+          "samples": 8,
+          "p10": 92,
+          "normal": 1850,
+          "deadlineHits": 0,
+          "workLimitHits": 0,
+          "naturallyEnded": 8,
+          "reason": "conservative-stress"
+        },
+        "midgame": {
+          "samples": 8,
+          "p10": 286,
+          "normal": 720,
+          "deadlineHits": 0,
+          "workLimitHits": 0,
+          "naturallyEnded": 8,
+          "reason": "conservative-stress"
+        },
+        "endgame": {
+          "samples": 8,
+          "p10": 194,
+          "normal": 640,
+          "deadlineHits": 1,
+          "workLimitHits": 0,
+          "naturallyEnded": 7,
+          "reason": "conservative-stress"
+        }
+      }
+    },
+    "4": {
+      "sha256": "af8ed4997e1f4aaa7e4ea577cec65cc390f709d39d1e36da935fd4a860747585",
+      "ratio": 4.445588235281596,
+      "percent": 38.75,
+      "calibration": {
+        "opening": {
+          "samples": 8,
+          "p10": 1268,
+          "normal": 9500,
+          "deadlineHits": 4,
+          "workLimitHits": 1,
+          "naturallyEnded": 3,
+          "reason": "deadline-cutoff-in-bottom-decile"
+        },
+        "midgame": {
+          "samples": 8,
+          "p10": 974,
+          "normal": 4300,
+          "deadlineHits": 8,
+          "workLimitHits": 0,
+          "naturallyEnded": 0,
+          "reason": "deadline-cutoff-in-bottom-decile"
+        },
+        "endgame": {
+          "samples": 8,
+          "p10": 1820,
+          "normal": 3400,
+          "deadlineHits": 3,
+          "workLimitHits": 5,
+          "naturallyEnded": 0,
+          "reason": "deadline-cutoff-in-bottom-decile"
+        }
+      }
+    }
+  }
+}
