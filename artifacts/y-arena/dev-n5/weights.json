@@ -1,0 +1,221 @@
+{
+  "features": [
+    "route",
+    "centrality",
+    "friendlyNeighbors",
+    "enemyNeighbors",
+    "openNeighbors",
+    "friendlyBridge",
+    "enemyBridge",
+    "friendlySides",
+    "enemySides",
+    "edge"
+  ],
+  "initialWeights": [
+    1.15,
+    0.3,
+    0.16,
+    0.07,
+    0.09,
+    0.44,
+    0.06,
+    0.33,
+    0.14,
+    0.02
+  ],
+  "initialLoss": {
+    "train": 2.1672415088789725,
+    "validation": 2.1634679959002012
+  },
+  "target": "square-root-normalized root visit counts from development selfplay",
+  "parameters": {
+    "epochs": 30,
+    "batch": 48,
+    "step": 0.32,
+    "regularization": 0.003
+  },
+  "curve": [
+    {
+      "epoch": 1,
+      "trainLoss": 1.847060599287748,
+      "validationLoss": 1.8522050330711601
+    },
+    {
+      "epoch": 2,
+      "trainLoss": 1.8461599382677532,
+      "validationLoss": 1.8517667589013338
+    },
+    {
+      "epoch": 3,
+      "trainLoss": 1.8457773654795093,
+      "validationLoss": 1.8514005613136817
+    },
+    {
+      "epoch": 4,
+      "trainLoss": 1.8456041363281703,
+      "validationLoss": 1.8509338088500877
+    },
+    {
+      "epoch": 5,
+      "trainLoss": 1.8454060828405134,
+      "validationLoss": 1.8508734215699179
+    },
+    {
+      "epoch": 6,
+      "trainLoss": 1.8452835940840695,
+      "validationLoss": 1.850633332317518
+    },
+    {
+      "epoch": 7,
+      "trainLoss": 1.8452046550447634,
+      "validationLoss": 1.85057872076923
+    },
+    {
+      "epoch": 8,
+      "trainLoss": 1.8451423177835031,
+      "validationLoss": 1.8503601738724673
+    },
+    {
+      "epoch": 9,
+      "trainLoss": 1.8451113007477922,
+      "validationLoss": 1.8503664253014098
+    },
+    {
+      "epoch": 10,
+      "trainLoss": 1.8450938298152406,
+      "validationLoss": 1.850262410580787
+    },
+    {
+      "epoch": 11,
+      "trainLoss": 1.845074916330036,
+      "validationLoss": 1.8502496307466807
+    },
+    {
+      "epoch": 12,
+      "trainLoss": 1.8450595517674828,
+      "validationLoss": 1.8502417635635047
+    },
+    {
+      "epoch": 13,
+      "trainLoss": 1.845083848913791,
+      "validationLoss": 1.8502626265372062
+    },
+    {
+      "epoch": 14,
+      "trainLoss": 1.8449802397355473,
+      "validationLoss": 1.8502065758480233
+    },
+    {
+      "epoch": 15,
+      "trainLoss": 1.8449723143892072,
+      "validationLoss": 1.8501838202568839
+    },
+    {
+      "epoch": 16,
+      "trainLoss": 1.8449686893967465,
+      "validationLoss": 1.8501708824356646
+    },
+    {
+      "epoch": 17,
+      "trainLoss": 1.8449156257302999,
+      "validationLoss": 1.8501090024338847
+    },
+    {
+      "epoch": 18,
+      "trainLoss": 1.8449050000240494,
+      "validationLoss": 1.84998703752816
+    },
+    {
+      "epoch": 19,
+      "trainLoss": 1.8448457129937499,
+      "validationLoss": 1.8500085029703537
+    },
+    {
+      "epoch": 20,
+      "trainLoss": 1.8448422815340304,
+      "validationLoss": 1.8501993926431635
+    },
+    {
+      "epoch": 21,
+      "trainLoss": 1.844883036570861,
+      "validationLoss": 1.8501937216600068
+    },
+    {
+      "epoch": 22,
+      "trainLoss": 1.8448302729230701,
+      "validationLoss": 1.850068797903029
+    },
+    {
+      "epoch": 23,
+      "trainLoss": 1.8448400084606231,
+      "validationLoss": 1.8500849085294304
+    },
+    {
+      "epoch": 24,
+      "trainLoss": 1.8448211002001738,
+      "validationLoss": 1.8500916073602567
+    },
+    {
+      "epoch": 25,
+      "trainLoss": 1.844817091393322,
+      "validationLoss": 1.8498622370890772
+    },
+    {
+      "epoch": 26,
+      "trainLoss": 1.844822710534419,
+      "validationLoss": 1.8499810666584746
+    },
+    {
+      "epoch": 27,
+      "trainLoss": 1.8448322231021974,
+      "validationLoss": 1.8500416302162215
+    },
+    {
+      "epoch": 28,
+      "trainLoss": 1.844821018976648,
+      "validationLoss": 1.8500572856499449
+    },
+    {
+      "epoch": 29,
+      "trainLoss": 1.8448178455777064,
+      "validationLoss": 1.8501408220071163
+    },
+    {
+      "epoch": 30,
+      "trainLoss": 1.8447756027852062,
+      "validationLoss": 1.8499624301785487
+    }
+  ],
+  "epoch": 25,
+  "validationLoss": 1.8498622370890772,
+  "weights": [
+    2.49190821932285,
+    0.9873613986377424,
+    0.3702741154200773,
+    0.4547621274006553,
+    0.041347807663587484,
+    0.21631247305121734,
+    0.16928411411374056,
+    0.4929976155635087,
+    0.37926410235842545,
+    -0.0840676268800557
+  ],
+  "train": {
+    "games": 120,
+    "positions": 4799,
+    "winnerSeats": [
+      66,
+      54
+    ],
+    "sha256": "06b397308dc3fe681359c1c54511f3fe848ff7e24360021e77eda41ccf0c24ed"
+  },
+  "validation": {
+    "games": 36,
+    "positions": 1473,
+    "winnerSeats": [
+      18,
+      18
+    ],
+    "sha256": "8d17e2b1db8f2e45ff8a70dd95c0452a68d3cfc22b4d659c4a8add47b90549d4"
+  }
+}

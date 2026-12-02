@@ -7,7 +7,7 @@ export function requestYMove(request: AIRequestV1<YState, YMove>, signal: AbortS
   return new Promise((resolve, reject) => {
     if (signal.aborted) { reject(new DOMException('Aborted', 'AbortError')); return; }
     // Atualizar a versão na query ao alterar o worker.
-    const worker = new Worker(new URL('./ai/y/y.worker.js?v=n4-estrategia-20261202', document.baseURI), { type: 'module' });
+    const worker = new Worker(new URL('./ai/y/y.worker.js?v=n5-final-20261202', document.baseURI), { type: 'module' });
     const cleanup = () => { clearTimeout(timer); signal.removeEventListener('abort', abort); worker.terminate(); };
     const fail = (error: Error) => { cleanup(); reject(error); };
     const abort = () => fail(new DOMException('Aborted', 'AbortError'));

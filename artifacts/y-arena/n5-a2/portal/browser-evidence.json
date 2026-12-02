@@ -1,0 +1,450 @@
+{
+  "commit": "f38689e9196eab21ac473a76f2e46b8f190a9691",
+  "fingerprints": {
+    "engineSha256": "7fb1da43779234bcbd4bd6db47b5ff2de23d7306280ebe452daa48f245a67643",
+    "workerSha256": "e53326fcc0ad58f8c98c28c39dec368ff01f0b64f5e0c31b5a420b99ad7807ce",
+    "arenaSha256": "f231737aedafe160eb742ca291125a24d3a3c4ab9456402f10f51de2110919ea"
+  },
+  "lock": "/tmp/crjm-y-benchmark.lock",
+  "browserSession": "crjm-y-n5-a2-portal-f38689e9",
+  "browserSessionClosed": true,
+  "gates": {
+    "test": {
+      "finished_utc": "17:00:39",
+      "exit": 0,
+      "command": "bun test",
+      "elapsed_seconds": 83.91,
+      "queued_utc": "16:58:35",
+      "started_utc": "16:59:15"
+    },
+    "i18n-check": {
+      "finished_utc": "17:01:46",
+      "exit": 0,
+      "command": "bun run i18n:check",
+      "elapsed_seconds": 0.36,
+      "queued_utc": "17:00:39",
+      "started_utc": "17:01:45"
+    },
+    "classroom": {
+      "finished_utc": "17:09:54",
+      "exit": 0,
+      "command": "bun run classroom:smoke",
+      "elapsed_seconds": 488.6,
+      "queued_utc": "17:01:46",
+      "started_utc": "17:01:46"
+    },
+    "i18n-ui": {
+      "finished_utc": "17:11:23",
+      "exit": 0,
+      "command": "bun run i18n:ui",
+      "elapsed_seconds": 21.24,
+      "queued_utc": "17:09:54",
+      "started_utc": "17:11:02"
+    },
+    "learner": {
+      "finished_utc": "17:19:10",
+      "exit": 0,
+      "command": "bun run e2e:learner-core",
+      "elapsed_seconds": 68.77,
+      "queued_utc": "17:11:23",
+      "started_utc": "17:18:01"
+    },
+    "build": {
+      "finished_utc": "17:21:58",
+      "exit": 0,
+      "command": "VITE_TOURNAMENT_SERVER_URL=wss://crjmai-torneio.infantinho.xyz bun run build",
+      "elapsed_seconds": 36.39,
+      "queued_utc": "17:19:10",
+      "started_utc": "17:21:21"
+    },
+    "tsc": {
+      "finished_utc": "17:27:01",
+      "exit": 0,
+      "command": "./node_modules/.bin/tsc --noEmit --pretty false",
+      "elapsed_seconds": 3.98,
+      "queued_utc": "17:21:58",
+      "started_utc": "17:26:57"
+    },
+    "final-http": {
+      "finished_utc": "17:32:33",
+      "exit": 0,
+      "command": "bash ./final-http.sh",
+      "elapsed_seconds": 10.07,
+      "queued_utc": "17:27:13",
+      "started_utc": "17:32:23"
+    }
+  },
+  "finalHttpRetry": "A comparação textual inicial encontrou uma linha em branco extra nos fingerprints. A repetição comparou os valores JSON.",
+  "classroomHttp": {
+    "health": true,
+    "homepage": true,
+    "anonymousLearnerSession": true,
+    "runtimeConfig": true,
+    "workerAssets": 8
+  },
+  "classroomUi": {
+    "pass": true,
+    "baseUrl": "http://127.0.0.1:14855",
+    "checks": [
+      {
+        "viewport": "desktop/tablet/mobile",
+        "game": "Y: torneio real, troca, reconexão, espectador × PT/EN/NE × claro/escuro"
+      },
+      {
+        "viewport": "desktop/tablet/mobile",
+        "game": "Faísca: torneio real, reconexão, espectador × PT/EN/NE × claro/escuro"
+      },
+      {
+        "viewport": "desktop",
+        "game": "Espectador: alternância entre Y e Faísca simultâneos"
+      },
+      {
+        "viewport": "desktop",
+        "game": "Arquivo: criação/administração, participantes e espectador reais"
+      },
+      {
+        "viewport": "desktop",
+        "game": "Arquivo: navegação, Laboratório e torneios × PT/EN/NE × claro/escuro"
+      },
+      {
+        "viewport": "desktop",
+        "game": "11.º CRJM: seleção pública, ciclos exatos e perfil dos oito jogos"
+      },
+      {
+        "viewport": "desktop",
+        "game": "Laboratório Faísca: percurso, puzzles e escolhas por teclado × PT/EN/NE × claro/escuro"
+      },
+      {
+        "viewport": "desktop",
+        "game": "Faísca: regras, abertura, recusa inválida e teclado × PT/EN/NE × claro/escuro"
+      },
+      {
+        "viewport": "desktop",
+        "game": "Y: IA, tutor gradual, revisão, cancelamento, troca, teclado e perfil persistido × PT/EN/NE × claro/escuro"
+      },
+      {
+        "viewport": "desktop",
+        "game": "Gatos & Cães"
+      },
+      {
+        "viewport": "desktop",
+        "game": "Dominório"
+      },
+      {
+        "viewport": "desktop",
+        "game": "Quelhas"
+      },
+      {
+        "viewport": "desktop",
+        "game": "Produto"
+      },
+      {
+        "viewport": "desktop",
+        "game": "Atari Go"
+      },
+      {
+        "viewport": "desktop",
+        "game": "Nex"
+      },
+      {
+        "viewport": "desktop",
+        "game": "Laboratório de Estratégias"
+      },
+      {
+        "viewport": "tablet",
+        "game": "Arquivo: navegação, Laboratório e torneios × PT/EN/NE × claro/escuro"
+      },
+      {
+        "viewport": "tablet",
+        "game": "11.º CRJM: seleção pública, ciclos exatos e perfil dos oito jogos"
+      },
+      {
+        "viewport": "tablet",
+        "game": "Laboratório Faísca: percurso, puzzles e escolhas por teclado × PT/EN/NE × claro/escuro"
+      },
+      {
+        "viewport": "tablet",
+        "game": "Faísca: regras, abertura, recusa inválida e teclado × PT/EN/NE × claro/escuro"
+      },
+      {
+        "viewport": "tablet",
+        "game": "Y: IA, tutor gradual, revisão, cancelamento, troca, teclado e perfil persistido × PT/EN/NE × claro/escuro"
+      },
+      {
+        "viewport": "tablet",
+        "game": "Gatos & Cães"
+      },
+      {
+        "viewport": "tablet",
+        "game": "Dominório"
+      },
+      {
+        "viewport": "tablet",
+        "game": "Quelhas"
+      },
+      {
+        "viewport": "tablet",
+        "game": "Produto"
+      },
+      {
+        "viewport": "tablet",
+        "game": "Atari Go"
+      },
+      {
+        "viewport": "tablet",
+        "game": "Nex"
+      },
+      {
+        "viewport": "tablet",
+        "game": "Laboratório de Estratégias"
+      },
+      {
+        "viewport": "mobile",
+        "game": "Arquivo: navegação, Laboratório e torneios × PT/EN/NE × claro/escuro"
+      },
+      {
+        "viewport": "mobile",
+        "game": "11.º CRJM: seleção pública, ciclos exatos e perfil dos oito jogos"
+      },
+      {
+        "viewport": "mobile",
+        "game": "Laboratório Faísca: percurso, puzzles e escolhas por teclado × PT/EN/NE × claro/escuro"
+      },
+      {
+        "viewport": "mobile",
+        "game": "Faísca: regras, abertura, recusa inválida e teclado × PT/EN/NE × claro/escuro"
+      },
+      {
+        "viewport": "mobile",
+        "game": "Y: IA, tutor gradual, revisão, cancelamento, troca, teclado e perfil persistido × PT/EN/NE × claro/escuro"
+      },
+      {
+        "viewport": "mobile",
+        "game": "Gatos & Cães"
+      },
+      {
+        "viewport": "mobile",
+        "game": "Dominório"
+      },
+      {
+        "viewport": "mobile",
+        "game": "Quelhas"
+      },
+      {
+        "viewport": "mobile",
+        "game": "Produto"
+      },
+      {
+        "viewport": "mobile",
+        "game": "Atari Go"
+      },
+      {
+        "viewport": "mobile",
+        "game": "Nex"
+      },
+      {
+        "viewport": "mobile",
+        "game": "Laboratório de Estratégias"
+      }
+    ]
+  },
+  "i18nUi": {
+    "pass": true,
+    "checks": [
+      "1440px gatos-caes: state preserved in PT/EN/NE and both themes; English and Nepali rules visible",
+      "1440px dominorio: state preserved in PT/EN/NE and both themes; English and Nepali rules visible",
+      "1440px quelhas: state preserved in PT/EN/NE and both themes; English and Nepali rules visible",
+      "1440px produto: state preserved in PT/EN/NE and both themes; English and Nepali rules visible",
+      "1440px atari-go: state preserved in PT/EN/NE and both themes; English and Nepali rules visible",
+      "1440px nex: state preserved in PT/EN/NE and both themes; English and Nepali rules visible",
+      "1440px puzzles: answer, hint and feedback preserved",
+      "1024px gatos-caes: state preserved in PT/EN/NE and both themes; English and Nepali rules visible",
+      "1024px dominorio: state preserved in PT/EN/NE and both themes; English and Nepali rules visible",
+      "1024px quelhas: state preserved in PT/EN/NE and both themes; English and Nepali rules visible",
+      "1024px produto: state preserved in PT/EN/NE and both themes; English and Nepali rules visible",
+      "1024px atari-go: state preserved in PT/EN/NE and both themes; English and Nepali rules visible",
+      "1024px nex: state preserved in PT/EN/NE and both themes; English and Nepali rules visible",
+      "1024px puzzles: answer, hint and feedback preserved",
+      "390px gatos-caes: state preserved in PT/EN/NE and both themes; English and Nepali rules visible",
+      "390px dominorio: state preserved in PT/EN/NE and both themes; English and Nepali rules visible",
+      "390px quelhas: state preserved in PT/EN/NE and both themes; English and Nepali rules visible",
+      "390px produto: state preserved in PT/EN/NE and both themes; English and Nepali rules visible",
+      "390px atari-go: state preserved in PT/EN/NE and both themes; English and Nepali rules visible",
+      "390px nex: state preserved in PT/EN/NE and both themes; English and Nepali rules visible",
+      "390px puzzles: answer, hint and feedback preserved",
+      "Offline profile save leaves the selected language usable; explicit retry succeeds",
+      "Live championship WebSocket and reconnection code preserved; existing messages retranslated",
+      "Pupil language recovered on a second device; name unchanged; sign-out restores guest default"
+    ]
+  },
+  "learner": {
+    "yTopLevel": 5,
+    "yTopLevelMatches": [
+      {
+        "participant": "jogador1",
+        "won": false,
+        "workerVersion": "n5-final-20261202"
+      },
+      {
+        "participant": "jogador2",
+        "won": false,
+        "workerVersion": "n5-final-20261202"
+      }
+    ],
+    "savedYLevels": {
+      "1": {
+        "played": 2,
+        "wins": 2,
+        "currentWinStreak": 2,
+        "bestWinStreak": 2
+      },
+      "2": {
+        "played": 6,
+        "wins": 4,
+        "currentWinStreak": 1,
+        "bestWinStreak": 3
+      },
+      "3": {
+        "played": 5,
+        "wins": 2,
+        "currentWinStreak": 0,
+        "bestWinStreak": 2
+      },
+      "4": {
+        "played": 4,
+        "wins": 1,
+        "currentWinStreak": 0,
+        "bestWinStreak": 1
+      },
+      "5": {
+        "played": 2,
+        "wins": 0,
+        "currentWinStreak": 0,
+        "bestWinStreak": 0
+      }
+    },
+    "originalYLevel2": {
+      "played": 4,
+      "wins": 3,
+      "currentWinStreak": 0,
+      "bestWinStreak": 3
+    },
+    "originalYLevel3": {
+      "played": 3,
+      "wins": 2,
+      "currentWinStreak": 0,
+      "bestWinStreak": 2
+    },
+    "originalYLevel4": {
+      "played": 2,
+      "wins": 1,
+      "currentWinStreak": 0,
+      "bestWinStreak": 1
+    },
+    "yN2ChallengesStillComplete": [
+      true,
+      true
+    ],
+    "tutorRequest": {
+      "level": 2,
+      "mode": "tutor",
+      "competitiveLevelSelected": 5
+    }
+  },
+  "dist": {
+    "assets": [
+      {
+        "relative": "ai/y/y.worker.js?v=n5-final-20261202",
+        "status": 200,
+        "contentType": "text/javascript;charset=utf-8",
+        "bytes": 29736,
+        "sha256": "e53326fcc0ad58f8c98c28c39dec368ff01f0b64f5e0c31b5a420b99ad7807ce"
+      },
+      {
+        "relative": "ai/atari-go/wasm/pkg/atari_go_ai_bg.wasm",
+        "status": 200,
+        "contentType": "application/wasm",
+        "bytes": 77403,
+        "sha256": "642fb1073da444ed39320fd6f7c06f5a94e7af08a374ded5d6b1a57708a53f22"
+      },
+      {
+        "relative": "ai/dominorio/wasm/pkg/dominorio_ai_bg.wasm",
+        "status": 200,
+        "contentType": "application/wasm",
+        "bytes": 79932,
+        "sha256": "8f81de119183d97ceb4c731029bbcdd45c280875d4b2bb0051eb7b4034fc0cb7"
+      },
+      {
+        "relative": "ai/nex/wasm/pkg/nex_ai_bg.wasm",
+        "status": 200,
+        "contentType": "application/wasm",
+        "bytes": 114483,
+        "sha256": "a6f9b1567521eaa8211634311b65810f5b5a1d5332ad83dca96195ed08c2beb0"
+      },
+      {
+        "relative": "ai/produto/wasm/pkg/produto_ai_bg.wasm",
+        "status": 200,
+        "contentType": "application/wasm",
+        "bytes": 134465,
+        "sha256": "7818f71ccbcab01b58f143d55b3835a9e730fae4bd250890ed171d7052df271f"
+      },
+      {
+        "relative": "ai/quelhas/wasm/pkg/quelhas_wasm_bg.wasm",
+        "status": 200,
+        "contentType": "application/wasm",
+        "bytes": 80774,
+        "sha256": "ca6d02b546dfbe6caef88b9eec00027ddfc2c41595add1fedb17100acfe41abc"
+      }
+    ],
+    "chromium": "158.0.8127.88",
+    "browserWasm": [
+      {
+        "relative": "ai/atari-go/wasm/pkg/atari_go_ai_bg.wasm",
+        "exports": 18
+      },
+      {
+        "relative": "ai/dominorio/wasm/pkg/dominorio_ai_bg.wasm",
+        "exports": 35
+      },
+      {
+        "relative": "ai/nex/wasm/pkg/nex_ai_bg.wasm",
+        "exports": 13
+      },
+      {
+        "relative": "ai/produto/wasm/pkg/produto_ai_bg.wasm",
+        "exports": 15
+      },
+      {
+        "relative": "ai/quelhas/wasm/pkg/quelhas_wasm_bg.wasm",
+        "exports": 25
+      }
+    ],
+    "matches": [
+      {
+        "participant": "jogador1",
+        "won": false,
+        "status": "Venceu Jogador 2 com Azul!",
+        "stones": 64,
+        "worker": "http://127.0.0.1:34183/ai/y/y.worker.js?v=n5-final-20261202",
+        "workerStatus": 200,
+        "sha256": "e53326fcc0ad58f8c98c28c39dec368ff01f0b64f5e0c31b5a420b99ad7807ce",
+        "responseSource": "worker-resource"
+      },
+      {
+        "participant": "jogador2",
+        "won": false,
+        "status": "Venceu Jogador 1 com Vermelho!",
+        "stones": 42,
+        "worker": "http://127.0.0.1:34183/ai/y/y.worker.js?v=n5-final-20261202",
+        "workerStatus": 200,
+        "sha256": "e53326fcc0ad58f8c98c28c39dec368ff01f0b64f5e0c31b5a420b99ad7807ce",
+        "responseSource": "worker-resource"
+      }
+    ],
+    "canonicalHost": "crjmai.infantinho.xyz",
+    "loopbackTournament": "",
+    "canonicalTournament": "wss://crjmai-torneio.infantinho.xyz",
+    "releasePath": "/home/proteu/.local/state/crjm/releases/y-n5-7fb1da43/new-dist",
+    "verifiedFiles": 52
+  }
+}

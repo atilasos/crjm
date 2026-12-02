@@ -1,0 +1,68 @@
+{
+  "mode": "normal",
+  "higher": 5,
+  "lower": 4,
+  "pairs": 50,
+  "games": 100,
+  "seats": {
+    "jogador1": 36,
+    "jogador2": 42
+  },
+  "winRate": 0.78,
+  "intervals": {
+    "seed": 3804547180,
+    "samples": 20000,
+    "ci9834": [
+      0.69,
+      0.87
+    ],
+    "ci95": [
+      0.7,
+      0.85
+    ]
+  },
+  "threshold": 0.6,
+  "openingCoverage": {
+    "corner": 17,
+    "edge": 17,
+    "interior": 16
+  },
+  "uniqueCanonicalPrefixes": 50,
+  "swaps": 50,
+  "observedSwapDecisions": 0,
+  "latency": {
+    "4": {
+      "count": 2465,
+      "p50": 38.45463400000153,
+      "p95": 49.455758000025526,
+      "max": 83.90347500000007,
+      "timeBudgetMs": 450,
+      "withinBudgetPlus100": true,
+      "nodes": 9274599,
+      "deadlineHits": 0,
+      "inferredHits": 0,
+      "workLimitHits": 2344,
+      "timeouts": 0
+    },
+    "5": {
+      "count": 2493,
+      "p50": 146.6576210000203,
+      "p95": 185.74820000000182,
+      "max": 288.19090400000005,
+      "timeBudgetMs": 800,
+      "withinBudgetPlus100": true,
+      "nodes": 17932771,
+      "deadlineHits": 0,
+      "inferredHits": 0,
+      "workLimitHits": 2113,
+      "timeouts": 0
+    }
+  },
+  "criteria": {
+    "strength": true,
+    "time": true
+  },
+  "passed": true,
+  "output": "/home/proteu/.t3/worktrees/crjm/t3-5e1ce313-4dbd0d76399b00c0/artifacts/y-arena/n5-a2/n5-n4-normal.json"
+}
+

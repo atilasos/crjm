@@ -20,7 +20,7 @@ type OpeningAction = { kind: 'place'; node: number } | { kind: 'swap' };
 // Before the second stone the colors have no other placement history. Whether
 // the second participant swaps or places, red places next and blue follows.
 export function searchOpening({
-  board, free, blue, random, available, complete, completeSimulation, protectBridges,
+  board, free, blue, random, available, complete, completeSimulation, protectBridges, swapReplyWidth = 16, finish,
 }: {
   board: Uint8Array;
   free: number[];
@@ -30,6 +30,8 @@ export function searchOpening({
   complete: () => void;
   completeSimulation: () => void;
   protectBridges: boolean;
+  swapReplyWidth?: number;
+  finish?: (simulation: PlayoutBoard, color: Stone, last: number) => Stone | 0;
 }): OpeningAction {
   const openingStone = board.indexOf(blue);
   const position = new PositionValue(board, 'bridges');
@@ -47,7 +49,7 @@ export function searchOpening({
     initial[node] = blue;
     const legal = free.filter(cell => cell !== node);
     const replies: Reply[] = [];
-    const ranked = choosingFirst ? 3 : 16;
+    const ranked = choosingFirst ? 3 : swapReplyWidth;
     board[node] = blue;
     for (const reply of legal) {
       if (!available()) break;
@@ -82,7 +84,9 @@ export function searchOpening({
           if (!available()) return best;
           simulation.reset();
           simulation.play(reply.node, red);
-          reply.blueWins += Number(simulation.finish(blue, reply.node, random, protectBridges) === blue);
+          const winner = finish ? finish(simulation, blue, reply.node)
+            : simulation.finish(blue, reply.node, random, protectBridges);
+          reply.blueWins += Number(winner === blue);
           reply.visits++;
           completeSimulation();
         }

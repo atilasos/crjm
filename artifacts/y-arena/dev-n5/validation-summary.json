@@ -1,0 +1,105 @@
+{
+  "mode": "selfplay",
+  "candidate": "initial",
+  "config": {
+    "rollout": {
+      "samples": 3,
+      "guidedPlies": 12,
+      "tacticalThreshold": 19,
+      "weights": [
+        1.15,
+        0.3,
+        0.16,
+        0.07,
+        0.09,
+        0.44,
+        0.06,
+        0.33,
+        0.14,
+        0.02
+      ]
+    },
+    "rootWidth": 22,
+    "exploration": 0.28,
+    "rave": 35,
+    "policyPrior": 0.18,
+    "staticPrior": 0.26,
+    "expandAfter": 2,
+    "guidedOpening": false
+  },
+  "gitHead": "7f93ee718bb85891368f845f69da1cef15d16dfd",
+  "sourceHashes": {
+    "level-five.ts": "695b98931f93f3b5f14bf998f636f36fb11c663d636e6d3842f356f00fdccbbe",
+    "final-policy.ts": "fe5f06edd8eb574290f893ab42a20645a6bbf5b33953ca4b47818b76f0fadde6",
+    "bridge-playouts.ts": "112ce96ac3101b047bab93f00446f6451c989a9a55e359128db68c68fb8c9a80",
+    "level-four.ts": "675d877c771e5f0a28730749e2e52fcf83e79613e79547e068088e81b0e42d1c"
+  },
+  "runtime": "Bun 1.3.14",
+  "cpu": "12th Gen Intel(R) Core(TM) i5-12600K",
+  "seed": "y-n5-dev-valid-v1",
+  "timed": false,
+  "teacherWork": 3200,
+  "split": "validation",
+  "initialWeights": [
+    1.15,
+    0.3,
+    0.16,
+    0.07,
+    0.09,
+    0.44,
+    0.06,
+    0.33,
+    0.14,
+    0.02
+  ],
+  "n4Work": {
+    "opening": 9500,
+    "midgame": 4300,
+    "endgame": 3400
+  },
+  "n5Work": {
+    "opening": 11500,
+    "midgame": 9000,
+    "endgame": 7200
+  },
+  "pairs": 36,
+  "droppedReservedEmpty": 0,
+  "games": 36,
+  "winnerSeats": [
+    18,
+    18
+  ],
+  "positions": 1473,
+  "score": null,
+  "bySeat": [
+    {
+      "seat": "jogador1",
+      "games": 36,
+      "wins": 18
+    },
+    {
+      "seat": "jogador2",
+      "games": 0,
+      "wins": 0
+    }
+  ],
+  "byStratum": null,
+  "effort": [
+    {
+      "role": "candidate",
+      "decisions": 819,
+      "completed": 2267476,
+      "simulations": 2061811,
+      "deadlineHits": 0,
+      "latencyMs": null
+    },
+    {
+      "role": "opponent",
+      "decisions": 818,
+      "completed": 2285593,
+      "simulations": 2079381,
+      "deadlineHits": 0,
+      "latencyMs": null
+    }
+  ]
+}

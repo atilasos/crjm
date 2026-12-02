@@ -1,0 +1,34 @@
+{
+  "build": {
+    "passed": true,
+    "wasm": [
+      "atari_go_ai_bg.wasm",
+      "dominorio_ai_bg.wasm",
+      "nex_ai_bg.wasm",
+      "produto_ai_bg.wasm",
+      "quelhas_wasm_bg.wasm"
+    ]
+  },
+  "tsc": {
+    "diagnostics": 0
+  },
+  "tests": {
+    "passed": 711,
+    "failed": 0
+  },
+  "i18n": {
+    "passed": 11,
+    "failed": 0
+  },
+  "preservation": {
+    "revision": "f38689e9",
+    "identical": true,
+    "decisions": 475,
+    "n5OpeningDecisions": 75
+  },
+  "tactics": {
+    "cases": 25,
+    "correctNormal": 25,
+    "correctReduced": 25
+  }
+}

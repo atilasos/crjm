@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "sealedAt": "2026-12-02T15:45:04.561Z",
+  "originalManifestSha256": "3aeb564c963ac51478f024e42f7113707d99450cd88343779e8f66a47240a71b",
+  "masterSha256": "0b54dd19709870b6f7ab1dd558dd95776b969139fabf32b3c07966211d9c29eb",
+  "sources": {
+    "scripts/y-external-archive.ts": "bc2520f675a0724b82169315967ca2f3ca19b589b3dd04fce5d0277fd06156c3",
+    "scripts/y-external-seal.ts": "39094ff1726d0ede4c936a9f396ea81cf4ee654cdc2e6961b7d9ee11f8b26c7e",
+    "scripts/y-arena-data.ts": "92c15166be72ad526c35801023184a5b32e34be0e9f19eedc4874ac00e40b5c0",
+    "scripts/y-arena-oracle.ts": "f09948ace23037ecec750588791f5725af5ba0ea08135473140c28c9c0f97af2",
+    "src/games/y/board.ts": "c394308ff9e147df02859d98dfa4fb08edc034c3484428aad8c0e4d8b4d3dde0",
+    "src/games/y/logic.ts": "31e08b6cf4e92772a2b32d1a6398c4b7e344141f7a394325304e0a807c1e370e"
+  },
+  "archive": {
+    "sources": [
+      "https://boardspace.net/y/ygames/",
+      "https://github.com/ddyer0/boardspace.net/blob/main/client/boardspace-java/boardspace-games/ygame/YConstants.java",
+      "https://github.com/ddyer0/boardspace.net/blob/main/client/boardspace-java/boardspace-games/ygame/YBoard.java"
+    ],
+    "graph": {
+      "nodes": 93,
+      "edges": 252,
+      "mappingSha256": "cf2933a78ec58625af25c180705a3c687eca1defe22748780e9d053d4d6dedcf",
+      "edgeWitnessSha256": "c26521d9b79552cbb9fe8cd3b319a60e24bd9a2fc077326768651d8004fd25aa",
+      "sourceCorners": [
+        "A1",
+        "I1",
+        "A9"
+      ],
+      "targetCorners": [
+        "A1",
+        "A9",
+        "M1"
+      ],
+      "sourceSha256": "6e68af431ee891a55994268bbe0e9067d74cdbda0328f17a2174a88971a50044"
+    },
+    "originals": [
+      {
+        "file": "YY-Stieglitz-aardman-2025-06-05-0338.sgf",
+        "placements": 36,
+        "winner": "vitoria-jogador2",
+        "archiveWinner": "aardman",
+        "sha256": "ccec4c4e04e5b834abcb1ee1a71dce784c62d7b5f6984e80a4598cdf0c6628bf"
+      },
+      {
+        "file": "YY-aardman-Stieglitz-2025-06-05-0329.sgf",
+        "placements": 29,
+        "winner": "vitoria-jogador1",
+        "archiveWinner": "aardman",
+        "sha256": "ea1f91db853a8fd0683d0b998d35378107c0eb59ca44591cb3abac1ddadf1f05"
+      }
+    ],
+    "completeGamesVerified": 41,
+    "rejectedGames": 7,
+    "corpusSha256": "610a2f2611ca1ff58c439eaed55b808411ca353295f095e37e35c6363c150f19",
+    "casesPerAttempt": {
+      "win": 1,
+      "block": 1,
+      "fork": 1
+    },
+    "continuations": 0
+  },
+  "originalCounts": {
+    "lots": 42,
+    "positions": 1425,
+    "seeds": 1692
+  },
+  "options": {
+    "strata": {
+      "corner": 17,
+      "edge": 17,
+      "interior": 16
+    },
+    "prefixPartition": "original arena canonical partition",
+    "seeds": "reserved upper half, development lower half",
+    "bootstrapSamples": 20000,
+    "coverage": 0.9834,
+    "openingTieTolerance": 0
+  },
+  "lots": {
+    "n5-a1-reference": {
+      "sha256": "4def423aa9b5ca9d521cf2aa9b00f755c529693c8f8ea6610ea2d3e0e8815411",
+      "length": 50
+    },
+    "n5-a1-archive": {
+      "sha256": "f7f3aa22986bf639faafc4662dabe99329ffd477e2ef085f1939534a5b4761ab",
+      "length": 3
+    },
+    "n5-a2-reference": {
+      "sha256": "ec121e7f13c6ee464f823cea508965efc9af7ddf2f545253c4cc911f44ab74d3",
+      "length": 50
+    },
+    "n5-a2-archive": {
+      "sha256": "625e653a63f03611ac8b1a4ef415dd029b61fc9981c41c57721a3072f36c71fa",
+      "length": 3
+    },
+    "n5-a3-reference": {
+      "sha256": "8226602a4b286a8f133959ab45688555e6b25f5561e8a6e8a265d3740158ed74",
+      "length": 50
+    },
+    "n5-a3-archive": {
+      "sha256": "641df2a9e1623cd126ca4e330a4522d2a1a2ab11f5f9fb30bf0a5eaaddd994a2",
+      "length": 3
+    }
+  },
+  "development": {
+    "id": "n5-reference-development",
+    "sha256": "73672747281eabc8e638ac75e6a6e68d912e64dc5f5b639b56dcfc65cb4c89c2",
+    "length": 50
+  }
+}

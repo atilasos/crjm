@@ -1,0 +1,28 @@
+Candidato 26abe1895f7de4400de71363566d6919ff4959cd
+Comando: bun test
+Código de saída: 0
+ 709 pass
+ 0 fail
+ 163707 expect() calls
+Ran 709 tests across 89 files. [82.88s]
+
+Worker do build do checkout limpo
+82d67dcca60d68489cdf4f671cf7cb8181c8aa315a47810ca920b0b3ca372c06
+
+Build com WASM do checkout limpo
+build exit=0 16:26:28
+82d67dcca60d68489cdf4f671cf7cb8181c8aa315a47810ca920b0b3ca372c06
+
+Validação dos cinco módulos WASM da CI
+Verified dominorio
+Verified quelhas
+Verified produto
+Verified atari-go
+Verified nex
+
+TypeScript, checkout limpo
+tsc exit=0 16:30:11
+
+GitHub Actions para o SHA do candidato durante a avaliação
+push: 0 execuções
+pull_request: 0 execuções

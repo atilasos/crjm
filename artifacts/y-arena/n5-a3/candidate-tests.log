@@ -1,0 +1,48 @@
+bun test v1.3.14 (0d9b296a)
+
+src/games/y/logic.test.ts:
+(pass) coloca numa intersecção livre, recusa ocupadas e conserva a peça inicial depois da troca [2.32ms]
+(pass) recusa a troca depois de o segundo participante colocar a sua peça [0.83ms]
+(pass) um grupo liga o canto ao lado oposto; a vitória segue o participante após troca [8.06ms]
+(pass) três grupos separados nos lados não vencem, nem dois cantos desligados [0.38ms]
+(pass) a ligação desenhada D3–E3 une o grupo, mas a proximidade E3–E2 não é uma ligação [1.33ms]
+(pass) o tabuleiro do anexo conserva lados, cantos e as cinco ligações de E3 [0.38ms]
+(pass) o grupo vermelho liga o canto inferior ao lado superior e atribui a vitória após troca=%s [0.86ms]
+(pass) o grupo vermelho liga o canto inferior ao lado superior e atribui a vitória após troca=%s [0.77ms]
+
+src/games/y/ai/engine.test.ts:
+(pass) o pedido local devolve uma ação legal reproduzível sem alterar a posição [0.55ms]
+(pass) a IA conclui a ligação vencedora para o participante que recebeu azul na troca [6.97ms]
+(pass) o computador pode trocar ou colocar e completa partidas legais em ambos os lados [115.99ms]
+
+src/games/y/ai/level-four.test.ts:
+(pass) as ligações incrementais das simulações coincidem com as regras públicas [16.27ms]
+(pass) o N4 reproduz a decisão com o número de operações concluídas [246.42ms]
+(pass) o N4 encontra a vitória após troca e termina a pesquisa numa posição acabada [0.37ms]
+(pass) o N4 resolve a defesa tática em A9 [0.20ms]
+(pass) o N4 resolve a defesa tática em K2 [35.35ms]
+(pass) o N4 cria uma ameaça a duas colocações contra qualquer resposta [2.97ms]
+(pass) a prova virtual usa dois pares de pontos livres independentes [0.25ms]
+(pass) o perfil N4 predefinido compara trocar e colocar a partir da primeira peça [66.14ms]
+
+src/games/y/ai/level-five.test.ts:
+(pass) o N5 devolve uma ação legal com 1 ms e reproduz o trabalho concluído [112.78ms]
+(pass) o N5 decide se troca ou responde à primeira peça com a semente 1368377387 [229.44ms]
+(pass) o N5 decide se troca ou responde à primeira peça com a semente 642073927 [227.36ms]
+(pass) o N5 encontra a vitória de jogador2 e devolve null na posição terminal [0.38ms]
+(pass) o N5 encontra a vitória de jogador1 e devolve null na posição terminal [0.20ms]
+
+src/games/y/ai/level-three.test.ts:
+(pass) o N3 encontra a vitória imediata depois da troca e não joga após a vitória [1.11ms]
+(pass) o N3 ocupa o único ponto onde o adversário pode vencer já [0.78ms]
+(pass) o ataque do N3 garante vitória na próxima colocação contra qualquer resposta [14.81ms]
+(pass) o N3 impede o ataque a duas colocações do adversário [55.48ms]
+(pass) o N3 recupera uma ponte cortada e liga o grupo ao lado esquerdo [2.48ms]
+(pass) a regra indexada coincide com a regra pública em trajetórias com e sem troca [35.91ms]
+(pass) o N3 coloca após um canto, troca pelo centro e procura uma abertura equilibrada [16.93ms]
+(pass) o N3 limita o trabalho por fase, conserva o estado e responde com um orçamento de 1 ms [3.38ms]
+
+ 32 pass
+ 0 fail
+ 10218 expect() calls
+Ran 32 tests across 5 files. [1288.00ms]

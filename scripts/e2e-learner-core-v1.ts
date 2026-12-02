@@ -305,11 +305,13 @@ self.onmessage = event => {
     Object.assign(afterY, yReviewed);
     await page.getByRole('button', { name: 'Nova partida', exact: true }).click();
     if (await page.getByRole('region', { name: 'Revisão rápida pós-jogo' }).count() || await page.locator('[data-tutor-solution]').count()) throw new Error('Y: restart retained review or example');
-    // Perfil anterior à atualização, com as metas de N2 concluídas e partidas de N3.
+    // Perfil anterior ao N5, com as metas de N2 concluídas e partidas em N3 e N4.
     let seededYDashboard = afterY;
+    const previousYLevels = [2, 3, 4] as const;
     for (const [difficultyLevel, won] of [
       [2, true], [2, true], [2, true], [2, false],
       [3, true], [3, true], [3, false],
+      [4, true], [4, false],
     ] as const) {
       seededYDashboard = await page.evaluate(async ({ difficultyLevel, won }) => {
         const response = await fetch('/api/learner/events/game-completed', {
@@ -322,8 +324,10 @@ self.onmessage = event => {
         return (await response.json()).dashboard;
       }, { difficultyLevel, won });
     }
-    if (seededYDashboard.levelProgress.y?.[2]?.wins !== 3 || seededYDashboard.levelProgress.y?.[2]?.played !== 4) throw new Error('Y: perfil semeado sem N2 registado.');
-    if (seededYDashboard.levelProgress.y?.[3]?.wins !== 2 || seededYDashboard.levelProgress.y?.[3]?.played !== 3) throw new Error('Y: perfil semeado sem N3 registado.');
+    for (const [level, wins, played] of [[2, 3, 4], [3, 2, 3], [4, 1, 2]] as const) {
+      const progress = seededYDashboard.levelProgress.y?.[level];
+      if (progress?.wins !== wins || progress.played !== played) throw new Error(`Y: perfil semeado sem N${level} registado.`);
+    }
     if (yN2StepsDone(seededYDashboard.levelProgress.y).includes(false)) throw new Error('Y: etapas de N2 não ficaram cumpridas antes da atualização.');
     let faiscaWins = 0;
     let faiscaPlayed = 1;
@@ -353,7 +357,7 @@ self.onmessage = event => {
     if (JSON.stringify(afterTraining.gameProgress.y) !== JSON.stringify(seededYDashboard.gameProgress.y)) throw new Error('IA de Faísca alterou y.');
     let yPlayed = afterTraining.gameProgress.y.played;
     let yWins = afterTraining.gameProgress.y.wins;
-    const yLevels = [Y_MAX_DIFFICULTY_LEVEL, 3, 1, 2] as const;
+    const yLevels = [Y_MAX_DIFFICULTY_LEVEL, 4, 3, 1, 2] as const;
     const yWinsByLevel = new Map<number, number>();
     const yTopLevelMatches: { participant: 'jogador1' | 'jogador2'; won: boolean; workerVersion: string }[] = [];
     for (const level of yLevels) {
@@ -380,11 +384,14 @@ self.onmessage = event => {
       yWinsByLevel.set(level, levelWins);
       if (level === Y_MAX_DIFFICULTY_LEVEL) {
         const afterTopLevel = await page.evaluate(async () => (await fetch('/api/learner/dashboard')).json());
-        for (const previousLevel of [2, 3]) {
+        for (const previousLevel of previousYLevels) {
           if (JSON.stringify(afterTopLevel.levelProgress.y?.[previousLevel]) !== JSON.stringify(seededYDashboard.levelProgress.y?.[previousLevel])) {
             throw new Error(`Y: as partidas de N${level} alteraram o registo de N${previousLevel}.`);
           }
         }
+        const topLevelProgress = afterTopLevel.levelProgress.y?.[level];
+        if (topLevelProgress?.played !== 2 || topLevelProgress.wins !== levelWins) throw new Error(`Y: as duas partidas de N${level} não ficaram registadas no perfil.`);
+        if (yN2StepsDone(afterTopLevel.levelProgress.y).includes(false)) throw new Error(`Y: as partidas de N${level} alteraram a conclusão das etapas de N2.`);
       }
     }
     const afterYTraining = await page.evaluate(async () => (await fetch('/api/learner/dashboard')).json());
@@ -441,6 +448,7 @@ self.onmessage = event => {
       savedYLevels: resumedProfile.levelProgress.y,
       originalYLevel2: seededYDashboard.levelProgress.y[2],
       originalYLevel3: seededYDashboard.levelProgress.y[3],
+      originalYLevel4: seededYDashboard.levelProgress.y[4],
       yN2ChallengesStillComplete: yN2StepsDone(resumedProfile.levelProgress.y),
     }, null, 2));
     console.log('Learner-core V1 e2e flow passed');

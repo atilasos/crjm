@@ -79,7 +79,7 @@ describe('avaliação dos desafios por nível', () => {
     expect(evaluateDesafioGoals(path.steps[3]!.desafioGoals, { 2: snapshot(2, 4, 1) })?.done).toBe(true);
   });
 
-  test('Y mantém os quatro objetivos de N1 e N2 e inclui orientação de N3 e N4', () => {
+  test('Y mantém os quatro objetivos de N1 e N2 e inclui orientação de N3 a N5', () => {
     const path = getTrainingPath('y')!;
     expect(path.steps.map(step => step.desafioGoals)).toEqual([
       [{ level: 1, wins: 1 }],
@@ -91,18 +91,19 @@ describe('avaliação dos desafios por nível', () => {
     expect(path.steps[3]!.desafio).toBe('Ganha pelo menos metade das partidas contra o N2.');
     expect(path.orientacaoAvancada).toContain('N3 Tática');
     expect(path.orientacaoAvancada).toContain('N4 Estratégia');
+    expect(path.orientacaoAvancada).toContain('N5 Final');
   });
 
-  test('o resultado de partidas em N3 e N4 não altera a meta de 50% em N2 de Y', () => {
+  test('o resultado de partidas de N3 a N5 mantém a meta de 50% em N2 de Y', () => {
     const campeonato = getTrainingPath('y')!.steps[3]!.desafioGoals;
     const earned = { 2: snapshot(3, 4, 2), 3: snapshot(2, 4, 2) };
     expect(evaluateDesafioGoals(campeonato, earned)?.done).toBe(true);
-    expect(evaluateDesafioGoals(campeonato, { ...earned, 4: snapshot(0, 6, 0) })).toEqual({
+    expect(evaluateDesafioGoals(campeonato, { ...earned, 4: snapshot(0, 6, 0), 5: snapshot(0, 6, 0) })).toEqual({
       done: true,
       progress: ['N2: 3 vitórias em 4 jogos (meta: ≥50% em ≥4)'],
     });
     expect(evaluateDesafioGoals(campeonato, {
-      2: snapshot(1, 4, 1), 3: snapshot(5, 5, 5), 4: snapshot(5, 5, 5),
+      2: snapshot(1, 4, 1), 3: snapshot(5, 5, 5), 4: snapshot(5, 5, 5), 5: snapshot(5, 5, 5),
     })?.done).toBe(false);
   });
 

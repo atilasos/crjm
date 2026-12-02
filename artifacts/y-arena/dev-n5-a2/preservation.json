@@ -1,0 +1,3400 @@
+{
+  "profiles": {
+    "1": {
+      "label": "Explorar",
+      "timeBudgetMs": 5
+    },
+    "2": {
+      "label": "Antecipar",
+      "timeBudgetMs": 120
+    },
+    "3": {
+      "label": "Tática",
+      "timeBudgetMs": 250
+    },
+    "4": {
+      "label": "Estratégia",
+      "timeBudgetMs": 450
+    },
+    "5": {
+      "label": "Final",
+      "timeBudgetMs": 800
+    }
+  },
+  "rows": [
+    {
+      "prefix": [],
+      "seed": 475010788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "F4"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [],
+      "seed": 475010788,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "J7"
+      },
+      "work": {
+        "nodes": 93
+      }
+    },
+    {
+      "prefix": [],
+      "seed": 475010788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "D7"
+      },
+      "work": {
+        "nodes": 566
+      }
+    },
+    {
+      "prefix": [],
+      "seed": 475010788,
+      "level": 4,
+      "bestMove": {
+        "type": "place",
+        "node": "G3"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 0
+      }
+    },
+    {
+      "prefix": [
+        "A1",
+        "swap",
+        "C6",
+        "C1",
+        "E6",
+        "B1",
+        "G4",
+        "F1",
+        "K3",
+        "E3",
+        "K4",
+        "D10",
+        "E5",
+        "B7",
+        "K1",
+        "J1",
+        "A2"
+      ],
+      "seed": 226291818,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "J6"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "A1",
+        "swap",
+        "C6",
+        "C1",
+        "E6",
+        "B1",
+        "G4",
+        "F1",
+        "K3",
+        "E3",
+        "K4",
+        "D10",
+        "E5",
+        "B7",
+        "K1",
+        "J1",
+        "A2"
+      ],
+      "seed": 226291818,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "B8"
+      },
+      "work": {
+        "nodes": 77
+      }
+    },
+    {
+      "prefix": [
+        "A1",
+        "swap",
+        "C6",
+        "C1",
+        "E6",
+        "B1",
+        "G4",
+        "F1",
+        "K3",
+        "E3",
+        "K4",
+        "D10",
+        "E5",
+        "B7",
+        "K1",
+        "J1",
+        "A2"
+      ],
+      "seed": 226291818,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "B3"
+      },
+      "work": {
+        "nodes": 362
+      }
+    },
+    {
+      "prefix": [
+        "A1",
+        "swap",
+        "C6",
+        "C1",
+        "E6",
+        "B1",
+        "G4",
+        "F1",
+        "K3",
+        "E3",
+        "K4",
+        "D10",
+        "E5",
+        "B7",
+        "K1",
+        "J1",
+        "A2"
+      ],
+      "seed": 226291818,
+      "level": 4,
+      "bestMove": {
+        "type": "place",
+        "node": "B6"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1291
+      }
+    },
+    {
+      "prefix": [
+        "A1",
+        "swap",
+        "C6",
+        "C1",
+        "E6",
+        "B1",
+        "G4",
+        "F1",
+        "K3",
+        "E3",
+        "K4",
+        "D10",
+        "E5",
+        "B7",
+        "K1",
+        "J1",
+        "A2"
+      ],
+      "seed": 226291818,
+      "level": 5,
+      "bestMove": {
+        "type": "place",
+        "node": "B6"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1291
+      }
+    },
+    {
+      "prefix": [
+        "M1",
+        "E9",
+        "A5",
+        "H1",
+        "C7",
+        "C3",
+        "F1",
+        "D8",
+        "B4",
+        "I4",
+        "C1",
+        "A2",
+        "B8",
+        "H8",
+        "A8",
+        "H7"
+      ],
+      "seed": 291634539,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "D5"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "M1",
+        "E9",
+        "A5",
+        "H1",
+        "C7",
+        "C3",
+        "F1",
+        "D8",
+        "B4",
+        "I4",
+        "C1",
+        "A2",
+        "B8",
+        "H8",
+        "A8",
+        "H7"
+      ],
+      "seed": 291634539,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "B2"
+      },
+      "work": {
+        "nodes": 77
+      }
+    },
+    {
+      "prefix": [
+        "M1",
+        "E9",
+        "A5",
+        "H1",
+        "C7",
+        "C3",
+        "F1",
+        "D8",
+        "B4",
+        "I4",
+        "C1",
+        "A2",
+        "B8",
+        "H8",
+        "A8",
+        "H7"
+      ],
+      "seed": 291634539,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "B3"
+      },
+      "work": {
+        "nodes": 314
+      }
+    },
+    {
+      "prefix": [
+        "M1",
+        "E9",
+        "A5",
+        "H1",
+        "C7",
+        "C3",
+        "F1",
+        "D8",
+        "B4",
+        "I4",
+        "C1",
+        "A2",
+        "B8",
+        "H8",
+        "A8",
+        "H7"
+      ],
+      "seed": 291634539,
+      "level": 4,
+      "bestMove": {
+        "type": "place",
+        "node": "B3"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1291
+      }
+    },
+    {
+      "prefix": [
+        "M1",
+        "E9",
+        "A5",
+        "H1",
+        "C7",
+        "C3",
+        "F1",
+        "D8",
+        "B4",
+        "I4",
+        "C1",
+        "A2",
+        "B8",
+        "H8",
+        "A8",
+        "H7"
+      ],
+      "seed": 291634539,
+      "level": 5,
+      "bestMove": {
+        "type": "place",
+        "node": "B3"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1291
+      }
+    },
+    {
+      "prefix": [
+        "A8",
+        "I5",
+        "J7",
+        "K4",
+        "K3",
+        "B2",
+        "H7",
+        "C7",
+        "A7",
+        "D4",
+        "D5",
+        "E3",
+        "L1",
+        "A2",
+        "A1",
+        "E8",
+        "J1",
+        "A6",
+        "K2",
+        "F3",
+        "I4",
+        "E5",
+        "B7",
+        "J6",
+        "G6",
+        "C2",
+        "D7",
+        "C3",
+        "E4",
+        "B5",
+        "I8",
+        "A5",
+        "F8",
+        "G7",
+        "H8",
+        "K5"
+      ],
+      "seed": 1816071029,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "H3"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "A8",
+        "I5",
+        "J7",
+        "K4",
+        "K3",
+        "B2",
+        "H7",
+        "C7",
+        "A7",
+        "D4",
+        "D5",
+        "E3",
+        "L1",
+        "A2",
+        "A1",
+        "E8",
+        "J1",
+        "A6",
+        "K2",
+        "F3",
+        "I4",
+        "E5",
+        "B7",
+        "J6",
+        "G6",
+        "C2",
+        "D7",
+        "C3",
+        "E4",
+        "B5",
+        "I8",
+        "A5",
+        "F8",
+        "G7",
+        "H8",
+        "K5"
+      ],
+      "seed": 1816071029,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "J5"
+      },
+      "work": {
+        "nodes": 57
+      }
+    },
+    {
+      "prefix": [
+        "A8",
+        "I5",
+        "J7",
+        "K4",
+        "K3",
+        "B2",
+        "H7",
+        "C7",
+        "A7",
+        "D4",
+        "D5",
+        "E3",
+        "L1",
+        "A2",
+        "A1",
+        "E8",
+        "J1",
+        "A6",
+        "K2",
+        "F3",
+        "I4",
+        "E5",
+        "B7",
+        "J6",
+        "G6",
+        "C2",
+        "D7",
+        "C3",
+        "E4",
+        "B5",
+        "I8",
+        "A5",
+        "F8",
+        "G7",
+        "H8",
+        "K5"
+      ],
+      "seed": 1816071029,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "I6"
+      },
+      "work": {
+        "nodes": 297
+      }
+    },
+    {
+      "prefix": [
+        "A8",
+        "I5",
+        "J7",
+        "K4",
+        "K3",
+        "B2",
+        "H7",
+        "C7",
+        "A7",
+        "D4",
+        "D5",
+        "E3",
+        "L1",
+        "A2",
+        "A1",
+        "E8",
+        "J1",
+        "A6",
+        "K2",
+        "F3",
+        "I4",
+        "E5",
+        "B7",
+        "J6",
+        "G6",
+        "C2",
+        "D7",
+        "C3",
+        "E4",
+        "B5",
+        "I8",
+        "A5",
+        "F8",
+        "G7",
+        "H8",
+        "K5"
+      ],
+      "seed": 1816071029,
+      "level": 4,
+      "bestMove": {
+        "type": "place",
+        "node": "I6"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1371
+      }
+    },
+    {
+      "prefix": [
+        "A8",
+        "I5",
+        "J7",
+        "K4",
+        "K3",
+        "B2",
+        "H7",
+        "C7",
+        "A7",
+        "D4",
+        "D5",
+        "E3",
+        "L1",
+        "A2",
+        "A1",
+        "E8",
+        "J1",
+        "A6",
+        "K2",
+        "F3",
+        "I4",
+        "E5",
+        "B7",
+        "J6",
+        "G6",
+        "C2",
+        "D7",
+        "C3",
+        "E4",
+        "B5",
+        "I8",
+        "A5",
+        "F8",
+        "G7",
+        "H8",
+        "K5"
+      ],
+      "seed": 1816071029,
+      "level": 5,
+      "bestMove": {
+        "type": "place",
+        "node": "I6"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1371
+      }
+    },
+    {
+      "prefix": [
+        "B3",
+        "swap",
+        "G8",
+        "B5",
+        "L1",
+        "F1",
+        "E3",
+        "A8",
+        "I4",
+        "G5",
+        "H6",
+        "J5",
+        "K1",
+        "G1",
+        "C1",
+        "I8",
+        "D6"
+      ],
+      "seed": 1883780788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "H2"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "B3",
+        "swap",
+        "G8",
+        "B5",
+        "L1",
+        "F1",
+        "E3",
+        "A8",
+        "I4",
+        "G5",
+        "H6",
+        "J5",
+        "K1",
+        "G1",
+        "C1",
+        "I8",
+        "D6"
+      ],
+      "seed": 1883780788,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "E2"
+      },
+      "work": {
+        "nodes": 77
+      }
+    },
+    {
+      "prefix": [
+        "B3",
+        "swap",
+        "G8",
+        "B5",
+        "L1",
+        "F1",
+        "E3",
+        "A8",
+        "I4",
+        "G5",
+        "H6",
+        "J5",
+        "K1",
+        "G1",
+        "C1",
+        "I8",
+        "D6"
+      ],
+      "seed": 1883780788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "A7"
+      },
+      "work": {
+        "nodes": 404
+      }
+    },
+    {
+      "prefix": [
+        "B3",
+        "swap",
+        "G8",
+        "B5",
+        "L1",
+        "F1",
+        "E3",
+        "A8",
+        "I4",
+        "G5",
+        "H6",
+        "J5",
+        "K1",
+        "G1",
+        "C1",
+        "I8",
+        "D6"
+      ],
+      "seed": 1883780788,
+      "level": 4,
+      "bestMove": {
+        "type": "place",
+        "node": "B1"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1291
+      }
+    },
+    {
+      "prefix": [
+        "B3",
+        "swap",
+        "G8",
+        "B5",
+        "L1",
+        "F1",
+        "E3",
+        "A8",
+        "I4",
+        "G5",
+        "H6",
+        "J5",
+        "K1",
+        "G1",
+        "C1",
+        "I8",
+        "D6"
+      ],
+      "seed": 1883780788,
+      "level": 5,
+      "bestMove": {
+        "type": "place",
+        "node": "B1"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1291
+      }
+    },
+    {
+      "prefix": [
+        "B3",
+        "swap",
+        "G8",
+        "B5",
+        "L1",
+        "F1",
+        "E3",
+        "A8",
+        "I4",
+        "G5",
+        "H6",
+        "J5",
+        "K1",
+        "G1",
+        "C1",
+        "I8",
+        "D6",
+        "B2",
+        "L2",
+        "H8",
+        "I6",
+        "E9",
+        "A9",
+        "A4",
+        "D4",
+        "I2",
+        "D8",
+        "G4",
+        "B8",
+        "H2",
+        "I1",
+        "J1",
+        "F5",
+        "G2",
+        "C4",
+        "F3",
+        "J4"
+      ],
+      "seed": 1883780788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "G9"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "B3",
+        "swap",
+        "G8",
+        "B5",
+        "L1",
+        "F1",
+        "E3",
+        "A8",
+        "I4",
+        "G5",
+        "H6",
+        "J5",
+        "K1",
+        "G1",
+        "C1",
+        "I8",
+        "D6",
+        "B2",
+        "L2",
+        "H8",
+        "I6",
+        "E9",
+        "A9",
+        "A4",
+        "D4",
+        "I2",
+        "D8",
+        "G4",
+        "B8",
+        "H2",
+        "I1",
+        "J1",
+        "F5",
+        "G2",
+        "C4",
+        "F3",
+        "J4"
+      ],
+      "seed": 1883780788,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "K3"
+      },
+      "work": {
+        "nodes": 57
+      }
+    },
+    {
+      "prefix": [
+        "B3",
+        "swap",
+        "G8",
+        "B5",
+        "L1",
+        "F1",
+        "E3",
+        "A8",
+        "I4",
+        "G5",
+        "H6",
+        "J5",
+        "K1",
+        "G1",
+        "C1",
+        "I8",
+        "D6",
+        "B2",
+        "L2",
+        "H8",
+        "I6",
+        "E9",
+        "A9",
+        "A4",
+        "D4",
+        "I2",
+        "D8",
+        "G4",
+        "B8",
+        "H2",
+        "I1",
+        "J1",
+        "F5",
+        "G2",
+        "C4",
+        "F3",
+        "J4"
+      ],
+      "seed": 1883780788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "K3"
+      },
+      "work": {
+        "nodes": 234
+      }
+    },
+    {
+      "prefix": [
+        "B3",
+        "swap",
+        "G8",
+        "B5",
+        "L1",
+        "F1",
+        "E3",
+        "A8",
+        "I4",
+        "G5",
+        "H6",
+        "J5",
+        "K1",
+        "G1",
+        "C1",
+        "I8",
+        "D6",
+        "B2",
+        "L2",
+        "H8",
+        "I6",
+        "E9",
+        "A9",
+        "A4",
+        "D4",
+        "I2",
+        "D8",
+        "G4",
+        "B8",
+        "H2",
+        "I1",
+        "J1",
+        "F5",
+        "G2",
+        "C4",
+        "F3",
+        "J4"
+      ],
+      "seed": 1883780788,
+      "level": 4,
+      "bestMove": {
+        "type": "place",
+        "node": "K3"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1371
+      }
+    },
+    {
+      "prefix": [
+        "B3",
+        "swap",
+        "G8",
+        "B5",
+        "L1",
+        "F1",
+        "E3",
+        "A8",
+        "I4",
+        "G5",
+        "H6",
+        "J5",
+        "K1",
+        "G1",
+        "C1",
+        "I8",
+        "D6",
+        "B2",
+        "L2",
+        "H8",
+        "I6",
+        "E9",
+        "A9",
+        "A4",
+        "D4",
+        "I2",
+        "D8",
+        "G4",
+        "B8",
+        "H2",
+        "I1",
+        "J1",
+        "F5",
+        "G2",
+        "C4",
+        "F3",
+        "J4"
+      ],
+      "seed": 1883780788,
+      "level": 5,
+      "bestMove": {
+        "type": "place",
+        "node": "G7"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1371
+      }
+    },
+    {
+      "prefix": [
+        "B2",
+        "swap",
+        "J4",
+        "D1",
+        "A5",
+        "B1",
+        "L1",
+        "G9",
+        "K4",
+        "H8",
+        "A7",
+        "C4",
+        "G4",
+        "B4",
+        "J5",
+        "F4",
+        "D7",
+        "E9",
+        "E4",
+        "I9",
+        "C2",
+        "M1",
+        "F8",
+        "L3",
+        "H6",
+        "H4",
+        "J6",
+        "A9",
+        "D8",
+        "F6",
+        "B5",
+        "F1",
+        "B8",
+        "C5",
+        "E7",
+        "C7",
+        "I8"
+      ],
+      "seed": 369346208,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "D2"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "B2",
+        "swap",
+        "J4",
+        "D1",
+        "A5",
+        "B1",
+        "L1",
+        "G9",
+        "K4",
+        "H8",
+        "A7",
+        "C4",
+        "G4",
+        "B4",
+        "J5",
+        "F4",
+        "D7",
+        "E9",
+        "E4",
+        "I9",
+        "C2",
+        "M1",
+        "F8",
+        "L3",
+        "H6",
+        "H4",
+        "J6",
+        "A9",
+        "D8",
+        "F6",
+        "B5",
+        "F1",
+        "B8",
+        "C5",
+        "E7",
+        "C7",
+        "I8"
+      ],
+      "seed": 369346208,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "D10"
+      },
+      "work": {
+        "nodes": 57
+      }
+    },
+    {
+      "prefix": [
+        "B2",
+        "swap",
+        "J4",
+        "D1",
+        "A5",
+        "B1",
+        "L1",
+        "G9",
+        "K4",
+        "H8",
+        "A7",
+        "C4",
+        "G4",
+        "B4",
+        "J5",
+        "F4",
+        "D7",
+        "E9",
+        "E4",
+        "I9",
+        "C2",
+        "M1",
+        "F8",
+        "L3",
+        "H6",
+        "H4",
+        "J6",
+        "A9",
+        "D8",
+        "F6",
+        "B5",
+        "F1",
+        "B8",
+        "C5",
+        "E7",
+        "C7",
+        "I8"
+      ],
+      "seed": 369346208,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "B7"
+      },
+      "work": {
+        "nodes": 352
+      }
+    },
+    {
+      "prefix": [
+        "B2",
+        "swap",
+        "J4",
+        "D1",
+        "A5",
+        "B1",
+        "L1",
+        "G9",
+        "K4",
+        "H8",
+        "A7",
+        "C4",
+        "G4",
+        "B4",
+        "J5",
+        "F4",
+        "D7",
+        "E9",
+        "E4",
+        "I9",
+        "C2",
+        "M1",
+        "F8",
+        "L3",
+        "H6",
+        "H4",
+        "J6",
+        "A9",
+        "D8",
+        "F6",
+        "B5",
+        "F1",
+        "B8",
+        "C5",
+        "E7",
+        "C7",
+        "I8"
+      ],
+      "seed": 369346208,
+      "level": 4,
+      "bestMove": {
+        "type": "place",
+        "node": "B7"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1371
+      }
+    },
+    {
+      "prefix": [
+        "B2",
+        "swap",
+        "J4",
+        "D1",
+        "A5",
+        "B1",
+        "L1",
+        "G9",
+        "K4",
+        "H8",
+        "A7",
+        "C4",
+        "G4",
+        "B4",
+        "J5",
+        "F4",
+        "D7",
+        "E9",
+        "E4",
+        "I9",
+        "C2",
+        "M1",
+        "F8",
+        "L3",
+        "H6",
+        "H4",
+        "J6",
+        "A9",
+        "D8",
+        "F6",
+        "B5",
+        "F1",
+        "B8",
+        "C5",
+        "E7",
+        "C7",
+        "I8"
+      ],
+      "seed": 369346208,
+      "level": 5,
+      "bestMove": {
+        "type": "place",
+        "node": "G8"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1371
+      }
+    },
+    {
+      "prefix": [
+        "A1"
+      ],
+      "seed": 475010788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "F5"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "A1"
+      ],
+      "seed": 475010788,
+      "level": 2,
+      "bestMove": {
+        "type": "swap"
+      },
+      "work": {
+        "nodes": 93
+      }
+    },
+    {
+      "prefix": [
+        "A1"
+      ],
+      "seed": 475010788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "G5"
+      },
+      "work": {
+        "nodes": 92
+      }
+    },
+    {
+      "prefix": [
+        "A1"
+      ],
+      "seed": 475010788,
+      "level": 4,
+      "bestMove": {
+        "type": "place",
+        "node": "F4"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1508
+      }
+    },
+    {
+      "prefix": [
+        "A5"
+      ],
+      "seed": 475010788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "F5"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "A5"
+      ],
+      "seed": 475010788,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "A9"
+      },
+      "work": {
+        "nodes": 93
+      }
+    },
+    {
+      "prefix": [
+        "A5"
+      ],
+      "seed": 475010788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "G5"
+      },
+      "work": {
+        "nodes": 92
+      }
+    },
+    {
+      "prefix": [
+        "A5"
+      ],
+      "seed": 475010788,
+      "level": 4,
+      "bestMove": {
+        "type": "swap"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1508
+      }
+    },
+    {
+      "prefix": [
+        "A9"
+      ],
+      "seed": 475010788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "F5"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "A9"
+      ],
+      "seed": 475010788,
+      "level": 2,
+      "bestMove": {
+        "type": "swap"
+      },
+      "work": {
+        "nodes": 93
+      }
+    },
+    {
+      "prefix": [
+        "A9"
+      ],
+      "seed": 475010788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "G5"
+      },
+      "work": {
+        "nodes": 92
+      }
+    },
+    {
+      "prefix": [
+        "A9"
+      ],
+      "seed": 475010788,
+      "level": 4,
+      "bestMove": {
+        "type": "place",
+        "node": "G5"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1508
+      }
+    },
+    {
+      "prefix": [
+        "B1"
+      ],
+      "seed": 475010788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "F5"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "B1"
+      ],
+      "seed": 475010788,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "K1"
+      },
+      "work": {
+        "nodes": 93
+      }
+    },
+    {
+      "prefix": [
+        "B1"
+      ],
+      "seed": 475010788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "G5"
+      },
+      "work": {
+        "nodes": 92
+      }
+    },
+    {
+      "prefix": [
+        "B1"
+      ],
+      "seed": 475010788,
+      "level": 4,
+      "bestMove": {
+        "type": "swap"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1508
+      }
+    },
+    {
+      "prefix": [
+        "B3"
+      ],
+      "seed": 475010788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "F5"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "B3"
+      ],
+      "seed": 475010788,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "K1"
+      },
+      "work": {
+        "nodes": 93
+      }
+    },
+    {
+      "prefix": [
+        "B3"
+      ],
+      "seed": 475010788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "G5"
+      },
+      "work": {
+        "nodes": 92
+      }
+    },
+    {
+      "prefix": [
+        "B3"
+      ],
+      "seed": 475010788,
+      "level": 4,
+      "bestMove": {
+        "type": "place",
+        "node": "I9"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1508
+      }
+    },
+    {
+      "prefix": [
+        "B6"
+      ],
+      "seed": 475010788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "F5"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "B6"
+      ],
+      "seed": 475010788,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "K1"
+      },
+      "work": {
+        "nodes": 93
+      }
+    },
+    {
+      "prefix": [
+        "B6"
+      ],
+      "seed": 475010788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "G5"
+      },
+      "work": {
+        "nodes": 92
+      }
+    },
+    {
+      "prefix": [
+        "B6"
+      ],
+      "seed": 475010788,
+      "level": 4,
+      "bestMove": {
+        "type": "place",
+        "node": "A5"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1508
+      }
+    },
+    {
+      "prefix": [
+        "B8"
+      ],
+      "seed": 475010788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "F5"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "B8"
+      ],
+      "seed": 475010788,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "K1"
+      },
+      "work": {
+        "nodes": 93
+      }
+    },
+    {
+      "prefix": [
+        "B8"
+      ],
+      "seed": 475010788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "G5"
+      },
+      "work": {
+        "nodes": 92
+      }
+    },
+    {
+      "prefix": [
+        "B8"
+      ],
+      "seed": 475010788,
+      "level": 4,
+      "bestMove": {
+        "type": "swap"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1508
+      }
+    },
+    {
+      "prefix": [
+        "C1"
+      ],
+      "seed": 475010788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "F5"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "C1"
+      ],
+      "seed": 475010788,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "K1"
+      },
+      "work": {
+        "nodes": 93
+      }
+    },
+    {
+      "prefix": [
+        "C1"
+      ],
+      "seed": 475010788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "G5"
+      },
+      "work": {
+        "nodes": 92
+      }
+    },
+    {
+      "prefix": [
+        "C1"
+      ],
+      "seed": 475010788,
+      "level": 4,
+      "bestMove": {
+        "type": "swap"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1508
+      }
+    },
+    {
+      "prefix": [
+        "C7"
+      ],
+      "seed": 475010788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "F5"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "C7"
+      ],
+      "seed": 475010788,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "K1"
+      },
+      "work": {
+        "nodes": 93
+      }
+    },
+    {
+      "prefix": [
+        "C7"
+      ],
+      "seed": 475010788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "G5"
+      },
+      "work": {
+        "nodes": 92
+      }
+    },
+    {
+      "prefix": [
+        "C7"
+      ],
+      "seed": 475010788,
+      "level": 4,
+      "bestMove": {
+        "type": "swap"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1508
+      }
+    },
+    {
+      "prefix": [
+        "D4"
+      ],
+      "seed": 475010788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "F5"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "D4"
+      ],
+      "seed": 475010788,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "K1"
+      },
+      "work": {
+        "nodes": 93
+      }
+    },
+    {
+      "prefix": [
+        "D4"
+      ],
+      "seed": 475010788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "G5"
+      },
+      "work": {
+        "nodes": 92
+      }
+    },
+    {
+      "prefix": [
+        "D4"
+      ],
+      "seed": 475010788,
+      "level": 4,
+      "bestMove": {
+        "type": "place",
+        "node": "K5"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1508
+      }
+    },
+    {
+      "prefix": [
+        "D7"
+      ],
+      "seed": 475010788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "F5"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "D7"
+      ],
+      "seed": 475010788,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "K1"
+      },
+      "work": {
+        "nodes": 93
+      }
+    },
+    {
+      "prefix": [
+        "D7"
+      ],
+      "seed": 475010788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "G5"
+      },
+      "work": {
+        "nodes": 92
+      }
+    },
+    {
+      "prefix": [
+        "D7"
+      ],
+      "seed": 475010788,
+      "level": 4,
+      "bestMove": {
+        "type": "swap"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1508
+      }
+    },
+    {
+      "prefix": [
+        "F1"
+      ],
+      "seed": 475010788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "F5"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "F1"
+      ],
+      "seed": 475010788,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "K1"
+      },
+      "work": {
+        "nodes": 93
+      }
+    },
+    {
+      "prefix": [
+        "F1"
+      ],
+      "seed": 475010788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "G5"
+      },
+      "work": {
+        "nodes": 92
+      }
+    },
+    {
+      "prefix": [
+        "F1"
+      ],
+      "seed": 475010788,
+      "level": 4,
+      "bestMove": {
+        "type": "swap"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1508
+      }
+    },
+    {
+      "prefix": [
+        "F2"
+      ],
+      "seed": 475010788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "F5"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "F2"
+      ],
+      "seed": 475010788,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "K1"
+      },
+      "work": {
+        "nodes": 93
+      }
+    },
+    {
+      "prefix": [
+        "F2"
+      ],
+      "seed": 475010788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "G5"
+      },
+      "work": {
+        "nodes": 92
+      }
+    },
+    {
+      "prefix": [
+        "F2"
+      ],
+      "seed": 475010788,
+      "level": 4,
+      "bestMove": {
+        "type": "swap"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1508
+      }
+    },
+    {
+      "prefix": [
+        "F7"
+      ],
+      "seed": 475010788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "F4"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "F7"
+      ],
+      "seed": 475010788,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "K1"
+      },
+      "work": {
+        "nodes": 93
+      }
+    },
+    {
+      "prefix": [
+        "F7"
+      ],
+      "seed": 475010788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "F5"
+      },
+      "work": {
+        "nodes": 92
+      }
+    },
+    {
+      "prefix": [
+        "F7"
+      ],
+      "seed": 475010788,
+      "level": 4,
+      "bestMove": {
+        "type": "swap"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1508
+      }
+    },
+    {
+      "prefix": [
+        "F8"
+      ],
+      "seed": 475010788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "F4"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "F8"
+      ],
+      "seed": 475010788,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "K1"
+      },
+      "work": {
+        "nodes": 93
+      }
+    },
+    {
+      "prefix": [
+        "F8"
+      ],
+      "seed": 475010788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "F5"
+      },
+      "work": {
+        "nodes": 92
+      }
+    },
+    {
+      "prefix": [
+        "F8"
+      ],
+      "seed": 475010788,
+      "level": 4,
+      "bestMove": {
+        "type": "place",
+        "node": "A6"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1508
+      }
+    },
+    {
+      "prefix": [
+        "I1"
+      ],
+      "seed": 475010788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "F4"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "I1"
+      ],
+      "seed": 475010788,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "M1"
+      },
+      "work": {
+        "nodes": 93
+      }
+    },
+    {
+      "prefix": [
+        "I1"
+      ],
+      "seed": 475010788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "G5"
+      },
+      "work": {
+        "nodes": 92
+      }
+    },
+    {
+      "prefix": [
+        "I1"
+      ],
+      "seed": 475010788,
+      "level": 4,
+      "bestMove": {
+        "type": "place",
+        "node": "J1"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1508
+      }
+    },
+    {
+      "prefix": [
+        "I4"
+      ],
+      "seed": 475010788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "F4"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "I4"
+      ],
+      "seed": 475010788,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "K1"
+      },
+      "work": {
+        "nodes": 93
+      }
+    },
+    {
+      "prefix": [
+        "I4"
+      ],
+      "seed": 475010788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "G5"
+      },
+      "work": {
+        "nodes": 92
+      }
+    },
+    {
+      "prefix": [
+        "I4"
+      ],
+      "seed": 475010788,
+      "level": 4,
+      "bestMove": {
+        "type": "swap"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1508
+      }
+    },
+    {
+      "prefix": [
+        "I6"
+      ],
+      "seed": 475010788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "F4"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "I6"
+      ],
+      "seed": 475010788,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "K1"
+      },
+      "work": {
+        "nodes": 93
+      }
+    },
+    {
+      "prefix": [
+        "I6"
+      ],
+      "seed": 475010788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "G5"
+      },
+      "work": {
+        "nodes": 92
+      }
+    },
+    {
+      "prefix": [
+        "I6"
+      ],
+      "seed": 475010788,
+      "level": 4,
+      "bestMove": {
+        "type": "swap"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1508
+      }
+    },
+    {
+      "prefix": [
+        "I9"
+      ],
+      "seed": 475010788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "F4"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "I9"
+      ],
+      "seed": 475010788,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "M1"
+      },
+      "work": {
+        "nodes": 93
+      }
+    },
+    {
+      "prefix": [
+        "I9"
+      ],
+      "seed": 475010788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "G5"
+      },
+      "work": {
+        "nodes": 92
+      }
+    },
+    {
+      "prefix": [
+        "I9"
+      ],
+      "seed": 475010788,
+      "level": 4,
+      "bestMove": {
+        "type": "place",
+        "node": "A9"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1508
+      }
+    },
+    {
+      "prefix": [
+        "J2"
+      ],
+      "seed": 475010788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "F4"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "J2"
+      ],
+      "seed": 475010788,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "K1"
+      },
+      "work": {
+        "nodes": 93
+      }
+    },
+    {
+      "prefix": [
+        "J2"
+      ],
+      "seed": 475010788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "G5"
+      },
+      "work": {
+        "nodes": 92
+      }
+    },
+    {
+      "prefix": [
+        "J2"
+      ],
+      "seed": 475010788,
+      "level": 4,
+      "bestMove": {
+        "type": "place",
+        "node": "K1"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1508
+      }
+    },
+    {
+      "prefix": [
+        "J6"
+      ],
+      "seed": 475010788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "F4"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "J6"
+      ],
+      "seed": 475010788,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "K1"
+      },
+      "work": {
+        "nodes": 93
+      }
+    },
+    {
+      "prefix": [
+        "J6"
+      ],
+      "seed": 475010788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "G5"
+      },
+      "work": {
+        "nodes": 92
+      }
+    },
+    {
+      "prefix": [
+        "J6"
+      ],
+      "seed": 475010788,
+      "level": 4,
+      "bestMove": {
+        "type": "swap"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1508
+      }
+    },
+    {
+      "prefix": [
+        "K3"
+      ],
+      "seed": 475010788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "F4"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "K3"
+      ],
+      "seed": 475010788,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "J7"
+      },
+      "work": {
+        "nodes": 93
+      }
+    },
+    {
+      "prefix": [
+        "K3"
+      ],
+      "seed": 475010788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "G5"
+      },
+      "work": {
+        "nodes": 92
+      }
+    },
+    {
+      "prefix": [
+        "K3"
+      ],
+      "seed": 475010788,
+      "level": 4,
+      "bestMove": {
+        "type": "swap"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1508
+      }
+    },
+    {
+      "prefix": [
+        "L2"
+      ],
+      "seed": 475010788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "F4"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "L2"
+      ],
+      "seed": 475010788,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "J7"
+      },
+      "work": {
+        "nodes": 93
+      }
+    },
+    {
+      "prefix": [
+        "L2"
+      ],
+      "seed": 475010788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "G5"
+      },
+      "work": {
+        "nodes": 92
+      }
+    },
+    {
+      "prefix": [
+        "L2"
+      ],
+      "seed": 475010788,
+      "level": 4,
+      "bestMove": {
+        "type": "swap"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1508
+      }
+    },
+    {
+      "prefix": [
+        "M1"
+      ],
+      "seed": 475010788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "F4"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "M1"
+      ],
+      "seed": 475010788,
+      "level": 2,
+      "bestMove": {
+        "type": "swap"
+      },
+      "work": {
+        "nodes": 93
+      }
+    },
+    {
+      "prefix": [
+        "M1"
+      ],
+      "seed": 475010788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "G5"
+      },
+      "work": {
+        "nodes": 92
+      }
+    },
+    {
+      "prefix": [
+        "M1"
+      ],
+      "seed": 475010788,
+      "level": 4,
+      "bestMove": {
+        "type": "swap"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1508
+      }
+    },
+    {
+      "prefix": [
+        "A1",
+        "swap",
+        "C6",
+        "C1"
+      ],
+      "seed": 226291818,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "K2"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "A1",
+        "swap",
+        "C6",
+        "C1"
+      ],
+      "seed": 226291818,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "A9"
+      },
+      "work": {
+        "nodes": 90
+      }
+    },
+    {
+      "prefix": [
+        "A1",
+        "swap",
+        "C6",
+        "C1"
+      ],
+      "seed": 226291818,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "A9"
+      },
+      "work": {
+        "nodes": 366
+      }
+    },
+    {
+      "prefix": [
+        "A1",
+        "swap",
+        "C6",
+        "C1"
+      ],
+      "seed": 226291818,
+      "level": 4,
+      "bestMove": {
+        "type": "place",
+        "node": "I9"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1239
+      }
+    },
+    {
+      "prefix": [
+        "A1",
+        "swap",
+        "C6",
+        "C1"
+      ],
+      "seed": 226291818,
+      "level": 5,
+      "bestMove": {
+        "type": "place",
+        "node": "L2"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1239
+      }
+    },
+    {
+      "prefix": [
+        "M1",
+        "E9",
+        "A5"
+      ],
+      "seed": 291634539,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "J4"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "M1",
+        "E9",
+        "A5"
+      ],
+      "seed": 291634539,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "H8"
+      },
+      "work": {
+        "nodes": 90
+      }
+    },
+    {
+      "prefix": [
+        "M1",
+        "E9",
+        "A5"
+      ],
+      "seed": 291634539,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "H8"
+      },
+      "work": {
+        "nodes": 376
+      }
+    },
+    {
+      "prefix": [
+        "M1",
+        "E9",
+        "A5"
+      ],
+      "seed": 291634539,
+      "level": 4,
+      "bestMove": {
+        "type": "place",
+        "node": "H8"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1239
+      }
+    },
+    {
+      "prefix": [
+        "M1",
+        "E9",
+        "A5"
+      ],
+      "seed": 291634539,
+      "level": 5,
+      "bestMove": {
+        "type": "place",
+        "node": "K2"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1239
+      }
+    },
+    {
+      "prefix": [
+        "A1",
+        "swap",
+        "I2",
+        "D2"
+      ],
+      "seed": 5688723,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "G6"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "A1",
+        "swap",
+        "I2",
+        "D2"
+      ],
+      "seed": 5688723,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "I9"
+      },
+      "work": {
+        "nodes": 90
+      }
+    },
+    {
+      "prefix": [
+        "A1",
+        "swap",
+        "I2",
+        "D2"
+      ],
+      "seed": 5688723,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "M1"
+      },
+      "work": {
+        "nodes": 366
+      }
+    },
+    {
+      "prefix": [
+        "A1",
+        "swap",
+        "I2",
+        "D2"
+      ],
+      "seed": 5688723,
+      "level": 4,
+      "bestMove": {
+        "type": "place",
+        "node": "M1"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1239
+      }
+    },
+    {
+      "prefix": [
+        "A1",
+        "swap",
+        "I2",
+        "D2"
+      ],
+      "seed": 5688723,
+      "level": 5,
+      "bestMove": {
+        "type": "place",
+        "node": "M1"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1239
+      }
+    },
+    {
+      "prefix": [
+        "E9",
+        "swap",
+        "C5",
+        "H2"
+      ],
+      "seed": 587148385,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "J4"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "E9",
+        "swap",
+        "C5",
+        "H2"
+      ],
+      "seed": 587148385,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "A9"
+      },
+      "work": {
+        "nodes": 90
+      }
+    },
+    {
+      "prefix": [
+        "E9",
+        "swap",
+        "C5",
+        "H2"
+      ],
+      "seed": 587148385,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "A9"
+      },
+      "work": {
+        "nodes": 367
+      }
+    },
+    {
+      "prefix": [
+        "E9",
+        "swap",
+        "C5",
+        "H2"
+      ],
+      "seed": 587148385,
+      "level": 4,
+      "bestMove": {
+        "type": "place",
+        "node": "A9"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1239
+      }
+    },
+    {
+      "prefix": [
+        "E9",
+        "swap",
+        "C5",
+        "H2"
+      ],
+      "seed": 587148385,
+      "level": 5,
+      "bestMove": {
+        "type": "place",
+        "node": "A9"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1239
+      }
+    },
+    {
+      "prefix": [
+        "A8",
+        "I5",
+        "J7"
+      ],
+      "seed": 1816071029,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "G4"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "A8",
+        "I5",
+        "J7"
+      ],
+      "seed": 1816071029,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "G1"
+      },
+      "work": {
+        "nodes": 90
+      }
+    },
+    {
+      "prefix": [
+        "A8",
+        "I5",
+        "J7"
+      ],
+      "seed": 1816071029,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "M1"
+      },
+      "work": {
+        "nodes": 366
+      }
+    },
+    {
+      "prefix": [
+        "A8",
+        "I5",
+        "J7"
+      ],
+      "seed": 1816071029,
+      "level": 4,
+      "bestMove": {
+        "type": "place",
+        "node": "M1"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1239
+      }
+    },
+    {
+      "prefix": [
+        "A8",
+        "I5",
+        "J7"
+      ],
+      "seed": 1816071029,
+      "level": 5,
+      "bestMove": {
+        "type": "place",
+        "node": "B8"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1239
+      }
+    },
+    {
+      "prefix": [
+        "I9",
+        "swap",
+        "I7",
+        "J1"
+      ],
+      "seed": 603901374,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "C6"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "I9",
+        "swap",
+        "I7",
+        "J1"
+      ],
+      "seed": 603901374,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "A3"
+      },
+      "work": {
+        "nodes": 90
+      }
+    },
+    {
+      "prefix": [
+        "I9",
+        "swap",
+        "I7",
+        "J1"
+      ],
+      "seed": 603901374,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "M1"
+      },
+      "work": {
+        "nodes": 454
+      }
+    },
+    {
+      "prefix": [
+        "I9",
+        "swap",
+        "I7",
+        "J1"
+      ],
+      "seed": 603901374,
+      "level": 4,
+      "bestMove": {
+        "type": "place",
+        "node": "A1"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1239
+      }
+    },
+    {
+      "prefix": [
+        "I9",
+        "swap",
+        "I7",
+        "J1"
+      ],
+      "seed": 603901374,
+      "level": 5,
+      "bestMove": {
+        "type": "place",
+        "node": "B8"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1239
+      }
+    },
+    {
+      "prefix": [
+        "B3",
+        "swap",
+        "G8",
+        "B5"
+      ],
+      "seed": 1883780788,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "G6"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "B3",
+        "swap",
+        "G8",
+        "B5"
+      ],
+      "seed": 1883780788,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "A7"
+      },
+      "work": {
+        "nodes": 90
+      }
+    },
+    {
+      "prefix": [
+        "B3",
+        "swap",
+        "G8",
+        "B5"
+      ],
+      "seed": 1883780788,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "M1"
+      },
+      "work": {
+        "nodes": 459
+      }
+    },
+    {
+      "prefix": [
+        "B3",
+        "swap",
+        "G8",
+        "B5"
+      ],
+      "seed": 1883780788,
+      "level": 4,
+      "bestMove": {
+        "type": "place",
+        "node": "D10"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1239
+      }
+    },
+    {
+      "prefix": [
+        "B3",
+        "swap",
+        "G8",
+        "B5"
+      ],
+      "seed": 1883780788,
+      "level": 5,
+      "bestMove": {
+        "type": "place",
+        "node": "A9"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1239
+      }
+    },
+    {
+      "prefix": [
+        "G5",
+        "swap",
+        "B3",
+        "D10"
+      ],
+      "seed": 2077002170,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "H7"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "G5",
+        "swap",
+        "B3",
+        "D10"
+      ],
+      "seed": 2077002170,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "A9"
+      },
+      "work": {
+        "nodes": 90
+      }
+    },
+    {
+      "prefix": [
+        "G5",
+        "swap",
+        "B3",
+        "D10"
+      ],
+      "seed": 2077002170,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "A9"
+      },
+      "work": {
+        "nodes": 454
+      }
+    },
+    {
+      "prefix": [
+        "G5",
+        "swap",
+        "B3",
+        "D10"
+      ],
+      "seed": 2077002170,
+      "level": 4,
+      "bestMove": {
+        "type": "place",
+        "node": "M1"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1239
+      }
+    },
+    {
+      "prefix": [
+        "G5",
+        "swap",
+        "B3",
+        "D10"
+      ],
+      "seed": 2077002170,
+      "level": 5,
+      "bestMove": {
+        "type": "place",
+        "node": "A9"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1239
+      }
+    },
+    {
+      "prefix": [
+        "B2",
+        "swap",
+        "J4",
+        "D1"
+      ],
+      "seed": 369346208,
+      "level": 1,
+      "bestMove": {
+        "type": "place",
+        "node": "A9"
+      },
+      "work": {
+        "nodes": 0
+      }
+    },
+    {
+      "prefix": [
+        "B2",
+        "swap",
+        "J4",
+        "D1"
+      ],
+      "seed": 369346208,
+      "level": 2,
+      "bestMove": {
+        "type": "place",
+        "node": "A9"
+      },
+      "work": {
+        "nodes": 90
+      }
+    },
+    {
+      "prefix": [
+        "B2",
+        "swap",
+        "J4",
+        "D1"
+      ],
+      "seed": 369346208,
+      "level": 3,
+      "bestMove": {
+        "type": "place",
+        "node": "A9"
+      },
+      "work": {
+        "nodes": 366
+      }
+    },
+    {
+      "prefix": [
+        "B2",
+        "swap",
+        "J4",
+        "D1"
+      ],
+      "seed": 369346208,
+      "level": 4,
+      "bestMove": {
+        "type": "place",
+        "node": "A5"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1239
+      }
+    },
+    {
+      "prefix": [
+        "B2",
+        "swap",
+        "J4",
+        "D1"
+      ],
+      "seed": 369346208,
+      "level": 5,
+      "bestMove": {
+        "type": "place",
+        "node": "A4"
+      },
+      "work": {
+        "nodes": 1600,
+        "simulations": 1239
+      }
+    }
+  ]
+}

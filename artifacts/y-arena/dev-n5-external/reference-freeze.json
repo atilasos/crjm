@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "frozenAt": "2026-12-02T15:47:09.417Z",
+  "algorithm": "External UCT/RAVE",
+  "configuration": {
+    "simulations": 2000,
+    "exploration": 0.6,
+    "raveEquivalence": 300,
+    "rollout": "uniform with local two-link bridge replies",
+    "rootTactics": "immediate connection, unique defense, then forced win on next own turn",
+    "random": "mulberry32",
+    "pie": "swap is a tree and rollout action; turn advances, colors change owners, stones stay"
+  },
+  "sources": {
+    "scripts/y-external-reference.ts": "357306b40e518abfc169c440e7bab4c376daf6cb006b5445ae6ee953fdc71222",
+    "src/games/y/board.ts": "c394308ff9e147df02859d98dfa4fb08edc034c3484428aad8c0e4d8b4d3dde0"
+  }
+}

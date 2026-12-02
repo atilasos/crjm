@@ -1,17 +1,20 @@
 import { cpus, availableParallelism, platform, release } from 'node:os';
-import { readFile, realpath, writeFile } from 'node:fs/promises';
+import { link, mkdtemp, readFile, readdir, realpath, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, resolve, sep } from 'node:path';
 import * as engine from '../src/games/y/ai/engine';
 import { aplicarJogada } from '../src/games/y/logic';
 import type { YMove, YState } from '../src/games/y/types';
 import type { DifficultyLevel } from '../src/ai-core/types';
-import { actionCode, bootstrapSamples, json, sha256, stream } from './y-arena-data';
+import { actionCode, bootstrapSamples, canonical, decodeAction, isReserved, json, replay, sha256, stream } from './y-arena-data';
+import type { externalBinding } from './y-external-binding';
 
 export const levels: readonly DifficultyLevel[] = [1, 2, 3, 4, 5];
 export const profiles: Partial<Record<DifficultyLevel, { timeBudgetMs: number }>> = engine.Y_DIFFICULTIES;
 const phases = ['opening', 'midgame', 'endgame'] as const;
 type Phase = typeof phases[number];
 type WorkLimits = Record<Phase, number>;
+type CalibratedLevel = 3 | 4 | 5;
+const releaseLevels = { 3: [3], 4: [3, 4], 5: [4, 5] } satisfies Record<CalibratedLevel, CalibratedLevel[]>;
 export type EngineOptions = { workLimit?: number; variant?: 'distance' | 'bridges' };
 type Profile = Omit<EngineOptions, 'workLimit'> & { timeBudgetMs?: number; workLimits?: Record<Phase, number> };
 export type Config = Partial<Record<DifficultyLevel, Profile>>;
@@ -20,6 +23,14 @@ const { computeY } = engine;
 export function normalWorkLimits(level: DifficultyLevel) {
   if (level === 3) return engine.Y_NORMAL_WORK_LIMITS;
   if (level === 4 && 'Y_LEVEL_FOUR_WORK_LIMITS' in engine) return parseWorkLimits(engine.Y_LEVEL_FOUR_WORK_LIMITS);
+  if (level === 5 && 'Y_LEVEL_FIVE_WORK_LIMITS' in engine) return parseWorkLimits(engine.Y_LEVEL_FIVE_WORK_LIMITS);
+}
+
+export function timeBudgetFor(level: DifficultyLevel, requested?: number) {
+  const normal = profiles[level]?.timeBudgetMs;
+  if (!normal) throw new Error(`Unavailable level N${level}`);
+  const cap = level === 5 ? 800 : level === 4 ? normal : level === 2 ? 1000 : Infinity;
+  return Math.min(requested ?? normal, cap);
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -68,10 +79,9 @@ export function decide(state: YState, level: DifficultyLevel, seed: number, conf
   const defaultTimeBudgetMs = profiles[level]?.timeBudgetMs;
   if (!defaultTimeBudgetMs) throw new Error(`Unavailable level N${level}`);
   const requestedTimeBudgetMs = override?.timeBudgetMs ?? defaultTimeBudgetMs;
-  const timeBudgetMs = level === 4 ? Math.min(requestedTimeBudgetMs, defaultTimeBudgetMs)
-    : level === 2 ? Math.min(requestedTimeBudgetMs, 1000) : requestedTimeBudgetMs;
+  const timeBudgetMs = timeBudgetFor(level, requestedTimeBudgetMs);
   const request = { version: '1.0', gameId: 'y', requestId, state, level, mode: 'competitive', seed,
-    timeBudgetMs: override?.timeBudgetMs } satisfies Parameters<typeof computeY>[0];
+    timeBudgetMs: level === 5 ? timeBudgetMs : override?.timeBudgetMs } satisfies Parameters<typeof computeY>[0];
   const configuredWorkLimit = override?.workLimits?.[phase];
   const variant = override?.variant;
   const expectedWorkLimit = configuredWorkLimit ?? normalWorkLimits(level)?.[phase];
@@ -157,6 +167,48 @@ export function mobileWork(observations: readonly MobileWorkSample[],
   }));
 }
 
+const isFiniteNonnegative = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0;
+
+const sha256Pattern = /^[0-9a-f]{64}$/;
+const isDigest = (value: unknown): value is string => typeof value === 'string' && sha256Pattern.test(value);
+
+function validateN5Observations(report: Record<string, unknown>, observations: unknown[], level: CalibratedLevel) {
+  const elapsed = observations.map((value, index) => {
+    if (!isObject(value) || !Array.isArray(value.actions) || !isFiniteNonnegative(value.elapsed) ||
+      !nonnegative(value.ticks) || (value.elapsed > 200 && value.ticks === 0) || !nonnegative(value.seed) ||
+      value.seed >= 2 ** 31 || value.category !== undefined || value.gameId !== 'y' || value.mode !== 'competitive' ||
+      value.requestId !== `mobile-${level}-${index}-${value.seed}` || !isObject(value.bestMove) ||
+      (value.bestMove.type !== 'place' && value.bestMove.type !== 'swap') ||
+      !isObject(value.stats) || !isFiniteNonnegative(value.stats.elapsedMs)) throw new Error('Invalid N5 mobile observation');
+    const actions = value.actions.map(action => actionCode(decodeAction(action)));
+    const move = decodeAction(value.bestMove.type === 'place' ? value.bestMove.node : value.bestMove.type);
+    const state = replay(actions);
+    if (state.estado !== 'a-jogar' || state.colocacoes !== value.count || value.phase !== publicationPhase(state.colocacoes) ||
+      value.stats.phase !== value.phase || (state.colocacoes > 0 && isReserved(canonical(state))) ||
+      aplicarJogada(state, move) === state) throw new Error('N5 mobile observation differs from public rules');
+    return value.elapsed;
+  }).sort((a, b) => a - b);
+  if (report.p95 !== quantile(elapsed, .95) || report.p50 !== quantile(elapsed, .5) || report.max !== elapsed.at(-1)) {
+    throw new Error('N5 mobile elapsed summary differs from observations');
+  }
+  const { quotaCalibration } = report;
+  if (!isObject(quotaCalibration) || !Array.isArray(quotaCalibration.attempts) || !quotaCalibration.attempts.length) {
+    throw new Error('Missing worker slowdown calibration');
+  }
+  const median = (samples: unknown) => {
+    if (!Array.isArray(samples) || samples.length !== 5 || !samples.every(isFiniteNonnegative) ||
+      samples.some(sample => sample === 0)) throw new Error('Invalid worker slowdown samples');
+    return quantile([...samples].sort((a, b) => a - b), .5);
+  };
+  const baseline = median(quotaCalibration.normalSamples);
+  const last: unknown = quotaCalibration.attempts.at(-1);
+  if (!isObject(last) || quotaCalibration.baseline !== baseline || last.percent !== report.percent ||
+    last.ratio !== report.ratio || median(last.samples) / baseline !== report.ratio) {
+    throw new Error('N5 mobile slowdown differs from calibration samples');
+  }
+}
+
 export function pairedIntervals(winsPerPair: number[], seed: number) {
   const next = stream(String(seed), 'paired-bootstrap');
   const n = winsPerPair.length;
@@ -197,8 +249,10 @@ export async function workerHash() {
 }
 
 export async function arenaHash() {
+  const externalScripts = (await readdir('scripts')).filter(file => /^y-external.*\.ts$/.test(file)).sort();
   const files = ['scripts/y-arena.ts', 'scripts/y-arena-runtime.ts', 'scripts/y-arena-data.ts', 'scripts/y-arena-oracle.ts',
-    'scripts/y-mobile-budget.ts', 'scripts/y-mobile-scope.py', 'scripts/run-browser-gate.ts'];
+    'scripts/y-mobile-budget.ts', 'scripts/y-mobile-scope.py', 'scripts/run-browser-gate.ts',
+    ...externalScripts.map(file => `scripts/${file}`)];
   return sha256(json(await Promise.all(files.map(async file => [file, sha256(await readFile(file))]))));
 }
 
@@ -230,13 +284,71 @@ export type Frozen = {
   workerSha256?: string;
   mobileByLevel?: Partial<Record<DifficultyLevel, { sha256: string; ratio: number; percent: number; calibration: ReturnType<typeof mobileWork> }>>;
   lots: Record<string, Receipt>;
+  external?: Awaited<ReturnType<typeof externalBinding>>;
 };
 
-export async function writeFreeze(attempt: string, normal: Config, reduced: Config, mobileEvidence: string[], path: string) {
+function releaseFor(attempt: string): CalibratedLevel {
   if (!/^n[3-5]-a[1-3]$/.test(attempt)) throw new Error('Invalid release/attempt');
-  if (mobileEvidence.length !== (attempt.startsWith('n4-') ? 2 : 1)) {
-    throw new Error('Supply separate N3 and N4 mobile reports for an N4 freeze, or one report for other releases');
+  return attempt.startsWith('n5-') ? 5 : attempt.startsWith('n4-') ? 4 : 3;
+}
+
+async function externalFor(attempt: string) {
+  const { externalBinding } = await import('./y-external-binding');
+  return externalBinding(attempt);
+}
+
+async function verifyPrivateDirectory(directory: string, release: CalibratedLevel) {
+  const checkout = await realpath('.');
+  const privateDir = await realpath(directory);
+  if (privateDir === checkout || privateDir.startsWith(checkout + sep)) throw new Error('Reserved files must stay outside the checkout');
+  const info = await stat(privateDir);
+  if (!info.isDirectory() || (release === 5 && (info.mode & 0o077))) throw new Error('Supply a restricted evaluator directory');
+  return privateDir;
+}
+
+const freezeMarker = (privateDir: string, attempt: string) => resolve(privateDir, attempt + '-frozen.sha256');
+
+async function verifyFreezeMarker(marker: string, freezeSha256: string) {
+  const resolved = await realpath(marker).catch(error => {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+      throw new Error('N5 attempt has no seal in this private directory');
+    }
+    throw error;
+  });
+  if (resolved !== marker || await readFile(marker, 'utf8') !== freezeSha256 + '\n') {
+    throw new Error('Attempt already sealed with a different freeze');
   }
+}
+
+async function sealFreeze(marker: string, freezeSha256: string) {
+  const staging = await mkdtemp(resolve(dirname(marker), '.y-freeze-'));
+  try {
+    const staged = resolve(staging, 'digest');
+    await writeFile(staged, freezeSha256 + '\n', { flag: 'wx', mode: 0o600 });
+    try {
+      await link(staged, marker);
+    } catch (error) {
+      if (!(error instanceof Error) || !('code' in error) || error.code !== 'EEXIST') throw error;
+      await verifyFreezeMarker(marker, freezeSha256);
+    }
+  } finally {
+    await rm(staging, { recursive: true, force: true });
+  }
+}
+
+export async function writeFreeze(attempt: string, normal: Config, reduced: Config, mobileEvidence: string[],
+  path: string, directory?: string) {
+  const release = releaseFor(attempt);
+  const expectedLevels = releaseLevels[release];
+  if (mobileEvidence.length !== expectedLevels.length) {
+    throw new Error(`Supply ${expectedLevels.map(level => `N${level}`).join(' and ')} mobile development evidence in separate reports`);
+  }
+  if (release === 5 && !directory) throw new Error('N5 freeze requires --private-dir to seal the attempt before opening');
+  if (release === 5 && [normal, reduced].some(config => Object.keys(config).some(key => key !== '4' && key !== '5'))) {
+    throw new Error('N5 freeze profiles accept overrides for N4 and N5 only');
+  }
+  const privateDir = directory ? await verifyPrivateDirectory(directory, release) : undefined;
+  const external = release === 5 ? await externalFor(attempt) : undefined;
   const { manifest, hash } = await readManifest();
   const lots = Object.fromEntries(Object.entries(manifest.lots).filter(([id]) => id.startsWith(attempt + '-')));
   if (!Object.keys(lots).length) throw new Error('No reserved lots for attempt');
@@ -249,24 +361,34 @@ export async function writeFreeze(attempt: string, normal: Config, reduced: Conf
   }));
   const frozen: Frozen = { schema: 1, attempt, engineSha256, manifestSha256: hash, arenaSha256,
     frozenAt: new Date().toISOString(), openingTieTolerance: 0, normal, reduced,
-    mobileEvidenceSha256: evidence.length === 1 ? evidence[0]!.sha256 : sha256(json(evidence.map(item => item.sha256).sort())), lots };
-  if (attempt.startsWith('n4-')) {
+    mobileEvidenceSha256: evidence.length === 1 ? evidence[0]!.sha256 : sha256(json(evidence.map(item => item.sha256).sort())),
+    lots, external };
+  if (release >= 4) {
+    const allowed = releaseLevels[release];
     frozen.workerSha256 = await workerHash();
     frozen.mobileByLevel = {};
     for (const { report, sha256: evidenceHash } of evidence) {
       if (!isObject(report)) throw new Error('Invalid mobile development report');
       const { level, ratio, percent, observations } = report;
-      if ((level !== 3 && level !== 4) || frozen.mobileByLevel[level] || report.reservation !== null ||
+      if ((level !== 3 && level !== 4 && level !== 5) || !allowed.some(item => item === level) ||
+        frozen.mobileByLevel[level] || report.reservation !== null ||
         report.workerSha256 !== frozen.workerSha256 || report.arenaSha256 !== arenaSha256 || report.engineSha256 !== engineSha256 ||
         typeof ratio !== 'number' || !Number.isFinite(ratio) || ratio < 3.5 || ratio > 4.5 || typeof percent !== 'number' || !Number.isFinite(percent) || percent < 5 || percent > 80 ||
         !Array.isArray(observations) || observations.length !== 24 || report.passed !== true ||
         typeof report.p95 !== 'number' || !Number.isFinite(report.p95) || report.p95 >= 2000 || report.p95 < 0 ||
         report.timeBudgetMs !== profiles[level]?.timeBudgetMs) throw new Error('Invalid mobile development evidence');
+      if (release === 5) validateN5Observations(report, observations, level);
       const defaults = normalWorkLimits(level);
       if (!defaults) throw new Error(`Missing N${level} normal work limits`);
       const calibration = mobileWork(observations.map(parseMobileWork), defaults);
-      const normalProfile = normal[level];
-      const reducedProfile = reduced[level];
+      if (release === 5) {
+        const p10 = Object.fromEntries(phases.map(phase => [phase, calibration[phase]?.p10]));
+        if (json(report.calibration) !== json(calibration) || json(report.completedWorkP10) !== json(p10)) {
+          throw new Error(`N${level} mobile work summary differs from observations`);
+        }
+      }
+      const normalProfile = frozen.normal[level];
+      const reducedProfile = frozen.reduced[level];
       for (const profile of [normalProfile, reducedProfile]) {
         if (profile?.variant !== undefined ||
           (profile?.timeBudgetMs ?? profiles[level]?.timeBudgetMs) !== profiles[level]?.timeBudgetMs) {
@@ -282,50 +404,81 @@ export async function writeFreeze(attempt: string, normal: Config, reduced: Conf
       frozen.mobileByLevel[level] = { sha256: evidenceHash, ratio, percent, calibration };
     }
   }
+  if (release === 5 && profiles[5]?.timeBudgetMs !== 800) throw new Error('N5 worker must use its 800 ms budget');
   if (await engineHash() !== engineSha256 || await arenaHash() !== arenaSha256 ||
-    (frozen.workerSha256 && await workerHash() !== frozen.workerSha256)) throw new Error('Candidate changed while freezing');
-  await writeFile(path, json(frozen), { flag: 'wx' });
+    (frozen.workerSha256 && await workerHash() !== frozen.workerSha256) ||
+    (external && json(await externalFor(attempt)) !== json(external))) throw new Error('Candidate changed while freezing');
+  const bytes = json(frozen);
+  await writeFile(path, bytes, { flag: 'wx' });
+  if (release === 5 && privateDir) {
+    try {
+      await sealFreeze(freezeMarker(privateDir, attempt), sha256(bytes));
+    } catch (error) {
+      await rm(path);
+      throw error;
+    }
+  }
   return frozen;
+}
+
+async function verifyFrozenCandidate(directory: string, freezePath: string, fingerprint: string, attempt: string) {
+  const { manifest, hash } = await readManifest();
+  const freezeText = await readFile(freezePath, 'utf8');
+  const frozen: Frozen = JSON.parse(freezeText);
+  const release = releaseFor(attempt);
+  if (frozen.schema !== 1 || frozen.openingTieTolerance !== 0 || frozen.attempt !== attempt ||
+    !isDigest(frozen.mobileEvidenceSha256) || frozen.engineSha256 !== fingerprint ||
+    frozen.manifestSha256 !== hash || frozen.arenaSha256 !== await arenaHash()) {
+    throw new Error('Frozen candidate does not match the engine and reserved commitment');
+  }
+  const privateDir = await verifyPrivateDirectory(directory, release);
+  const freezeSha256 = sha256(freezeText);
+  const marker = freezeMarker(privateDir, attempt);
+  if (release === 5) {
+    await verifyFreezeMarker(marker, freezeSha256);
+    const evidence = releaseLevels[release].map(level => frozen.mobileByLevel?.[level]?.sha256);
+    const expectedLots = Object.fromEntries(Object.entries(manifest.lots).filter(([id]) => id.startsWith(attempt + '-')));
+    if (!evidence.every(isDigest) || sha256(json(evidence.sort())) !== frozen.mobileEvidenceSha256 ||
+      frozen.workerSha256 !== await workerHash() || json(frozen.lots) !== json(expectedLots) ||
+      json(frozen.external) !== json(await externalFor(attempt))) {
+      throw new Error('Frozen N5 worker, mobile reports, or external reference no longer match their commitments');
+    }
+  }
+  return { frozen, manifest, freezeSha256, privateDir, marker, release };
+}
+
+export async function verifyExternalFreeze(directory: string, attempt: string, freezePath: string, fingerprint: string) {
+  if (releaseFor(attempt) !== 5 || fingerprint !== await engineHash()) throw new Error('An N5 external freeze requires the current engine');
+  const { frozen, freezeSha256, privateDir } = await verifyFrozenCandidate(directory, freezePath, fingerprint, attempt);
+  if (!frozen.external) throw new Error('An N5 external freeze is required');
+  return { config: parseConfig(frozen.normal), freezeSha256, privateDir, external: frozen.external };
 }
 
 export async function readReserved(directory: string, id: string, freezePath: string, fingerprint: string,
   profile: 'normal' | 'reduced' | 'mobile' = 'normal', mobileWorkerSha256?: string) {
-  const { manifest, hash } = await readManifest();
-  const freezeText = await readFile(freezePath, 'utf8');
-  const frozen: Frozen = JSON.parse(freezeText);
+  const attempt = id.split('-').slice(0, 2).join('-');
+  const { frozen, manifest, freezeSha256, privateDir, marker, release } =
+    await verifyFrozenCandidate(directory, freezePath, fingerprint, attempt);
   const published = manifest.lots[id];
   const receipt = frozen.lots[id];
-  if (frozen.schema !== 1 || frozen.openingTieTolerance !== 0 || !/^n[3-5]-a[1-3]$/.test(frozen.attempt) ||
-    !/^[0-9a-f]{64}$/.test(frozen.mobileEvidenceSha256) || frozen.engineSha256 !== fingerprint ||
-    frozen.manifestSha256 !== hash || frozen.arenaSha256 !== await arenaHash() || !id.startsWith(frozen.attempt + '-') ||
-    (profile === 'mobile' && (!mobileWorkerSha256 || mobileWorkerSha256 !== frozen.workerSha256 || !id.endsWith('-tactics'))) ||
+  if ((profile === 'mobile' && (!mobileWorkerSha256 || mobileWorkerSha256 !== frozen.workerSha256 || !id.endsWith('-tactics'))) ||
     !published || !receipt || published.sha256 !== receipt.sha256 || published.length !== receipt.length) {
-    throw new Error('Frozen candidate does not match the engine and reserved commitment');
+    throw new Error('Frozen candidate does not match the reserved lot or worker');
   }
-  const checkout = await realpath('.');
-  const privateDir = await realpath(directory);
-  if (privateDir === checkout || privateDir.startsWith(checkout + sep)) throw new Error('Reserved files must stay outside the checkout');
-  const freezeSha256 = sha256(freezeText);
   const configuration = (profile === 'reduced' || id.endsWith('-reduced')) ? frozen.reduced : frozen.normal;
   const config = parseConfig(configuration);
   const path = resolve(privateDir, id + '.json');
-  if (await realpath(path) !== path) throw new Error('Reserved lot must be a regular path in the evaluator directory');
-  const marker = resolve(privateDir, frozen.attempt + '-frozen.sha256');
-  try {
-    await writeFile(marker, freezeSha256 + '\n', { flag: 'wx', mode: 0o600 });
-  } catch (error) {
-    if (!(error instanceof Error) || !('code' in error) || error.code !== 'EEXIST') throw error;
-    if ((await readFile(marker, 'utf8')).trim() !== freezeSha256) {
-      throw new Error('Attempt already used with a different freeze');
-    }
+  if (await realpath(path) !== path || !(await stat(path)).isFile()) {
+    throw new Error('Reserved lot must be a regular file in the evaluator directory');
   }
+  if (release < 5) await sealFreeze(marker, freezeSha256);
   const evaluation = profile === 'normal' ? id : `${id}-${profile}`;
   const claim = resolve(privateDir, evaluation + '-started.sha256');
+  await writeFile(claim, freezeSha256 + '\n', { flag: 'wx', mode: 0o600 });
   const bytes = await readFile(path);
   if (sha256(bytes) !== receipt.sha256) throw new Error('Reserved lot failed SHA-256 verification');
   const lot: { id: string; data: unknown[]; bootstrapSeed: number } = JSON.parse(bytes.toString('utf8'));
   if (lot.id !== id || !Array.isArray(lot.data) || lot.data.length !== receipt.length ||
     !nonnegative(lot.bootstrapSeed) || lot.bootstrapSeed >= 2 ** 32) throw new Error('Invalid reserved lot shape');
-  await writeFile(claim, freezeSha256 + '\n', { flag: 'wx', mode: 0o600 });
   return { lot, config, freezeSha256, lotSha256: receipt.sha256 };
 }

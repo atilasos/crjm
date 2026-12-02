@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "attempt": "n5-a2",
+  "engineSha256": "7fb1da43779234bcbd4bd6db47b5ff2de23d7306280ebe452daa48f245a67643",
+  "manifestSha256": "3aeb564c963ac51478f024e42f7113707d99450cd88343779e8f66a47240a71b",
+  "arenaSha256": "f231737aedafe160eb742ca291125a24d3a3c4ab9456402f10f51de2110919ea",
+  "frozenAt": "2026-12-02T17:01:49.794Z",
+  "openingTieTolerance": 0,
+  "normal": {},
+  "reduced": {
+    "4": {
+      "workLimits": {
+        "opening": 571,
+        "midgame": 852,
+        "endgame": 2271
+      }
+    },
+    "5": {
+      "workLimits": {
+        "opening": 3656,
+        "midgame": 3035,
+        "endgame": 2435
+      }
+    }
+  },
+  "mobileEvidenceSha256": "b07c8ef6378bc51dac8aeda81d56575bcb903c92d58f8508b987b08acfdfe639",
+  "lots": {
+    "n5-a2-n5-n4-normal": {
+      "sha256": "3aa288f7db11e23bc3bd053eccbd5701948d6e948f5c1b457b296f699caed0cd",
+      "length": 50
+    },
+    "n5-a2-n5-n4-reduced": {
+      "sha256": "cf3fc376501503cfb215a78dc5f103a49dde6f281ea6ad7caecfd947e6689d7c",
+      "length": 50
+    },
+    "n5-a2-n5-n4-empty": {
+      "sha256": "51959f4c6da1597445767204089c01f9c29b5c702f767b064b4217832cbbcb3e",
+      "length": 25
+    },
+    "n5-a2-tactics": {
+      "sha256": "433814f69a3bc91e688bfa9892e2d4c71ec30263562c06c90cf1fab10763d6bb",
+      "length": 25
+    }
+  },
+  "external": {
+    "manifestSha256": "1f450a04989580922a092b67b6d946fe7175534db346cfd51175a52059ab7d00",
+    "referenceSha256": "8e3eb0e1577d16d36bceda1d009f55009e2fe27aaf0570a5455a81399e9edad8",
+    "qualificationSha256": "a44d18236287c3fe596f2f3a81dc0782ac730a911f5b09fdde845414a8e24ea1",
+    "lots": {
+      "n5-a2-reference": {
+        "length": 50,
+        "sha256": "ec121e7f13c6ee464f823cea508965efc9af7ddf2f545253c4cc911f44ab74d3"
+      },
+      "n5-a2-archive": {
+        "length": 3,
+        "sha256": "625e653a63f03611ac8b1a4ef415dd029b61fc9981c41c57721a3072f36c71fa"
+      }
+    }
+  },
+  "workerSha256": "e53326fcc0ad58f8c98c28c39dec368ff01f0b64f5e0c31b5a420b99ad7807ce",
+  "mobileByLevel": {
+    "4": {
+      "sha256": "f1a8f26b1cfbaaf7f5da866275fe8b74942ea48105fc478ff65398af4a1ceba4",
+      "ratio": 4.375051975064367,
+      "percent": 38.75,
+      "calibration": {
+        "opening": {
+          "samples": 8,
+          "p10": 571,
+          "normal": 9500,
+          "deadlineHits": 4,
+          "workLimitHits": 1,
+          "naturallyEnded": 3,
+          "reason": "deadline-cutoff-in-bottom-decile"
+        },
+        "midgame": {
+          "samples": 8,
+          "p10": 852,
+          "normal": 4300,
+          "deadlineHits": 8,
+          "workLimitHits": 0,
+          "naturallyEnded": 0,
+          "reason": "deadline-cutoff-in-bottom-decile"
+        },
+        "endgame": {
+          "samples": 8,
+          "p10": 2271,
+          "normal": 3400,
+          "deadlineHits": 4,
+          "workLimitHits": 4,
+          "naturallyEnded": 0,
+          "reason": "deadline-cutoff-in-bottom-decile"
+        }
+      }
+    },
+    "5": {
+      "sha256": "56471edf24e6d114b95f54f52c90a11429ef68be8a44b46163d4f7e34412a37c",
+      "ratio": 4.457502623294858,
+      "percent": 38.75,
+      "calibration": {
+        "opening": {
+          "samples": 8,
+          "p10": 3656,
+          "normal": 11500,
+          "deadlineHits": 3,
+          "workLimitHits": 0,
+          "naturallyEnded": 5,
+          "reason": "deadline-cutoff-in-bottom-decile"
+        },
+        "midgame": {
+          "samples": 8,
+          "p10": 3035,
+          "normal": 9000,
+          "deadlineHits": 8,
+          "workLimitHits": 0,
+          "naturallyEnded": 0,
+          "reason": "deadline-cutoff-in-bottom-decile"
+        },
+        "endgame": {
+          "samples": 8,
+          "p10": 2435,
+          "normal": 7200,
+          "deadlineHits": 6,
+          "workLimitHits": 1,
+          "naturallyEnded": 1,
+          "reason": "deadline-cutoff-in-bottom-decile"
+        }
+      }
+    }
+  }
+}

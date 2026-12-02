@@ -1,13 +1,14 @@
 import { mkdir, readFile, readdir, readlink, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { aplicarJogada } from '../src/games/y/logic';
+import { aplicarJogada, criarEstadoInicial } from '../src/games/y/logic';
+import type { Cor, YState } from '../src/games/y/types';
 import type { DifficultyLevel } from '../src/ai-core/types';
-import { actionCode, automorphisms, canonical, decodeAction, emptyPairs, ids, isReserved, json, openingClass, openingClasses,
-  pairSeeds, replay, sha256, strata, stratifiedPairs, stream, type Pair } from './y-arena-data';
-import { categories, validateTactic, type TacticalCase } from './y-arena-oracle';
-import { arenaHash, decide, engineHash, host, latencySummary, levels, pairedIntervals, parseConfig, profiles,
-  readManifest, readReserved, workerHash, writeFreeze, type Config, type Decision } from './y-arena-runtime';
+import { actionCode, adjacent, automorphisms, canonical, decodeAction, emptyPairs, ids, indices, isReserved, json, openingClass, openingClasses,
+  pairSeeds, replay, sha256, sideMasks, strata, stratifiedPairs, stream, type Pair } from './y-arena-data';
+import { categories, tacticsPerCategory, validateTactic, type TacticalCase } from './y-arena-oracle';
+import { arenaHash, decide, engineHash, host, latencySummary, levels, normalWorkLimits, pairedIntervals, parseConfig, profiles,
+  publicationPhase, readManifest, readReserved, workerHash, writeFreeze, type Config, type Decision } from './y-arena-runtime';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -36,12 +37,12 @@ const command = positionals[0] ?? 'play';
 const help = `Development: bun scripts/y-arena.ts --higher 3 --lower 2 --pairs 10 --seed dev --config /tmp/config.json
 Empty board: add --mode empty (default is stratified).
 First-piece responses: add --mode swap.
-Freeze: bun scripts/y-arena.ts freeze --attempt n4-a1 --mobile-evidence N3_REPORT --mobile-evidence N4_REPORT --reduced-config FILE --out FREEZE
+Freeze: bun scripts/y-arena.ts freeze --attempt n5-a1 --private-dir DIRECTORY --mobile-evidence N4_REPORT --mobile-evidence N5_REPORT --reduced-config FILE --out FREEZE
 Reserved: bun scripts/y-arena.ts --lot ID --private-dir DIRECTORY --freeze FREEZE [--profile reduced] --out REPORT
-Replay: bun scripts/y-arena.ts replay --input REPORT
+Replay: bun scripts/y-arena.ts replay --input REPORT [--freeze FREEZE]
 Tactical proofs: bun scripts/y-arena.ts prove --input CASES
 Development tactics: bun scripts/y-arena.ts --mode tactics --input CASES --higher 4 --out REPORT
-Public commitments: bun scripts/y-arena.ts commitments --attempt n4-a1
+Public commitments: bun scripts/y-arena.ts commitments --attempt n5-a1
 Config maps levels to optional variant, timeBudgetMs, and workLimits (opening, midgame, endgame).`;
 
 function requireValue(value: string | undefined, flag: string) {
@@ -140,8 +141,99 @@ function play(pair: Pair, higher: DifficultyLevel, lower: DifficultyLevel, confi
   });
 }
 
+// Compare the public transition after each move with a separate connectivity model.
+function ruleChecker() {
+  const stones: Array<Cor | undefined> = Array(ids.length);
+  const parents = ids.map((_, index) => index);
+  const sides = [...sideMasks];
+  const colors: YState['cores'] = { jogador1: 'azul', jogador2: 'vermelho' };
+  let seat: YState['jogadorAtual'] = 'jogador1';
+  let placements = 0;
+  let canSwap = false;
+  let result: YState['estado'] = 'a-jogar';
+  function root(index: number) {
+    while (parents[index] !== index) index = parents[index]!;
+    return index;
+  }
+  return (action: string, publicState: YState) => {
+    if (result !== 'a-jogar') throw new Error('Action after a finished game');
+    if (action === 'swap') {
+      if (!canSwap || seat !== 'jogador2' || placements !== 1) throw new Error('Illegal recorded swap');
+      [colors.jogador1, colors.jogador2] = [colors.jogador2, colors.jogador1];
+      canSwap = false;
+    } else {
+      const index = indices.get(action);
+      if (index === undefined || stones[index]) throw new Error('Illegal recorded placement');
+      const color = colors[seat];
+      stones[index] = color;
+      for (const neighbor of adjacent[index]!) {
+        if (stones[neighbor] !== color) continue;
+        const component = root(neighbor);
+        if (component === index) continue;
+        parents[component] = index;
+        sides[index] = sides[index]! | sides[component]!;
+      }
+      if (sides[index] === 7) result = `vitoria-${seat}`;
+      canSwap = ++placements === 1;
+    }
+    seat = seat === 'jogador1' ? 'jogador2' : 'jogador1';
+    if (publicState.estado !== result || publicState.jogadorAtual !== seat || publicState.podeTrocar !== canSwap ||
+      publicState.colocacoes !== placements || publicState.cores.jogador1 !== colors.jogador1 ||
+      publicState.cores.jogador2 !== colors.jogador2 ||
+      ids.some((id, index) => publicState.tabuleiro[id] !== (stones[index] ?? null))) {
+      throw new Error('Independent replay differs from public rules');
+    }
+  };
+}
+
+function verifyAction(state: YState, action: string, check: ReturnType<typeof ruleChecker>) {
+  const next = aplicarJogada(state, decodeAction(action));
+  if (next === state) throw new Error('Illegal recorded action');
+  check(action, next);
+  return next;
+}
+
+function compareRecorded(value: unknown, expected: unknown, label: string) {
+  if (json(value) !== json(expected)) throw new Error(`Invalid recorded ${label}`);
+}
+
+function phaseValue(profile: unknown, phase: string) {
+  return record(profile)?.[phase];
+}
+
+function verifyN5Telemetry(decision: Record<string, unknown>, level: DifficultyLevel, state: YState,
+  report: Record<string, unknown>) {
+  const phase = publicationPhase(state.colocacoes);
+  const profile = record(record(report.profiles)?.[level]);
+  const config = record(record(report.config)?.[level]);
+  const defaults = record(report.publicWorkLimits)?.[level];
+  const requested = config?.timeBudgetMs ?? profile?.timeBudgetMs;
+  const numeric = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0;
+  const { engineMs, latencyMs, nodes, workLimit } = decision;
+  if (level < 3 || !numeric(requested) || !numeric(profile?.timeBudgetMs) ||
+    !numeric(engineMs) || !numeric(latencyMs) || !numeric(nodes) || !Number.isSafeInteger(nodes) ||
+    !numeric(workLimit) || !Number.isSafeInteger(workLimit) || nodes > workLimit ||
+    typeof decision.deadlineReached !== 'boolean') throw new Error('Invalid N5 arena telemetry');
+  const budget = Math.min(requested, level === 5 ? 800 : profile.timeBudgetMs);
+  if (decision.phase !== phase || decision.requestedTimeBudgetMs !== requested || decision.timeBudgetMs !== budget ||
+    workLimit !== (phaseValue(config?.workLimits, phase) ?? phaseValue(defaults, phase)) ||
+    decision.variant !== (config?.variant ?? 'default') || decision.deadlineInferred !== false ||
+    decision.workLimitReached !== (nodes === workLimit) || decision.timeout !== (Math.max(latencyMs, engineMs) > budget + 100)) {
+    throw new Error('N5 arena telemetry differs from the declared profile');
+  }
+  return decision.timeout === false;
+}
+
+const strengthThreshold = (higher: DifficultyLevel) => higher === 3 ? 0.75 : 0.6;
+const strengthPassed = (empty: boolean, seats: { jogador1: number; jogador2: number }, count: number,
+  winRate: number, threshold: number, intervals: ReturnType<typeof pairedIntervals>) =>
+  empty ? seats.jogador1 > count / 2 && seats.jogador2 > count / 2 : winRate >= threshold && intervals.ci9834[0]! > .5;
+
 function verifyReplayReport(value: unknown) {
   const report = record(value);
+  const reservationId = record(report?.reservation)?.id;
+  const n5Release = typeof reservationId === 'string' && reservationId.startsWith('n5-');
+  let time = true;
   if (report?.mode === 'tactics' && Array.isArray(report.results) && report.results.length) {
     const level = levelAt(String(report.level), false);
     const verified = verifiedTactics(report.results, Boolean(report.reservation));
@@ -149,9 +241,21 @@ function verifyReplayReport(value: unknown) {
       const result = record(report.results[index]);
       const decision = record(result?.decision);
       const move = decodeAction(decision?.action);
-      if (aplicarJogada(state, move) === state || decision?.seed !== test.seed || decision.level !== level ||
+      const check = ruleChecker();
+      const initialState = test.actions.reduce((state, action) => verifyAction(state, action, check), criarEstadoInicial());
+      verifyAction(initialState, actionCode(move), check);
+      if (decision?.seed !== test.seed || decision.level !== level ||
         decision.seat !== state.jogadorAtual || decision.placements !== state.colocacoes ||
         result?.passed !== test.correct.includes(actionCode(move))) throw new Error('Invalid tactical result');
+      if (n5Release) time = verifyN5Telemetry(decision, level, state, report) && time;
+    }
+    if (n5Release) {
+      const covered = Object.fromEntries(categories.map(category => [category, verified.filter(({ test }) => test.category === category).length]));
+      const criteria = { accuracy: report.results.every(result => record(result)?.passed === true),
+        coverage: Object.values(covered).every(count => count === tacticsPerCategory), time };
+      compareRecorded(report.covered, covered, 'tactical coverage');
+      compareRecorded(report.criteria, criteria, 'tactical criteria');
+      compareRecorded(report.passed, Object.values(criteria).every(Boolean), 'tactical decision');
     }
     return { replayed: verified.length };
   }
@@ -161,11 +265,15 @@ function verifyReplayReport(value: unknown) {
   const starts = report.starts.map(readPair);
   const higher = levelAt(String(report.higher), false);
   const lower = levelAt(String(report.lower), false);
+  const empty = report.mode === 'empty';
   if (higher <= lower || starts.length !== report.results.length) throw new Error('Invalid comparison');
-  verifyPairs(starts, report.mode === 'empty', Boolean(report.reservation));
+  verifyPairs(starts, empty, Boolean(report.reservation));
+  const seats = { jogador1: 0, jogador2: 0 };
+  const winsPerPair = [];
   for (const [index, rawGames] of report.results.entries()) {
     if (!Array.isArray(rawGames) || rawGames.length !== 2) throw new Error('An incomplete pair');
     const start = starts[index]!;
+    let wins = 0;
     for (const [seat, rawGame] of rawGames.entries()) {
       const game = record(rawGame);
       const moves = actionsAt(game?.moves);
@@ -177,21 +285,34 @@ function verifyReplayReport(value: unknown) {
         !Array.isArray(logs) || logs.length !== moves.length - start.prefix.length || game.swapped !== moves.includes('swap')) {
         throw new Error('Invalid pair assignment or action log');
       }
-      let state = replay(start.prefix);
+      const check = ruleChecker();
+      let state = start.prefix.reduce((state, action) => verifyAction(state, action, check), criarEstadoInicial());
       const seeds = stream(String(start.seed), 'decisions');
       for (const [index, action] of moves.slice(start.prefix.length).entries()) {
         const observed = record(logs[index]);
         const level = state.jogadorAtual === 'jogador1' ? first : second;
         if (observed?.action !== action || observed.level !== level || observed.seat !== state.jogadorAtual ||
           observed.placements !== state.colocacoes || observed.seed !== seeds()) throw new Error('Invalid decision log');
-        const next = aplicarJogada(state, decodeAction(action));
-        if (next === state) throw new Error('Illegal recorded action');
-        state = next;
+        if (n5Release) time = verifyN5Telemetry(observed, level, state, report) && time;
+        state = verifyAction(state, action, check);
       }
       const winnerSeat = state.estado === 'vitoria-jogador1' ? 'jogador1' : state.estado === 'vitoria-jogador2' ? 'jogador2' : null;
       if (!winnerSeat || game.winnerSeat !== winnerSeat || game.winnerLevel !== (winnerSeat === 'jogador1' ? first : second)) {
         throw new Error('Recorded winner differs from public rules');
       }
+      if (game.winnerLevel === higher) { seats[winnerSeat]++; wins++; }
+    }
+    winsPerPair.push(wins);
+  }
+  if (n5Release) {
+    const games = starts.length * 2;
+    const winRate = (seats.jogador1 + seats.jogador2) / games;
+    const intervals = pairedIntervals(winsPerPair, seedAt(report.bootstrapSeed));
+    const threshold = strengthThreshold(higher);
+    const criteria = { strength: strengthPassed(empty, seats, starts.length, winRate, threshold, intervals), time };
+    for (const [label, expected] of Object.entries({ games, pairs: starts.length, winRate, seats, intervals,
+      threshold: empty ? null : threshold, criteria, passed: criteria.strength && criteria.time })) {
+      compareRecorded(report[label], expected, label);
     }
   }
   return { replayed: starts.length * 2 };
@@ -200,11 +321,19 @@ function verifyReplayReport(value: unknown) {
 async function verifyReplayReceipt(value: unknown) {
   const report = record(value);
   const reservation = record(report?.reservation);
-  if (!reservation || reservation.lotSha256 === undefined) return; // N3 reports predate the inline receipt.
+  if (!reservation) return;
   const { id, lotSha256 } = reservation;
+  if (typeof id === 'string' && id.startsWith('n3-') && lotSha256 === undefined) return; // N3 predates the inline receipt.
   if (typeof id !== 'string' || typeof lotSha256 !== 'string') throw new Error('Invalid lot receipt');
   const { manifest } = await readManifest();
   const receipt = manifest.lots[id];
+  const n5Lot = /^(n5-a[1-3])-(tactics|n5-n4-(empty|normal|reduced))$/.exec(id);
+  if (id.startsWith('n5-') && (!n5Lot || report?.mode !== (n5Lot[3] ?? 'tactics') ||
+    (n5Lot[3] ? report?.higher !== 5 || report?.lower !== 4 ||
+      reservation.profile !== (n5Lot[3] === 'reduced' ? 'reduced' : 'normal') :
+      report?.level !== 5 || (reservation.profile !== 'normal' && reservation.profile !== 'reduced')))) {
+    throw new Error('N5 report mode or levels differ from the committed lot');
+  }
   const raw = report?.mode === 'tactics' ? report.results : report?.starts;
   if (!Array.isArray(raw) || !receipt || receipt.sha256 !== lotSha256 || receipt.length !== raw.length) {
     throw new Error('Report does not match the published lot receipt');
@@ -212,6 +341,24 @@ async function verifyReplayReceipt(value: unknown) {
   const data = report?.mode === 'tactics' ? raw.map(readTactic) : raw.map(readPair);
   if (sha256(json({ id, bootstrapSeed: seedAt(report?.bootstrapSeed), data })) !== lotSha256) {
     throw new Error('Reported data or bootstrap seed differs from the committed lot');
+  }
+  if (values.freeze) {
+    const bytes = await readFile(values.freeze, 'utf8');
+    const frozen = record(JSON.parse(bytes));
+    const profile = reservation.profile === 'reduced' ? 'reduced' : 'normal';
+    const expected = record(record(frozen?.lots)?.[id]);
+    if (!frozen || !id.startsWith(String(frozen.attempt) + '-') || reservation.freezeSha256 !== sha256(bytes) ||
+      expected?.sha256 !== lotSha256 || expected.length !== raw.length || report?.engineSha256 !== frozen.engineSha256 ||
+      report?.arenaSha256 !== frozen.arenaSha256 || (n5Lot && !frozen.external)) throw new Error('Report does not match the saved freeze');
+    compareRecorded(report?.config, frozen[profile], 'freeze profile');
+    if (n5Lot) {
+      const byLevel = record(frozen.mobileByLevel);
+      const work = (level: number) => {
+        const calibration = record(record(byLevel?.[level])?.calibration);
+        return Object.fromEntries(['opening', 'midgame', 'endgame'].map(phase => [phase, record(calibration?.[phase])?.normal]));
+      };
+      compareRecorded(report?.publicWorkLimits, { 4: work(4), 5: work(5) }, 'normal work limits');
+    }
   }
 }
 
@@ -234,7 +381,8 @@ async function runLocked() {
   const mode = lotId?.split('-').at(-1) ?? values.mode ?? 'stratified';
   const master = values.seed ?? 'y-dev-v1';
   const bootstrapSeed = reservation?.lot.bootstrapSeed ?? stream(master, 'bootstrap')();
-  const base = { schema: 1, startTime, engineSha256: fingerprint, arenaSha256: evaluatorFingerprint, bootstrapSeed,
+  const publicWorkLimits = lotId?.startsWith('n5-') ? { 4: normalWorkLimits(4), 5: normalWorkLimits(5) } : undefined;
+  const base = { schema: 1, startTime, engineSha256: fingerprint, arenaSha256: evaluatorFingerprint, bootstrapSeed, publicWorkLimits,
     gitHead: Bun.spawnSync(['git', 'rev-parse', 'HEAD']).stdout.toString().trim(),
     host: host(), profiles, config, automorphisms: automorphisms.length, openingTieTolerance: 0,
     reservation: reservation ? { id: lotId, profile: values.profile ?? (mode === 'reduced' ? 'reduced' : 'normal'),
@@ -261,10 +409,12 @@ async function runLocked() {
     const covered = Object.fromEntries(categories.map(category => [category, results.filter(test => test.category === category).length]));
     const latency = latencySummary(results.map(result => result.decision));
     const criteria = { accuracy: results.every(test => test.passed),
-      coverage: !reservation || Object.values(covered).every(n => n >= 5),
+      coverage: !reservation || Object.values(covered).every(n => n === tacticsPerCategory),
       time: Object.values(latency).every(stats => stats.withinBudgetPlus100 && !stats.timeouts) };
     const passed = Object.values(criteria).every(Boolean);
-    await save({ mode, level, covered, results, passed, criteria, latency, inputSha256: input ? sha256(input) : undefined });
+    const report = { mode, level, covered, results, passed, criteria, latency, inputSha256: input ? sha256(input) : undefined };
+    verifyReplayReport({ ...base, ...report });
+    await save(report);
     console.log(json({ mode, level, covered, passed, latency, output }));
     if (!passed) process.exitCode = 1;
     return;
@@ -312,7 +462,7 @@ async function runLocked() {
   };
   const winRate = (seats.jogador1 + seats.jogador2) / games.length;
   const intervals = pairedIntervals(winsPerPair, bootstrapSeed);
-  const threshold = higher === 3 ? 0.75 : 0.6;
+  const threshold = strengthThreshold(higher);
   const latency = latencySummary(games.flatMap(game => game.decisions));
   const uniqueCanonicalPrefixes = new Set(games.flatMap(game => game.canonicalPrefix ?? [])).size;
   const swaps = games.filter(game => game.swapped).length;
@@ -320,8 +470,7 @@ async function runLocked() {
   const openingCoverage = empty ? null : Object.fromEntries(openingClasses.map(kind =>
     [kind, starts.filter(pair => openingClass(pair.prefix[0]!) === kind).length]));
   const criteria = {
-    strength: empty ? seats.jogador1 >= Math.floor(starts.length / 2) + 1 && seats.jogador2 >= Math.floor(starts.length / 2) + 1
-      : winRate >= threshold && intervals.ci9834[0]! > .5,
+    strength: strengthPassed(empty, seats, starts.length, winRate, threshold, intervals),
     time: Object.values(latency).every(stats => stats.withinBudgetPlus100 && !stats.timeouts),
   };
   const summary = { higher, lower, pairs: starts.length, games: games.length, seats, winRate,
@@ -339,7 +488,7 @@ else if (positionals.length > 1) throw new Error(help);
 else if (command === 'freeze') {
   const frozen = await writeFreeze(requireValue(values.attempt, 'attempt'), await configAt(values.config),
     await configAt(values['reduced-config']), values['mobile-evidence'] ?? [],
-    requireValue(values.out, 'out'));
+    requireValue(values.out, 'out'), values['private-dir']);
   console.log(json(frozen));
 } else if (command === 'commitments') {
   const attempt = requireValue(values.attempt, 'attempt');

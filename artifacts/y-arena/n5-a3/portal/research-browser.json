@@ -1,0 +1,54 @@
+{
+  "profile": "research",
+  "candidate": "99e7ecb4",
+  "browser": {
+    "chromium": "158.0.8127.88",
+    "browserWasm": [
+      {
+        "relative": "ai/atari-go/wasm/pkg/atari_go_ai_bg.wasm",
+        "exports": 18
+      },
+      {
+        "relative": "ai/dominorio/wasm/pkg/dominorio_ai_bg.wasm",
+        "exports": 35
+      },
+      {
+        "relative": "ai/nex/wasm/pkg/nex_ai_bg.wasm",
+        "exports": 13
+      },
+      {
+        "relative": "ai/produto/wasm/pkg/produto_ai_bg.wasm",
+        "exports": 15
+      },
+      {
+        "relative": "ai/quelhas/wasm/pkg/quelhas_wasm_bg.wasm",
+        "exports": 25
+      }
+    ],
+    "matches": [
+      {
+        "participant": "jogador1",
+        "won": false,
+        "status": "Venceu Jogador 2 com Vermelho!",
+        "stones": 54,
+        "worker": "http://127.0.0.1:38957/ai/y/y.worker.js?v=n5-final-20261202",
+        "workerStatus": 200,
+        "sha256": "08666e614299ba1c8e301d0f463afcfb3ef9c3222ab38b816869b0698f87cc43",
+        "responseSource": "worker-resource"
+      },
+      {
+        "participant": "jogador2",
+        "won": false,
+        "status": "Venceu Jogador 1 com Vermelho!",
+        "stones": 58,
+        "worker": "http://127.0.0.1:38957/ai/y/y.worker.js?v=n5-final-20261202",
+        "workerStatus": 200,
+        "sha256": "08666e614299ba1c8e301d0f463afcfb3ef9c3222ab38b816869b0698f87cc43",
+        "responseSource": "worker-resource"
+      }
+    ],
+    "canonicalHost": "crjmai.infantinho.xyz",
+    "loopbackTournament": "",
+    "canonicalTournament": "wss://crjmai-torneio.infantinho.xyz"
+  }
+}

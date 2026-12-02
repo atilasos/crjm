@@ -1,0 +1,87 @@
+[
+  {
+    "seed": "y-n5-dev-a3-confirm-reference-normal-v1",
+    "sha256": "960d9c330edf376f0c1f021dd623ecd6eb6c3f76801a76ed0bfdcec1c9d0a390",
+    "pairs": 50,
+    "checkedMoves": 4473,
+    "wins": {
+      "jogador1": 37,
+      "jogador2": 38
+    },
+    "timeouts": 0,
+    "reproduced": {
+      "opening": 0,
+      "midgame": 4,
+      "endgame": 4,
+      "clockCutoffs": 0
+    }
+  },
+  {
+    "seed": "y-n5-dev-a3-confirm-n4-normal-v1",
+    "sha256": "1ab22dc559827390c927b271eb48bd8b3fd34a41653c58224111a2759a2d7771",
+    "pairs": 50,
+    "checkedMoves": 4584,
+    "wins": {
+      "jogador1": 44,
+      "jogador2": 48
+    },
+    "timeouts": 0,
+    "reproduced": {
+      "opening": 0,
+      "midgame": 4,
+      "endgame": 4,
+      "clockCutoffs": 0
+    }
+  },
+  {
+    "seed": "y-n5-dev-a3-confirm-reference-reduced-v1",
+    "sha256": "0e677d6e60e46c8d38c48034ed7d8490ba9ab2c98c51b4f1cfcf7300b3580d8a",
+    "pairs": 50,
+    "checkedMoves": 4619,
+    "wins": {
+      "jogador1": 29,
+      "jogador2": 34
+    },
+    "timeouts": 0,
+    "reproduced": {
+      "opening": 0,
+      "midgame": 4,
+      "endgame": 4,
+      "clockCutoffs": 0
+    }
+  },
+  {
+    "seed": "y-n5-dev-a3-confirm-n4-reduced-v1",
+    "sha256": "ee68978bd9fd8520685b1eb6795a890ed192f67667b04d557fcf3c2588a361ce",
+    "pairs": 50,
+    "checkedMoves": 4400,
+    "wins": {
+      "jogador1": 41,
+      "jogador2": 37
+    },
+    "timeouts": 0,
+    "reproduced": {
+      "opening": 0,
+      "midgame": 4,
+      "endgame": 4,
+      "clockCutoffs": 0
+    }
+  },
+  {
+    "seed": "y-n5-dev-a3-confirm-n4-empty-v1",
+    "sha256": "1c5f264f2fa0f99e31eb8aac970156da7caec10cac2c1204c7bbda5141e8d9a2",
+    "pairs": 25,
+    "checkedMoves": 2353,
+    "wins": {
+      "jogador1": 24,
+      "jogador2": 24
+    },
+    "timeouts": 0,
+    "reproduced": {
+      "opening": 4,
+      "midgame": 4,
+      "endgame": 4,
+      "clockCutoffs": 0
+    }
+  }
+]

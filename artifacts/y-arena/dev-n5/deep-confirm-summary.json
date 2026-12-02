@@ -1,0 +1,176 @@
+{
+  "mode": "match",
+  "candidate": "deep",
+  "config": {
+    "rollout": {
+      "samples": 3,
+      "guidedPlies": 12,
+      "tacticalThreshold": 19,
+      "weights": [
+        1.15,
+        0.3,
+        0.16,
+        0.07,
+        0.09,
+        0.44,
+        0.06,
+        0.33,
+        0.14,
+        0.02
+      ]
+    },
+    "rootWidth": 22,
+    "exploration": 0.28,
+    "rave": 35,
+    "policyPrior": 0.18,
+    "staticPrior": 0.26,
+    "expandAfter": 2,
+    "guidedOpening": false
+  },
+  "gitHead": "7f93ee718bb85891368f845f69da1cef15d16dfd",
+  "sourceHashes": {
+    "level-five.ts": "695b98931f93f3b5f14bf998f636f36fb11c663d636e6d3842f356f00fdccbbe",
+    "final-policy.ts": "fe5f06edd8eb574290f893ab42a20645a6bbf5b33953ca4b47818b76f0fadde6",
+    "bridge-playouts.ts": "112ce96ac3101b047bab93f00446f6451c989a9a55e359128db68c68fb8c9a80",
+    "level-four.ts": "675d877c771e5f0a28730749e2e52fcf83e79613e79547e068088e81b0e42d1c"
+  },
+  "runtime": "Bun 1.3.14",
+  "cpu": "12th Gen Intel(R) Core(TM) i5-12600K",
+  "seed": "y-n5-dev-confirm-v1",
+  "timed": false,
+  "teacherWork": 3200,
+  "split": "shared",
+  "initialWeights": [
+    1.15,
+    0.3,
+    0.16,
+    0.07,
+    0.09,
+    0.44,
+    0.06,
+    0.33,
+    0.14,
+    0.02
+  ],
+  "n4Work": {
+    "opening": 9500,
+    "midgame": 4300,
+    "endgame": 3400
+  },
+  "n5Work": {
+    "opening": 11500,
+    "midgame": 20500,
+    "endgame": 17500
+  },
+  "pairs": 50,
+  "droppedReservedEmpty": 0,
+  "games": 100,
+  "winnerSeats": [
+    49,
+    51
+  ],
+  "positions": 0,
+  "score": {
+    "pairWins": [
+      8,
+      21,
+      21
+    ],
+    "wins": 63,
+    "games": 100,
+    "interval95": [
+      0.53,
+      0.73
+    ],
+    "interval9834": [
+      0.51,
+      0.75
+    ]
+  },
+  "bySeat": [
+    {
+      "seat": "jogador1",
+      "games": 50,
+      "wins": 31
+    },
+    {
+      "seat": "jogador2",
+      "games": 50,
+      "wins": 32
+    }
+  ],
+  "byStratum": [
+    {
+      "kind": "corner",
+      "pairWins": [
+        3,
+        6,
+        8
+      ],
+      "wins": 22,
+      "games": 34,
+      "interval95": [
+        0.47058823529411764,
+        0.8235294117647058
+      ],
+      "interval9834": [
+        0.4117647058823529,
+        0.8529411764705882
+      ]
+    },
+    {
+      "kind": "edge",
+      "pairWins": [
+        1,
+        10,
+        6
+      ],
+      "wins": 22,
+      "games": 34,
+      "interval95": [
+        0.5,
+        0.7941176470588235
+      ],
+      "interval9834": [
+        0.47058823529411764,
+        0.8235294117647058
+      ]
+    },
+    {
+      "kind": "interior",
+      "pairWins": [
+        4,
+        5,
+        7
+      ],
+      "wins": 19,
+      "games": 32,
+      "interval95": [
+        0.40625,
+        0.78125
+      ],
+      "interval9834": [
+        0.34375,
+        0.8125
+      ]
+    }
+  ],
+  "effort": [
+    {
+      "role": "candidate",
+      "decisions": 2340,
+      "completed": 41681656,
+      "simulations": 41097993,
+      "deadlineHits": 0,
+      "latencyMs": null
+    },
+    {
+      "role": "opponent",
+      "decisions": 2327,
+      "completed": 8706130,
+      "simulations": 8123936,
+      "deadlineHits": 0,
+      "latencyMs": null
+    }
+  ]
+}

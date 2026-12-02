@@ -1,0 +1,33 @@
+{
+  "base": "http://127.0.0.1:3197",
+  "checkedAt": "2026-12-02T19:12:39.482Z",
+  "level": 5,
+  "games": [
+    {
+      "seat": "jogador1",
+      "humanWin": false,
+      "levels": [
+        "N1Explorar",
+        "N2Antecipar",
+        "N3Tática",
+        "N4Estratégia",
+        "N5Final"
+      ]
+    },
+    {
+      "seat": "jogador2",
+      "humanWin": false,
+      "levels": [
+        "N1Explorar",
+        "N2Antecipar",
+        "N3Tática",
+        "N4Estratégia",
+        "N5Final"
+      ]
+    }
+  ],
+  "workerUrl": "http://127.0.0.1:3197/ai/y/y.worker.js?v=n5-final-20261202",
+  "servedDigest": "08666e614299ba1c8e301d0f463afcfb3ef9c3222ab38b816869b0698f87cc43",
+  "buildDigest": "08666e614299ba1c8e301d0f463afcfb3ef9c3222ab38b816869b0698f87cc43",
+  "errors": []
+}

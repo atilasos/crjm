@@ -1,0 +1,2479 @@
+{
+  "schema": 1,
+  "startTime": "2026-12-02T18:54:46.131Z",
+  "engineSha256": "bd20b5cc1ab3164d389eb798c08addefde96b7bd5fafb5230c5a85fe69ac070d",
+  "arenaSha256": "f231737aedafe160eb742ca291125a24d3a3c4ab9456402f10f51de2110919ea",
+  "bootstrapSeed": 2769986131,
+  "gitHead": "5d04a258d27309673040152880ee1630506724fb",
+  "host": {
+    "runtime": "Bun 1.3.14",
+    "platform": "linux",
+    "release": "7.0.0-44-generic",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12600K",
+    "logicalCpus": 16,
+    "availableParallelism": 16
+  },
+  "profiles": {
+    "1": {
+      "label": "Explorar",
+      "timeBudgetMs": 5
+    },
+    "2": {
+      "label": "Antecipar",
+      "timeBudgetMs": 120
+    },
+    "3": {
+      "label": "Tática",
+      "timeBudgetMs": 250
+    },
+    "4": {
+      "label": "Estratégia",
+      "timeBudgetMs": 450
+    },
+    "5": {
+      "label": "Final",
+      "timeBudgetMs": 800
+    }
+  },
+  "config": {},
+  "automorphisms": 6,
+  "openingTieTolerance": 0,
+  "reservation": null,
+  "developmentMaster": "198731",
+  "mode": "swap",
+  "higher": 5,
+  "summaries": {
+    "corner": {
+      "swaps": 1,
+      "total": 3
+    },
+    "edge": {
+      "swaps": 0,
+      "total": 21
+    },
+    "interior": {
+      "swaps": 42,
+      "total": 69
+    }
+  },
+  "results": [
+    {
+      "kind": "corner",
+      "prefix": [
+        "A1"
+      ],
+      "decision": {
+        "action": "B8",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 144107061,
+        "latencyMs": 67.429596,
+        "engineMs": 67.301031,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "corner",
+      "prefix": [
+        "A9"
+      ],
+      "decision": {
+        "action": "B1",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1938323989,
+        "latencyMs": 60.29467299999999,
+        "engineMs": 60.292604999999995,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "corner",
+      "prefix": [
+        "M1"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1058388620,
+        "latencyMs": 56.040436,
+        "engineMs": 56.03912700000001,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "edge",
+      "prefix": [
+        "A2"
+      ],
+      "decision": {
+        "action": "G6",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 318844205,
+        "latencyMs": 58.27630100000002,
+        "engineMs": 58.275158999999974,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "edge",
+      "prefix": [
+        "A3"
+      ],
+      "decision": {
+        "action": "G8",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1283456548,
+        "latencyMs": 57.80839899999995,
+        "engineMs": 57.80694799999998,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "edge",
+      "prefix": [
+        "A4"
+      ],
+      "decision": {
+        "action": "A1",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1990742029,
+        "latencyMs": 55.923675,
+        "engineMs": 55.922616000000005,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "edge",
+      "prefix": [
+        "A5"
+      ],
+      "decision": {
+        "action": "B8",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1890014292,
+        "latencyMs": 55.60527199999996,
+        "engineMs": 55.604344000000026,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "edge",
+      "prefix": [
+        "A6"
+      ],
+      "decision": {
+        "action": "H6",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 2144752441,
+        "latencyMs": 56.41102599999999,
+        "engineMs": 56.40936599999998,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "edge",
+      "prefix": [
+        "A7"
+      ],
+      "decision": {
+        "action": "I3",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 422892453,
+        "latencyMs": 56.52954200000005,
+        "engineMs": 56.52827300000007,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "edge",
+      "prefix": [
+        "A8"
+      ],
+      "decision": {
+        "action": "A1",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1669477587,
+        "latencyMs": 57.50308299999995,
+        "engineMs": 57.50212499999998,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "edge",
+      "prefix": [
+        "D1"
+      ],
+      "decision": {
+        "action": "H3",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 792888244,
+        "latencyMs": 58.127790000000005,
+        "engineMs": 58.126002000000085,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "edge",
+      "prefix": [
+        "D10"
+      ],
+      "decision": {
+        "action": "E6",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 33278167,
+        "latencyMs": 57.97465699999998,
+        "engineMs": 57.973434,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "edge",
+      "prefix": [
+        "E1"
+      ],
+      "decision": {
+        "action": "B8",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 252519331,
+        "latencyMs": 56.61841500000003,
+        "engineMs": 56.61667000000011,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "edge",
+      "prefix": [
+        "E9"
+      ],
+      "decision": {
+        "action": "G7",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 695118338,
+        "latencyMs": 57.03855900000008,
+        "engineMs": 57.03744000000006,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "edge",
+      "prefix": [
+        "G1"
+      ],
+      "decision": {
+        "action": "B8",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 2094983671,
+        "latencyMs": 57.972443,
+        "engineMs": 57.97122300000001,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "edge",
+      "prefix": [
+        "G9"
+      ],
+      "decision": {
+        "action": "L2",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1203416604,
+        "latencyMs": 59.241149000000064,
+        "engineMs": 59.239228000000026,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "edge",
+      "prefix": [
+        "I1"
+      ],
+      "decision": {
+        "action": "H6",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1961107721,
+        "latencyMs": 57.815876,
+        "engineMs": 57.81304499999999,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "edge",
+      "prefix": [
+        "I9"
+      ],
+      "decision": {
+        "action": "M1",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1805304320,
+        "latencyMs": 56.375549999999976,
+        "engineMs": 56.37397599999997,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "edge",
+      "prefix": [
+        "J1"
+      ],
+      "decision": {
+        "action": "H5",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 487480723,
+        "latencyMs": 55.72928899999988,
+        "engineMs": 55.72801100000015,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "edge",
+      "prefix": [
+        "J7"
+      ],
+      "decision": {
+        "action": "B8",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1132237914,
+        "latencyMs": 55.230796000000055,
+        "engineMs": 55.22968999999989,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "edge",
+      "prefix": [
+        "K1"
+      ],
+      "decision": {
+        "action": "I3",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1206574677,
+        "latencyMs": 55.30884200000014,
+        "engineMs": 55.30784199999994,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "edge",
+      "prefix": [
+        "K5"
+      ],
+      "decision": {
+        "action": "L2",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1794904008,
+        "latencyMs": 55.29819599999996,
+        "engineMs": 55.29735699999992,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "edge",
+      "prefix": [
+        "L1"
+      ],
+      "decision": {
+        "action": "J4",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1195734169,
+        "latencyMs": 58.372341000000006,
+        "engineMs": 58.3689260000001,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "edge",
+      "prefix": [
+        "L3"
+      ],
+      "decision": {
+        "action": "B8",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1439434302,
+        "latencyMs": 62.435118999999986,
+        "engineMs": 62.431444000000056,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "B1"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1349554670,
+        "latencyMs": 60.71345300000007,
+        "engineMs": 60.71123200000011,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "B2"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1778736191,
+        "latencyMs": 59.81949000000009,
+        "engineMs": 59.818005000000085,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "B3"
+      ],
+      "decision": {
+        "action": "I3",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1378978806,
+        "latencyMs": 57.987067000000025,
+        "engineMs": 57.98487100000011,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "B4"
+      ],
+      "decision": {
+        "action": "G5",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1674007243,
+        "latencyMs": 59.71523500000012,
+        "engineMs": 59.71283799999992,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "B5"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1092384732,
+        "latencyMs": 59.786505000000034,
+        "engineMs": 59.78394500000013,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "B6"
+      ],
+      "decision": {
+        "action": "B1",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1922665019,
+        "latencyMs": 60.71092899999985,
+        "engineMs": 60.709307999999965,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "B7"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1562917753,
+        "latencyMs": 57.99906899999996,
+        "engineMs": 57.99799700000017,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "B8"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 398493954,
+        "latencyMs": 56.46457399999986,
+        "engineMs": 56.46336599999995,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "C1"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1027474934,
+        "latencyMs": 55.3837759999999,
+        "engineMs": 55.38239799999997,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "C2"
+      ],
+      "decision": {
+        "action": "B8",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 2077745855,
+        "latencyMs": 58.88810000000012,
+        "engineMs": 58.828911999999946,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "C3"
+      ],
+      "decision": {
+        "action": "I3",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1254178960,
+        "latencyMs": 55.379392999999936,
+        "engineMs": 55.377285000000256,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "C4"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1282292500,
+        "latencyMs": 55.19535399999995,
+        "engineMs": 55.193187999999736,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "C5"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1152636769,
+        "latencyMs": 56.073361000000205,
+        "engineMs": 56.072671999999784,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "C6"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1378065795,
+        "latencyMs": 55.52546799999982,
+        "engineMs": 55.524887000000035,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "C7"
+      ],
+      "decision": {
+        "action": "E5",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 538567134,
+        "latencyMs": 55.06642299999976,
+        "engineMs": 55.06591399999979,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "D2"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 734078440,
+        "latencyMs": 57.36289499999975,
+        "engineMs": 57.362391000000116,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "D3"
+      ],
+      "decision": {
+        "action": "L2",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 636088063,
+        "latencyMs": 55.8599549999999,
+        "engineMs": 55.85936199999969,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "D4"
+      ],
+      "decision": {
+        "action": "F7",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 277220241,
+        "latencyMs": 57.013430999999855,
+        "engineMs": 57.01296200000024,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "D5"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1053331690,
+        "latencyMs": 56.0116109999999,
+        "engineMs": 56.011167000000114,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "D6"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 2043117543,
+        "latencyMs": 57.03871799999979,
+        "engineMs": 57.038166000000274,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "D7"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 768485119,
+        "latencyMs": 56.94803700000011,
+        "engineMs": 56.947205999999824,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "D8"
+      ],
+      "decision": {
+        "action": "L2",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1596567667,
+        "latencyMs": 56.49940800000013,
+        "engineMs": 56.49866699999984,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "D9"
+      ],
+      "decision": {
+        "action": "F6",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 91715885,
+        "latencyMs": 56.72104400000035,
+        "engineMs": 56.720422999999755,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "E2"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 982907764,
+        "latencyMs": 55.387435000000096,
+        "engineMs": 55.3867479999999,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "E3"
+      ],
+      "decision": {
+        "action": "H4",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1816499761,
+        "latencyMs": 55.42739100000017,
+        "engineMs": 55.42689900000005,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "E4"
+      ],
+      "decision": {
+        "action": "A1",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1253744881,
+        "latencyMs": 55.30042599999979,
+        "engineMs": 55.29987799999981,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "E5"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1039826591,
+        "latencyMs": 55.777644999999666,
+        "engineMs": 55.77716099999998,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "E6"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 70738893,
+        "latencyMs": 55.26973299999963,
+        "engineMs": 55.26891999999998,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "E7"
+      ],
+      "decision": {
+        "action": "B8",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1325602108,
+        "latencyMs": 55.32508800000005,
+        "engineMs": 55.324567000000116,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "E8"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 354415329,
+        "latencyMs": 55.289066000000275,
+        "engineMs": 55.28860799999984,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "F1"
+      ],
+      "decision": {
+        "action": "B8",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1578065626,
+        "latencyMs": 55.615088000000014,
+        "engineMs": 55.614614000000074,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "F2"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 69342691,
+        "latencyMs": 56.447881999999936,
+        "engineMs": 56.44744200000014,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "F3"
+      ],
+      "decision": {
+        "action": "G5",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 951341207,
+        "latencyMs": 55.25274899999977,
+        "engineMs": 55.252437999999984,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "F4"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 378481923,
+        "latencyMs": 55.331901000000016,
+        "engineMs": 55.331462999999985,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "F5"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1490892941,
+        "latencyMs": 55.59885799999984,
+        "engineMs": 55.598141999999825,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "F6"
+      ],
+      "decision": {
+        "action": "F5",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1385845070,
+        "latencyMs": 56.40663799999993,
+        "engineMs": 56.40614000000005,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "F7"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1781361121,
+        "latencyMs": 56.14978700000029,
+        "engineMs": 56.14862200000016,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "F8"
+      ],
+      "decision": {
+        "action": "L2",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1535290466,
+        "latencyMs": 55.78238399999964,
+        "engineMs": 55.78156799999988,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "G2"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 192749899,
+        "latencyMs": 56.31880799999999,
+        "engineMs": 56.31809300000032,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "G3"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1458330228,
+        "latencyMs": 59.05424700000003,
+        "engineMs": 59.05317700000023,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "G4"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 165998721,
+        "latencyMs": 60.16566299999977,
+        "engineMs": 60.16396200000008,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "G5"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 57094096,
+        "latencyMs": 59.49149699999998,
+        "engineMs": 59.489784999999756,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "G6"
+      ],
+      "decision": {
+        "action": "B8",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 487223068,
+        "latencyMs": 59.56457199999977,
+        "engineMs": 59.56336900000042,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "G7"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 545908654,
+        "latencyMs": 60.27551999999969,
+        "engineMs": 60.27434600000015,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "G8"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1627764981,
+        "latencyMs": 57.73775100000012,
+        "engineMs": 57.73680400000012,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "H1"
+      ],
+      "decision": {
+        "action": "H7",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1225215354,
+        "latencyMs": 56.034943999999996,
+        "engineMs": 56.03416900000002,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "H2"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1781820303,
+        "latencyMs": 55.061605999999756,
+        "engineMs": 55.061089999999695,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "H3"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1225843119,
+        "latencyMs": 55.4435910000002,
+        "engineMs": 55.44312499999978,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "H4"
+      ],
+      "decision": {
+        "action": "C3",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1863901303,
+        "latencyMs": 57.990819999999985,
+        "engineMs": 57.990036999999575,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "H5"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 715596785,
+        "latencyMs": 59.06571100000019,
+        "engineMs": 59.064746000000014,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "H6"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 522939743,
+        "latencyMs": 55.99456400000054,
+        "engineMs": 55.99391900000046,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "H7"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1284007045,
+        "latencyMs": 56.28022400000009,
+        "engineMs": 56.279317999999876,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "H8"
+      ],
+      "decision": {
+        "action": "H6",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1665885950,
+        "latencyMs": 58.65784900000017,
+        "engineMs": 58.6569499999996,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "I2"
+      ],
+      "decision": {
+        "action": "F5",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 698844428,
+        "latencyMs": 57.09710200000063,
+        "engineMs": 57.096018000000186,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "I3"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1939602429,
+        "latencyMs": 55.38628599999993,
+        "engineMs": 55.38559400000031,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "I4"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 524055034,
+        "latencyMs": 56.92831099999967,
+        "engineMs": 56.927864999999656,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "I5"
+      ],
+      "decision": {
+        "action": "I4",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1582386957,
+        "latencyMs": 57.26619700000083,
+        "engineMs": 57.26565899999969,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "I6"
+      ],
+      "decision": {
+        "action": "I3",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1998242869,
+        "latencyMs": 56.05193599999984,
+        "engineMs": 56.050970000000234,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "I7"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 742932637,
+        "latencyMs": 56.87627199999952,
+        "engineMs": 56.87531900000067,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "I8"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1269562613,
+        "latencyMs": 57.766067999999905,
+        "engineMs": 57.76464399999986,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "J2"
+      ],
+      "decision": {
+        "action": "F6",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 395867013,
+        "latencyMs": 56.88909700000022,
+        "engineMs": 56.888104999999996,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "J3"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 165751588,
+        "latencyMs": 60.15344499999992,
+        "engineMs": 60.15222300000005,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "J4"
+      ],
+      "decision": {
+        "action": "B8",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 843931201,
+        "latencyMs": 58.21237900000051,
+        "engineMs": 58.21118600000045,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "J5"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 143032319,
+        "latencyMs": 55.966693000000305,
+        "engineMs": 55.96578600000066,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "J6"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1634703374,
+        "latencyMs": 56.969114999999874,
+        "engineMs": 56.968189000000166,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "K2"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1615580458,
+        "latencyMs": 56.54256700000042,
+        "engineMs": 56.54197899999963,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "K3"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1109111870,
+        "latencyMs": 57.35613199999989,
+        "engineMs": 57.35548000000017,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "K4"
+      ],
+      "decision": {
+        "action": "F5",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1922807548,
+        "latencyMs": 56.67381699999987,
+        "engineMs": 56.67331000000013,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    },
+    {
+      "kind": "interior",
+      "prefix": [
+        "L2"
+      ],
+      "decision": {
+        "action": "swap",
+        "level": 5,
+        "seat": "jogador2",
+        "placements": 1,
+        "phase": "opening",
+        "seed": 1229454113,
+        "latencyMs": 58.26355400000011,
+        "engineMs": 58.263128000000506,
+        "nodes": 8028,
+        "simulations": 7936,
+        "deadlineReached": false,
+        "deadlineInferred": false,
+        "workLimitReached": false,
+        "timeout": false,
+        "timeBudgetMs": 800,
+        "requestedTimeBudgetMs": 800,
+        "workLimit": 11500,
+        "variant": "default"
+      }
+    }
+  ]
+}

@@ -1,0 +1,250 @@
+n5-n4-normal
+{
+  "replayed": 100
+}
+
+n5-n4-reduced
+{
+  "replayed": 100
+}
+
+n5-n4-empty
+{
+  "replayed": 50
+}
+
+tactics
+{
+  "replayed": 25
+}
+
+tactics-reduced
+{
+  "replayed": 25
+}
+
+{
+  "proved": 25,
+  "categories": {
+    "win": 5,
+    "block": 5,
+    "fork": 5,
+    "bridge": 5,
+    "corner": 5
+  }
+}
+
+normal {
+  seats: {
+    jogador1: 36,
+    jogador2: 42,
+  },
+  intervals: {
+    seed: 3804547180,
+    samples: 20000,
+    ci9834: [ 0.69, 0.87 ],
+    ci95: [ 0.7, 0.85 ],
+  },
+  passed: true,
+}
+reduced {
+  seats: {
+    jogador1: 38,
+    jogador2: 43,
+  },
+  intervals: {
+    seed: 1069494537,
+    samples: 20000,
+    ci9834: [ 0.71, 0.9 ],
+    ci95: [ 0.73, 0.88 ],
+  },
+  passed: true,
+}
+empty {
+  seats: {
+    jogador1: 19,
+    jogador2: 21,
+  },
+  intervals: {
+    seed: 711097490,
+    samples: 20000,
+    ci9834: [ 0.66, 0.92 ],
+    ci95: [ 0.68, 0.9 ],
+  },
+  passed: true,
+}
+tactics.json {
+  correct: 25,
+  passed: true,
+}
+tactics-reduced.json {
+  correct: 25,
+  passed: true,
+}
+mobile-n4.json {
+  responses: 24,
+  correct: 0,
+  passed: true,
+}
+mobile-n5.json {
+  responses: 24,
+  correct: 0,
+  passed: true,
+}
+mobile-tactics.json {
+  responses: 49,
+  correct: 25,
+  passed: true,
+}
+Reference {
+  decisions: 4578,
+  wins: 54,
+  pairs: 50,
+  games: 100,
+  winsBySeat: {
+    jogador1: 27,
+    jogador2: 27,
+  },
+  swaps: 56,
+  timeouts: 0,
+  intervals: {
+    seed: 3254621751,
+    samples: 20000,
+    ci9834: [ 0.43, 0.65 ],
+    ci95: [ 0.45, 0.63 ],
+  },
+  latencyMs: {
+    opponent: {
+      moves: 2291,
+      p50: 144.4015350000118,
+      p95: 179.50458499998786,
+      max: 290.03204600000004,
+    },
+    reference: {
+      moves: 2287,
+      p50: 18.585465000011027,
+      p95: 26.802123000001302,
+      max: 51.74500699999999,
+    },
+  },
+  invalidGames: 0,
+  passed: false,
+}
+Archive {
+  "originalGames": [
+    {
+      "file": "YY-Stieglitz-aardman-2025-06-05-0338.sgf",
+      "placements": 36,
+      "winner": "vitoria-jogador2",
+      "archiveWinner": "aardman",
+      "sha256": "ccec4c4e04e5b834abcb1ee1a71dce784c62d7b5f6984e80a4598cdf0c6628bf"
+    },
+    {
+      "file": "YY-aardman-Stieglitz-2025-06-05-0329.sgf",
+      "placements": 29,
+      "winner": "vitoria-jogador1",
+      "archiveWinner": "aardman",
+      "sha256": "ea1f91db853a8fd0683d0b998d35378107c0eb59ca44591cb3abac1ddadf1f05"
+    }
+  ],
+  "annotations": [
+    {
+      "category": "block",
+      "game": "YY-guest-Dumbot-2025-01-27-1206.sgf",
+      "prefixActions": 45,
+      "seat": "jogador2",
+      "correct": [
+        "A5"
+      ],
+      "candidateChoice": "A5",
+      "archivedChoice": "A5",
+      "passed": true
+    },
+    {
+      "category": "win",
+      "game": "YY-guest-BestBot-2025-03-24-1214.sgf",
+      "prefixActions": 41,
+      "seat": "jogador2",
+      "correct": [
+        "D7"
+      ],
+      "candidateChoice": "D7",
+      "archivedChoice": "D7",
+      "passed": true
+    },
+    {
+      "category": "fork",
+      "game": "YY-guest-Dumbot-2025-01-30-1154.sgf",
+      "prefixActions": 27,
+      "seat": "jogador2",
+      "correct": [
+        "E3",
+        "F2",
+        "K2",
+        "K3"
+      ],
+      "candidateChoice": "K2",
+      "archivedChoice": "E3",
+      "forkProof": {
+        "repliesCheckedForCandidateChoice": 66,
+        "continuations": [
+          [
+            "K2",
+            "E3",
+            "F2"
+          ],
+          [
+            "K2",
+            "F2",
+            "E3"
+          ]
+        ]
+      },
+      "passed": true
+    }
+  ],
+  "passed": true
+}
+N5 swap in empty duels {
+  swaps: 8,
+  responses: 25,
+}
+Swap sweep {
+  corner: {
+    swaps: 1,
+    total: 3,
+  },
+  edge: {
+    swaps: 0,
+    total: 21,
+  },
+  interior: {
+    swaps: 42,
+    total: 69,
+  },
+} {
+  refuse: {
+    prefix: [ "A1" ],
+    seed: 144107061,
+    action: "B8",
+  },
+  accept: {
+    prefix: [ "M1" ],
+    seed: 1058388620,
+    action: "swap",
+  },
+} {
+  passed: true,
+}
+Disjoint A2 lot evidence {
+  reservedPositions: 178,
+  reservedSeeds: 209,
+}
+Separation from previous measured lots {
+  earlierPositions: 528,
+  earlierSeeds: 614,
+}
+Separation from A2 development {
+  developmentPositions: 100,
+  developmentSeeds: 125,
+}

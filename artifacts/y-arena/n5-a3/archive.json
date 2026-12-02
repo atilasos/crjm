@@ -1,0 +1,21 @@
+{
+  "id": "n5-a3-archive",
+  "startedAt": "2026-12-02T18:37:50.706Z",
+  "lotSha256": "641df2a9e1623cd126ca4e330a4522d2a1a2ab11f5f9fb30bf0a5eaaddd994a2",
+  "freezeSha256": "61f053543750bd932a4ef6350271f2529aa5a84c6618e951a760bff4d863bc36",
+  "engineSha256": "bd20b5cc1ab3164d389eb798c08addefde96b7bd5fafb5230c5a85fe69ac070d",
+  "referenceSha256": "8e3eb0e1577d16d36bceda1d009f55009e2fe27aaf0570a5455a81399e9edad8",
+  "host": {
+    "runtime": "Bun 1.3.14",
+    "platform": "linux",
+    "release": "7.0.0-44-generic",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12600K",
+    "logicalCpus": 16,
+    "availableParallelism": 16
+  },
+  "traceSha256": "16b0858d63fc97133b219f2d91cdf555d711bbd6ae19603cda355bd93c802c87",
+  "observations": 3,
+  "correct": 3,
+  "passed": true
+}
+

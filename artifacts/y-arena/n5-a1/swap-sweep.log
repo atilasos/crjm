@@ -1,0 +1,20 @@
+{
+  "mode": "swap",
+  "higher": 5,
+  "summaries": {
+    "corner": {
+      "swaps": 3,
+      "total": 3
+    },
+    "edge": {
+      "swaps": 21,
+      "total": 21
+    },
+    "interior": {
+      "swaps": 69,
+      "total": 69
+    }
+  },
+  "output": "artifacts/y-arena/n5-a1/swap-sweep.json"
+}
+
