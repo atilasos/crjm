@@ -1,0 +1,35 @@
+{
+  "date": "2026-09-18T11:33:30.282Z",
+  "browser": "151.0.7922.75",
+  "games": [
+    {
+      "human": "jogador1",
+      "level": 1,
+      "humanWon": true,
+      "legalReplay": true,
+      "completed": true
+    },
+    {
+      "human": "jogador1",
+      "level": 2,
+      "humanWon": false,
+      "legalReplay": true,
+      "completed": true
+    },
+    {
+      "human": "jogador2",
+      "level": 1,
+      "humanWon": true,
+      "legalReplay": true,
+      "completed": true
+    },
+    {
+      "human": "jogador2",
+      "level": 2,
+      "humanWon": false,
+      "legalReplay": true,
+      "completed": true
+    }
+  ],
+  "pageErrors": []
+}
