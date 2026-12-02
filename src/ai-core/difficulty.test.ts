@@ -23,10 +23,12 @@ describe('dificuldade — nível 6 (Mestre) apenas no Atari Go', () => {
     expect(getMaxDifficultyLevel()).toBe(5);
   });
 
-  test('Y expõe apenas o N3 publicado, sem alterar os outros jogos', () => {
-    expect(getMaxDifficultyLevel('y')).toBe(3);
+  test('Y oferece níveis até N4 Estratégia', () => {
+    expect(getMaxDifficultyLevel('y')).toBe(4);
+    expect(clampDifficultyLevelForGame(2, 'y')).toBe(2);
+    expect(clampDifficultyLevelForGame(3, 'y')).toBe(3);
     expect(getMaxDifficultyLevel('faisca')).toBe(2);
-    expect(clampDifficultyLevelForGame(9, 'y')).toBe(3);
+    expect(clampDifficultyLevelForGame(9, 'y')).toBe(4);
     expect(clampDifficultyLevelForGame(9, 'nex')).toBe(5);
   });
 

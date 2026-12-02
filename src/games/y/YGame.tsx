@@ -3,6 +3,7 @@ import { GameLayout } from '../../components/GameLayout';
 import { WinnerAnnouncement } from '../../components/WinnerAnnouncement';
 import { useGamification } from '../../components/gamification/GamificationProvider';
 import { useTranslation } from '../../i18n/LanguageProvider';
+import type { MessageKey } from '../../i18n/catalogs';
 import type { Player } from '../../types';
 import { YBoard } from './YBoard';
 import { YTutor, YReview, type YDecision } from './YLearning';
@@ -15,11 +16,12 @@ import type { YState, YMove } from './types';
 import './y.css';
 
 /** Capacidade treinada por cada nível publicado; o texto explica o que a IA procura. */
-const COMPETENCIA: Partial<Record<YLevel, string>> = {
+const COMPETENCIA = {
   1: 'Explorar: escolhe jogadas ao acaso, para treinar as regras e os lados.',
   2: 'Antecipar: compara o custo de ligação depois de cada jogada.',
   3: 'Tática: joga para vencer já, bloqueia a ameaça de uma jogada e procura ameaças duplas. Ainda não planeia várias respostas seguidas.',
-};
+  4: 'Estratégia. Antecipa respostas do adversário e procura caminhos alternativos para ligar os três lados.',
+} satisfies Record<YLevel, MessageKey>;
 
 const REGRAS = [
   'Y joga-se nas intersecções do tabuleiro ilustrado. Começa vazio e o primeiro jogador usa as peças azuis.',
@@ -116,7 +118,7 @@ export function YGame({ onVoltar }: { onVoltar: () => void }) {
       {mode === 'ai' && <div className="mb-4">
         <DifficultySelector level={level} maxLevel={getMaxDifficultyLevel('y')} profiles={Y_DIFFICULTIES}
           onChange={value => { novaPartida(); setLevel(value); }} />
-        <p className="text-sm mt-2" data-y-competencia>{t(COMPETENCIA[level] ?? '')}</p>
+        <p className="text-sm mt-2" data-y-competencia>{t(COMPETENCIA[level])}</p>
         <p className="text-sm mt-2">{t('Alterar o modo, lado ou nível inicia uma nova partida.')}</p>
         <p className="text-sm mt-2">{t('Níveis avaliados em Y; não equivalem aos de outros jogos.')}</p>
       </div>}

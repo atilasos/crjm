@@ -2,14 +2,13 @@ import { chromium } from 'playwright';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { playYAgainstComputer, Y_WORKER_ROUTE } from './y-browser-flow';
-import { Y_DIFFICULTIES } from '../src/games/y/ai/engine';
-import type { YLevel } from '../src/games/y/ai/engine';
+import { Y_MAX_DIFFICULTY_LEVEL } from '../src/ai-core/difficulty';
 
 const endpoint = process.env.HUB_CDP_URL;
 const base = process.env.Y_RELEASE_URL;
 const output = process.env.Y_RELEASE_REPORT;
 if (!endpoint || !base || !output) throw new Error('Provide HUB_CDP_URL, Y_RELEASE_URL and Y_RELEASE_REPORT');
-const level = Math.max(...Object.keys(Y_DIFFICULTIES).map(Number)) as YLevel;
+const level = Y_MAX_DIFFICULTY_LEVEL;
 const digest = (data: Buffer) => createHash('sha256').update(data).digest('hex');
 const buildDigest = digest(readFileSync('dist/ai/y/y.worker.js'));
 const browser = await chromium.connectOverCDP(endpoint);

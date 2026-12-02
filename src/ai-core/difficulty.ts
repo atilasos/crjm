@@ -68,14 +68,14 @@ export const DIFFICULTY_PROFILES: Record<ExtendedDifficultyLevel, DifficultyProf
 };
 
 export const DEFAULT_MAX_DIFFICULTY_LEVEL: ExtendedDifficultyLevel = 5;
+export const Y_MAX_DIFFICULTY_LEVEL = 4;
 
 /** Máximo por jogo — só o Atari Go expõe o nível 6 (IA no servidor). */
 export const MAX_DIFFICULTY_LEVEL_BY_GAME: Partial<Record<GameId, ExtendedDifficultyLevel>> = {
   'atari-go': 6,
   quelhas: 6,
   faisca: 2,
-  // N3 Tática publicado; N4 e N5 entram com as suas entregas.
-  y: 3,
+  y: Y_MAX_DIFFICULTY_LEVEL,
 };
 
 export function getMaxDifficultyLevel(gameId?: GameId): ExtendedDifficultyLevel {

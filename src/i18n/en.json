@@ -1903,7 +1903,8 @@
   "Explorar: escolhe jogadas ao acaso, para treinar as regras e os lados.": "Explore: picks moves at random, to practise the rules and the sides.",
   "Antecipar: compara o custo de ligação depois de cada jogada.": "Look ahead: compares the connection cost after each move.",
   "Tática: joga para vencer já, bloqueia a ameaça de uma jogada e procura ameaças duplas. Ainda não planeia várias respostas seguidas.": "Tactics: plays to win at once, blocks a one-move threat and looks for double threats. It does not yet plan several replies in a row.",
+  "Estratégia. Antecipa respostas do adversário e procura caminhos alternativos para ligar os três lados.": "Strategy. It anticipates the opponent’s replies and looks for alternative ways to connect all three sides.",
   "Orientação avançada": "Advanced guidance",
-  "Para o N3 Tática, resolve primeiro vitórias imediatas e bloqueios de uma jogada; depois procura ameaças duplas: uma jogada que deixa dois caminhos de ligação, de modo que o adversário não consegue fechar ambos.": "For N3 Tactics, first solve immediate wins and single blocks; then look for double threats: a move that leaves two connection routes, so the opponent cannot close both.",
+  "No N3 Tática, começa por procurar vitórias imediatas, bloqueios de uma jogada e ameaças duplas. No N4 Estratégia, procura duas casas que possam ligar os mesmos grupos. Imagina o adversário a ocupar uma delas e verifica se ainda podes ligar pela outra.": "At N3 Tactics, start by looking for immediate wins, one-move blocks and double threats. At N4 Strategy, look for two spots that could connect the same groups. Imagine your opponent taking one of them and check whether you can still connect through the other.",
   "N{0}: {1} vitórias em {2} jogos (meta: ≥50% em ≥4)": "L{0}: {1} wins in {2} games (target: ≥50% in ≥4)"
 }
