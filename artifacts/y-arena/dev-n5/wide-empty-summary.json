@@ -1,0 +1,121 @@
+{
+  "mode": "empty",
+  "candidate": "wide",
+  "config": {
+    "rollout": {
+      "samples": 4,
+      "guidedPlies": 15,
+      "tacticalThreshold": 23,
+      "weights": [
+        1.15,
+        0.3,
+        0.16,
+        0.07,
+        0.09,
+        0.44,
+        0.06,
+        0.33,
+        0.14,
+        0.02
+      ]
+    },
+    "rootWidth": 30,
+    "exploration": 0.38,
+    "rave": 32,
+    "policyPrior": 0.08,
+    "staticPrior": 0.11,
+    "expandAfter": 2,
+    "guidedOpening": true
+  },
+  "gitHead": "94ec17ba0b86c9273d90192d06937cada2e02a64",
+  "sourceHashes": {
+    "level-five.ts": "695b98931f93f3b5f14bf998f636f36fb11c663d636e6d3842f356f00fdccbbe",
+    "final-policy.ts": "fe5f06edd8eb574290f893ab42a20645a6bbf5b33953ca4b47818b76f0fadde6",
+    "bridge-playouts.ts": "112ce96ac3101b047bab93f00446f6451c989a9a55e359128db68c68fb8c9a80",
+    "level-four.ts": "675d877c771e5f0a28730749e2e52fcf83e79613e79547e068088e81b0e42d1c"
+  },
+  "runtime": "Bun 1.3.14",
+  "cpu": "12th Gen Intel(R) Core(TM) i5-12600K",
+  "seed": "y-n5-dev-empty-v1",
+  "timed": false,
+  "teacherWork": 3200,
+  "split": "shared",
+  "initialWeights": [
+    1.15,
+    0.3,
+    0.16,
+    0.07,
+    0.09,
+    0.44,
+    0.06,
+    0.33,
+    0.14,
+    0.02
+  ],
+  "n4Work": {
+    "opening": 9500,
+    "midgame": 4300,
+    "endgame": 3400
+  },
+  "n5Work": {
+    "opening": 11500,
+    "midgame": 9000,
+    "endgame": 7200
+  },
+  "pairs": 25,
+  "droppedReservedEmpty": 84,
+  "games": 50,
+  "winnerSeats": [
+    25,
+    25
+  ],
+  "positions": 0,
+  "score": {
+    "pairWins": [
+      1,
+      4,
+      20
+    ],
+    "wins": 44,
+    "games": 50,
+    "interval95": [
+      0.78,
+      0.96
+    ],
+    "interval9834": [
+      0.74,
+      0.98
+    ]
+  },
+  "bySeat": [
+    {
+      "seat": "jogador1",
+      "games": 25,
+      "wins": 22
+    },
+    {
+      "seat": "jogador2",
+      "games": 25,
+      "wins": 22
+    }
+  ],
+  "byStratum": null,
+  "effort": [
+    {
+      "role": "candidate",
+      "decisions": 1302,
+      "completed": 9492304,
+      "simulations": 9131613,
+      "deadlineHits": 0,
+      "latencyMs": null
+    },
+    {
+      "role": "opponent",
+      "decisions": 1283,
+      "completed": 5281712,
+      "simulations": 4917568,
+      "deadlineHits": 0,
+      "latencyMs": null
+    }
+  ]
+}

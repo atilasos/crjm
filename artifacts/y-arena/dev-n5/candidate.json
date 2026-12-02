@@ -1,0 +1,62 @@
+{
+  "candidate": "wide",
+  "engineSha256": "9fbdc859eee4cecd6c81c3ec4d90fae79e74d233aa682a93cb8707a48310b5fe",
+  "browserWorkerSha256": "82d67dcca60d68489cdf4f671cf7cb8181c8aa315a47810ca920b0b3ca372c06",
+  "sourceSha256": {
+    "src/games/y/ai/engine.ts": "4d3f45f2af9f6c2be92f311c2cf963570b6a9183d57e5bb63bc31452cd7fcdee",
+    "src/games/y/ai/level-five.ts": "485c85f12a6740acb59a4dca9dc9949176d982f3c1479873fd1e35781dd0e8ec",
+    "src/games/y/ai/final-policy.ts": "fe5f06edd8eb574290f893ab42a20645a6bbf5b33953ca4b47818b76f0fadde6",
+    "src/games/y/ai/bridge-playouts.ts": "112ce96ac3101b047bab93f00446f6451c989a9a55e359128db68c68fb8c9a80",
+    "src/games/y/ai/strategic-opening.ts": "cb672ed18d72dd5ccc86688f49d9d7b48579b5166e14e26518a2e606ffbe531a"
+  },
+  "normalWorkLimits": {
+    "opening": 11500,
+    "midgame": 9000,
+    "endgame": 7200
+  },
+  "profile": {
+    "label": "Final",
+    "timeBudgetMs": 800
+  },
+  "variant": "bridges",
+  "config": {
+    "rollout": {
+      "samples": 4,
+      "guidedPlies": 15,
+      "tacticalThreshold": 23,
+      "weights": [
+        1.15,
+        0.3,
+        0.16,
+        0.07,
+        0.09,
+        0.44,
+        0.06,
+        0.33,
+        0.14,
+        0.02
+      ]
+    },
+    "rootWidth": 30,
+    "exploration": 0.38,
+    "rave": 32,
+    "policyPrior": 0.08,
+    "staticPrior": 0.11,
+    "expandAfter": 2,
+    "guidedOpening": true
+  },
+  "fittedWeightsRetained": false,
+  "summaryHashes": {
+    "wide-confirm-summary.json": "732a530ad472e104cf1b3680777bd2da8b0d67c92c4ff30c2a1936340a96d397",
+    "wide-empty-summary.json": "22e998db778124a357bfa5607290c702a455d3ce5d9c96c42cca50913041c16e",
+    "wide-reduced-summary.json": "60ee5b28b9147cfeb2673207db4204860f9dfa9c4d30d97e9be00c4ee52d61f9",
+    "weights-summary.json": "dd1b11c6c755053022d1096f63e72c38d590bc071e007967af0688d3d21d70e5"
+  },
+  "desktopProbeSha256": "7f84df05980e8ec0aa772305a6632ba874daf3fb566eb606c503d0d1a2c9322f",
+  "developmentEmpty": {
+    "pairs": 25,
+    "uniquePrefixes": 40,
+    "swaps": 44,
+    "excluded": 84
+  }
+}
