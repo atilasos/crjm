@@ -1,0 +1,68 @@
+{
+  "mode": "normal",
+  "higher": 5,
+  "lower": 4,
+  "pairs": 50,
+  "games": 100,
+  "seats": {
+    "jogador1": 39,
+    "jogador2": 36
+  },
+  "winRate": 0.75,
+  "intervals": {
+    "seed": 1746963240,
+    "samples": 20000,
+    "ci9834": [
+      0.67,
+      0.83
+    ],
+    "ci95": [
+      0.68,
+      0.82
+    ]
+  },
+  "threshold": 0.6,
+  "openingCoverage": {
+    "corner": 17,
+    "edge": 17,
+    "interior": 16
+  },
+  "uniqueCanonicalPrefixes": 50,
+  "swaps": 60,
+  "observedSwapDecisions": 0,
+  "latency": {
+    "4": {
+      "count": 2425,
+      "p50": 39.19563200000084,
+      "p95": 49.338876999972854,
+      "max": 70.769639,
+      "timeBudgetMs": 450,
+      "withinBudgetPlus100": true,
+      "nodes": 9175188,
+      "deadlineHits": 0,
+      "inferredHits": 0,
+      "workLimitHits": 2316,
+      "timeouts": 0
+    },
+    "5": {
+      "count": 2450,
+      "p50": 145.99393500000588,
+      "p95": 185.93807699999888,
+      "max": 230.557934,
+      "timeBudgetMs": 800,
+      "withinBudgetPlus100": true,
+      "nodes": 17830528,
+      "deadlineHits": 0,
+      "inferredHits": 0,
+      "workLimitHits": 2094,
+      "timeouts": 0
+    }
+  },
+  "criteria": {
+    "strength": true,
+    "time": true
+  },
+  "passed": true,
+  "output": "artifacts/y-arena/n5-a1/n5-n4-normal.json"
+}
+

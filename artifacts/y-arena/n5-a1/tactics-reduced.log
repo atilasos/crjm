@@ -1,0 +1,29 @@
+{
+  "mode": "tactics",
+  "level": 5,
+  "covered": {
+    "win": 5,
+    "block": 5,
+    "fork": 5,
+    "bridge": 5,
+    "corner": 5
+  },
+  "passed": true,
+  "latency": {
+    "5": {
+      "count": 25,
+      "p50": 0.046213999999991984,
+      "p95": 0.2298319999999876,
+      "max": 1.113094999999987,
+      "timeBudgetMs": 800,
+      "withinBudgetPlus100": true,
+      "nodes": 181,
+      "deadlineHits": 0,
+      "inferredHits": 0,
+      "workLimitHits": 0,
+      "timeouts": 0
+    }
+  },
+  "output": "artifacts/y-arena/n5-a1/tactics-reduced.json"
+}
+

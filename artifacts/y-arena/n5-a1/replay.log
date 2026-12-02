@@ -1,0 +1,236 @@
+n5-n4-normal
+{
+  "replayed": 100
+}
+
+n5-n4-reduced
+{
+  "replayed": 100
+}
+
+n5-n4-empty
+{
+  "replayed": 50
+}
+
+tactics
+{
+  "replayed": 25
+}
+
+tactics-reduced
+{
+  "replayed": 25
+}
+
+{
+  "proved": 25,
+  "categories": {
+    "win": 5,
+    "block": 5,
+    "fork": 5,
+    "bridge": 5,
+    "corner": 5
+  }
+}
+
+normal {
+  seats: {
+    jogador1: 39,
+    jogador2: 36,
+  },
+  intervals: {
+    seed: 1746963240,
+    samples: 20000,
+    ci9834: [ 0.67, 0.83 ],
+    ci95: [ 0.68, 0.82 ],
+  },
+  passed: true,
+}
+reduced {
+  seats: {
+    jogador1: 45,
+    jogador2: 44,
+  },
+  intervals: {
+    seed: 1871559013,
+    samples: 20000,
+    ci9834: [ 0.8, 0.97 ],
+    ci95: [ 0.82, 0.95 ],
+  },
+  passed: true,
+}
+empty {
+  seats: {
+    jogador1: 21,
+    jogador2: 21,
+  },
+  intervals: {
+    seed: 3796442869,
+    samples: 20000,
+    ci9834: [ 0.68, 0.96 ],
+    ci95: [ 0.72, 0.94 ],
+  },
+  passed: true,
+}
+tactics.json {
+  correct: 25,
+  passed: true,
+}
+tactics-reduced.json {
+  correct: 25,
+  passed: true,
+}
+mobile-n4.json {
+  responses: 24,
+  correct: 0,
+  passed: true,
+}
+mobile-n5.json {
+  responses: 24,
+  correct: 0,
+  passed: true,
+}
+mobile-tactics.json {
+  responses: 49,
+  correct: 25,
+  passed: true,
+}
+Reference {
+  decisions: 4846,
+  wins: 62,
+  pairs: 50,
+  games: 100,
+  winsBySeat: {
+    jogador1: 28,
+    jogador2: 34,
+  },
+  swaps: 60,
+  timeouts: 0,
+  intervals: {
+    seed: 3600071094,
+    samples: 20000,
+    ci9834: [ 0.51, 0.73 ],
+    ci95: [ 0.53, 0.71 ],
+  },
+  latencyMs: {
+    opponent: {
+      moves: 2429,
+      p50: 149.62603200000012,
+      p95: 187.49099800002296,
+      max: 312.5325520000006,
+    },
+    reference: {
+      moves: 2417,
+      p50: 18.868873999999778,
+      p95: 29.377501999999367,
+      max: 49.14029099998879,
+    },
+  },
+  invalidGames: 0,
+  passed: true,
+}
+Archive {
+  "originalGames": [
+    {
+      "file": "YY-Stieglitz-aardman-2025-06-05-0338.sgf",
+      "placements": 36,
+      "winner": "vitoria-jogador2",
+      "archiveWinner": "aardman",
+      "sha256": "ccec4c4e04e5b834abcb1ee1a71dce784c62d7b5f6984e80a4598cdf0c6628bf"
+    },
+    {
+      "file": "YY-aardman-Stieglitz-2025-06-05-0329.sgf",
+      "placements": 29,
+      "winner": "vitoria-jogador1",
+      "archiveWinner": "aardman",
+      "sha256": "ea1f91db853a8fd0683d0b998d35378107c0eb59ca44591cb3abac1ddadf1f05"
+    }
+  ],
+  "annotations": [
+    {
+      "category": "block",
+      "game": "YY-guest-Dumbot-2026-07-11-0100.sgf",
+      "prefixActions": 50,
+      "seat": "jogador1",
+      "correct": [
+        "A9"
+      ],
+      "candidateChoice": "A9",
+      "archivedChoice": "E9",
+      "passed": true
+    },
+    {
+      "category": "win",
+      "game": "YY-guest-Dumbot-2025-01-30-1154.sgf",
+      "prefixActions": 29,
+      "seat": "jogador2",
+      "correct": [
+        "K2"
+      ],
+      "candidateChoice": "K2",
+      "archivedChoice": "K2",
+      "passed": true
+    },
+    {
+      "category": "fork",
+      "game": "YY-randywu-Dumbot-2024-03-10-1117.sgf",
+      "prefixActions": 32,
+      "seat": "jogador1",
+      "correct": [
+        "L1"
+      ],
+      "candidateChoice": "L1",
+      "archivedChoice": "L1",
+      "forkProof": {
+        "repliesCheckedForCandidateChoice": 61,
+        "continuations": [
+          [
+            "L1",
+            "H4",
+            "H5"
+          ],
+          [
+            "L1",
+            "H5",
+            "H4"
+          ]
+        ]
+      },
+      "passed": true
+    }
+  ],
+  "passed": true
+}
+Swap sweep {
+  corner: {
+    swaps: 3,
+    total: 3,
+  },
+  edge: {
+    swaps: 21,
+    total: 21,
+  },
+  interior: {
+    swaps: 69,
+    total: 69,
+  },
+} {
+  accept: {
+    prefix: [ "A1" ],
+    seed: 144107061,
+    action: "swap",
+  },
+  sweepPlacement: null,
+  observedEmptyPlacement: {
+    prefix: [ "I9" ],
+    pairSeed: 3871782200,
+    level: 4,
+    seed: 409553800,
+    action: "A9",
+  },
+}
+Disjoint A1 lot evidence {
+  reservedPositions: 178,
+  reservedSeeds: 209,
+}
