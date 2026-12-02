@@ -69,6 +69,12 @@ O N5 trocou 43/93 vezes com a semente de desenvolvimento `198731`. Trocou 1/3 no
 
 O replay voltou a pedir as duas decisões com o orçamento de produção, reproduziu as ações e o trabalho e verificou a transição da regra de troca. A troca mudou as cores dos participantes e preservou a peça. A colocação manteve as cores e encerrou o direito de troca. As 93 respostas tiveram máximo de 67,4 ms e zero timeouts ou cortes pelo relógio.
 
+Na série das 93 respostas, 10 das 20 classes de aberturas equivalentes por simetria incluíram tanto uma troca como uma colocação. Nos três cantos, o N5 trocou após M1 e colocou após A1 e A9. Nas partidas desde o tabuleiro vazio, perdeu depois de trocar em A1 no par 3204406630. A decisão por simulação pode variar com a semente. Para treinar a abertura, quem treina pode repetir uma posição com as duas cores e comparar que ligações cada jogador consegue construir. [Decisões nas 93 aberturas](swap-sweep.json)
+
+O confronto reservado com a referência UCT/RAVE usou o orçamento normal. Com trabalho reduzido, o confronto de desenvolvimento deu 63 vitórias em 100 e um IC de 98,34% de 51% a 74%. A prova reservada de trabalho reduzido mede a vantagem sobre o N4. [Confirmação de desenvolvimento](../dev-n5-a3/README.md)
+
+A configuração de desenvolvimento permite repor as simulações guiadas e recolher visitas para reproduzir o treino e a comparação dos pesos. Na configuração publicada, as simulações reparam pontes.
+
 ## Quota móvel
 
 Corri o worker de produção no Chromium 158.0.8127.88, no i5-12600K, com viewport de 390 × 844. A sessão dedicada do Agent Browser Hub e os processos de Chrome ficaram no mesmo scope. O microensaio do worker partiu de 25% de um CPU e ajustou a quota para 38,75% nas três execuções. Cada medição de desenvolvimento inclui o arranque de um worker por pedido e a ida e volta da mensagem.

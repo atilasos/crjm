@@ -1,3 +1,4 @@
+import { searchLevelFive, Y_FINAL_CONFIG } from './level-five';
 import { expect, test } from 'bun:test';
 import { aplicarJogada, criarEstadoInicial, getJogadasValidas } from '../logic';
 import type { YMove, YState } from '../types';
@@ -40,7 +41,7 @@ test('o N5 devolve uma ação legal com 1 ms e reproduz o trabalho concluído', 
 test.each([
   { seed: 1368377387, accept: 'D4', decline: 'A1' },
   { seed: 642073927, accept: 'M1', decline: 'A9' },
-])('o N5 decide se troca ou responde à primeira peça com a semente $seed', ({ seed, accept, decline }) => {
+])('o N5 reproduz a decisão de abertura observada para a semente $seed', ({ seed, accept, decline }) => {
   const cases = [{ node: accept, action: 'swap' }, { node: decline, action: 'place' }] satisfies { node: string; action: YMove['type'] }[];
   for (const { node, action } of cases) {
     const state = replay([node]);
@@ -71,4 +72,18 @@ test.each([
   const finished = computeY(request(end));
   expect(finished.bestMove).toBeNull();
   expect(finished.stats.nodes).toBe(0);
+});
+
+test('uma primeira candidata refutada dá lugar a outra colocação', () => {
+  const state = replay([
+    'C2', 'J4', 'E7', 'G5', 'F1', 'A1', 'E6', 'E3', 'G9', 'B3',
+    'E2', 'K2', 'C3', 'I3', 'G8', 'A9', 'A2', 'M1', 'H8', 'D8',
+    'B2', 'F5', 'D6', 'A5', 'D5',
+  ]);
+  // Com apenas uma candidata inicial (H1), a pesquisa tem de alargar a raiz.
+  const result = searchLevelFive({
+    state, seed: 351, deadline: Infinity,
+    options: { config: { ...Y_FINAL_CONFIG, rootWidth: 1 }, workLimit: 3000 },
+  });
+  expect(result.move).toEqual({ type: 'place', node: 'G1' });
 });

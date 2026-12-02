@@ -34,17 +34,21 @@ try {
     for (const [index, label] of expectedLabels.entries()) {
       await selector.getByRole('button', { name: new RegExp(`^N${index + 1}, ${label},`) }).waitFor();
     }
+    const baselineResponse = await context.request.get(new URL('/api/learner/dashboard', base).href);
+    if (!baselineResponse.ok()) throw new Error('Unable to read learner progress before the match');
+    const before: LearnerDashboardPayload = await baselineResponse.json();
+    const { [level]: prior, ...otherLevels } = before.levelProgress.y ?? {};
     const humanWin = await playYAgainstComputer(page, seat, level);
     games.push({ seat, humanWin, levels });
-    await page.waitForFunction(async ({ level, played, wins }) => {
+    await page.waitForFunction(async ({ level, played, wins, totalPlayed, totalWins, otherLevels }) => {
       const response = await fetch('/api/learner/dashboard');
       if (!response.ok) return false;
       const { levelProgress, gameProgress }: LearnerDashboardPayload = await response.json();
-      const levels = levelProgress.y ?? {};
-      const stats = levels[level];
-      return Object.keys(levels).length === 1 && stats?.played === played && stats.wins === wins &&
-        gameProgress.y.played === played && gameProgress.y.wins === wins;
-    }, { level, played: games.length, wins: games.filter(g => g.humanWin).length });
+      const { [level]: stats, ...currentOthers } = levelProgress.y ?? {};
+      return JSON.stringify(currentOthers) === JSON.stringify(otherLevels) && stats?.played === played && stats.wins === wins &&
+        gameProgress.y.played === totalPlayed && gameProgress.y.wins === totalWins;
+    }, { level, otherLevels, played: (prior?.played ?? 0) + 1, wins: (prior?.wins ?? 0) + Number(humanWin),
+      totalPlayed: before.gameProgress.y.played + 1, totalWins: before.gameProgress.y.wins + Number(humanWin) });
   }
   if (errors.length || workerUrls.size !== 1) throw new Error('Unexpected browser errors or workers: ' + JSON.stringify([errors, [...workerUrls]]));
   const workerUrl = [...workerUrls][0]!;
