@@ -5,7 +5,7 @@ import { cpus } from 'node:os';
 import { criarEstadoInicial, aplicarJogada, getJogadasValidas } from '../src/games/y/logic';
 import { actionCode, canonical, isReserved, json, replay, sha256, stream } from './y-arena-data';
 import { categories, type TacticalCase } from './y-arena-oracle';
-import { mobileWork, normalWorkLimits, profiles, publicationPhase, quantile } from './y-arena-runtime';
+import { mobileWork, normalWorkLimits, profiles, publicationPhase, quantile, timeBudgetFor } from './y-arena-runtime';
 import type { AIWorkerResponseMessage } from '../src/ai-core/types';
 import type { YMove } from '../src/games/y/types';
 
@@ -39,7 +39,7 @@ const freeze = process.env.Y_MOBILE_FREEZE;
 const bun = process.env.CRJM_GATE_BUN;
 
 if (!endpoint || !scope || !/^crjm-y-mobile-[a-zA-Z0-9-]+\.scope$/.test(scope) || !target || !output || !workerPath || !bun ||
-  (level !== 3 && level !== 4)) {
+  (level !== 3 && level !== 4 && level !== 5)) {
   throw new Error('Set HUB_CDP_URL, Y_MOBILE_SCOPE, Y_MOBILE_URL, Y_MOBILE_REPORT, Y_WORKER_PATH and Y_MOBILE_LEVEL');
 }
 if (existsSync(output)) throw new Error('Mobile report already exists');
@@ -47,8 +47,8 @@ if (process.env.Y_MOBILE_TACTICS || ((lot || privateDir || freeze) && (!lot || !
   throw new Error('Use Y_MOBILE_LOT, Y_MOBILE_PRIVATE_DIR and Y_MOBILE_FREEZE together for committed tactical lots');
 }
 const normalLimits = normalWorkLimits(level);
-const budget = profiles[level]?.timeBudgetMs;
-if (!normalLimits || !budget) throw new Error(`N${level} is unavailable`);
+if (!normalLimits || !profiles[level]) throw new Error(`N${level} is unavailable`);
+const budget = timeBudgetFor(level);
 const workerUrl = new URL(workerPath, target);
 if (workerUrl.origin !== new URL(target).origin || !workerUrl.search) throw new Error('Use the same-origin versioned worker URL');
 const evaluator = (...args: string[]) => execFileSync(bun, ['scripts/y-arena.ts', ...args], { encoding: 'utf8' });
@@ -97,7 +97,10 @@ async function microbenchmark(page: Page) {
 const browser = await chromium.connectOverCDP(endpoint);
 const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
 const page = await context.newPage();
-const quota = (value: string) => execFileSync('systemctl', ['--user', 'set-property', '--runtime', scope, 'CPUQuota=' + value]);
+// systemctl's percentage syntax has coarser rounding than the bisection.
+const quota = (percent: number) => execFileSync('busctl', ['--user', 'call', 'org.freedesktop.systemd1',
+  '/org/freedesktop/systemd1', 'org.freedesktop.systemd1.Manager', 'SetUnitProperties',
+  'sba(sv)', scope, 'true', '1', 'CPUQuotaPerSecUSec', 't', String(Math.round(percent * 10_000))]);
 let scoped = false;
 try {
   const cdp = await browser.newBrowserCDPSession();
@@ -115,7 +118,7 @@ try {
   if (!served.ok() || sha256(await served.body()) !== fingerprints.workerSha256) {
     throw new Error('The served worker differs from the candidate build');
   }
-  quota('100%');
+  quota(100);
   const normalSamples = await microbenchmark(page);
   const baseline = percentile(normalSamples, .5);
   let percent = 25;
@@ -123,7 +126,8 @@ try {
   let upperQuota = 80;
   const attempts = [];
   for (let attempt = 0; attempt < 10; attempt++) {
-    quota(percent + '%');
+    percent = Math.round(percent * 10_000) / 10_000;
+    quota(percent);
     const samples = await microbenchmark(page);
     const ratio = percentile(samples, .5) / baseline;
     attempts.push({ percent, ratio, samples });
@@ -134,7 +138,11 @@ try {
   }
   const calibrated = attempts.at(-1)!;
   const { ratio } = calibrated;
-  if (ratio < 3.5 || ratio > 4.5) throw new Error('Worker slowdown outside calibration interval: ' + JSON.stringify(attempts.map(({ percent, ratio }) => ({ percent, ratio }))));
+  if (!Number.isFinite(ratio) || ratio < 3.5 || ratio > 4.5) {
+    throw new Error('Worker slowdown outside calibration interval: ' + JSON.stringify(attempts.map(({ percent, ratio }) => ({ percent, ratio }))));
+  }
+  await verifyScope();
+  if (evaluator('fingerprints') !== fingerprintOutput) throw new Error('Engine or evaluator changed during mobile calibration');
 
   const reserved: { tests: TacticalCase[]; bootstrapSeed: number; freezeSha256: string; lotSha256: string } | null =
     lot && privateDir && freeze ? JSON.parse(evaluator('mobile-receipt', '--lot', lot, '--private-dir', privateDir,
@@ -205,5 +213,5 @@ try {
     bootstrapSeed: reserved?.bootstrapSeed, observations, criteria, passed }), { flag: 'wx' });
   if (!passed) throw new Error('Mobile acceptance gate failed');
 } finally {
-  try { if (scoped) quota('100%'); } finally { await context.close(); await browser.close(); }
+  try { if (scoped) quota(100); } finally { await context.close(); await browser.close(); }
 }
