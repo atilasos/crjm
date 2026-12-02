@@ -1,0 +1,108 @@
+{
+  "engineSha256": "4ac4e8405176d68cf9d29aa2994533caed2f5320be8ca3d67a80bf41db5ed846",
+  "host": {
+    "runtime": "Bun 1.3.14",
+    "platform": "linux",
+    "release": "7.0.0-44-generic",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12600K",
+    "logicalCpus": 16,
+    "availableParallelism": 16
+  },
+  "mode": "empty",
+  "config": {
+    "4": {
+      "variant": "bridges"
+    }
+  },
+  "master": "n4-dev-empty-screen-v2",
+  "count": 60,
+  "includedPairs": 24,
+  "excludedPairSeeds": [
+    1947896400,
+    61818754,
+    2110515045,
+    431704018,
+    59795736,
+    494130429,
+    757504144,
+    1701736495,
+    513590382,
+    1668541544,
+    1481100764,
+    276362728,
+    333764082,
+    174292451,
+    1841662697,
+    76262508,
+    1171196718,
+    1445910370,
+    197631826,
+    1857175093,
+    2103062722,
+    665836398,
+    713347484,
+    1040101311,
+    532256738,
+    576540469,
+    928968599,
+    1774991659,
+    1001516922,
+    126274530,
+    1041036473,
+    296147980,
+    193081192,
+    357832106,
+    359698900,
+    262142836
+  ],
+  "seats": [
+    20,
+    16
+  ],
+  "winRate": 0.75,
+  "intervals": {
+    "seed": 2449763967,
+    "samples": 20000,
+    "ci9834": [
+      0.6041666666666666,
+      0.875
+    ],
+    "ci95": [
+      0.625,
+      0.8541666666666666
+    ]
+  },
+  "latency": {
+    "3": {
+      "count": 1097,
+      "p50": 9.444154000000708,
+      "p95": 19.00170099999923,
+      "max": 29.599081000000297,
+      "timeBudgetMs": 250,
+      "withinBudgetPlus100": true,
+      "nodes": 342622,
+      "deadlineHits": 0,
+      "inferredHits": 0,
+      "workLimitHits": 1,
+      "timeouts": 0
+    },
+    "4": {
+      "count": 1109,
+      "p50": 42.06914799999868,
+      "p95": 96.71065100000123,
+      "max": 120.45146199999999,
+      "timeBudgetMs": 450,
+      "withinBudgetPlus100": true,
+      "nodes": 4292459,
+      "deadlineHits": 0,
+      "inferredHits": 0,
+      "workLimitHits": 943,
+      "timeouts": 0
+    }
+  },
+  "target": 60,
+  "uniqueCanonicalPrefixes": 30,
+  "swaps": 29,
+  "strata": null,
+  "logSha256": "cba1d5f2a5d2ad95ab5dedb7c497147d546a2881f244a7412a9dbcf661e1fe47"
+}

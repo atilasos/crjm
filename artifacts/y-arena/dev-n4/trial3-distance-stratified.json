@@ -1,0 +1,75 @@
+{
+  "engineSha256": "4ac4e8405176d68cf9d29aa2994533caed2f5320be8ca3d67a80bf41db5ed846",
+  "host": {
+    "runtime": "Bun 1.3.14",
+    "platform": "linux",
+    "release": "7.0.0-44-generic",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12600K",
+    "logicalCpus": 16,
+    "availableParallelism": 16
+  },
+  "mode": "stratified",
+  "config": {
+    "4": {
+      "variant": "distance"
+    }
+  },
+  "master": "n4-dev-screen-v2",
+  "count": 18,
+  "includedPairs": 18,
+  "excludedPairSeeds": [],
+  "seats": [
+    15,
+    7
+  ],
+  "winRate": 0.6111111111111112,
+  "intervals": {
+    "seed": 517789560,
+    "samples": 20000,
+    "ci9834": [
+      0.4722222222222222,
+      0.75
+    ],
+    "ci95": [
+      0.5,
+      0.7222222222222222
+    ]
+  },
+  "latency": {
+    "3": {
+      "count": 777,
+      "p50": 9.14304600000105,
+      "p95": 17.823358999999982,
+      "max": 39.115733000000546,
+      "timeBudgetMs": 250,
+      "withinBudgetPlus100": true,
+      "nodes": 222416,
+      "deadlineHits": 0,
+      "inferredHits": 0,
+      "workLimitHits": 0,
+      "timeouts": 0
+    },
+    "4": {
+      "count": 781,
+      "p50": 23.59001199999875,
+      "p95": 28.274384000000282,
+      "max": 62.327180999999996,
+      "timeBudgetMs": 450,
+      "withinBudgetPlus100": true,
+      "nodes": 2849550,
+      "deadlineHits": 0,
+      "inferredHits": 0,
+      "workLimitHits": 705,
+      "timeouts": 0
+    }
+  },
+  "target": 18,
+  "uniqueCanonicalPrefixes": 18,
+  "swaps": 18,
+  "strata": {
+    "corner": 6,
+    "edge": 6,
+    "interior": 6
+  },
+  "logSha256": "658ea19f8f36c0830d158dae6315e145aa64ed9725884af69c7fdbe2166072aa"
+}
