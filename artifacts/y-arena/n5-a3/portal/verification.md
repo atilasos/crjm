@@ -61,6 +61,6 @@ O perfil `research` estava ocupado pela QA móvel. Esta execução usou uma sess
 
 A QA do portal usou o Bun 1.3.4 instalado nas dependências do projeto. A arena usou o Bun 1.3.14 do sistema. O worker servido pelo build do portal corresponde ao SHA-256 registado pela arena.
 
-Para repetir a verificação HTTP, preparar o build completo em `dist/`, servi-lo com `PORT=3198 bun serve-dist.ts` e abrir uma sessão própria no Agent Browser Hub. Com `HUB_CDP_URL` dessa sessão e `QA_STATIC_URL=http://127.0.0.1:3198/`, executar na raiz do repositório `bun scripts/run-browser-gate.ts artifacts/y-arena/n5-a3/portal/verify-final.mjs`. Fechar a sessão e o servidor no final. [Verificador HTTP e Chromium](verify-final.mjs)
+Para repetir a verificação HTTP, preparar o build completo em `dist/`, conferir os ficheiros com `(cd dist && sha256sum -c ../artifacts/y-arena/n5-a3/portal/dist.sha256)` e servi-lo com `PORT=3198 bun serve-dist.ts` e abrir uma sessão própria no Agent Browser Hub. Com `HUB_CDP_URL` dessa sessão e `QA_STATIC_URL=http://127.0.0.1:3198/`, executar na raiz do repositório `bun scripts/run-browser-gate.ts artifacts/y-arena/n5-a3/portal/verify-final.mjs`. Fechar a sessão e o servidor no final. [Verificador HTTP e Chromium](verify-final.mjs)
 
 Após libertar o perfil `research`, repetimos a verificação HTTP do pacote nesse perfil. O Chromium concluiu duas partidas, uma em cada lugar, com o worker aprovado, compilou os cinco WASM e confirmou o endereço do torneio no domínio canónico simulado. [Evidência da repetição](research-browser.json)
