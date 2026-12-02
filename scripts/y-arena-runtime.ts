@@ -258,7 +258,7 @@ export async function writeFreeze(attempt: string, normal: Config, reduced: Conf
       const { level, ratio, percent, observations } = report;
       if ((level !== 3 && level !== 4) || frozen.mobileByLevel[level] || report.reservation !== null ||
         report.workerSha256 !== frozen.workerSha256 || report.arenaSha256 !== arenaSha256 || report.engineSha256 !== engineSha256 ||
-        typeof ratio !== 'number' || !Number.isFinite(ratio) || ratio < 3.5 || ratio > 4.5 || !nonnegative(percent) || percent < 5 || percent > 80 ||
+        typeof ratio !== 'number' || !Number.isFinite(ratio) || ratio < 3.5 || ratio > 4.5 || typeof percent !== 'number' || !Number.isFinite(percent) || percent < 5 || percent > 80 ||
         !Array.isArray(observations) || observations.length !== 24 || report.passed !== true ||
         typeof report.p95 !== 'number' || !Number.isFinite(report.p95) || report.p95 >= 2000 || report.p95 < 0 ||
         report.timeBudgetMs !== profiles[level]?.timeBudgetMs) throw new Error('Invalid mobile development evidence');

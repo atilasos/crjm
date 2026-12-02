@@ -119,18 +119,22 @@ try {
   const normalSamples = await microbenchmark(page);
   const baseline = percentile(normalSamples, .5);
   let percent = 25;
+  let lowerQuota = 5;
+  let upperQuota = 80;
   const attempts = [];
-  for (let attempt = 0; attempt < 5; attempt++) {
+  for (let attempt = 0; attempt < 10; attempt++) {
     quota(percent + '%');
     const samples = await microbenchmark(page);
     const ratio = percentile(samples, .5) / baseline;
     attempts.push({ percent, ratio, samples });
     if (ratio >= 3.5 && ratio <= 4.5) break;
-    percent = Math.max(5, Math.min(80, Math.round(percent * ratio / 4)));
+    if (ratio > 4.5) lowerQuota = percent;
+    else upperQuota = percent;
+    percent = (lowerQuota + upperQuota) / 2;
   }
   const calibrated = attempts.at(-1)!;
   const { ratio } = calibrated;
-  if (ratio < 3.5 || ratio > 4.5) throw new Error('Worker slowdown outside calibration interval: ' + ratio);
+  if (ratio < 3.5 || ratio > 4.5) throw new Error('Worker slowdown outside calibration interval: ' + JSON.stringify(attempts.map(({ percent, ratio }) => ({ percent, ratio }))));
 
   const reserved: { tests: TacticalCase[]; bootstrapSeed: number; freezeSha256: string; lotSha256: string } | null =
     lot && privateDir && freeze ? JSON.parse(evaluator('mobile-receipt', '--lot', lot, '--private-dir', privateDir,

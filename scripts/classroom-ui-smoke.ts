@@ -12,7 +12,7 @@ import en from '../src/i18n/en.json' with { type: 'json' };
 import ne from '../src/i18n/ne.json' with { type: 'json' };
 import { checkYTutor, checkYReview, checkYHintCancellation, playYLocalExample, Y_WORKER_ROUTE } from './y-browser-flow';
 import { getMaxDifficultyLevel } from '../src/ai-core/difficulty';
-import { formatDuration } from '../src/i18n/format';
+import { LOCALES } from '../src/i18n/locale';
 import { checkFaiscaHintCancellation, checkFaiscaTutor, playFaiscaLocalExample } from './faisca-browser-flow';
 
 const PORT = browserGatePort({ gate: 'classroom' });
@@ -372,8 +372,12 @@ async function checkY(page: Page): Promise<void> {
       const competence = page.locator('[data-y-competencia]');
       await levels.nth(2).click();
       await competence.and(page.getByText(t('Tática: joga para vencer já, bloqueia a ameaça de uma jogada e procura ameaças duplas. Ainda não planeia várias respostas seguidas.'), { exact: true })).waitFor();
+      // Chromium and Node can ship different ICU names for duration units.
+      const duration = await page.evaluate(numberLocale => new Intl.NumberFormat(numberLocale, {
+        style: 'unit', unit: 'millisecond', unitDisplay: 'long',
+      }).format(450), LOCALES[locale].numberLocale);
       const topLevel = levels.nth(maxLevel - 1).and(page.getByRole('button', {
-        name: msg('N{0}, {1}, até {2}', [String(maxLevel), t('Estratégia'), formatDuration(450, locale)]),
+        name: msg('N{0}, {1}, até {2}', [String(maxLevel), t('Estratégia'), duration]),
         exact: true,
       }));
       await topLevel.click();
