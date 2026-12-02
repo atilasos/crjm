@@ -30,6 +30,7 @@ export interface YFinalConfig {
   staticPrior: number;
   expandAfter: number;
   guidedOpening: boolean;
+  swapReplyWidth?: number;
 }
 
 export const Y_FINAL_CONFIG: YFinalConfig = {
@@ -40,7 +41,9 @@ export const Y_FINAL_CONFIG: YFinalConfig = {
   policyPrior: 0.08,
   staticPrior: 0.11,
   expandAfter: 2,
-  guidedOpening: true,
+  guidedOpening: false,
+  // Six halving rounds compare the final two replies at full opening work.
+  swapReplyWidth: 64,
 };
 
 interface Child {
@@ -112,6 +115,7 @@ export function searchLevelFive({
     if (!free.length) return { move, stats };
     const action = searchOpening({
       board, free, blue: stone('azul'), random, available, complete, completeSimulation, protectBridges: variant === 'bridges',
+      swapReplyWidth: config.swapReplyWidth,
       finish: config.guidedOpening && variant === 'bridges'
         ? (position, turn, last) => finishFinalPlayout(position, turn, last, random, config.rollout, routes, features)
         : undefined,

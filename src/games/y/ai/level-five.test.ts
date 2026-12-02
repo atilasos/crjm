@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { aplicarJogada, criarEstadoInicial, getJogadasValidas } from '../logic';
-import type { YState } from '../types';
+import type { YMove, YState } from '../types';
 import { computeY, Y_DIFFICULTIES, Y_LEVEL_FIVE_VARIANT, Y_LEVEL_FIVE_WORK_LIMITS } from './engine';
 
 function replay(actions: readonly string[]): YState {
@@ -35,6 +35,25 @@ test('o N5 devolve uma ação legal com 1 ms e reproduz o trabalho concluído', 
   }
   expect(Y_DIFFICULTIES[5].timeBudgetMs).toBe(800);
   expect(computeY(request(replay(['F4']), 1)).stats.workLimit).toBe(Y_LEVEL_FIVE_WORK_LIMITS.opening);
+});
+
+test.each([
+  { seed: 1368377387, accept: 'D4', decline: 'A1' },
+  { seed: 642073927, accept: 'M1', decline: 'A9' },
+])('o N5 decide se troca ou responde à primeira peça com a semente $seed', ({ seed, accept, decline }) => {
+  const cases = [{ node: accept, action: 'swap' }, { node: decline, action: 'place' }] satisfies { node: string; action: YMove['type'] }[];
+  for (const { node, action } of cases) {
+    const state = replay([node]);
+    const input = { ...request(state), seed };
+    const { bestMove, stats } = computeY(input);
+    expect(stats.workLimit).toBe(Y_LEVEL_FIVE_WORK_LIMITS.opening);
+    expect(stats.deadlineReached).toBe(false);
+    expect(stats.simulations).toBeGreaterThan(0);
+    if (!bestMove) throw new Error('Esperava uma ação legal');
+    expect(bestMove.type).toBe(action);
+    expect(getJogadasValidas(state)).toContainEqual(bestMove);
+    expect(computeY(input, { workLimit: stats.nodes }).bestMove).toEqual(bestMove);
+  }
 });
 
 test.each([

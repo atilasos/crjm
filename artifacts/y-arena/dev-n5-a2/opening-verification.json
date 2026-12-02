@@ -1,0 +1,2181 @@
+{
+  "master": "y-n5-dev-a2-opening-confirm-v1",
+  "engineSha256": "7fb1da43779234bcbd4bd6db47b5ff2de23d7306280ebe452daa48f245a67643",
+  "workerSha256": "e53326fcc0ad58f8c98c28c39dec368ff01f0b64f5e0c31b5a420b99ad7807ce",
+  "counts": {
+    "corner": {
+      "swaps": 6,
+      "total": 18
+    },
+    "edge": {
+      "swaps": 0,
+      "total": 18
+    },
+    "interior": {
+      "swaps": 65,
+      "total": 108
+    }
+  },
+  "rows": [
+    {
+      "node": "A1",
+      "seed": 701270098,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 68.59515999999999,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "A5",
+      "seed": 701270098,
+      "action": "I3",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.78311499999998,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "A9",
+      "seed": 701270098,
+      "action": "G4",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.671434999999974,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "B1",
+      "seed": 701270098,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 61.10877499999998,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "B3",
+      "seed": 701270098,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.583222999999975,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "B6",
+      "seed": 701270098,
+      "action": "H2",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.25265300000001,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "B8",
+      "seed": 701270098,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 58.06156800000008,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "C1",
+      "seed": 701270098,
+      "action": "B1",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.76671399999998,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "C7",
+      "seed": 701270098,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.45431199999996,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "D4",
+      "seed": 701270098,
+      "action": "G4",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 59.31690000000003,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "D7",
+      "seed": 701270098,
+      "action": "J4",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.18929000000003,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "F1",
+      "seed": 701270098,
+      "action": "B8",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.852051000000074,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "F2",
+      "seed": 701270098,
+      "action": "D5",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.69063399999982,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "F7",
+      "seed": 701270098,
+      "action": "G6",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.27299100000005,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "F8",
+      "seed": 701270098,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.11113799999998,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "I1",
+      "seed": 701270098,
+      "action": "G6",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.14149900000007,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "I4",
+      "seed": 701270098,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.68235299999992,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "I6",
+      "seed": 701270098,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.02758700000004,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "I9",
+      "seed": 701270098,
+      "action": "A9",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.16947500000015,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "J2",
+      "seed": 701270098,
+      "action": "H4",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.87814299999991,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "J6",
+      "seed": 701270098,
+      "action": "H7",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.835736,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "K3",
+      "seed": 701270098,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 54.99967699999979,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "L2",
+      "seed": 701270098,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.033776000000216,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "M1",
+      "seed": 701270098,
+      "action": "G5",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 59.87389899999971,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "A1",
+      "seed": 167859876,
+      "action": "J5",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 59.32514399999991,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "A5",
+      "seed": 167859876,
+      "action": "G8",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.54158899999993,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "A9",
+      "seed": 167859876,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 58.722248000000036,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "B1",
+      "seed": 167859876,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.46798200000012,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "B3",
+      "seed": 167859876,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 58.14034800000036,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "B6",
+      "seed": 167859876,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 57.47690999999986,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "B8",
+      "seed": 167859876,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 57.481311000000005,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "C1",
+      "seed": 167859876,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 59.96756400000004,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "C7",
+      "seed": 167859876,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 57.9192079999998,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "D4",
+      "seed": 167859876,
+      "action": "L2",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.748755000000074,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "D7",
+      "seed": 167859876,
+      "action": "E5",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.98159799999985,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "F1",
+      "seed": 167859876,
+      "action": "G6",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 57.976252999999815,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "F2",
+      "seed": 167859876,
+      "action": "L2",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.94627599999967,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "F7",
+      "seed": 167859876,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.21982200000002,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "F8",
+      "seed": 167859876,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 60.147791999999754,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "I1",
+      "seed": 167859876,
+      "action": "L2",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.125723999999536,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "I4",
+      "seed": 167859876,
+      "action": "G3",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 60.31497799999943,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "I6",
+      "seed": 167859876,
+      "action": "L2",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.15676799999983,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "I9",
+      "seed": 167859876,
+      "action": "D6",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 54.96324300000015,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "J2",
+      "seed": 167859876,
+      "action": "I3",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 58.712594000000536,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "J6",
+      "seed": 167859876,
+      "action": "G6",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 60.73714699999982,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "K3",
+      "seed": 167859876,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 54.99546900000041,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "L2",
+      "seed": 167859876,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.156207999999424,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "M1",
+      "seed": 167859876,
+      "action": "G6",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.23514499999965,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "A1",
+      "seed": 1762511936,
+      "action": "D5",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.84788899999967,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "A5",
+      "seed": 1762511936,
+      "action": "B8",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.627824000000146,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "A9",
+      "seed": 1762511936,
+      "action": "H5",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.92246899999918,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "B1",
+      "seed": 1762511936,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.398182000000816,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "B3",
+      "seed": 1762511936,
+      "action": "L3",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.32802900000024,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "B6",
+      "seed": 1762511936,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 57.572267999999895,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "B8",
+      "seed": 1762511936,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 57.55125599999974,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "C1",
+      "seed": 1762511936,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 58.22944599999937,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "C7",
+      "seed": 1762511936,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 59.22832400000061,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "D4",
+      "seed": 1762511936,
+      "action": "G3",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.67855099999997,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "D7",
+      "seed": 1762511936,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.29445200000009,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "F1",
+      "seed": 1762511936,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 58.458816999999726,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "F2",
+      "seed": 1762511936,
+      "action": "F5",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.65957499999968,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "F7",
+      "seed": 1762511936,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.81307899999956,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "F8",
+      "seed": 1762511936,
+      "action": "B1",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 57.35753199999999,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "I1",
+      "seed": 1762511936,
+      "action": "G7",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.99303300000065,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "I4",
+      "seed": 1762511936,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.08979499999987,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "I6",
+      "seed": 1762511936,
+      "action": "F2",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 59.2977149999997,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "I9",
+      "seed": 1762511936,
+      "action": "G6",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.537663999999495,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "J2",
+      "seed": 1762511936,
+      "action": "G5",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.56656899999962,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "J6",
+      "seed": 1762511936,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.40670600000067,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "K3",
+      "seed": 1762511936,
+      "action": "B8",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 61.49455500000022,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "L2",
+      "seed": 1762511936,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 60.828607999999804,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "M1",
+      "seed": 1762511936,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.02244400000109,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "A1",
+      "seed": 1593452936,
+      "action": "E6",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.31120100000044,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "A5",
+      "seed": 1593452936,
+      "action": "A9",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 54.96972199999982,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "A9",
+      "seed": 1593452936,
+      "action": "L2",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 57.15284400000019,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "B1",
+      "seed": 1593452936,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 59.49660699999913,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "B3",
+      "seed": 1593452936,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.3029400000014,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "B6",
+      "seed": 1593452936,
+      "action": "D5",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.06591099999969,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "B8",
+      "seed": 1593452936,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.21744100000069,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "C1",
+      "seed": 1593452936,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 54.963879999999335,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "C7",
+      "seed": 1593452936,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 54.93431299999975,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "D4",
+      "seed": 1593452936,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.17741499999829,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "D7",
+      "seed": 1593452936,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 59.35351599999922,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "F1",
+      "seed": 1593452936,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 57.82220099999904,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "F2",
+      "seed": 1593452936,
+      "action": "L2",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 54.9168269999991,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "F7",
+      "seed": 1593452936,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 59.10813000000053,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "F8",
+      "seed": 1593452936,
+      "action": "G4",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.93920000000071,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "I1",
+      "seed": 1593452936,
+      "action": "G8",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.58234700000139,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "I4",
+      "seed": 1593452936,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.1454849999991,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "I6",
+      "seed": 1593452936,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.82047100000091,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "I9",
+      "seed": 1593452936,
+      "action": "F3",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.28524099999959,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "J2",
+      "seed": 1593452936,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.47397900000033,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "J6",
+      "seed": 1593452936,
+      "action": "B1",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.55131100000108,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "K3",
+      "seed": 1593452936,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.748609000000215,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "L2",
+      "seed": 1593452936,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.02637700000014,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "M1",
+      "seed": 1593452936,
+      "action": "B1",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.92351199999939,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "A1",
+      "seed": 1770616246,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 57.388638000000356,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "A5",
+      "seed": 1770616246,
+      "action": "E6",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.20345400000042,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "A9",
+      "seed": 1770616246,
+      "action": "L1",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.01260700000057,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "B1",
+      "seed": 1770616246,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.16102799999862,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "B3",
+      "seed": 1770616246,
+      "action": "L2",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.84829600000012,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "B6",
+      "seed": 1770616246,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.80178800000067,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "B8",
+      "seed": 1770616246,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 57.97370000000046,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "C1",
+      "seed": 1770616246,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.07221099999879,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "C7",
+      "seed": 1770616246,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.06363799999963,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "D4",
+      "seed": 1770616246,
+      "action": "A1",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.09552799999983,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "D7",
+      "seed": 1770616246,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.096675999999206,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "F1",
+      "seed": 1770616246,
+      "action": "B1",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.7043139999987,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "F2",
+      "seed": 1770616246,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.48497999999927,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "F7",
+      "seed": 1770616246,
+      "action": "H7",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.51026300000012,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "F8",
+      "seed": 1770616246,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.683860999999524,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "I1",
+      "seed": 1770616246,
+      "action": "D4",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.78719199999978,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "I4",
+      "seed": 1770616246,
+      "action": "G5",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.892093000000386,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "I6",
+      "seed": 1770616246,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.414451000000554,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "I9",
+      "seed": 1770616246,
+      "action": "L2",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 60.58350799999971,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "J2",
+      "seed": 1770616246,
+      "action": "D3",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.49432700000034,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "J6",
+      "seed": 1770616246,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.36124500000005,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "K3",
+      "seed": 1770616246,
+      "action": "C4",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.853047000000515,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "L2",
+      "seed": 1770616246,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.358572999999524,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "M1",
+      "seed": 1770616246,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.710823999999775,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "A1",
+      "seed": 2143481498,
+      "action": "D6",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 60.54441900000165,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "A5",
+      "seed": 2143481498,
+      "action": "L2",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 57.641272000000754,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "A9",
+      "seed": 2143481498,
+      "action": "F5",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.76490699999886,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "B1",
+      "seed": 2143481498,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 57.25403399999959,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "B3",
+      "seed": 2143481498,
+      "action": "G4",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.70757400000002,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "B6",
+      "seed": 2143481498,
+      "action": "F6",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 58.25855100000081,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "B8",
+      "seed": 2143481498,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 61.34522399999878,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "C1",
+      "seed": 2143481498,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.49227299999984,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "C7",
+      "seed": 2143481498,
+      "action": "G2",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.73696899999959,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "D4",
+      "seed": 2143481498,
+      "action": "F7",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 59.78110199999901,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "D7",
+      "seed": 2143481498,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.32132199999978,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "F1",
+      "seed": 2143481498,
+      "action": "G7",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 57.19206799999847,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "F2",
+      "seed": 2143481498,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.8489210000007,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "F7",
+      "seed": 2143481498,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 59.19267200000104,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "F8",
+      "seed": 2143481498,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.866871000000174,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "I1",
+      "seed": 2143481498,
+      "action": "G2",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.588596999999936,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "I4",
+      "seed": 2143481498,
+      "action": "J4",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.83544900000015,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "I6",
+      "seed": 2143481498,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 56.692839000001186,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "I9",
+      "seed": 2143481498,
+      "action": "A9",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.93264400000044,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "J2",
+      "seed": 2143481498,
+      "action": "D6",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 57.706718999999794,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "J6",
+      "seed": 2143481498,
+      "action": "F4",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.66433900000084,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "K3",
+      "seed": 2143481498,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.238924999999654,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "L2",
+      "seed": 2143481498,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 58.19342999999935,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "node": "M1",
+      "seed": 2143481498,
+      "action": "swap",
+      "stats": {
+        "nodes": 8028,
+        "simulations": 7936,
+        "phase": "opening",
+        "workLimit": 11500,
+        "deadlineReached": false,
+        "elapsedMs": 55.01770200000101,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    }
+  ]
+}

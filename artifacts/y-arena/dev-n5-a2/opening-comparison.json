@@ -1,0 +1,3666 @@
+{
+  "master": "y-n5-dev-a2-opening-screen-v1",
+  "results": [
+    {
+      "name": "a1-guided",
+      "counts": {
+        "corner": {
+          "swaps": 9,
+          "total": 9
+        },
+        "edge": {
+          "swaps": 9,
+          "total": 9
+        },
+        "interior": {
+          "swaps": 54,
+          "total": 54
+        }
+      },
+      "rows": [
+        {
+          "node": "A1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "A5",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "A9",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "B1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "B3",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "B6",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "B8",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "C1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "C7",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "D4",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "D7",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "F1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "F2",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "F7",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "F8",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "I1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "I4",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "I6",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "I9",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "J2",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "J6",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "K3",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "L2",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "M1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "A1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "A5",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "A9",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "B1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "B3",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "B6",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "B8",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "C1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "C7",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "D4",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "D7",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "F1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "F2",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "F7",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "F8",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "I1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "I4",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "I6",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "I9",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "J2",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "J6",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "K3",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "L2",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "M1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "A1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "A5",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "A9",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "B1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "B3",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "B6",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "B8",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "C1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "C7",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "D4",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "D7",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "F1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "F2",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "F7",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "F8",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "I1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "I4",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "I6",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "I9",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "J2",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "J6",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "K3",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "L2",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "M1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        }
+      ]
+    },
+    {
+      "name": "bridge",
+      "counts": {
+        "corner": {
+          "swaps": 7,
+          "total": 9
+        },
+        "edge": {
+          "swaps": 6,
+          "total": 9
+        },
+        "interior": {
+          "swaps": 53,
+          "total": 54
+        }
+      },
+      "rows": [
+        {
+          "node": "A1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "A5",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "A9",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "B1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "B3",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "B6",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "B8",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "C1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "C7",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "D4",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "D7",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "F1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "F2",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "F7",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "F8",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "I1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "I4",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "I6",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "I9",
+          "seed": 601287169,
+          "action": "A9",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "J2",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "J6",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "K3",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "L2",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "M1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "A1",
+          "seed": 1368377387,
+          "action": "G5",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "A5",
+          "seed": 1368377387,
+          "action": "G9",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "A9",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "B1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "B3",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "B6",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "B8",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "C1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "C7",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "D4",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "D7",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "F1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "F2",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "F7",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "F8",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "I1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "I4",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "I6",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "I9",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "J2",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "J6",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "K3",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "L2",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "M1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "A1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "A5",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "A9",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "B1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "B3",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "B6",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "B8",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "C1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "C7",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "D4",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "D7",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "F1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "F2",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "F7",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "F8",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "I1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "I4",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "I6",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "I9",
+          "seed": 642073927,
+          "action": "A9",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "J2",
+          "seed": 642073927,
+          "action": "J1",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "J6",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "K3",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "L2",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 2332,
+          "simulations": 2240
+        },
+        {
+          "node": "M1",
+          "seed": 642073927,
+          "action": "G6",
+          "nodes": 2332,
+          "simulations": 2240
+        }
+      ]
+    },
+    {
+      "name": "bridge-32",
+      "counts": {
+        "corner": {
+          "swaps": 8,
+          "total": 9
+        },
+        "edge": {
+          "swaps": 2,
+          "total": 9
+        },
+        "interior": {
+          "swaps": 46,
+          "total": 54
+        }
+      },
+      "rows": [
+        {
+          "node": "A1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "A5",
+          "seed": 601287169,
+          "action": "F5",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "A9",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "B1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "B3",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "B6",
+          "seed": 601287169,
+          "action": "L1",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "B8",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "C1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "C7",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "D4",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "D7",
+          "seed": 601287169,
+          "action": "G4",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "F1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "F2",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "F7",
+          "seed": 601287169,
+          "action": "F4",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "F8",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "I1",
+          "seed": 601287169,
+          "action": "A7",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "I4",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "I6",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "I9",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "J2",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "J6",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "K3",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "L2",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "M1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "A1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "A5",
+          "seed": 1368377387,
+          "action": "A1",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "A9",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "B1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "B3",
+          "seed": 1368377387,
+          "action": "F4",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "B6",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "B8",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "C1",
+          "seed": 1368377387,
+          "action": "F4",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "C7",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "D4",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "D7",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "F1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "F2",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "F7",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "F8",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "I1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "I4",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "I6",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "I9",
+          "seed": 1368377387,
+          "action": "G4",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "J2",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "J6",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "K3",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "L2",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "M1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "A1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "A5",
+          "seed": 642073927,
+          "action": "G5",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "A9",
+          "seed": 642073927,
+          "action": "H6",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "B1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "B3",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "B6",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "B8",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "C1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "C7",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "D4",
+          "seed": 642073927,
+          "action": "F4",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "D7",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "F1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "F2",
+          "seed": 642073927,
+          "action": "F5",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "F7",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "F8",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "I1",
+          "seed": 642073927,
+          "action": "E5",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "I4",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "I6",
+          "seed": 642073927,
+          "action": "A1",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "I9",
+          "seed": 642073927,
+          "action": "A9",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "J2",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "J6",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "K3",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "L2",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        },
+        {
+          "node": "M1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 4060,
+          "simulations": 3968
+        }
+      ]
+    },
+    {
+      "name": "bridge-48",
+      "counts": {
+        "corner": {
+          "swaps": 3,
+          "total": 9
+        },
+        "edge": {
+          "swaps": 1,
+          "total": 9
+        },
+        "interior": {
+          "swaps": 32,
+          "total": 54
+        }
+      },
+      "rows": [
+        {
+          "node": "A1",
+          "seed": 601287169,
+          "action": "I7",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "A5",
+          "seed": 601287169,
+          "action": "H6",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "A9",
+          "seed": 601287169,
+          "action": "I7",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "B1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "B3",
+          "seed": 601287169,
+          "action": "H6",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "B6",
+          "seed": 601287169,
+          "action": "B1",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "B8",
+          "seed": 601287169,
+          "action": "H6",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "C1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "C7",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "D4",
+          "seed": 601287169,
+          "action": "L2",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "D7",
+          "seed": 601287169,
+          "action": "H6",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "F1",
+          "seed": 601287169,
+          "action": "B8",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "F2",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "F7",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "F8",
+          "seed": 601287169,
+          "action": "B8",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "I1",
+          "seed": 601287169,
+          "action": "G4",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "I4",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "I6",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "I9",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "J2",
+          "seed": 601287169,
+          "action": "F6",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "J6",
+          "seed": 601287169,
+          "action": "H3",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "K3",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "L2",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "M1",
+          "seed": 601287169,
+          "action": "D5",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "A1",
+          "seed": 1368377387,
+          "action": "I6",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "A5",
+          "seed": 1368377387,
+          "action": "B8",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "A9",
+          "seed": 1368377387,
+          "action": "B1",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "B1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "B3",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "B6",
+          "seed": 1368377387,
+          "action": "B1",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "B8",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "C1",
+          "seed": 1368377387,
+          "action": "D5",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "C7",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "D4",
+          "seed": 1368377387,
+          "action": "B1",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "D7",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "F1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "F2",
+          "seed": 1368377387,
+          "action": "L2",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "F7",
+          "seed": 1368377387,
+          "action": "D6",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "F8",
+          "seed": 1368377387,
+          "action": "E6",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "I1",
+          "seed": 1368377387,
+          "action": "H6",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "I4",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "I6",
+          "seed": 1368377387,
+          "action": "E4",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "I9",
+          "seed": 1368377387,
+          "action": "A9",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "J2",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "J6",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "K3",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "L2",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "M1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "A1",
+          "seed": 642073927,
+          "action": "G4",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "A5",
+          "seed": 642073927,
+          "action": "A8",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "A9",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "B1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "B3",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "B6",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "B8",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "C1",
+          "seed": 642073927,
+          "action": "B8",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "C7",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "D4",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "D7",
+          "seed": 642073927,
+          "action": "M1",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "F1",
+          "seed": 642073927,
+          "action": "B8",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "F2",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "F7",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "F8",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "I1",
+          "seed": 642073927,
+          "action": "D10",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "I4",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "I6",
+          "seed": 642073927,
+          "action": "G4",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "I9",
+          "seed": 642073927,
+          "action": "G5",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "J2",
+          "seed": 642073927,
+          "action": "F7",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "J6",
+          "seed": 642073927,
+          "action": "I6",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "K3",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "L2",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        },
+        {
+          "node": "M1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 6300,
+          "simulations": 6208
+        }
+      ]
+    },
+    {
+      "name": "bridge-64",
+      "counts": {
+        "corner": {
+          "swaps": 5,
+          "total": 9
+        },
+        "edge": {
+          "swaps": 2,
+          "total": 9
+        },
+        "interior": {
+          "swaps": 33,
+          "total": 54
+        }
+      },
+      "rows": [
+        {
+          "node": "A1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "A5",
+          "seed": 601287169,
+          "action": "F5",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "A9",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "B1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "B3",
+          "seed": 601287169,
+          "action": "H6",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "B6",
+          "seed": 601287169,
+          "action": "B1",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "B8",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "C1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "C7",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "D4",
+          "seed": 601287169,
+          "action": "B8",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "D7",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "F1",
+          "seed": 601287169,
+          "action": "B8",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "F2",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "F7",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "F8",
+          "seed": 601287169,
+          "action": "D8",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "I1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "I4",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "I6",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "I9",
+          "seed": 601287169,
+          "action": "L2",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "J2",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "J6",
+          "seed": 601287169,
+          "action": "G7",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "K3",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "L2",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "M1",
+          "seed": 601287169,
+          "action": "D4",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "A1",
+          "seed": 1368377387,
+          "action": "F4",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "A5",
+          "seed": 1368377387,
+          "action": "L2",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "A9",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "B1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "B3",
+          "seed": 1368377387,
+          "action": "D10",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "B6",
+          "seed": 1368377387,
+          "action": "D6",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "B8",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "C1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "C7",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "D4",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "D7",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "F1",
+          "seed": 1368377387,
+          "action": "E5",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "F2",
+          "seed": 1368377387,
+          "action": "B8",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "F7",
+          "seed": 1368377387,
+          "action": "E6",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "F8",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "I1",
+          "seed": 1368377387,
+          "action": "L2",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "I4",
+          "seed": 1368377387,
+          "action": "G8",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "I6",
+          "seed": 1368377387,
+          "action": "E5",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "I9",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "J2",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "J6",
+          "seed": 1368377387,
+          "action": "I3",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "K3",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "L2",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "M1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "A1",
+          "seed": 642073927,
+          "action": "J3",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "A5",
+          "seed": 642073927,
+          "action": "G4",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "A9",
+          "seed": 642073927,
+          "action": "D6",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "B1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "B3",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "B6",
+          "seed": 642073927,
+          "action": "I6",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "B8",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "C1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "C7",
+          "seed": 642073927,
+          "action": "D4",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "D4",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "D7",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "F1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "F2",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "F7",
+          "seed": 642073927,
+          "action": "G5",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "F8",
+          "seed": 642073927,
+          "action": "I7",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "I1",
+          "seed": 642073927,
+          "action": "G5",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "I4",
+          "seed": 642073927,
+          "action": "H2",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "I6",
+          "seed": 642073927,
+          "action": "B1",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "I9",
+          "seed": 642073927,
+          "action": "C4",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "J2",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "J6",
+          "seed": 642073927,
+          "action": "E4",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "K3",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "L2",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        },
+        {
+          "node": "M1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 8028,
+          "simulations": 7936
+        }
+      ]
+    },
+    {
+      "name": "guided-all-replies",
+      "counts": {
+        "corner": {
+          "swaps": 9,
+          "total": 9
+        },
+        "edge": {
+          "swaps": 6,
+          "total": 9
+        },
+        "interior": {
+          "swaps": 54,
+          "total": 54
+        }
+      },
+      "rows": [
+        {
+          "node": "A1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "A5",
+          "seed": 601287169,
+          "action": "B8",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "A9",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "B1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "B3",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "B6",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "B8",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "C1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "C7",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "D4",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "D7",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "F1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "F2",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "F7",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "F8",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "I1",
+          "seed": 601287169,
+          "action": "B1",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "I4",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "I6",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "I9",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "J2",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "J6",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "K3",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "L2",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "M1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "A1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "A5",
+          "seed": 1368377387,
+          "action": "A9",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "A9",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "B1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "B3",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "B6",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "B8",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "C1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "C7",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "D4",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "D7",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "F1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "F2",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "F7",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "F8",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "I1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "I4",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "I6",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "I9",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "J2",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "J6",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "K3",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "L2",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "M1",
+          "seed": 1368377387,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "A1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "A5",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "A9",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "B1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "B3",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "B6",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "B8",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "C1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "C7",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "D4",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "D7",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "F1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "F2",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "F7",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "F8",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "I1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "I4",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "I6",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "I9",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "J2",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "J6",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "K3",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "L2",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "M1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        }
+      ]
+    },
+    {
+      "name": "bridge-all-replies",
+      "counts": {
+        "corner": {
+          "swaps": 0,
+          "total": 9
+        },
+        "edge": {
+          "swaps": 0,
+          "total": 9
+        },
+        "interior": {
+          "swaps": 6,
+          "total": 54
+        }
+      },
+      "rows": [
+        {
+          "node": "A1",
+          "seed": 601287169,
+          "action": "B4",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "A5",
+          "seed": 601287169,
+          "action": "D2",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "A9",
+          "seed": 601287169,
+          "action": "A1",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "B1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "B3",
+          "seed": 601287169,
+          "action": "I6",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "B6",
+          "seed": 601287169,
+          "action": "A7",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "B8",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "C1",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "C7",
+          "seed": 601287169,
+          "action": "G9",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "D4",
+          "seed": 601287169,
+          "action": "C2",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "D7",
+          "seed": 601287169,
+          "action": "D9",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "F1",
+          "seed": 601287169,
+          "action": "D6",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "F2",
+          "seed": 601287169,
+          "action": "C6",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "F7",
+          "seed": 601287169,
+          "action": "H3",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "F8",
+          "seed": 601287169,
+          "action": "C3",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "I1",
+          "seed": 601287169,
+          "action": "H8",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "I4",
+          "seed": 601287169,
+          "action": "D1",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "I6",
+          "seed": 601287169,
+          "action": "I7",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "I9",
+          "seed": 601287169,
+          "action": "M1",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "J2",
+          "seed": 601287169,
+          "action": "H7",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "J6",
+          "seed": 601287169,
+          "action": "L2",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "K3",
+          "seed": 601287169,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "L2",
+          "seed": 601287169,
+          "action": "D9",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "M1",
+          "seed": 601287169,
+          "action": "C1",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "A1",
+          "seed": 1368377387,
+          "action": "G3",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "A5",
+          "seed": 1368377387,
+          "action": "B8",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "A9",
+          "seed": 1368377387,
+          "action": "E2",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "B1",
+          "seed": 1368377387,
+          "action": "G6",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "B3",
+          "seed": 1368377387,
+          "action": "D4",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "B6",
+          "seed": 1368377387,
+          "action": "B1",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "B8",
+          "seed": 1368377387,
+          "action": "D6",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "C1",
+          "seed": 1368377387,
+          "action": "H3",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "C7",
+          "seed": 1368377387,
+          "action": "J6",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "D4",
+          "seed": 1368377387,
+          "action": "B8",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "D7",
+          "seed": 1368377387,
+          "action": "M1",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "F1",
+          "seed": 1368377387,
+          "action": "J3",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "F2",
+          "seed": 1368377387,
+          "action": "G7",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "F7",
+          "seed": 1368377387,
+          "action": "J5",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "F8",
+          "seed": 1368377387,
+          "action": "H5",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "I1",
+          "seed": 1368377387,
+          "action": "B8",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "I4",
+          "seed": 1368377387,
+          "action": "H6",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "I6",
+          "seed": 1368377387,
+          "action": "D9",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "I9",
+          "seed": 1368377387,
+          "action": "K4",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "J2",
+          "seed": 1368377387,
+          "action": "G6",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "J6",
+          "seed": 1368377387,
+          "action": "L1",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "K3",
+          "seed": 1368377387,
+          "action": "A1",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "L2",
+          "seed": 1368377387,
+          "action": "C5",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "M1",
+          "seed": 1368377387,
+          "action": "C1",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "A1",
+          "seed": 642073927,
+          "action": "B8",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "A5",
+          "seed": 642073927,
+          "action": "E8",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "A9",
+          "seed": 642073927,
+          "action": "G3",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "B1",
+          "seed": 642073927,
+          "action": "D6",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "B3",
+          "seed": 642073927,
+          "action": "I3",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "B6",
+          "seed": 642073927,
+          "action": "I6",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "B8",
+          "seed": 642073927,
+          "action": "B1",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "C1",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "C7",
+          "seed": 642073927,
+          "action": "F6",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "D4",
+          "seed": 642073927,
+          "action": "L2",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "D7",
+          "seed": 642073927,
+          "action": "E6",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "F1",
+          "seed": 642073927,
+          "action": "G5",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "F2",
+          "seed": 642073927,
+          "action": "H4",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "F7",
+          "seed": 642073927,
+          "action": "G5",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "F8",
+          "seed": 642073927,
+          "action": "H4",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "I1",
+          "seed": 642073927,
+          "action": "F7",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "I4",
+          "seed": 642073927,
+          "action": "G7",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "I6",
+          "seed": 642073927,
+          "action": "D9",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "I9",
+          "seed": 642073927,
+          "action": "I7",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "J2",
+          "seed": 642073927,
+          "action": "D6",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "J6",
+          "seed": 642073927,
+          "action": "J7",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "K3",
+          "seed": 642073927,
+          "action": "F8",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "L2",
+          "seed": 642073927,
+          "action": "swap",
+          "nodes": 11500,
+          "simulations": 11408
+        },
+        {
+          "node": "M1",
+          "seed": 642073927,
+          "action": "B7",
+          "nodes": 11500,
+          "simulations": 11408
+        }
+      ]
+    }
+  ]
+}
