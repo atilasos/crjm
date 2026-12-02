@@ -39,6 +39,8 @@ Com abertura em `A1` e semente de decisão `144107061`, o N5 trocou. Na partida 
 
 A varredura usou uma semente por intersecção. O exemplo de colocação documenta a recusa pelo N4. A demonstração da recusa pelo N5 fica para a candidatura seguinte. [Rasto desde o tabuleiro vazio](n5-n4-empty.json)
 
+Após a avaliação, repetimos as 24 aberturas de bordo e canto com 16 sementes por abertura e o orçamento de produção da A1. O N5 escolheu trocar nas 384 decisões e completou todas antes do teto temporal. Para reproduzir no motor A1, correr `flock /tmp/crjm-y-benchmark.lock bun artifacts/y-arena/n5-a1/perimeter-sweep.ts`. [Decisões, sementes e trabalho concluído](perimeter-sweep.json)
+
 ## Tática reservada
 
 | Ensaio | Escolhas corretas | Resultado |
