@@ -1,3 +1,4 @@
+import { gateBunExecutable } from './gate-runtime';
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -37,7 +38,7 @@ async function expectOk(path: string): Promise<Response> {
 
 async function main(): Promise<void> {
   await rm(DB_PATH, { force: true });
-  const server: ChildProcessWithoutNullStreams = spawn('bun', ['src/index.ts'], {
+  const server: ChildProcessWithoutNullStreams = spawn(gateBunExecutable(), ['src/index.ts'], {
     cwd: PROJECT_ROOT,
     env: {
       ...process.env,
