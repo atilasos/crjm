@@ -1,0 +1,1530 @@
+{
+  "schema": 1,
+  "level": 4,
+  "engineSha256": "bd20b5cc1ab3164d389eb798c08addefde96b7bd5fafb5230c5a85fe69ac070d",
+  "workerSha256": "08666e614299ba1c8e301d0f463afcfb3ef9c3222ab38b816869b0698f87cc43",
+  "arenaSha256": "f231737aedafe160eb742ca291125a24d3a3c4ab9456402f10f51de2110919ea",
+  "runtime": "158.0.8127.88",
+  "clientRuntime": "v24.22.1",
+  "cpu": "12th Gen Intel(R) Core(TM) i5-12600K",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "scope": "crjm-y-mobile-n5a3-233691.scope",
+  "timeBudgetMs": 450,
+  "percent": 38.75,
+  "ratio": 4.368055555640047,
+  "quotaCalibration": {
+    "normalSamples": [
+      475.19999998807907,
+      474,
+      470.90000000596046,
+      483.5,
+      507
+    ],
+    "baseline": 475.19999998807907,
+    "attempts": [
+      {
+        "percent": 25,
+        "ratio": 7.372474747672237,
+        "samples": [
+          3603.7000000178814,
+          3503.4000000059605,
+          3484.0999999940395,
+          3209.2999999821186,
+          3698.7000000178814
+        ]
+      },
+      {
+        "percent": 52.5,
+        "ratio": 2.684132996700331,
+        "samples": [
+          1275.5,
+          1133.699999988079,
+          1204.4000000059605,
+          1276.5,
+          1389.800000011921
+        ]
+      },
+      {
+        "percent": 38.75,
+        "ratio": 4.368055555640047,
+        "samples": [
+          1926.2000000178814,
+          2075.699999988079,
+          2224.800000011921,
+          3085,
+          1916.9000000059605
+        ]
+      }
+    ]
+  },
+  "p50": 577.1999999880791,
+  "p95": 592.1000000238419,
+  "max": 593.3000000119209,
+  "completedWorkP10": {
+    "opening": 1684,
+    "midgame": 636,
+    "endgame": 1642
+  },
+  "calibration": {
+    "opening": {
+      "samples": 8,
+      "p10": 1684,
+      "normal": 9500,
+      "deadlineHits": 3,
+      "workLimitHits": 2,
+      "naturallyEnded": 3,
+      "reason": "deadline-cutoff-in-bottom-decile"
+    },
+    "midgame": {
+      "samples": 8,
+      "p10": 636,
+      "normal": 4300,
+      "deadlineHits": 7,
+      "workLimitHits": 1,
+      "naturallyEnded": 0,
+      "reason": "deadline-cutoff-in-bottom-decile"
+    },
+    "endgame": {
+      "samples": 8,
+      "p10": 1642,
+      "normal": 3400,
+      "deadlineHits": 6,
+      "workLimitHits": 2,
+      "naturallyEnded": 0,
+      "reason": "deadline-cutoff-in-bottom-decile"
+    }
+  },
+  "workerUrl": "http://127.0.0.1:3196/ai/y/y.worker.js?v=n5-final-20261202",
+  "reservation": null,
+  "observations": [
+    {
+      "elapsed": 443.90000000596046,
+      "ticks": 13,
+      "version": "1.0",
+      "requestId": "mobile-4-0-98451",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "H8"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "H8"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 9500,
+        "simulations": 7660,
+        "phase": "opening",
+        "workLimit": 9500,
+        "deadlineReached": false,
+        "elapsedMs": 418.90000000596046,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      },
+      "phase": "opening",
+      "count": 0,
+      "seed": 98451,
+      "actions": [],
+      "workLimitReached": true,
+      "capped": true
+    },
+    {
+      "elapsed": 197.2999999821186,
+      "ticks": 6,
+      "version": "1.0",
+      "requestId": "mobile-4-1-100479",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "swap"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "swap"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 2332,
+        "simulations": 2240,
+        "phase": "opening",
+        "workLimit": 9500,
+        "deadlineReached": false,
+        "elapsedMs": 123.59999999403954,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      },
+      "phase": "opening",
+      "count": 1,
+      "seed": 100479,
+      "actions": [
+        "D4"
+      ],
+      "workLimitReached": false,
+      "capped": false
+    },
+    {
+      "elapsed": 568.7999999821186,
+      "ticks": 17,
+      "version": "1.0",
+      "requestId": "mobile-4-2-102507",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "J7"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "J7"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 1684,
+        "simulations": 1319,
+        "phase": "opening",
+        "workLimit": 9500,
+        "deadlineReached": true,
+        "elapsedMs": 488,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      },
+      "phase": "opening",
+      "count": 2,
+      "seed": 102507,
+      "actions": [
+        "I7",
+        "B2"
+      ],
+      "workLimitReached": false,
+      "capped": true
+    },
+    {
+      "elapsed": 207.09999999403954,
+      "ticks": 5,
+      "version": "1.0",
+      "requestId": "mobile-4-3-104533",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "swap"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "swap"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 2332,
+        "simulations": 2240,
+        "phase": "opening",
+        "workLimit": 9500,
+        "deadlineReached": false,
+        "elapsedMs": 109.5,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      },
+      "phase": "opening",
+      "count": 1,
+      "seed": 104533,
+      "actions": [
+        "J6"
+      ],
+      "workLimitReached": false,
+      "capped": false
+    },
+    {
+      "elapsed": 577.1999999880791,
+      "ticks": 18,
+      "version": "1.0",
+      "requestId": "mobile-4-4-106561",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "A9"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "A9"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 2609,
+        "simulations": 2244,
+        "phase": "opening",
+        "workLimit": 9500,
+        "deadlineReached": true,
+        "elapsedMs": 485.69999998807907,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      },
+      "phase": "opening",
+      "count": 2,
+      "seed": 106561,
+      "actions": [
+        "D8",
+        "A4"
+      ],
+      "workLimitReached": false,
+      "capped": true
+    },
+    {
+      "elapsed": 424.7999999821186,
+      "ticks": 13,
+      "version": "1.0",
+      "requestId": "mobile-4-5-108586",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "F4"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "F4"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 9500,
+        "simulations": 7660,
+        "phase": "opening",
+        "workLimit": 9500,
+        "deadlineReached": false,
+        "elapsedMs": 331.19999998807907,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      },
+      "phase": "opening",
+      "count": 0,
+      "seed": 108586,
+      "actions": [],
+      "workLimitReached": true,
+      "capped": true
+    },
+    {
+      "elapsed": 285.69999998807907,
+      "ticks": 8,
+      "version": "1.0",
+      "requestId": "mobile-4-6-110614",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "swap"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "swap"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 2332,
+        "simulations": 2240,
+        "phase": "opening",
+        "workLimit": 9500,
+        "deadlineReached": false,
+        "elapsedMs": 211.09999999403954,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      },
+      "phase": "opening",
+      "count": 1,
+      "seed": 110614,
+      "actions": [
+        "K3"
+      ],
+      "workLimitReached": false,
+      "capped": false
+    },
+    {
+      "elapsed": 573.8999999761581,
+      "ticks": 15,
+      "version": "1.0",
+      "requestId": "mobile-4-7-112642",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "A9"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "A9"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 4125,
+        "simulations": 3760,
+        "phase": "opening",
+        "workLimit": 9500,
+        "deadlineReached": true,
+        "elapsedMs": 497.2000000178814,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      },
+      "phase": "opening",
+      "count": 2,
+      "seed": 112642,
+      "actions": [
+        "A2",
+        "L3"
+      ],
+      "workLimitReached": false,
+      "capped": true
+    },
+    {
+      "elapsed": 589.0999999940395,
+      "ticks": 17,
+      "version": "1.0",
+      "requestId": "mobile-4-8-98463",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "B4"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "B4"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 1089,
+        "simulations": 764,
+        "phase": "midgame",
+        "workLimit": 4300,
+        "deadlineReached": true,
+        "elapsedMs": 487,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      },
+      "phase": "midgame",
+      "count": 12,
+      "seed": 98463,
+      "actions": [
+        "B8",
+        "D5",
+        "C7",
+        "E7",
+        "F5",
+        "H7",
+        "I3",
+        "H3",
+        "B7",
+        "F3",
+        "C2",
+        "J4"
+      ],
+      "workLimitReached": false,
+      "capped": true
+    },
+    {
+      "elapsed": 590.2000000178814,
+      "ticks": 17,
+      "version": "1.0",
+      "requestId": "mobile-4-9-100492",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "D1"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "D1"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 1658,
+        "simulations": 1341,
+        "phase": "midgame",
+        "workLimit": 4300,
+        "deadlineReached": true,
+        "elapsedMs": 488.40000000596046,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      },
+      "phase": "midgame",
+      "count": 14,
+      "seed": 100492,
+      "actions": [
+        "E9",
+        "H2",
+        "E7",
+        "D2",
+        "D7",
+        "A5",
+        "I2",
+        "I7",
+        "G1",
+        "B6",
+        "G6",
+        "C1",
+        "L2",
+        "I8"
+      ],
+      "workLimitReached": false,
+      "capped": true
+    },
+    {
+      "elapsed": 592.1000000238419,
+      "ticks": 15,
+      "version": "1.0",
+      "requestId": "mobile-4-10-102521",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "B8"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "B8"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 1644,
+        "simulations": 1335,
+        "phase": "midgame",
+        "workLimit": 4300,
+        "deadlineReached": true,
+        "elapsedMs": 483.69999998807907,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      },
+      "phase": "midgame",
+      "count": 16,
+      "seed": 102521,
+      "actions": [
+        "F6",
+        "I8",
+        "F4",
+        "A2",
+        "A3",
+        "A8",
+        "B2",
+        "A6",
+        "H2",
+        "J1",
+        "B3",
+        "H5",
+        "G5",
+        "M1",
+        "D6",
+        "E7"
+      ],
+      "workLimitReached": false,
+      "capped": true
+    },
+    {
+      "elapsed": 504.80000001192093,
+      "ticks": 14,
+      "version": "1.0",
+      "requestId": "mobile-4-11-104550",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "B4"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "B4"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 4300,
+        "simulations": 3999,
+        "phase": "midgame",
+        "workLimit": 4300,
+        "deadlineReached": false,
+        "elapsedMs": 407.7999999821186,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      },
+      "phase": "midgame",
+      "count": 18,
+      "seed": 104550,
+      "actions": [
+        "E9",
+        "B2",
+        "F6",
+        "I6",
+        "D3",
+        "E7",
+        "A8",
+        "A6",
+        "H1",
+        "J4",
+        "H6",
+        "B1",
+        "G5",
+        "C4",
+        "C2",
+        "K2",
+        "D2",
+        "I1"
+      ],
+      "workLimitReached": true,
+      "capped": true
+    },
+    {
+      "elapsed": 581.3000000119209,
+      "ticks": 17,
+      "version": "1.0",
+      "requestId": "mobile-4-12-106578",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "L2"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "L2"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 2570,
+        "simulations": 2273,
+        "phase": "midgame",
+        "workLimit": 4300,
+        "deadlineReached": true,
+        "elapsedMs": 487,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      },
+      "phase": "midgame",
+      "count": 19,
+      "seed": 106578,
+      "actions": [
+        "A9",
+        "M1",
+        "F8",
+        "K3",
+        "G3",
+        "G9",
+        "I2",
+        "H6",
+        "L1",
+        "J1",
+        "B5",
+        "J4",
+        "D3",
+        "G2",
+        "C1",
+        "K2",
+        "B8",
+        "L3",
+        "H8"
+      ],
+      "workLimitReached": false,
+      "capped": true
+    },
+    {
+      "elapsed": 590.9000000059605,
+      "ticks": 18,
+      "version": "1.0",
+      "requestId": "mobile-4-13-108607",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "A1"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "A1"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 1599,
+        "simulations": 1310,
+        "phase": "midgame",
+        "workLimit": 4300,
+        "deadlineReached": true,
+        "elapsedMs": 492.09999999403954,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      },
+      "phase": "midgame",
+      "count": 21,
+      "seed": 108607,
+      "actions": [
+        "K2",
+        "D9",
+        "C5",
+        "C3",
+        "E6",
+        "E1",
+        "G4",
+        "D6",
+        "F8",
+        "H8",
+        "I9",
+        "I4",
+        "B1",
+        "C6",
+        "D3",
+        "G7",
+        "J5",
+        "E7",
+        "I6",
+        "I8",
+        "E3"
+      ],
+      "workLimitReached": false,
+      "capped": true
+    },
+    {
+      "elapsed": 587.3000000119209,
+      "ticks": 18,
+      "version": "1.0",
+      "requestId": "mobile-4-14-110636",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "L2"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "L2"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 636,
+        "simulations": 355,
+        "phase": "midgame",
+        "workLimit": 4300,
+        "deadlineReached": true,
+        "elapsedMs": 478.69999998807907,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      },
+      "phase": "midgame",
+      "count": 23,
+      "seed": 110636,
+      "actions": [
+        "L1",
+        "K2",
+        "D6",
+        "G1",
+        "J7",
+        "I5",
+        "E4",
+        "K5",
+        "K3",
+        "I7",
+        "B8",
+        "E7",
+        "C4",
+        "J2",
+        "D9",
+        "H4",
+        "I6",
+        "B3",
+        "B2",
+        "H8",
+        "I2",
+        "H1",
+        "G3"
+      ],
+      "workLimitReached": false,
+      "capped": true
+    },
+    {
+      "elapsed": 589.7999999821186,
+      "ticks": 17,
+      "version": "1.0",
+      "requestId": "mobile-4-15-112664",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "C7"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "C7"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 3973,
+        "simulations": 3696,
+        "phase": "midgame",
+        "workLimit": 4300,
+        "deadlineReached": true,
+        "elapsedMs": 491.2999999821186,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      },
+      "phase": "midgame",
+      "count": 24,
+      "seed": 112664,
+      "actions": [
+        "G2",
+        "C1",
+        "K1",
+        "I7",
+        "D6",
+        "A8",
+        "J7",
+        "F8",
+        "B8",
+        "I1",
+        "H2",
+        "I8",
+        "G6",
+        "B2",
+        "H3",
+        "G3",
+        "B6",
+        "J4",
+        "H4",
+        "J3",
+        "A5",
+        "J5",
+        "G1",
+        "I3"
+      ],
+      "workLimitReached": false,
+      "capped": true
+    },
+    {
+      "elapsed": 590,
+      "ticks": 18,
+      "version": "1.0",
+      "requestId": "mobile-4-16-98483",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "H8"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "H8"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 3072,
+        "simulations": 2827,
+        "phase": "endgame",
+        "workLimit": 3400,
+        "deadlineReached": true,
+        "elapsedMs": 490.5,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      },
+      "phase": "endgame",
+      "count": 32,
+      "seed": 98483,
+      "actions": [
+        "J6",
+        "C4",
+        "A5",
+        "H4",
+        "D10",
+        "K3",
+        "L3",
+        "D5",
+        "H6",
+        "D2",
+        "A1",
+        "G8",
+        "A9",
+        "C1",
+        "G3",
+        "L1",
+        "M1",
+        "K5",
+        "D6",
+        "H5",
+        "I6",
+        "D8",
+        "H7",
+        "I9",
+        "K4",
+        "F4",
+        "F7",
+        "F6",
+        "G2",
+        "C5",
+        "J1",
+        "E1"
+      ],
+      "workLimitReached": false,
+      "capped": true
+    },
+    {
+      "elapsed": 499.5,
+      "ticks": 15,
+      "version": "1.0",
+      "requestId": "mobile-4-17-100512",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "B6"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "B6"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 2984,
+        "simulations": 2747,
+        "phase": "endgame",
+        "workLimit": 3400,
+        "deadlineReached": true,
+        "elapsedMs": 492.19999998807907,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      },
+      "phase": "endgame",
+      "count": 34,
+      "seed": 100512,
+      "actions": [
+        "G5",
+        "E7",
+        "A8",
+        "H4",
+        "J7",
+        "F4",
+        "B8",
+        "J4",
+        "A3",
+        "D8",
+        "E4",
+        "L2",
+        "K2",
+        "H2",
+        "I8",
+        "G9",
+        "C2",
+        "A2",
+        "E3",
+        "L3",
+        "A9",
+        "A6",
+        "D7",
+        "L1",
+        "D1",
+        "J5",
+        "C1",
+        "H1",
+        "I1",
+        "C7",
+        "E6",
+        "G8",
+        "I2",
+        "B5"
+      ],
+      "workLimitReached": false,
+      "capped": true
+    },
+    {
+      "elapsed": 593.3000000119209,
+      "ticks": 16,
+      "version": "1.0",
+      "requestId": "mobile-4-18-102541",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "J7"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "J7"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 1642,
+        "simulations": 1413,
+        "phase": "endgame",
+        "workLimit": 3400,
+        "deadlineReached": true,
+        "elapsedMs": 483,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      },
+      "phase": "endgame",
+      "count": 36,
+      "seed": 102541,
+      "actions": [
+        "I4",
+        "F7",
+        "G4",
+        "I1",
+        "A1",
+        "H2",
+        "F3",
+        "K5",
+        "D5",
+        "B6",
+        "E5",
+        "G6",
+        "C4",
+        "I9",
+        "J2",
+        "M1",
+        "B5",
+        "A7",
+        "E8",
+        "F4",
+        "D1",
+        "E9",
+        "A9",
+        "K2",
+        "F5",
+        "A8",
+        "A2",
+        "E3",
+        "I7",
+        "B2",
+        "J4",
+        "L2",
+        "H4",
+        "G7",
+        "I3",
+        "D6"
+      ],
+      "workLimitReached": false,
+      "capped": true
+    },
+    {
+      "elapsed": 489.30000001192093,
+      "ticks": 15,
+      "version": "1.0",
+      "requestId": "mobile-4-19-104570",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "E8"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "E8"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 3400,
+        "simulations": 3179,
+        "phase": "endgame",
+        "workLimit": 3400,
+        "deadlineReached": false,
+        "elapsedMs": 390.5,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      },
+      "phase": "endgame",
+      "count": 38,
+      "seed": 104570,
+      "actions": [
+        "C6",
+        "F7",
+        "B7",
+        "C4",
+        "F8",
+        "J2",
+        "C2",
+        "I6",
+        "D7",
+        "D3",
+        "C5",
+        "G8",
+        "B6",
+        "H7",
+        "A1",
+        "G7",
+        "B3",
+        "G3",
+        "E4",
+        "A9",
+        "C3",
+        "D1",
+        "K4",
+        "F6",
+        "E1",
+        "F5",
+        "B4",
+        "I1",
+        "G5",
+        "J6",
+        "A3",
+        "D4",
+        "D6",
+        "A7",
+        "E3",
+        "A8",
+        "A6",
+        "K5"
+      ],
+      "workLimitReached": true,
+      "capped": true
+    },
+    {
+      "elapsed": 589.5999999940395,
+      "ticks": 18,
+      "version": "1.0",
+      "requestId": "mobile-4-20-106599",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "D2"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "D2"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 2162,
+        "simulations": 1949,
+        "phase": "endgame",
+        "workLimit": 3400,
+        "deadlineReached": true,
+        "elapsedMs": 492.40000000596046,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      },
+      "phase": "endgame",
+      "count": 40,
+      "seed": 106599,
+      "actions": [
+        "J1",
+        "J3",
+        "C7",
+        "K1",
+        "M1",
+        "G2",
+        "D5",
+        "H2",
+        "A4",
+        "H7",
+        "F1",
+        "B1",
+        "J2",
+        "K5",
+        "B2",
+        "E3",
+        "D8",
+        "H6",
+        "C5",
+        "K3",
+        "B4",
+        "A1",
+        "G7",
+        "F4",
+        "F6",
+        "J7",
+        "G9",
+        "E2",
+        "A9",
+        "L1",
+        "I3",
+        "G5",
+        "A7",
+        "I1",
+        "I7",
+        "F8",
+        "C1",
+        "B6",
+        "D7",
+        "A6"
+      ],
+      "workLimitReached": false,
+      "capped": true
+    },
+    {
+      "elapsed": 589.9000000059605,
+      "ticks": 16,
+      "version": "1.0",
+      "requestId": "mobile-4-21-108628",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "B1"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "B1"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 3257,
+        "simulations": 3052,
+        "phase": "endgame",
+        "workLimit": 3400,
+        "deadlineReached": true,
+        "elapsedMs": 491.7999999821186,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      },
+      "phase": "endgame",
+      "count": 42,
+      "seed": 108628,
+      "actions": [
+        "G5",
+        "D10",
+        "F6",
+        "D7",
+        "J3",
+        "I1",
+        "E1",
+        "A8",
+        "D2",
+        "A5",
+        "E9",
+        "G4",
+        "B8",
+        "D5",
+        "H7",
+        "D4",
+        "I7",
+        "E4",
+        "H6",
+        "C1",
+        "I5",
+        "E7",
+        "J4",
+        "F7",
+        "F8",
+        "B7",
+        "J5",
+        "A9",
+        "C3",
+        "C6",
+        "I2",
+        "A3",
+        "M1",
+        "L1",
+        "H2",
+        "H4",
+        "G8",
+        "A6",
+        "J2",
+        "G7",
+        "E2",
+        "C4"
+      ],
+      "workLimitReached": false,
+      "capped": true
+    },
+    {
+      "elapsed": 412.59999999403954,
+      "ticks": 12,
+      "version": "1.0",
+      "requestId": "mobile-4-22-110657",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "K4"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "K4"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 3400,
+        "simulations": 3203,
+        "phase": "endgame",
+        "workLimit": 3400,
+        "deadlineReached": false,
+        "elapsedMs": 309.60000002384186,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      },
+      "phase": "endgame",
+      "count": 44,
+      "seed": 110657,
+      "actions": [
+        "H5",
+        "E2",
+        "J3",
+        "C3",
+        "L2",
+        "J5",
+        "F8",
+        "H8",
+        "A2",
+        "K5",
+        "G5",
+        "B2",
+        "D1",
+        "A3",
+        "A6",
+        "F2",
+        "D10",
+        "F1",
+        "A8",
+        "F7",
+        "J6",
+        "E8",
+        "I4",
+        "G1",
+        "L3",
+        "F5",
+        "G7",
+        "G6",
+        "E1",
+        "E7",
+        "L1",
+        "B3",
+        "B5",
+        "H4",
+        "D2",
+        "I6",
+        "G8",
+        "K2",
+        "J7",
+        "E9",
+        "C7",
+        "H6",
+        "D4",
+        "J2"
+      ],
+      "workLimitReached": true,
+      "capped": true
+    },
+    {
+      "elapsed": 590.9000000059605,
+      "ticks": 17,
+      "version": "1.0",
+      "requestId": "mobile-4-23-112686",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "L3"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "L3"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 2642,
+        "simulations": 2453,
+        "phase": "endgame",
+        "workLimit": 3400,
+        "deadlineReached": true,
+        "elapsedMs": 490.90000000596046,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      },
+      "phase": "endgame",
+      "count": 46,
+      "seed": 112686,
+      "actions": [
+        "I4",
+        "B4",
+        "A5",
+        "I3",
+        "A4",
+        "J7",
+        "C6",
+        "A7",
+        "D2",
+        "B2",
+        "G4",
+        "C1",
+        "G7",
+        "A6",
+        "M1",
+        "G2",
+        "E3",
+        "H1",
+        "E8",
+        "F4",
+        "H5",
+        "L2",
+        "J6",
+        "D6",
+        "A1",
+        "B6",
+        "C7",
+        "D5",
+        "H2",
+        "B3",
+        "E5",
+        "I5",
+        "C4",
+        "J1",
+        "A8",
+        "F2",
+        "C5",
+        "D1",
+        "I6",
+        "A2",
+        "E4",
+        "D4",
+        "D9",
+        "F7",
+        "F3",
+        "K3"
+      ],
+      "workLimitReached": false,
+      "capped": true
+    }
+  ],
+  "criteria": {
+    "tactical": true,
+    "time": true,
+    "responsive": true
+  },
+  "passed": true
+}
