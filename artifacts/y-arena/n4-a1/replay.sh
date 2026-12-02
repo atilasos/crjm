@@ -75,11 +75,13 @@ for (const name of ['n4-n3-normal', 'n4-n3-reduced', 'n4-n3-empty']) {
 const receiptName = 'tactical-receipt.json';
 const receipt = await read(receiptName);
 assert.equal(sha256(await file(receiptName).text()), freeze.lots[receipt.id].sha256);
+assert.equal(receipt.data.length, 25);
 for (const { actions, seed } of receipt.data) verifyPartition(actions, seed);
 for (const name of ['tactics.json', 'tactics-reduced.json']) {
   const report = await read(name);
   verifyOrigin(report);
   assert.equal(report.bootstrapSeed, receipt.bootstrapSeed);
+  assert(report.results.every(result => result.passed && result.correct.includes(result.decision.action)), name);
   assert.deepEqual(report.results.map(({ category, actions, correct, seed }) => ({ category, actions, correct, seed })), receipt.data);
 }
 
@@ -94,7 +96,8 @@ for (const observation of mobile.observations) {
   assert.equal(state.colocacoes, observation.count);
   assert.notEqual(aplicarJogada(state, observation.bestMove), state);
   if (observation.category) {
-    assert.equal(observation.correct, observation.expected.includes(actionCode(observation.bestMove)));
+    assert.equal(observation.correct, true);
+    assert(observation.expected.includes(actionCode(observation.bestMove)));
   }
 }
 console.log(`Worker: ${mobile.observations.length} legal responses, ${mobileTactics.filter(result => result.correct).length}/${mobileTactics.length} correct tactical choices`);

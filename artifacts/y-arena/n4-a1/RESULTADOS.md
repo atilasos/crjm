@@ -36,7 +36,7 @@ O Chromium 158.0.8127.88 correu no mesmo i5, com viewport de 390 × 844 e quota 
 
 As 25 posições reservadas têm cinco casos de cada categoria. O worker acertou em todas, com máximo de 190,5 ms e zero interrupções pelo teto nesses 25 pedidos. A [arena normal](tactics.json) e a [reduzida](tactics-reduced.json) também passaram com 25/25.
 
-Os limites normais de abertura, meio e final eram `1850/720/640` no N3 e `9500/4300/3400` no N4. Os percentis 10 fixaram `92/286/194` e `1268/974/1820`, respetivamente. No N4, o teto atingiu pelo menos uma posição do décimo inferior em cada fase. No N3, as três reduções constituem um ensaio conservador porque as observações que fixaram os limites terminaram por si. A prova de força reduzida usa limites fixos no i5 e começa após três colocações. A prova com aberturas próprias usa o orçamento normal. O teste no Chromium mede uma aproximação sob quota, com o worker real, num computador de secretária.
+Os limites normais de abertura, meio e final eram `1850/720/640` no N3 e `9500/4300/3400` no N4. Os percentis 10 fixaram `92/286/194` e `1268/974/1820`, respetivamente. No N4, o teto atingiu pelo menos uma posição do décimo inferior em cada fase. No N3, as observações que fixaram o percentil 10 terminaram antes do teto. Uma das 24 pesquisas atingiu o teto. Os limites impostos na arena reduziram o trabalho do N3 face ao observado no navegador em sete das oito posições do meio e sete das oito do final, o que pode favorecer o N4. A prova de força reduzida usa limites fixos no i5 e começa após três colocações. A prova com aberturas próprias usa o orçamento normal. O teste no Chromium mede uma aproximação sob quota, com o worker real, num computador de secretária.
 
 ## Proveniência e reprodução
 
@@ -47,3 +47,5 @@ O [manifesto prévio](../commitments/n3-ready.json) compromete os quatro lotes A
 Execute `bash artifacts/y-arena/n4-a1/replay.sh` na raiz do repositório. O script verifica os compromissos e a separação dos lotes, reaplica as 250 partidas pela regra pública, recalcula os intervalos e verifica os oráculos, as respostas do worker e os exemplos de troca. Os [27 testes de regras e motor](rules-tests.log) passaram. A [saída da reprodução](replay.log) e os [códigos de saída da arena](arena-exit-codes.tsv) ficam com os relatórios.
 
 Para repetir o ensaio de troca, execute `bun scripts/y-arena.ts --mode swap --higher 4 --lower 3 --seed 198731 --out /tmp/y-n4-swap-replay.json` com um caminho de saída ainda livre.
+
+Num ensaio adicional de desenvolvimento após a certificação, apenas o N4 usou o orçamento reduzido. Contra o N3 com orçamento completo, venceu 36 de 50 partidas no primeiro lugar e 38 de 50 no segundo, ou 74% no total (IC emparelhado de 98,34% de 64% a 83%). Para reproduzir as 100 partidas, descomprimir [o registo](../dev-n4/asymmetric.json.gz) e passar o JSON a `bun scripts/y-arena.ts replay --input`.
