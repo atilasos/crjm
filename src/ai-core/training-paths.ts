@@ -10,6 +10,11 @@ export interface DesafioGoal {
   streak?: number;
   /** Meta de ≥50% de vitórias com pelo menos 4 jogos disputados. */
   half?: boolean;
+  /**
+   * Último nível contado (inclusive). Sem valor, contam todos os níveis ≥ `level`.
+   * Usar quando um nível superior não deve alterar uma meta já cumprida.
+   */
+  upTo?: number;
 }
 
 export interface TrainingPathStep {
@@ -35,12 +40,12 @@ export function evaluateDesafioGoals(
 ): DesafioEvaluation | null {
   if (!goals || goals.length === 0) return null;
   const levels = levelProgress ?? {};
-  const atLeast = (minimum: number) => {
+  const between = (minimum: number, maximum: number) => {
     let wins = 0;
     let played = 0;
     let bestStreak = 0;
     for (const [key, snapshot] of Object.entries(levels)) {
-      if (Number(key) < minimum) continue;
+      if (Number(key) < minimum || Number(key) > maximum) continue;
       wins += snapshot.wins;
       played += snapshot.played;
       bestStreak = Math.max(bestStreak, snapshot.bestWinStreak);
@@ -51,20 +56,23 @@ export function evaluateDesafioGoals(
   let done = true;
   const progress: string[] = [];
   for (const goal of goals) {
-    const totals = atLeast(goal.level);
+    const totals = between(goal.level, goal.upTo ?? Infinity);
+    const scope = goal.upTo === undefined ? `N${goal.level}+` : `N${goal.level}`;
     if (goal.streak !== undefined) {
       const met = totals.bestStreak >= goal.streak;
       done &&= met;
-      progress.push(`N${goal.level}+: ${Math.min(totals.bestStreak, goal.streak)}/${goal.streak} seguidas`);
+      progress.push(`${scope}: ${Math.min(totals.bestStreak, goal.streak)}/${goal.streak} seguidas`);
     } else if (goal.half) {
       const met = totals.played >= 4 && totals.wins * 2 >= totals.played;
       done &&= met;
-      progress.push(`N${goal.level}+: ${totals.wins} vitórias em ${totals.played} jogos (meta: ≥50% em ≥4)`);
+      progress.push(goal.upTo === undefined
+        ? `N${goal.level}+: ${totals.wins} vitórias em ${totals.played} jogos (meta: ≥50% em ≥4)`
+        : `N${goal.level}: ${totals.wins} vitórias em ${totals.played} jogos (meta: ≥50% em ≥4)`);
     } else {
       const target = goal.wins ?? 1;
       const met = totals.wins >= target;
       done &&= met;
-      progress.push(`N${goal.level}+: ${Math.min(totals.wins, target)}/${target} vitórias`);
+      progress.push(`${scope}: ${Math.min(totals.wins, target)}/${target} vitórias`);
     }
   }
   return { done, progress };
@@ -74,6 +82,8 @@ export interface TrainingPath {
   focusNow: string;
   commonMistake: string;
   steps: TrainingPathStep[];
+  /** Orientação adicional para o nível mais recente, apresentada fora das etapas. */
+  orientacaoAvancada?: string;
 }
 
 export const TRAINING_PATHS = {
@@ -92,8 +102,9 @@ export const TRAINING_PATHS = {
         desafio: 'Vence o N2 uma vez.', desafioGoals: [{ level: 2, wins: 1 }] },
       { title: 'Campeonato', checkpoints: ['Completar e verificar um único grupo que toque os três lados.'],
         puzzleIds: ['y-win-1'],
-        desafio: 'Ganha pelo menos metade das partidas contra o N2.', desafioGoals: [{ level: 2, half: true }] },
+        desafio: 'Ganha pelo menos metade das partidas contra o N2.', desafioGoals: [{ level: 2, half: true, upTo: 2 }] },
     ],
+    orientacaoAvancada: 'Para o N3 Tática, resolve primeiro vitórias imediatas e bloqueios de uma jogada; depois procura ameaças duplas: uma jogada que deixa dois caminhos de ligação, de modo que o adversário não consegue fechar ambos.',
   },
   faisca: {
     focusNow: 'Antecipar a próxima casa, os destinos vazios e as peças que ainda restam.',

@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "attempt": "n3-a1",
+  "engineSha256": "176fa1b8ef75d813d0322abfd7c94b6a9a89df13606a36efdcae79453fcff18b",
+  "manifestSha256": "3aeb564c963ac51478f024e42f7113707d99450cd88343779e8f66a47240a71b",
+  "arenaSha256": "11aa03f21e1cedb85a6dee0092b7d0ee8fca0b8703ab3ab0541f3c0ad92c6e99",
+  "frozenAt": "2026-12-02T13:47:22.809Z",
+  "openingTieTolerance": 0,
+  "normal": {},
+  "reduced": {
+    "3": {
+      "workLimits": {
+        "opening": 92,
+        "midgame": 282,
+        "endgame": 200
+      }
+    }
+  },
+  "mobileEvidenceSha256": "480133b9db513baf50bdd954c3a61cb2f62100f0651f7a5365a1d6ce1b1d23c8",
+  "lots": {
+    "n3-a1-n2-n1-normal": {
+      "sha256": "b9a7c8a72cdc5fabb4f9ed5b7f1a3cf5ef72e03d07b4149cac1770d5e7715afc",
+      "length": 50
+    },
+    "n3-a1-n2-n1-reduced": {
+      "sha256": "ddce059961e82fcdda2517b8c5cbf76b59bb16b1d69b4c4df5d3cd83d5e6ce71",
+      "length": 50
+    },
+    "n3-a1-n3-n2-normal": {
+      "sha256": "587386d041909bb236dd9b288cd66681282bb5ac7e5ca55f2c9da3be36a84c8b",
+      "length": 50
+    },
+    "n3-a1-n3-n2-reduced": {
+      "sha256": "58fec5c6b73d9889f4a389ddd61d917ff4566b09ac541ca654f03856544873a3",
+      "length": 50
+    },
+    "n3-a1-n3-n2-empty": {
+      "sha256": "0cdd90f7c97404e8ff957a89a2b7da26288382a8c06dd263820beb6d0c4258bd",
+      "length": 25
+    },
+    "n3-a1-tactics": {
+      "sha256": "8b78f38f8aed8e27f46684bec95f2f67514ea7a967bc9ee2e5555c75059f3c5f",
+      "length": 25
+    }
+  }
+}

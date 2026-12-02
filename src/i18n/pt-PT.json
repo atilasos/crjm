@@ -1898,5 +1898,12 @@
   "A voltar a entrar…": "A voltar a entrar…",
   "Ligação perdida. Volta a inscrever-te.": "Ligação perdida. Volta a inscrever-te.",
   "Não foi possível ligar ao servidor. Confirma o endereço.": "Não foi possível ligar ao servidor. Confirma o endereço.",
-  "📶 A voltar a ligar… Espera um pouco.": "📶 A voltar a ligar… Espera um pouco."
+  "📶 A voltar a ligar… Espera um pouco.": "📶 A voltar a ligar… Espera um pouco.",
+  "Tática": "Tática",
+  "Explorar: escolhe jogadas ao acaso, para treinar as regras e os lados.": "Explorar: escolhe jogadas ao acaso, para treinar as regras e os lados.",
+  "Antecipar: compara o custo de ligação depois de cada jogada.": "Antecipar: compara o custo de ligação depois de cada jogada.",
+  "Tática: joga para vencer já, bloqueia a ameaça de uma jogada e procura ameaças duplas. Ainda não planeia várias respostas seguidas.": "Tática: joga para vencer já, bloqueia a ameaça de uma jogada e procura ameaças duplas. Ainda não planeia várias respostas seguidas.",
+  "Orientação avançada": "Orientação avançada",
+  "Para o N3 Tática, resolve primeiro vitórias imediatas e bloqueios de uma jogada; depois procura ameaças duplas: uma jogada que deixa dois caminhos de ligação, de modo que o adversário não consegue fechar ambos.": "Para o N3 Tática, resolve primeiro vitórias imediatas e bloqueios de uma jogada; depois procura ameaças duplas: uma jogada que deixa dois caminhos de ligação, de modo que o adversário não consegue fechar ambos.",
+  "N{0}: {1} vitórias em {2} jogos (meta: ≥50% em ≥4)": "N{0}: {1} vitórias em {2} jogos (meta: ≥50% em ≥4)"
 }

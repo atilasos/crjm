@@ -1,0 +1,213 @@
+{
+  "schema": 1,
+  "hash": "SHA-256 of exact UTF-8 bytes including trailing newline",
+  "mastersCommitment": "8a757217c43c7b7363338f37a555f44ea2b03f5324174785b1320966064c9290",
+  "sources": {
+    "scripts/y-arena-data.ts": "92c15166be72ad526c35801023184a5b32e34be0e9f19eedc4874ac00e40b5c0",
+    "scripts/y-arena-oracle.ts": "f09948ace23037ecec750588791f5725af5ba0ea08135473140c28c9c0f97af2",
+    "scripts/y-arena-commit.ts": "a5d38dc6f83f0788f871a205ea24e89e7e95b7ef0d06cdfd5e5b29b0c30f044f",
+    "src/games/y/board.ts": "c394308ff9e147df02859d98dfa4fb08edc034c3484428aad8c0e4d8b4d3dde0",
+    "src/games/y/logic.ts": "31e08b6cf4e92772a2b32d1a6398c4b7e344141f7a394325304e0a807c1e370e"
+  },
+  "options": {
+    "strata": {
+      "corner": 17,
+      "edge": 17,
+      "interior": 16
+    },
+    "emptyPairs": 25,
+    "tacticsPerCategory": 5,
+    "categories": [
+      "win",
+      "block",
+      "fork",
+      "bridge",
+      "corner"
+    ],
+    "bootstrapSamples": 20000,
+    "automorphisms": 6,
+    "prefixPartition": "reserved iff first byte of SHA-256 of canonical key is >= 128",
+    "pairSeedPartition": "reserved iff uint32 seed is >= 2^31",
+    "openingTieTolerance": 0,
+    "thresholds": {
+      "n2-n1": 0.6,
+      "n3-n2": 0.75,
+      "n4-n3": 0.6,
+      "n5-n4": 0.6
+    },
+    "intervals": [
+      0.9834,
+      0.95
+    ]
+  },
+  "lots": {
+    "n3-a1-n2-n1-normal": {
+      "sha256": "b9a7c8a72cdc5fabb4f9ed5b7f1a3cf5ef72e03d07b4149cac1770d5e7715afc",
+      "length": 50
+    },
+    "n3-a1-n2-n1-reduced": {
+      "sha256": "ddce059961e82fcdda2517b8c5cbf76b59bb16b1d69b4c4df5d3cd83d5e6ce71",
+      "length": 50
+    },
+    "n3-a1-n3-n2-normal": {
+      "sha256": "587386d041909bb236dd9b288cd66681282bb5ac7e5ca55f2c9da3be36a84c8b",
+      "length": 50
+    },
+    "n3-a1-n3-n2-reduced": {
+      "sha256": "58fec5c6b73d9889f4a389ddd61d917ff4566b09ac541ca654f03856544873a3",
+      "length": 50
+    },
+    "n3-a1-n3-n2-empty": {
+      "sha256": "0cdd90f7c97404e8ff957a89a2b7da26288382a8c06dd263820beb6d0c4258bd",
+      "length": 25
+    },
+    "n3-a1-tactics": {
+      "sha256": "8b78f38f8aed8e27f46684bec95f2f67514ea7a967bc9ee2e5555c75059f3c5f",
+      "length": 25
+    },
+    "n3-a2-n2-n1-normal": {
+      "sha256": "431b3b7cf76f2dd63a50d04511fb34c292793adf4ded17325dab339ca9d53560",
+      "length": 50
+    },
+    "n3-a2-n2-n1-reduced": {
+      "sha256": "dd42fe48eb741b04cc57f610d45ce0c30c4375b241ed1156549aa72d7898feb0",
+      "length": 50
+    },
+    "n3-a2-n3-n2-normal": {
+      "sha256": "16444a7ba3c8f490ccedcec4af7d3be0d2d66512c79990cca40e449951cbfd71",
+      "length": 50
+    },
+    "n3-a2-n3-n2-reduced": {
+      "sha256": "9d32adecdee27e37d5825fcb7df7f29e563fbebdfcd91e81add116bce3136959",
+      "length": 50
+    },
+    "n3-a2-n3-n2-empty": {
+      "sha256": "6f6f23558af8d7a4bcc55e62dc40ea814d49eaafcd450a70c1a377a3ec8eab5a",
+      "length": 25
+    },
+    "n3-a2-tactics": {
+      "sha256": "c04adfd982ef35349babbdb53a6875fac555ea7ca9559f22bdb3b5e3486202f2",
+      "length": 25
+    },
+    "n3-a3-n2-n1-normal": {
+      "sha256": "f39607fa62f5fac30bc46ff35b9ee078623e76b27590e69fc87c502ccf9c1861",
+      "length": 50
+    },
+    "n3-a3-n2-n1-reduced": {
+      "sha256": "e3a35dd476f7cac46d5380406e7c3855bdd613223a480c99fc7924d864b87798",
+      "length": 50
+    },
+    "n3-a3-n3-n2-normal": {
+      "sha256": "a908466f2cb92134cbbc4974b9ed9aac8302a38c46aff485f5d707b7061e7231",
+      "length": 50
+    },
+    "n3-a3-n3-n2-reduced": {
+      "sha256": "af4d0ea1933c570e8f648fdbb1a1549a53cb84119462b5f9bd39e1e746c4e902",
+      "length": 50
+    },
+    "n3-a3-n3-n2-empty": {
+      "sha256": "6561b5fc05619df5d0e1e9b750584f9a7d4491b9fe624fbe5626929da63105b5",
+      "length": 25
+    },
+    "n3-a3-tactics": {
+      "sha256": "af1454023eaced18ddcfdcc8d7bbcfca5901aa1f89dc621dfc3d28e2e3af9ba1",
+      "length": 25
+    },
+    "n4-a1-n4-n3-normal": {
+      "sha256": "93c827d5fab8ba13c8bb9eb315251f3079db0e3c810db66fcf07b051537f0422",
+      "length": 50
+    },
+    "n4-a1-n4-n3-reduced": {
+      "sha256": "beb791cd2d4182cc7a801238cae5a7204df02cedaaf95d9f9e8a05fc476e27d2",
+      "length": 50
+    },
+    "n4-a1-n4-n3-empty": {
+      "sha256": "716297b7c86de927a5bb6203dc69145a5ea9f4da7b237e50376110728b42927c",
+      "length": 25
+    },
+    "n4-a1-tactics": {
+      "sha256": "a86a70207205054a6934d068fc0418ce379f2881fd8694ac1e0625884b7a599a",
+      "length": 25
+    },
+    "n4-a2-n4-n3-normal": {
+      "sha256": "a4e04a18a988aa2229ff2e3a30bab179cbda0fc0afed960979721201a2bd79dc",
+      "length": 50
+    },
+    "n4-a2-n4-n3-reduced": {
+      "sha256": "013d95796166cadd6ceb2ebd2cf0b91382fe2cc6c64a04f5e95a18586cc2314f",
+      "length": 50
+    },
+    "n4-a2-n4-n3-empty": {
+      "sha256": "84fdc2f22344d5c51e42f5a0e86ae5ab9effb914e73fb81ecfcdeaf35caeec4a",
+      "length": 25
+    },
+    "n4-a2-tactics": {
+      "sha256": "0f9aadb395f7df2114349c8156b34375b8310ebf8974c4e4ba5191581147e183",
+      "length": 25
+    },
+    "n4-a3-n4-n3-normal": {
+      "sha256": "b38eb3d723b004998fbad40fa80e5a656076ae1b2e94be7c1c80fc13bbbddf91",
+      "length": 50
+    },
+    "n4-a3-n4-n3-reduced": {
+      "sha256": "a8b421492b60101d6c079f293d16178e00898356e7269117194df179e8927504",
+      "length": 50
+    },
+    "n4-a3-n4-n3-empty": {
+      "sha256": "52d58e07692e4b663326c73258270da53f1e74f7141193957cc7b8f2e3ab8410",
+      "length": 25
+    },
+    "n4-a3-tactics": {
+      "sha256": "3ff634fb1fedd9b9979a9a255fc79fc252ed4ee16957af19e05ee7e9bf753d4b",
+      "length": 25
+    },
+    "n5-a1-n5-n4-normal": {
+      "sha256": "d56745bde9339ade54b2100232536f1ff3a328e7b4d09dc7020c5221a2cbd955",
+      "length": 50
+    },
+    "n5-a1-n5-n4-reduced": {
+      "sha256": "010e1524275b86d442a9ef1768d37d31eb119531361a5fb9e88ab9c74f3c55b8",
+      "length": 50
+    },
+    "n5-a1-n5-n4-empty": {
+      "sha256": "7eee66348204b3eddf7817de0d6893645122a5924fe2088da66ed64c798e857a",
+      "length": 25
+    },
+    "n5-a1-tactics": {
+      "sha256": "a3093e364583ab96e148e2376af75ae98edcf9574e14311c932efe6cec580569",
+      "length": 25
+    },
+    "n5-a2-n5-n4-normal": {
+      "sha256": "3aa288f7db11e23bc3bd053eccbd5701948d6e948f5c1b457b296f699caed0cd",
+      "length": 50
+    },
+    "n5-a2-n5-n4-reduced": {
+      "sha256": "cf3fc376501503cfb215a78dc5f103a49dde6f281ea6ad7caecfd947e6689d7c",
+      "length": 50
+    },
+    "n5-a2-n5-n4-empty": {
+      "sha256": "51959f4c6da1597445767204089c01f9c29b5c702f767b064b4217832cbbcb3e",
+      "length": 25
+    },
+    "n5-a2-tactics": {
+      "sha256": "433814f69a3bc91e688bfa9892e2d4c71ec30263562c06c90cf1fab10763d6bb",
+      "length": 25
+    },
+    "n5-a3-n5-n4-normal": {
+      "sha256": "464bde4953d0b524cbd17bee11f8077dc3993485de3cef0c7ccf2e6a53d35e60",
+      "length": 50
+    },
+    "n5-a3-n5-n4-reduced": {
+      "sha256": "690c8eac08ce4664af71f966ef54416c1e8dc447bc27b99d383c4953647372d0",
+      "length": 50
+    },
+    "n5-a3-n5-n4-empty": {
+      "sha256": "b381aa4a16d2235f9bdd0841b08cdcec97bc0fe751f949b7ffa8f3e4749127bb",
+      "length": 25
+    },
+    "n5-a3-tactics": {
+      "sha256": "0d9f3d8bd34dddb0c7cb9f168ced53a74ac667a9ace6acc8bf80f23b4c40beea",
+      "length": 25
+    }
+  }
+}

@@ -229,6 +229,10 @@ export function PuzzlePage({ onVoltar, selection, onSelectionChange }: PuzzlePag
                   );
                 })}
               </div>
+              {path.orientacaoAvancada && <div className="mt-4 rounded-lg border border-dashed p-3 text-xs [border-color:var(--linha)] [color:var(--tinta-suave)]" data-orientacao-avancada>
+                <p className="font-bold [color:var(--tinta)]">{t('Orientação avançada')}</p>
+                <p className="mt-1">{t(path.orientacaoAvancada)}</p>
+              </div>}
               <p className="mt-3 text-xs [color:var(--tinta-suave)]">{t('Estas etapas registam prática e vitórias. Confirma o que aprendeste na atividade Escolhe e prevê.')}</p>
             </section>}
           </div>

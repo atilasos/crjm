@@ -74,6 +74,8 @@ export const MAX_DIFFICULTY_LEVEL_BY_GAME: Partial<Record<GameId, ExtendedDiffic
   'atari-go': 6,
   quelhas: 6,
   faisca: 2,
+  // N3 Tática publicado; N4 e N5 entram com as suas entregas.
+  y: 3,
 };
 
 export function getMaxDifficultyLevel(gameId?: GameId): ExtendedDifficultyLevel {

@@ -1,0 +1,1756 @@
+{
+  "level": 3,
+  "runtime": "158.0.8127.88",
+  "cpu": "12th Gen Intel(R) Core(TM) i5-12600K",
+  "percent": 39,
+  "ratio": 4.44505962528206,
+  "p95": 295.39999997615814,
+  "completedWorkP10": {
+    "opening": 92,
+    "midgame": 282,
+    "endgame": 200
+  },
+  "workerUrl": "/ai/y/y.worker.js?v=n3-tatica-20261202",
+  "observations": [
+    {
+      "phase": "opening",
+      "count": 0,
+      "seed": 98451,
+      "elapsed": 157.2999999821186,
+      "ticks": 4,
+      "version": "1.0",
+      "requestId": "98451",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "D4"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "D4"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 614,
+        "phase": "opening",
+        "workLimit": 1850,
+        "deadlineReached": false,
+        "elapsedMs": 97.7000000178814,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "opening",
+      "count": 1,
+      "seed": 100479,
+      "elapsed": 92.40000000596046,
+      "ticks": 1,
+      "version": "1.0",
+      "requestId": "100479",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "F5"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "F5"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 92,
+        "phase": "opening",
+        "workLimit": 1850,
+        "deadlineReached": false,
+        "elapsedMs": 4.800000011920929,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "opening",
+      "count": 2,
+      "seed": 102507,
+      "elapsed": 196.19999998807907,
+      "ticks": 6,
+      "version": "1.0",
+      "requestId": "102507",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "M1"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "M1"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 370,
+        "phase": "opening",
+        "workLimit": 1850,
+        "deadlineReached": false,
+        "elapsedMs": 97.90000000596046,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "opening",
+      "count": 1,
+      "seed": 104533,
+      "elapsed": 201.40000000596046,
+      "ticks": 6,
+      "version": "1.0",
+      "requestId": "104533",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "F4"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "F4"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 92,
+        "phase": "opening",
+        "workLimit": 1850,
+        "deadlineReached": false,
+        "elapsedMs": 101.2000000178814,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "opening",
+      "count": 2,
+      "seed": 106561,
+      "elapsed": 277.7999999821186,
+      "ticks": 7,
+      "version": "1.0",
+      "requestId": "106561",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "E9"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "E9"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 391,
+        "phase": "opening",
+        "workLimit": 1850,
+        "deadlineReached": false,
+        "elapsedMs": 97.5,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "opening",
+      "count": 0,
+      "seed": 108586,
+      "elapsed": 200.09999999403954,
+      "ticks": 6,
+      "version": "1.0",
+      "requestId": "108586",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "I6"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "I6"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 828,
+        "phase": "opening",
+        "workLimit": 1850,
+        "deadlineReached": false,
+        "elapsedMs": 101.10000002384186,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "opening",
+      "count": 1,
+      "seed": 110614,
+      "elapsed": 98.69999998807907,
+      "ticks": 2,
+      "version": "1.0",
+      "requestId": "110614",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "F5"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "F5"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 92,
+        "phase": "opening",
+        "workLimit": 1850,
+        "deadlineReached": false,
+        "elapsedMs": 4.800000011920929,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "opening",
+      "count": 2,
+      "seed": 112642,
+      "elapsed": 288,
+      "ticks": 8,
+      "version": "1.0",
+      "requestId": "112642",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "A9"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "A9"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 373,
+        "phase": "opening",
+        "workLimit": 1850,
+        "deadlineReached": false,
+        "elapsedMs": 198.80000001192093,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "midgame",
+      "count": 12,
+      "seed": 98463,
+      "elapsed": 104,
+      "ticks": 3,
+      "version": "1.0",
+      "requestId": "98463",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "L1"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "L1"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 379,
+        "phase": "midgame",
+        "workLimit": 720,
+        "deadlineReached": false,
+        "elapsedMs": 95.59999999403954,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "midgame",
+      "count": 14,
+      "seed": 100492,
+      "elapsed": 193.5,
+      "ticks": 6,
+      "version": "1.0",
+      "requestId": "100492",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "H8"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "H8"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 322,
+        "phase": "midgame",
+        "workLimit": 720,
+        "deadlineReached": false,
+        "elapsedMs": 98.90000000596046,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "midgame",
+      "count": 16,
+      "seed": 102521,
+      "elapsed": 301.40000000596046,
+      "ticks": 8,
+      "version": "1.0",
+      "requestId": "102521",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "I2"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "I2"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 413,
+        "phase": "midgame",
+        "workLimit": 720,
+        "deadlineReached": false,
+        "elapsedMs": 198.40000000596046,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "midgame",
+      "count": 18,
+      "seed": 104550,
+      "elapsed": 190.80000001192093,
+      "ticks": 5,
+      "version": "1.0",
+      "requestId": "104550",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "A8"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "A8"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 418,
+        "phase": "midgame",
+        "workLimit": 720,
+        "deadlineReached": false,
+        "elapsedMs": 97,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "midgame",
+      "count": 19,
+      "seed": 106578,
+      "elapsed": 196.7000000178814,
+      "ticks": 6,
+      "version": "1.0",
+      "requestId": "106578",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "A3"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "A3"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 302,
+        "phase": "midgame",
+        "workLimit": 720,
+        "deadlineReached": false,
+        "elapsedMs": 8.300000011920929,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "midgame",
+      "count": 21,
+      "seed": 108607,
+      "elapsed": 95,
+      "ticks": 2,
+      "version": "1.0",
+      "requestId": "108607",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "C1"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "C1"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 364,
+        "phase": "midgame",
+        "workLimit": 720,
+        "deadlineReached": false,
+        "elapsedMs": 88.80000001192093,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "midgame",
+      "count": 23,
+      "seed": 110636,
+      "elapsed": 203.59999999403954,
+      "ticks": 6,
+      "version": "1.0",
+      "requestId": "110636",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "D10"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "D10"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 286,
+        "phase": "midgame",
+        "workLimit": 720,
+        "deadlineReached": false,
+        "elapsedMs": 194.30000001192093,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "midgame",
+      "count": 24,
+      "seed": 112664,
+      "elapsed": 101.5,
+      "ticks": 3,
+      "version": "1.0",
+      "requestId": "112664",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "B8"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "B8"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 282,
+        "phase": "midgame",
+        "workLimit": 720,
+        "deadlineReached": false,
+        "elapsedMs": 8,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "endgame",
+      "count": 32,
+      "seed": 98483,
+      "elapsed": 188,
+      "ticks": 4,
+      "version": "1.0",
+      "requestId": "98483",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "M1"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "M1"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 370,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 97.5,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "endgame",
+      "count": 34,
+      "seed": 100512,
+      "elapsed": 295.39999997615814,
+      "ticks": 7,
+      "version": "1.0",
+      "requestId": "100512",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "A1"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "A1"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 302,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 190.09999999403954,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "endgame",
+      "count": 36,
+      "seed": 102541,
+      "elapsed": 206,
+      "ticks": 6,
+      "version": "1.0",
+      "requestId": "102541",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "F1"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "F1"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 234,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 102,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "endgame",
+      "count": 38,
+      "seed": 104570,
+      "elapsed": 209.09999999403954,
+      "ticks": 6,
+      "version": "1.0",
+      "requestId": "104570",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "D6"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "D6"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 252,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 107.09999999403954,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "endgame",
+      "count": 40,
+      "seed": 106599,
+      "elapsed": 191.90000000596046,
+      "ticks": 5,
+      "version": "1.0",
+      "requestId": "106599",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "G4"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "G4"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 221,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 7.199999988079071,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "endgame",
+      "count": 42,
+      "seed": 108628,
+      "elapsed": 106,
+      "ticks": 3,
+      "version": "1.0",
+      "requestId": "108628",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "G2"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "G2"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 210,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 12.599999994039536,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "endgame",
+      "count": 44,
+      "seed": 110657,
+      "elapsed": 110.69999998807907,
+      "ticks": 3,
+      "version": "1.0",
+      "requestId": "110657",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "L1"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "L1"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 205,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 6.5999999940395355,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "endgame",
+      "count": 46,
+      "seed": 112686,
+      "elapsed": 111.59999999403954,
+      "ticks": 2,
+      "version": "1.0",
+      "requestId": "112686",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "M1"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "M1"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 200,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 6.100000023841858,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "bridge",
+      "count": 62,
+      "seed": 3438441932,
+      "correct": true,
+      "elapsed": 102,
+      "ticks": 2,
+      "version": "1.0",
+      "requestId": "3438441932",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "F1"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "F1"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 12,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 2.5,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "fork",
+      "count": 78,
+      "seed": 3752342654,
+      "correct": true,
+      "elapsed": 186.19999998807907,
+      "ticks": 4,
+      "version": "1.0",
+      "requestId": "3752342654",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "D5"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "D5"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 9,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 0.5999999940395355,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "fork",
+      "count": 56,
+      "seed": 3380928944,
+      "correct": true,
+      "elapsed": 106.5,
+      "ticks": 2,
+      "version": "1.0",
+      "requestId": "3380928944",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "I3"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "I3"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 26,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 1.800000011920929,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "fork",
+      "count": 48,
+      "seed": 2525907082,
+      "correct": true,
+      "elapsed": 16.400000005960464,
+      "ticks": 0,
+      "version": "1.0",
+      "requestId": "2525907082",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "F1"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "F1"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 21,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 0.7000000178813934,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "fork",
+      "count": 67,
+      "seed": 3937914802,
+      "correct": true,
+      "elapsed": 182.5,
+      "ticks": 3,
+      "version": "1.0",
+      "requestId": "3937914802",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "C2"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "C2"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 15,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 0.5999999940395355,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "fork",
+      "count": 63,
+      "seed": 3208011248,
+      "correct": true,
+      "elapsed": 99.5,
+      "ticks": 3,
+      "version": "1.0",
+      "requestId": "3208011248",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "C3"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "C3"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 18,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 1.0999999940395355,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "bridge",
+      "count": 61,
+      "seed": 2179411421,
+      "correct": true,
+      "elapsed": 92.10000002384186,
+      "ticks": 2,
+      "version": "1.0",
+      "requestId": "2179411421",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "C5"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "C5"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 8,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 0.5,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "bridge",
+      "count": 54,
+      "seed": 3478915032,
+      "correct": true,
+      "elapsed": 109.09999999403954,
+      "ticks": 3,
+      "version": "1.0",
+      "requestId": "3478915032",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "G9"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "G9"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 24,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 1.800000011920929,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "block",
+      "count": 74,
+      "seed": 2214364177,
+      "correct": true,
+      "elapsed": 100.5,
+      "ticks": 3,
+      "version": "1.0",
+      "requestId": "2214364177",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "I5"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "I5"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 1,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 0.4000000059604645,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "bridge",
+      "count": 66,
+      "seed": 2769403347,
+      "correct": true,
+      "elapsed": 185.09999999403954,
+      "ticks": 4,
+      "version": "1.0",
+      "requestId": "2769403347",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "K3"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "K3"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 26,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 80.30000001192093,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "win",
+      "count": 65,
+      "seed": 4121627496,
+      "correct": true,
+      "elapsed": 8.800000011920929,
+      "ticks": 0,
+      "version": "1.0",
+      "requestId": "4121627496",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "E2"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "E2"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 1,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 0.7000000178813934,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "win",
+      "count": 76,
+      "seed": 3030043769,
+      "correct": true,
+      "elapsed": 86.90000000596046,
+      "ticks": 2,
+      "version": "1.0",
+      "requestId": "3030043769",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "A5"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "A5"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 1,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 0.4000000059604645,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "bridge",
+      "count": 69,
+      "seed": 2941888071,
+      "correct": true,
+      "elapsed": 97.90000000596046,
+      "ticks": 3,
+      "version": "1.0",
+      "requestId": "2941888071",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "G2"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "G2"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 6,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 0.5,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "win",
+      "count": 76,
+      "seed": 3304244885,
+      "correct": true,
+      "elapsed": 106.80000001192093,
+      "ticks": 3,
+      "version": "1.0",
+      "requestId": "3304244885",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "F8"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "F8"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 1,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 1.2999999821186066,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "corner",
+      "count": 53,
+      "seed": 4008328904,
+      "correct": true,
+      "elapsed": 104.7999999821186,
+      "ticks": 3,
+      "version": "1.0",
+      "requestId": "4008328904",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "L3"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "L3"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 1,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 0.30000001192092896,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "block",
+      "count": 61,
+      "seed": 2561393836,
+      "correct": true,
+      "elapsed": 96.2999999821186,
+      "ticks": 2,
+      "version": "1.0",
+      "requestId": "2561393836",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "J3"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "J3"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 1,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 0.29999998211860657,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "win",
+      "count": 48,
+      "seed": 3293846366,
+      "correct": true,
+      "elapsed": 100.89999997615814,
+      "ticks": 2,
+      "version": "1.0",
+      "requestId": "3293846366",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "J2"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "J2"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 1,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 2.300000011920929,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "block",
+      "count": 80,
+      "seed": 3984128693,
+      "correct": true,
+      "elapsed": 185.5,
+      "ticks": 3,
+      "version": "1.0",
+      "requestId": "3984128693",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "B2"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "B2"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 1,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 0.4000000059604645,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "block",
+      "count": 86,
+      "seed": 4003375876,
+      "correct": true,
+      "elapsed": 98.39999997615814,
+      "ticks": 3,
+      "version": "1.0",
+      "requestId": "4003375876",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "H5"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "H5"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 1,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 0.3999999761581421,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "block",
+      "count": 68,
+      "seed": 3491834166,
+      "correct": true,
+      "elapsed": 94.2999999821186,
+      "ticks": 2,
+      "version": "1.0",
+      "requestId": "3491834166",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "A5"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "A5"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 1,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 0.4000000059604645,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "win",
+      "count": 65,
+      "seed": 3985369903,
+      "correct": true,
+      "elapsed": 98.39999997615814,
+      "ticks": 3,
+      "version": "1.0",
+      "requestId": "3985369903",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "C2"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "C2"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 1,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 0.29999998211860657,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "corner",
+      "count": 79,
+      "seed": 4198625022,
+      "correct": true,
+      "elapsed": 104.5,
+      "ticks": 3,
+      "version": "1.0",
+      "requestId": "4198625022",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "A1"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "A1"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 1,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 1.800000011920929,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "corner",
+      "count": 79,
+      "seed": 2184007588,
+      "correct": true,
+      "elapsed": 94.19999998807907,
+      "ticks": 0,
+      "version": "1.0",
+      "requestId": "2184007588",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "G1"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "G1"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 1,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 0.4000000059604645,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "corner",
+      "count": 86,
+      "seed": 3116695627,
+      "correct": true,
+      "elapsed": 91.69999998807907,
+      "ticks": 1,
+      "version": "1.0",
+      "requestId": "3116695627",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "M1"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "M1"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 1,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 0.4000000059604645,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    },
+    {
+      "phase": "corner",
+      "count": 54,
+      "seed": 2827220425,
+      "correct": true,
+      "elapsed": 104.40000000596046,
+      "ticks": 2,
+      "version": "1.0",
+      "requestId": "2827220425",
+      "gameId": "y",
+      "mode": "competitive",
+      "bestMove": {
+        "type": "place",
+        "node": "A8"
+      },
+      "topMoves": [
+        {
+          "move": {
+            "type": "place",
+            "node": "A8"
+          },
+          "rank": 1
+        }
+      ],
+      "explainText": "",
+      "criticalThreats": [],
+      "stats": {
+        "nodes": 1,
+        "phase": "endgame",
+        "workLimit": 640,
+        "deadlineReached": false,
+        "elapsedMs": 1.7999999821186066,
+        "usedWasm": false,
+        "engine": "ts-fallback"
+      }
+    }
+  ]
+}

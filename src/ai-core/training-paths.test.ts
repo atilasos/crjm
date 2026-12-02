@@ -70,13 +70,37 @@ describe('avaliação dos desafios por nível', () => {
     expect(evaluateDesafioGoals([{ level: 4, half: true }], { 4: snapshot(1, 3, 1) })?.done).toBe(false);
   });
 
-  test.each(['faisca', 'y'] as const)('%s uses only the two verified local difficulties', gameId => {
-    const path = getTrainingPath(gameId)!;
+  test('faisca uses only the two verified local difficulties', () => {
+    const path = getTrainingPath('faisca')!;
     expect(path).toBeDefined();
     expect(path.steps.flatMap(step => step.desafioGoals ?? []).map(goal => goal.level)).toEqual([1, 1, 2, 2]);
     const lower = { 1: snapshot(10, 10, 10) };
     expect(evaluateDesafioGoals(path.steps[2]!.desafioGoals, lower)?.done).toBe(false);
     expect(evaluateDesafioGoals(path.steps[3]!.desafioGoals, { 2: snapshot(2, 4, 1) })?.done).toBe(true);
+  });
+
+  test('y mantém os quatro objetivos de N1 e N2 e acrescenta a orientação de N3', () => {
+    const path = getTrainingPath('y')!;
+    expect(path.steps.flatMap(step => step.desafioGoals ?? []).map(goal => goal.level)).toEqual([1, 1, 2, 2]);
+    expect(path.steps[2]!.desafio).toBe('Vence o N2 uma vez.');
+    expect(path.steps[3]!.desafio).toBe('Ganha pelo menos metade das partidas contra o N2.');
+    expect(path.orientacaoAvancada).toContain('N3 Tática');
+  });
+
+  test('as metas de N2 de Y ficam cumpridas quando se jogam partidas de N3', () => {
+    const campeonato = getTrainingPath('y')!.steps[3]!.desafioGoals;
+    const earned = { 2: snapshot(3, 4, 2) };
+    expect(evaluateDesafioGoals(campeonato, earned)?.done).toBe(true);
+    // Derrotas em N3 não podem desfazer a meta «metade contra o N2».
+    expect(evaluateDesafioGoals(campeonato, { ...earned, 3: snapshot(0, 6, 0) })?.done).toBe(true);
+    expect(evaluateDesafioGoals(campeonato, { ...earned, 3: snapshot(0, 6, 0) })?.progress)
+      .toEqual(['N2: 3 vitórias em 4 jogos (meta: ≥50% em ≥4)']);
+    // Vitórias em N3 não contam para a meta contra o N2.
+    expect(evaluateDesafioGoals(campeonato, { 2: snapshot(1, 4, 1), 3: snapshot(5, 5, 5) })?.done).toBe(false);
+  });
+
+  test('objetivos sem limite superior continuam a contar níveis mais altos', () => {
+    expect(evaluateDesafioGoals([{ level: 2, wins: 1 }], { 3: snapshot(1, 1, 1) })?.done).toBe(true);
   });
 
   test('objetivos múltiplos exigem todos cumpridos', () => {

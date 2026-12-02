@@ -6,7 +6,8 @@ import type { YState, YMove } from '../types';
 export function requestYMove(request: AIRequestV1<YState, YMove>, signal: AbortSignal): Promise<AIResponseV1<YMove>> {
   return new Promise((resolve, reject) => {
     if (signal.aborted) { reject(new DOMException('Aborted', 'AbortError')); return; }
-    const worker = new Worker(new URL('./ai/y/y.worker.js', document.baseURI), { type: 'module' });
+    // Versão do worker: N3 Tática exige o bundle novo. Atualizar a query ao alterar o worker.
+    const worker = new Worker(new URL('./ai/y/y.worker.js?v=n3-tatica-20261202', document.baseURI), { type: 'module' });
     const cleanup = () => { clearTimeout(timer); signal.removeEventListener('abort', abort); worker.terminate(); };
     const fail = (error: Error) => { cleanup(); reject(error); };
     const abort = () => fail(new DOMException('Aborted', 'AbortError'));

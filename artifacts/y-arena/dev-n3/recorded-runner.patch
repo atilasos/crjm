@@ -1,0 +1,19 @@
+--- a/artifacts/y-arena/dev-n3/calibrate.ts
++++ b/artifacts/y-arena/dev-n3/calibrate.ts
+@@ -1,6 +1,6 @@
+ import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+ import { cpus } from 'node:os';
+-import { actionCode, canonical, pairSeeds, replay, sha256, strata, stratifiedPairs, type Pair } from '../../../scripts/y-arena-data';
++import { actionCode, canonical, pairSeeds, replay, sha256, strata, stratifiedPairs } from '../../../scripts/y-arena-data';
+ import { aplicarJogada } from '../../../src/games/y/logic';
+ import { computeY, Y_DIFFICULTIES, Y_NORMAL_WORK_LIMITS } from '../../../src/games/y/ai/engine';
+ import type { YVariant } from '../../../src/games/y/ai/position-value';
+@@ -17,7 +17,7 @@
+ const emptyMaster = 'crjm-y-n3-development-empty-2026-12-02';
+ const seeds = new Set<number>();
+ const prescribed = stratifiedPairs(prefixMaster, strata, false, new Set(), seeds);
+-const empty: Pair[] = pairSeeds(emptyMaster, 25, false, seeds).map(seed => ({ prefix: [], seed }));
++const empty = pairSeeds(emptyMaster, 25, false, seeds).map(seed => ({ prefix: [], seed }));
+ const sourceFiles = ['board.ts', 'logic.ts', ...['engine', 'indexed-board', 'level-three', 'position-value', 'tactics'].map(name => `ai/${name}.ts`)]
+   .map(path => `src/games/y/${path}`);
+ sourceFiles.push('scripts/y-arena-data.ts', 'artifacts/y-arena/dev-n3/calibrate.ts');

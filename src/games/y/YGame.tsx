@@ -10,8 +10,16 @@ import { criarEstadoInicial, aplicarJogada, getJogadasValidas } from './logic';
 import { requestYMove } from './ai/ai-client';
 import { Y_DIFFICULTIES, type YLevel } from './ai/engine';
 import { DifficultySelector } from '../../components/DifficultySelector';
+import { getMaxDifficultyLevel } from '../../ai-core/difficulty';
 import type { YState, YMove } from './types';
 import './y.css';
+
+/** Capacidade treinada por cada nível publicado; o texto explica o que a IA procura. */
+const COMPETENCIA: Partial<Record<YLevel, string>> = {
+  1: 'Explorar: escolhe jogadas ao acaso, para treinar as regras e os lados.',
+  2: 'Antecipar: compara o custo de ligação depois de cada jogada.',
+  3: 'Tática: joga para vencer já, bloqueia a ameaça de uma jogada e procura ameaças duplas. Ainda não planeia várias respostas seguidas.',
+};
 
 const REGRAS = [
   'Y joga-se nas intersecções do tabuleiro ilustrado. Começa vazio e o primeiro jogador usa as peças azuis.',
@@ -106,8 +114,9 @@ export function YGame({ onVoltar }: { onVoltar: () => void }) {
       </label>
       <p className="text-sm mb-3">{t('A partida e a vitória são guardadas apenas no perfil deste dispositivo, para o participante escolhido.')}</p>
       {mode === 'ai' && <div className="mb-4">
-        <DifficultySelector level={level} maxLevel={2} profiles={Y_DIFFICULTIES}
+        <DifficultySelector level={level} maxLevel={getMaxDifficultyLevel('y')} profiles={Y_DIFFICULTIES}
           onChange={value => { novaPartida(); setLevel(value); }} />
+        <p className="text-sm mt-2" data-y-competencia>{t(COMPETENCIA[level] ?? '')}</p>
         <p className="text-sm mt-2">{t('Alterar o modo, lado ou nível inicia uma nova partida.')}</p>
         <p className="text-sm mt-2">{t('Níveis avaliados em Y; não equivalem aos de outros jogos.')}</p>
       </div>}
