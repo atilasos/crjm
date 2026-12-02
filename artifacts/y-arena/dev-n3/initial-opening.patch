@@ -1,0 +1,115 @@
+--- a/src/games/y/ai/indexed-board.ts
++++ b/src/games/y/ai/indexed-board.ts
+@@ -86,28 +86,22 @@
+   }
+ }
+ 
+-function graphDistances(start: number): Int16Array {
+-  const distance = new Int16Array(size).fill(-1);
+-  distance[start] = 0;
+-  const queue = [start];
+-  for (const node of queue) {
+-    for (const next of neighbors[node]!) {
+-      if (distance[next] !== -1) continue;
+-      distance[next] = distance[node]! + 1;
+-      queue.push(next);
+-    }
+-  }
+-  return distance;
+-}
+-
+-// An isolated central stone reaches more parts of the graph in fewer moves.
+-export const openingCentrality = NOS.map((_, node) =>
+-  -graphDistances(node).reduce((sum, distance) => sum + distance, 0) / size);
+-
+ /** Only use a corner permutation if it maps the actual sides and drawn edges. */
+ export const openingRepresentatives = (() => {
+   const corners = NOS.flatMap((_, node) => [3, 5, 6].includes(sideMasks[node]!) ? [node] : []);
+-  const distances = corners.map(graphDistances);
++  const distances = corners.map(corner => {
++    const distance = new Int16Array(size).fill(-1);
++    distance[corner] = 0;
++    const queue = [corner];
++    for (const node of queue) {
++      for (const next of neighbors[node]!) {
++        if (distance[next] !== -1) continue;
++        distance[next] = distance[node]! + 1;
++        queue.push(next);
++      }
++    }
++    return distance;
++  });
+   const signatures = new Map(NOS.map((_, node) => [distances.map(distance => distance[node]).join(','), node]));
+   const symmetries: number[][] = [];
+   for (const a of [0, 1, 2]) {
+--- a/src/games/y/ai/level-three.ts
++++ b/src/games/y/ai/level-three.ts
+@@ -1,6 +1,6 @@
+ import { NOS } from '../board';
+ import type { YMove, YState } from '../types';
+-import { Connections, indexedPosition, openingCentrality, openingRepresentatives, opposite, stone, type Stone } from './indexed-board';
++import { Connections, indexedPosition, openingRepresentatives, opposite, stone, type Stone } from './indexed-board';
+ import { PositionValue, type YVariant } from './position-value';
+ import { immediateWins, solveTactics } from './tactics';
+ 
+@@ -36,8 +36,6 @@
+ }
+ 
+ const forcedWin = 10_000;
+-const openingCentralityWeight = 64;
+-const openingInitiative = 32;
+ 
+ export function searchLevelThree({
+   state, seed, deadline, options,
+@@ -72,6 +70,7 @@
+   const color = stone(state.cores[state.jogadorAtual]);
+   const enemy = opposite(color);
+   const variant = options.variant ?? 'bridges';
++  const position = new PositionValue(board, variant);
+   const place = (node: number): YMove => ({ type: 'place', node: NOS[node]!.id });
+   let move: YMove | null = fallback === undefined ? null : place(fallback);
+ 
+@@ -80,14 +79,13 @@
+     // The opener keeps blue after a placement, or becomes red after a swap.
+     // Minimax over the identity of the opener therefore yields -abs(blueValue).
+     const responder = new PositionValue(board, variant);
+-    const redReply = (blue: Stone, firstStone: number, cutBelow: number): Candidate | undefined => {
++    const redReply = (blue: Stone, cutBelow: number): Candidate | undefined => {
+       let best: Candidate | undefined;
+       for (const node of free) {
+         if (board[node]) continue;
+         if (!available()) return undefined;
+         board[node] = opposite(blue);
+-        const centrality = openingCentrality[firstStone]! - openingCentrality[node]!;
+-        const score = responder.score(blue) + openingCentralityWeight * centrality + openingInitiative;
++        const score = responder.score(blue);
+         board[node] = 0;
+         complete();
+         if (!best || score < best.score) best = { node, score };
+@@ -97,8 +95,7 @@
+     };
+ 
+     if (state.podeTrocar) {
+-      const firstStone = board.indexOf(enemy);
+-      const bestReply = redReply(enemy, firstStone, -Infinity);
++      const bestReply = redReply(enemy, -Infinity);
+       if (bestReply) move = bestReply.score > 0 ? { type: 'swap' } : place(bestReply.node);
+       return { move, stats };
+     }
+@@ -110,7 +107,7 @@
+       if (visited.has(representative)) continue;
+       visited.add(representative);
+       board[node] = color;
+-      const response = redReply(color, node, -bestBalance);
++      const response = redReply(color, -bestBalance);
+       board[node] = 0;
+       if (!response) break;
+       const balance = Math.abs(response.score);
+@@ -129,7 +126,6 @@
+   const safe = tactical.safe.length ? tactical.safe : free;
+   if (safe[0] !== undefined) move = place(safe[0]);
+ 
+-  const position = new PositionValue(board, variant);
+   const repairs = position.repairs(color);
+   const ordered: Candidate[] = [];
+   let bestStatic = -Infinity;

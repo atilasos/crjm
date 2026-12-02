@@ -6,8 +6,16 @@ import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { playYAgainstComputer, playYLocalExample, checkYTutor, checkYReview } from './y-browser-flow';
+import { playYAgainstComputer, playYLocalExample, checkYTutor, checkYReview, Y_WORKER_ROUTE } from './y-browser-flow';
 import { checkFaiscaTutor, playFaiscaAgainstComputer, playFaiscaLocalExample } from './faisca-browser-flow';
+import { evaluateDesafioGoals, getTrainingPath } from '../src/ai-core/training-paths';
+import type { LevelProgressSnapshot } from '../src/types/learner-core';
+
+/** Passos do percurso de Y que dependem do N2, a partir das metas já publicadas. */
+const Y_N2_STEPS = getTrainingPath('y')!.steps.slice(2);
+function yN2StepsDone(levelProgress: Record<number, LevelProgressSnapshot> | undefined): boolean[] {
+  return Y_N2_STEPS.map(step => evaluateDesafioGoals(step.desafioGoals, levelProgress)!.done);
+}
 
 const PORT = browserGatePort({ gate: 'learner' });
 const BASE_URL = `http://127.0.0.1:${PORT}`;
@@ -277,6 +285,23 @@ async function main() {
     Object.assign(afterY, yReviewed);
     await page.getByRole('button', { name: 'Nova partida', exact: true }).click();
     if (await page.getByRole('region', { name: 'Revisão rápida pós-jogo' }).count() || await page.locator('[data-tutor-solution]').count()) throw new Error('Y: restart retained review or example');
+    // Perfil anterior à atualização: as metas de N2 já estão cumpridas (3 vitórias em 4 jogos).
+    // Um jogo de N2 é registado pelo mesmo comando usado pelo cliente.
+    let seededYDashboard = afterY;
+    for (const won of [true, true, true, false]) {
+      seededYDashboard = await page.evaluate(async won => {
+        const response = await fetch('/api/learner/events/game-completed', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ gameId: 'y', won, difficultyLevel: 2 }),
+          credentials: 'include',
+        });
+        if (!response.ok) throw new Error(`Y: falha ao registar o perfil de N2 (HTTP ${response.status}).`);
+        return (await response.json()).dashboard;
+      }, won);
+    }
+    if (seededYDashboard.levelProgress.y?.[2]?.wins !== 3 || seededYDashboard.levelProgress.y?.[2]?.played !== 4) throw new Error('Y: perfil semeado sem N2 registado.');
+    if (yN2StepsDone(seededYDashboard.levelProgress.y).includes(false)) throw new Error('Y: etapas de N2 não ficaram cumpridas antes da atualização.');
     let faiscaWins = 0;
     let faiscaPlayed = 1;
     const winsByLevel = { 1: 0, 2: 0 };
@@ -299,16 +324,27 @@ async function main() {
       const progress = afterTraining.levelProgress.faisca[level];
       if (progress.played !== 2 || progress.wins !== winsByLevel[level]) throw new Error(`Progresso errado em Faísca N${level}.`);
     }
-    for (const gameId of ['gatos-caes', 'dominorio', 'quelhas', 'produto', 'atari-go', 'nex', 'y']) {
+    for (const gameId of ['gatos-caes', 'dominorio', 'quelhas', 'produto', 'atari-go', 'nex'] as const) {
       if (JSON.stringify(afterTraining.gameProgress[gameId]) !== JSON.stringify(afterY.gameProgress[gameId])) throw new Error(`IA de Faísca alterou ${gameId}.`);
     }
+    if (JSON.stringify(afterTraining.gameProgress.y) !== JSON.stringify(seededYDashboard.gameProgress.y)) throw new Error('IA de Faísca alterou y.');
     let yPlayed = afterTraining.gameProgress.y.played;
     let yWins = afterTraining.gameProgress.y.wins;
-    const yWinsByLevel = { 1: 0, 2: 0 };
-    for (const level of [1, 2] as const) {
+    const yLevels = [3, 1, 2] as const;
+    const yWinsByLevel = { 1: 0, 2: 0, 3: 0 };
+    const yN3Matches: { participant: 'jogador1' | 'jogador2'; won: boolean; workerVersion: string }[] = [];
+    for (const level of yLevels) {
       for (const human of ['jogador1', 'jogador2'] as const) {
         await page.goto(`${BASE_URL}/#/y`, { waitUntil: 'networkidle' });
-        const won = await playYAgainstComputer(page, human, level);
+        const [worker, won] = await Promise.all([
+          level === 3 ? page.waitForEvent('worker', { predicate: worker => Y_WORKER_ROUTE.test(worker.url()) }) : undefined,
+          playYAgainstComputer(page, human, level),
+        ]);
+        if (worker) {
+          const workerVersion = new URL(worker.url()).searchParams.get('v');
+          if (!workerVersion) throw new Error('Y: o N3 pediu o worker sem versão.');
+          yN3Matches.push({ participant: human, won, workerVersion });
+        }
         yWins += Number(won);
         yWinsByLevel[level] += Number(won);
         yPlayed++;
@@ -317,12 +353,24 @@ async function main() {
           return dashboard.gameProgress.y.played === count;
         }, yPlayed);
       }
+      if (level === 3) {
+        const afterN3 = await page.evaluate(async () => (await fetch('/api/learner/dashboard')).json());
+        if (JSON.stringify(afterN3.levelProgress.y?.[2]) !== JSON.stringify(seededYDashboard.levelProgress.y?.[2])) {
+          throw new Error('Y: as partidas de N3 alteraram o registo de N2.');
+        }
+      }
     }
     const afterYTraining = await page.evaluate(async () => (await fetch('/api/learner/dashboard')).json());
     if (afterYTraining.gameProgress.y.wins !== yWins) throw new Error('Y: vitórias atribuídas ao participante errado.');
-    for (const level of [1, 2] as const) {
+    // Progresso por nível é comparado com a base do perfil semeado, que pode já ter N2.
+    for (const level of yLevels) {
+      const base = seededYDashboard.levelProgress.y?.[level] ?? { played: 0, wins: 0 };
       const progress = afterYTraining.levelProgress.y[level];
-      if (progress.played !== 2 || progress.wins !== yWinsByLevel[level]) throw new Error(`Y: progresso errado em N${level}.`);
+      if (progress.played !== base.played + 2 || progress.wins !== base.wins + yWinsByLevel[level]) throw new Error(`Y: progresso errado em N${level}.`);
+    }
+    // Derrotas e vitórias em N3 não podem desfazer as etapas de N2 já concluídas.
+    if (JSON.stringify(yN2StepsDone(afterYTraining.levelProgress.y)) !== JSON.stringify(yN2StepsDone(seededYDashboard.levelProgress.y)) || yN2StepsDone(afterYTraining.levelProgress.y).includes(false)) {
+      throw new Error('Y: etapas de N2 alteradas ou perdidas após jogar N3.');
     }
     for (const gameId of ['gatos-caes', 'dominorio', 'quelhas', 'produto', 'atari-go', 'nex', 'faisca']) {
       if (JSON.stringify(afterYTraining.gameProgress[gameId]) !== JSON.stringify(afterTraining.gameProgress[gameId])) throw new Error(`IA de Y alterou ${gameId}.`);
@@ -361,6 +409,12 @@ async function main() {
     if (resumedProfile.gameProgress.y.reviews !== 1 || resumedProfile.patterns['y:tres-lados'].soloContextIds.length) throw new Error('Y: new session lost guided review evidence');
     await resumed.close();
     await browser.close();
+    console.log(JSON.stringify({
+      yN3Matches,
+      savedYLevels: resumedProfile.levelProgress.y,
+      originalYLevel2: seededYDashboard.levelProgress.y[2],
+      yN2ChallengesStillComplete: yN2StepsDone(resumedProfile.levelProgress.y),
+    }, null, 2));
     console.log('Learner-core V1 e2e flow passed');
   } finally {
     await stopServer();

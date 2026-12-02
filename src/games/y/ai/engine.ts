@@ -1,12 +1,19 @@
-import type { AIRequestV1, AIResponseV1 } from '../../../ai-core/types';
+import type { AIRequestV1, AIResponseV1, AIStatsV1 } from '../../../ai-core/types';
 import { aplicarJogada, getJogadasValidas } from '../logic';
 import { LIGACOES, NOS } from '../board';
 import type { Cor, YMove, YState } from '../types';
 
-export type YLevel = 1 | 2;
+import { searchLevelThree, type YSearchOptions, type YSearchStats } from './level-three';
+
+export { getYPhase, Y_NORMAL_WORK_LIMITS } from './level-three';
+export type { YPhase, YSearchOptions } from './level-three';
+
+export type YLevel = 1 | 2 | 3;
+type YResponse = AIResponseV1<YMove> & { stats: AIStatsV1 & Partial<YSearchStats> };
 export const Y_DIFFICULTIES = {
   1: { label: 'Explorar', timeBudgetMs: 5 },
   2: { label: 'Antecipar', timeBudgetMs: 120 },
+  3: { label: 'Tática', timeBudgetMs: 250 },
 } as const;
 
 // Adjacency comes exclusively from the validated drawing, never screen distance.
@@ -41,8 +48,18 @@ function connectionCost(state: YState, color: Cor): number {
     : distances[0]![i]! + distances[1]![i]! + distances[2]![i]! - 2 * costs[i]!));
 }
 
-export function computeY(request: AIRequestV1<YState, YMove>): AIResponseV1<YMove> {
+export function computeY(request: AIRequestV1<YState, YMove>, options: YSearchOptions = {}): YResponse {
   const start = performance.now();
+  if (request.level === 3) {
+    const budget = request.timeBudgetMs ?? Y_DIFFICULTIES[3].timeBudgetMs;
+    const deadline = start + (Number.isFinite(budget) ? Math.max(1, budget) : Y_DIFFICULTIES[3].timeBudgetMs);
+    const { move, stats } = searchLevelThree({ state: request.state, seed: request.seed ?? 1, deadline, options });
+    return {
+      version: '1.0', requestId: request.requestId, gameId: 'y', mode: request.mode,
+      bestMove: move, topMoves: move ? [{ move, rank: 1 }] : [], explainText: '', criticalThreats: [],
+      stats: { ...stats, elapsedMs: performance.now() - start, usedWasm: false, engine: 'ts-fallback' },
+    };
+  }
   let seed = (request.seed ?? 1) >>> 0;
   const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
   const moves = getJogadasValidas(request.state);

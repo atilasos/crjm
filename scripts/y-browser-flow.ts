@@ -4,6 +4,9 @@ import type { Player } from '../src/types';
 import { criarEstadoInicial, aplicarJogada } from '../src/games/y/logic';
 import { computeY, type YLevel } from '../src/games/y/ai/engine';
 
+/** Worker versionado (`y.worker.js?v=…`): a interceção aceita com ou sem query string. */
+export const Y_WORKER_ROUTE = /\/ai\/y\/y\.worker\.js(\?|$)/;
+
 /** Complete a real match through accessible controls, checking each observed
  * computer action and the final participant against the public rules. */
 export async function playYAgainstComputer(page: Page, human: Player, level: YLevel): Promise<boolean> {
@@ -108,7 +111,7 @@ export async function checkYReview(page: Page, participant: Player, swap: boolea
 
 export async function checkYHintCancellation(page: Page): Promise<void> {
   const hintUrl = '**/api/learner/events/pattern-progress';
-  const workerUrl = '**/ai/y/y.worker.js';
+  const workerUrl = Y_WORKER_ROUTE;
   const place = (node: string) => page.getByRole('group', { name: 'Intersecções de Y', exact: true }).getByRole('button', { name: new RegExp(`^${node}:`) }).click();
   for (const action of ['turn', 'restart', 'swap'] as const) {
     await page.getByRole('button', { name: 'Dois jogadores no mesmo dispositivo', exact: true }).click();
@@ -137,15 +140,18 @@ export async function checkYHintCancellation(page: Page): Promise<void> {
     await page.unroute(hintUrl);
     if (await page.locator('[data-thinking-tutor]').getAttribute('data-hint-level') !== '0') throw new Error('Y: delayed help crossed turn/restart/swap');
   }
+  let delayedWorkerResponses = 0;
   await page.route(workerUrl, async route => {
+    delayedWorkerResponses++;
     const response = await route.fetch();
     await route.fulfill({ response, body: `const send = self.postMessage.bind(self); self.postMessage = data => setTimeout(() => send(data), 600);\n${await response.text()}` });
   });
+  // `mode` com participante jogador2 faz o computador (jogador1) jogar primeiro: só assim o worker é pedido.
   for (const action of ['turn', 'restart', 'swap', 'mode', 'participant', 'level'] as const) {
     await page.getByRole('button', { name: 'Dois jogadores no mesmo dispositivo', exact: true }).click();
-    await page.getByLabel('O meu perfil corresponde a:').selectOption(action === 'swap' ? 'jogador2' : 'jogador1');
+    await page.getByLabel('O meu perfil corresponde a:').selectOption(action === 'swap' || action === 'mode' ? 'jogador2' : 'jogador1');
     if (action === 'level') await page.getByRole('button', { name: '🤖 vs Computador', exact: true }).click();
-    if (action === 'swap') await place('A1');
+    if (action === 'swap' || action === 'mode') await place('A1');
     for (const label of ['Pedir uma pista', 'Ajudar a comparar', 'Ver um exemplo de jogada']) {
       await page.getByRole('button', { name: label, exact: true }).click();
     }
@@ -160,4 +166,5 @@ export async function checkYHintCancellation(page: Page): Promise<void> {
     if (await page.locator('[data-tutor-solution]').count()) throw new Error(`Y: delayed example crossed ${action}`);
   }
   await page.unroute(workerUrl);
+  if (delayedWorkerResponses < 1) throw new Error('Y: worker interception was not triggered (?v= route)');
 }

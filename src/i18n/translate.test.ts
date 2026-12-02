@@ -9,7 +9,7 @@ import { PATTERN_CARDS, STARTER_ACHIEVEMENTS, STARTER_MISSIONS } from '../ai-cor
 import { catalogs } from './catalogs';
 import { validateCatalogs } from './validate';
 
-const displayFields = new Set(['title', 'label', 'description', 'prompt', 'hint', 'explanation', 'caption', 'focusNow', 'commonMistake', 'desafio', 'targetLabel', 'checkpoints']);
+const displayFields = new Set(['title', 'label', 'description', 'prompt', 'hint', 'explanation', 'caption', 'focusNow', 'commonMistake', 'desafio', 'orientacaoAvancada', 'targetLabel', 'checkpoints']);
 function checkContent(value: unknown, field = ''): void {
   if (typeof value === 'string' && displayFields.has(field)) {
     for (const locale of SUPPORTED_LOCALES) {

@@ -1898,5 +1898,12 @@
   "A voltar a entrar…": "फेरि सामेल हुँदै…",
   "Ligação perdida. Volta a inscrever-te.": "जडान टुट्यो। फेरि दर्ता गर।",
   "Não foi possível ligar ao servidor. Confirma o endereço.": "सर्भरसँग जडान हुन सकेन। ठेगाना जाँच गर।",
-  "📶 A voltar a ligar… Espera um pouco.": "📶 फेरि जडान हुँदै… अलि पर्ख।"
+  "📶 A voltar a ligar… Espera um pouco.": "📶 फेरि जडान हुँदै… अलि पर्ख।",
+  "Tática": "चालको योजना",
+  "Explorar: escolhe jogadas ao acaso, para treinar as regras e os lados.": "खोज: नियम र किनाराहरू अभ्यास गर्न अनियमित रूपमा चाल छान्छ।",
+  "Antecipar: compara o custo de ligação depois de cada jogada.": "अगाडि सोच: हरेक चालपछि जडानको लागत तुलना गर्छ।",
+  "Tática: joga para vencer já, bloqueia a ameaça de uma jogada e procura ameaças duplas. Ainda não planeia várias respostas seguidas.": "चालको योजना: तुरुन्तै जित्ने चाल खेल्छ, एक चालको खतरा रोक्छ र दोहोरो खतरा खोज्छ। एकपछि अर्को धेरै जवाफको योजना अझै बनाउँदैन।",
+  "Orientação avançada": "उन्नत मार्गदर्शन",
+  "Para o N3 Tática, resolve primeiro vitórias imediatas e bloqueios de uma jogada; depois procura ameaças duplas: uma jogada que deixa dois caminhos de ligação, de modo que o adversário não consegue fechar ambos.": "N3 चालको योजनाका लागि, पहिले तुरुन्तको जित र एकल रोक अभ्यास गर; त्यसपछि दोहोरो खतरा खोज: यस्तो चाल जसले दुई जडान मार्ग छोड्छ, ताकि विपक्षीले दुवै बन्द गर्न नसकोस्।",
+  "N{0}: {1} vitórias em {2} jogos (meta: ≥50% em ≥4)": "स्तर {0}: {2} खेलमा {1} जित (लक्ष्य: कम्तीमा 4 खेलमा ≥50%)"
 }

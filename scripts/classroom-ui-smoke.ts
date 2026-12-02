@@ -10,7 +10,8 @@ import { fileURLToPath } from 'node:url';
 import pt from '../src/i18n/pt-PT.json' with { type: 'json' };
 import en from '../src/i18n/en.json' with { type: 'json' };
 import ne from '../src/i18n/ne.json' with { type: 'json' };
-import { checkYTutor, checkYReview, checkYHintCancellation, playYLocalExample } from './y-browser-flow';
+import { checkYTutor, checkYReview, checkYHintCancellation, playYLocalExample, Y_WORKER_ROUTE } from './y-browser-flow';
+import { getMaxDifficultyLevel } from '../src/ai-core/difficulty';
 import { checkFaiscaHintCancellation, checkFaiscaTutor, playFaiscaLocalExample } from './faisca-browser-flow';
 
 const PORT = browserGatePort({ gate: 'classroom' });
@@ -292,8 +293,10 @@ async function checkFaisca(page: Page): Promise<void> {
 
 async function checkYCancellation(page: Page): Promise<void> {
   await page.goto(`${BASE_URL}/#/y`, { waitUntil: 'networkidle' });
-  const workerUrl = '**/ai/y/y.worker.js';
+  const workerUrl = Y_WORKER_ROUTE;
+  let delayedWorkerResponses = 0;
   await page.route(workerUrl, async route => {
+    delayedWorkerResponses++;
     const response = await route.fetch();
     await route.fulfill({ response, body: `const send = self.postMessage.bind(self); self.postMessage = data => setTimeout(() => send(data), 600);\n${await response.text()}` });
   });
@@ -315,10 +318,13 @@ async function checkYCancellation(page: Page): Promise<void> {
     await page.getByRole('status').filter({ hasText: 'Vez de Jogador 1 — Azul' }).waitFor();
   }
   await page.unroute(workerUrl);
-  await page.route(workerUrl, route => route.abort());
+  if (delayedWorkerResponses < 4) throw new Error(`Y: worker interception triggered ${delayedWorkerResponses} times, expected 4`);
+  let abortedWorkerRequests = 0;
+  await page.route(workerUrl, route => { abortedWorkerRequests++; return route.abort(); });
   await page.getByRole('button', { name: '🤖 vs Computador', exact: true }).click();
   await page.getByLabel('Jogar como:', { exact: true }).selectOption('jogador2');
   await page.getByRole('alert').filter({ hasText: 'Não foi possível calcular a jogada.' }).waitFor();
+  if (abortedWorkerRequests < 1) throw new Error('Y: worker failure was not triggered through the versioned route');
   if ((await page.locator('.y-game').getByRole('status').innerText()).includes('A pensar')) throw new Error('Y: thinking after worker failure');
   await page.unroute(workerUrl);
   await page.getByRole('button', { name: 'Tentar novamente', exact: true }).click();
@@ -360,7 +366,11 @@ async function checkY(page: Page): Promise<void> {
       if (!bounds || bounds.width < 44 || bounds.height < 44) throw new Error('Y: alvo tátil inferior a 44px.');
       await page.getByRole('button', { name: t('🤖 vs Computador'), exact: true }).click();
       const levels = page.getByRole('group', { name: t('Desafio da IA'), exact: true }).getByRole('button');
-      if (await levels.count() !== 2) throw new Error('Y: expected two evaluated levels');
+      const maxLevel = getMaxDifficultyLevel('y');
+      if (await levels.count() !== maxLevel) throw new Error(`Y: expected ${maxLevel} evaluated levels`);
+      await levels.nth(maxLevel - 1).click();
+      if (await levels.nth(maxLevel - 1).getAttribute('aria-pressed') !== 'true') throw new Error('Y: N3 não ficou selecionado.');
+      await page.getByText(t('Tática: joga para vencer já, bloqueia a ameaça de uma jogada e procura ameaças duplas. Ainda não planeia várias respostas seguidas.'), { exact: true }).waitFor();
       await levels.nth(1).click();
       await board.getByRole('button', { name: /^A1:/ }).click();
       await page.getByRole('status').filter({ hasText: msg('Vez de {0} — {1}', [t('Jogador 1'), t('Vermelho')]) }).waitFor();

@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "hash": "SHA-256 of lowercase hex master seed as UTF-8",
+  "seeds": {
+    "n3-a1-n2-n1-normal": "004f00af672371ed1f1b03cdf6fe4fcc3f46fcd05e18e6d934557ca98575c3da",
+    "n3-a1-n2-n1-reduced": "87398e5216f2e8711317898b3344dac675c860ab2accd6b4a4a998e0c4ed9f94",
+    "n3-a1-n3-n2-normal": "797a2b661ed0147dd9528712680ac72b7b517a8ed41a5717440492f1d0ad417d",
+    "n3-a1-n3-n2-reduced": "8da3beb1e10a63fda2e9809995e9123277c40c6bb61a78f416bd7ed10e62808b",
+    "n3-a1-n3-n2-empty": "1f155be91d816dbc201c51556eb7209bb0715ea932c0ecf8c6ca00affd816176",
+    "n3-a1-tactics": "7e95d02b1be5932934bc52237ec6c17a1480ee4c9572625be97b3e428cd1edf1",
+    "n3-a2-n2-n1-normal": "45b1a2ad63e5711d9fae0cb3afa9fe88ca01df41f01e66b30c613afd48c95dbe",
+    "n3-a2-n2-n1-reduced": "07a09fc8c10b777852f01aef090a92bc75fa1154beeb41d961085f6a8c1393f6",
+    "n3-a2-n3-n2-normal": "7acad0a66d1dcbd44190aeebf7fd8a54b03ab41b347f44c629e885effae40421",
+    "n3-a2-n3-n2-reduced": "bed16387a02231d3d3edd9c813b1c6c29cb63df8a7f16c4623437ecba967b8cc",
+    "n3-a2-n3-n2-empty": "d4f213c9fdf6910ef35367aea44cb608c89d7d411bf48432744857d9d504f0f3",
+    "n3-a2-tactics": "16d3ff7cc42645c301ac9ef4f4f4ab0f144a43504b06cb4d35b21caac02d3509",
+    "n3-a3-n2-n1-normal": "65044e4f63341e0c8d1d094dde07cce7a3c26f2c2908d76c2b9d110bc713ae38",
+    "n3-a3-n2-n1-reduced": "b4729c4b8133ff401da0c1e567509806c2b5e9188930a79d245e9988945f1e58",
+    "n3-a3-n3-n2-normal": "611fe74772b2922fb43f3ff36b9d64445c14bc7894b64fb804284b981622e107",
+    "n3-a3-n3-n2-reduced": "8955fd60fb1371b6607e481b8e4ff6ae0026394016c1bd1b597fb4991000f0ce",
+    "n3-a3-n3-n2-empty": "bfc7cf6148029cfc20e0e51c232f31534b440031bf815561f9c6670d3f01b75a",
+    "n3-a3-tactics": "1eb7327b750f8b95b65473854619016d87d7425130ea98002ae5311a2f6cf582",
+    "n4-a1-n4-n3-normal": "286715e3a369d3f44fb759a569aa213b4fa03c72c47a1b3b2bbd6d7ff35aa314",
+    "n4-a1-n4-n3-reduced": "c97449329dc97d9af2c9bad5698022f9f7c94c3cd385c60385b375f071bb2198",
+    "n4-a1-n4-n3-empty": "746365e9303192c6a953f221fa40e48745395e95ae6fef9c05c3f30bebf228c5",
+    "n4-a1-tactics": "789f20202bdbfbaa99fcfdf57d5708abb4a90cfa3a0d24e639662ecc90ec65cc",
+    "n4-a2-n4-n3-normal": "50e0b2f098d315fbe66c6d76a72281f4a895641fea42b5c5d4f4a27c0cf7ebfd",
+    "n4-a2-n4-n3-reduced": "b52db7f4625b8a0633bbee6a8a4a23555df30d1bbef1a0664beb4521c456d4cd",
+    "n4-a2-n4-n3-empty": "a289006c5e1c5b7bdef0a5062fa0b0c1f5130288e78f227bd279fb4be0ef1197",
+    "n4-a2-tactics": "60ee074fb4d9f174b8f3ade84b72e045df25ac63e80ad160e5f5a39b43961684",
+    "n4-a3-n4-n3-normal": "a1a6e8abdc57d11a0a3154435fff8ac38a392f49150f18b7cf09b482d1695bf0",
+    "n4-a3-n4-n3-reduced": "e1bf4818ef76db980d3250978fd698e4fc98d1adf8fee19eb53743f0dbd222bb",
+    "n4-a3-n4-n3-empty": "60a272fb290ff43a3c82f321ea0462a1a5c4e866c2938d6ac56bb008f379790b",
+    "n4-a3-tactics": "79f4edf97810bc2de2ccbe00025cd14e5d4f844a0f66db46ecc33255039c395b",
+    "n5-a1-n5-n4-normal": "fd5daf76bd01622da4c46db1f17b09fbaebe56325ca648cf430f67a3abb21435",
+    "n5-a1-n5-n4-reduced": "951b028a7cbef730313fdeb21af63d98d6b29f3800085dbe5980f447089f481c",
+    "n5-a1-n5-n4-empty": "66c2fda9eaec9827a2b92acadeb6e8c0026bded27efed969b3b524c64736f3c6",
+    "n5-a1-tactics": "2bf0c586871ddf5a1437d5c8d6c7b57c1c17ac55edef8ac6b6e94a5f7b51c208",
+    "n5-a2-n5-n4-normal": "622f2ad13619ad1475c64428f7284bdce88cde69dcc4b5fab0ad5c873b9f6bf9",
+    "n5-a2-n5-n4-reduced": "4800658ed0f0ad720fde7b33ce2e3246b7bebaaa35be247061563544192e59f3",
+    "n5-a2-n5-n4-empty": "b80bfe16347430ec6124dd9d035fc80a59fe367e01f3d811ad9a3e65c6f694bf",
+    "n5-a2-tactics": "85c9d4de197e18c3c69d8f1287c9952aeb5aa6886c181084673180110d9cca62",
+    "n5-a3-n5-n4-normal": "b905a69870a4c09d30c4934dd92c68c29bb95201974dff1c5aa60dd5f1fe08de",
+    "n5-a3-n5-n4-reduced": "fd836e1a031067415d62d60f5f2515855aacda1ef7a395f454eecc743f2cad2b",
+    "n5-a3-n5-n4-empty": "8b6f914a29c934fa3132194884ce0bc13262aabb3918dbbfd6c3bc09f1334310",
+    "n5-a3-tactics": "1d7b6ba43d8eaa64cd95a09296b841f4144c8418e811f266f205f6bc0f728b87"
+  },
+  "recipe": {
+    "stratifiedPairs": {
+      "corner": 17,
+      "edge": 17,
+      "interior": 16
+    },
+    "emptyPairs": 25,
+    "tacticsPerCategory": 5,
+    "bootstrapSamples": 20000,
+    "bootstrapIntervals": [
+      0.9834,
+      0.95
+    ]
+  }
+}
