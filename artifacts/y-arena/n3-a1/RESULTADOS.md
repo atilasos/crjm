@@ -9,3 +9,7 @@ Acertou nas 25 posições táticas reservadas, cinco por categoria, no motor com
 Os relatórios de duelo contêm os prefixos, sementes, jogadas e latências. A arena verifica o resultado pela lógica pública. Para repetir essa verificação, executar, por exemplo, `bun scripts/y-arena.ts replay --input artifacts/y-arena/n3-a1/n3-n2-normal.json`. O manifesto `freeze.json` identifica o motor, os lotes, o avaliador e os orçamentos congelados antes da primeira medição reservada.
 
 Na cópia local de publicação, o navegador completou uma partida em cada lugar, verificou o resultado no perfil e o SHA-256 do worker versionado. A prova de força compara adversários do portal. A classificação de um jogador humano na final não foi medida.
+
+O recibo público `tactical-receipt.json` contém o lote tático usado e a sua semente. O SHA-256 do ficheiro coincide com o valor de `n3-a1-tactics` em `freeze.json`.
+
+As 24 pesquisas da calibração sob quota terminaram dentro dos 250 ms, com máximo de 197,8 ms de cálculo. Os limites de 92, 282 e 200 unidades representam um ensaio conservador com menos trabalho. A arena reduzida começou após três colocações. A força das aberturas escolhidas pelo próprio motor foi medida com o orçamento normal. Um prefixo surgido espontaneamente no desenvolvimento coincidiu com uma posição de aceitação. As aberturas impostas para calibração e aceitação foram disjuntas.
