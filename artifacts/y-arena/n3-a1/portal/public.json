@@ -1,0 +1,29 @@
+{
+  "base": "https://crjmai.infantinho.xyz",
+  "checkedAt": "2026-12-02T14:34:00.830Z",
+  "level": 3,
+  "games": [
+    {
+      "seat": "jogador1",
+      "humanWin": false,
+      "levels": [
+        "N1Explorar",
+        "N2Antecipar",
+        "N3Tática"
+      ]
+    },
+    {
+      "seat": "jogador2",
+      "humanWin": false,
+      "levels": [
+        "N1Explorar",
+        "N2Antecipar",
+        "N3Tática"
+      ]
+    }
+  ],
+  "workerUrl": "https://crjmai.infantinho.xyz/ai/y/y.worker.js?v=n3-tatica-20261202",
+  "servedDigest": "94c32f35bb69d13ced8be4f55154d21ba94c2cd0a2d9ef232ad91242373db5da",
+  "buildDigest": "94c32f35bb69d13ced8be4f55154d21ba94c2cd0a2d9ef232ad91242373db5da",
+  "errors": []
+}
