@@ -1,0 +1,31 @@
+{
+  "base": "https://crjmai.infantinho.xyz",
+  "checkedAt": "2026-12-02T15:40:16.482Z",
+  "level": 4,
+  "games": [
+    {
+      "seat": "jogador1",
+      "humanWin": false,
+      "levels": [
+        "N1Explorar",
+        "N2Antecipar",
+        "N3Tática",
+        "N4Estratégia"
+      ]
+    },
+    {
+      "seat": "jogador2",
+      "humanWin": false,
+      "levels": [
+        "N1Explorar",
+        "N2Antecipar",
+        "N3Tática",
+        "N4Estratégia"
+      ]
+    }
+  ],
+  "workerUrl": "https://crjmai.infantinho.xyz/ai/y/y.worker.js?v=n4-estrategia-20261202",
+  "servedDigest": "c5e32ed1bfc5735cabd1bed5741daa4e9dc41f69549028615cf5dc38f615f820",
+  "buildDigest": "c5e32ed1bfc5735cabd1bed5741daa4e9dc41f69549028615cf5dc38f615f820",
+  "errors": []
+}
