@@ -17,7 +17,9 @@ export async function playYAgainstComputer(page: Page, human: Player, level: YLe
   for (let turn = 0; turn < 94; turn++) {
     await page.waitForFunction(() => {
       const game = document.querySelector('.y-game');
-      return game?.querySelector('[role="alert"]') || !game?.querySelector('[role="status"]')?.textContent?.includes('Computador');
+      const status = game?.querySelector('[role="status"]')?.textContent ?? '';
+      return Boolean(game?.querySelector('[role="alert"]')) || status.startsWith('Venceu ') ||
+        (status.startsWith('Vez de ') && !status.includes('Computador'));
     });
     if (await page.locator('.y-game [role="alert"]').count()) throw new Error('Y AI failed in browser');
     if (state.podeTrocar && (await page.locator('.y-identities').innerText()).includes('Jogador 1: Vermelho')) {

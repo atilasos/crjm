@@ -63,11 +63,13 @@ async function play(page: Page, game: string) {
   if (game === 'quelhas') { await squares.nth(0).click(); await squares.nth(10).click(); }
   if (game === 'produto') await page.locator('.game-container svg g').first().click();
   if (game === 'nex') {
-    await page.getByRole('button', { name: 'Placement', exact: true }).click();
+    const placement = page.getByRole('button', { name: 'Placement', exact: true });
+    await placement.click();
     const cells = page.locator('.game-container svg g > polygon:first-child');
     await cells.nth(0).click();
     await page.getByRole('button', { name: 'Neutral', exact: true }).click();
     await cells.nth(1).click();
+    await cells.nth(1).and(page.locator('[fill="#9ca3af"]')).waitFor();
   }
 }
 async function login(page: Page) {
@@ -94,7 +96,10 @@ try {
     for (const game of ['gatos-caes', 'dominorio', 'quelhas', 'produto', 'atari-go', 'nex']) {
       await page.goto(`${base}/#/${game}`);
       await page.getByRole('button', { name: /vs Computer/ }).click();
-      await page.getByRole('button', { name: /2 players/ }).waitFor();
+      const localMode = page.getByRole('button', { name: /2 players/ });
+      await localMode.waitFor();
+      // Keep the Nex board at its opening while comparing languages.
+      if (game === 'nex') await localMode.click();
       await play(page, game);
       const before = await boardState(page);
       await language(page, 'ne');

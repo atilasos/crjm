@@ -12,6 +12,7 @@ import en from '../src/i18n/en.json' with { type: 'json' };
 import ne from '../src/i18n/ne.json' with { type: 'json' };
 import { checkYTutor, checkYReview, checkYHintCancellation, playYLocalExample, Y_WORKER_ROUTE } from './y-browser-flow';
 import { getMaxDifficultyLevel } from '../src/ai-core/difficulty';
+import { LOCALES } from '../src/i18n/locale';
 import { checkFaiscaHintCancellation, checkFaiscaTutor, playFaiscaLocalExample } from './faisca-browser-flow';
 
 const PORT = browserGatePort({ gate: 'classroom' });
@@ -368,9 +369,20 @@ async function checkY(page: Page): Promise<void> {
       const levels = page.getByRole('group', { name: t('Desafio da IA'), exact: true }).getByRole('button');
       const maxLevel = getMaxDifficultyLevel('y');
       if (await levels.count() !== maxLevel) throw new Error(`Y: expected ${maxLevel} evaluated levels`);
-      await levels.nth(maxLevel - 1).click();
-      if (await levels.nth(maxLevel - 1).getAttribute('aria-pressed') !== 'true') throw new Error('Y: N3 não ficou selecionado.');
-      await page.getByText(t('Tática: joga para vencer já, bloqueia a ameaça de uma jogada e procura ameaças duplas. Ainda não planeia várias respostas seguidas.'), { exact: true }).waitFor();
+      const competence = page.locator('[data-y-competencia]');
+      await levels.nth(2).click();
+      await competence.and(page.getByText(t('Tática: joga para vencer já, bloqueia a ameaça de uma jogada e procura ameaças duplas. Ainda não planeia várias respostas seguidas.'), { exact: true })).waitFor();
+      // Chromium and Node can ship different ICU names for duration units.
+      const duration = await page.evaluate(numberLocale => new Intl.NumberFormat(numberLocale, {
+        style: 'unit', unit: 'millisecond', unitDisplay: 'long',
+      }).format(450), LOCALES[locale].numberLocale);
+      const topLevel = levels.nth(maxLevel - 1).and(page.getByRole('button', {
+        name: msg('N{0}, {1}, até {2}', [String(maxLevel), t('Estratégia'), duration]),
+        exact: true,
+      }));
+      await topLevel.click();
+      if (await topLevel.getAttribute('aria-pressed') !== 'true') throw new Error(`Y: N${maxLevel} não ficou selecionado.`);
+      await competence.and(page.getByText(t('Estratégia. Antecipa respostas do adversário e procura caminhos alternativos para ligar os três lados.'), { exact: true })).waitFor();
       await levels.nth(1).click();
       await board.getByRole('button', { name: /^A1:/ }).click();
       await page.getByRole('status').filter({ hasText: msg('Vez de {0} — {1}', [t('Jogador 1'), t('Vermelho')]) }).waitFor();
@@ -615,6 +627,7 @@ async function checkYLaboratoryPresentation(page: Page): Promise<void> {
       if (!(await practice.getByRole('radio').first().isChecked())) throw new Error('Y: keyboard did not select a choice');
       if (await practice.locator('.y-node').count() !== 93) throw new Error('Y exercise uses a different graph');
       await page.locator('[data-percurso]').getByText(t('Vence o N2 uma vez.'), { exact: false }).waitFor();
+      await page.locator('[data-orientacao-avancada]').getByText(t('No N3 Tática, começa por procurar vitórias imediatas, bloqueios de uma jogada e ameaças duplas. No N4 Estratégia, procura duas casas que possam ligar os mesmos grupos. Imagina o adversário a ocupar uma delas e verifica se ainda podes ligar pela outra.'), { exact: true }).waitFor();
       await assertViewport(page, `Laboratório Y ${locale} ${theme}`, '[data-puzzle-lab]');
       if (locale === 'ne' && theme === 'escuro' && page.viewportSize()?.width === 390) {
         await page.screenshot({ path: 'artifacts/y-laboratory/mobile-ne.png', fullPage: true });

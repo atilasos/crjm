@@ -1903,7 +1903,8 @@
   "Explorar: escolhe jogadas ao acaso, para treinar as regras e os lados.": "Explorar: escolhe jogadas ao acaso, para treinar as regras e os lados.",
   "Antecipar: compara o custo de ligação depois de cada jogada.": "Antecipar: compara o custo de ligação depois de cada jogada.",
   "Tática: joga para vencer já, bloqueia a ameaça de uma jogada e procura ameaças duplas. Ainda não planeia várias respostas seguidas.": "Tática: joga para vencer já, bloqueia a ameaça de uma jogada e procura ameaças duplas. Ainda não planeia várias respostas seguidas.",
+  "Estratégia. Antecipa respostas do adversário e procura caminhos alternativos para ligar os três lados.": "Estratégia. Antecipa respostas do adversário e procura caminhos alternativos para ligar os três lados.",
   "Orientação avançada": "Orientação avançada",
-  "Para o N3 Tática, resolve primeiro vitórias imediatas e bloqueios de uma jogada; depois procura ameaças duplas: uma jogada que deixa dois caminhos de ligação, de modo que o adversário não consegue fechar ambos.": "Para o N3 Tática, resolve primeiro vitórias imediatas e bloqueios de uma jogada; depois procura ameaças duplas: uma jogada que deixa dois caminhos de ligação, de modo que o adversário não consegue fechar ambos.",
+  "No N3 Tática, começa por procurar vitórias imediatas, bloqueios de uma jogada e ameaças duplas. No N4 Estratégia, procura duas casas que possam ligar os mesmos grupos. Imagina o adversário a ocupar uma delas e verifica se ainda podes ligar pela outra.": "No N3 Tática, começa por procurar vitórias imediatas, bloqueios de uma jogada e ameaças duplas. No N4 Estratégia, procura duas casas que possam ligar os mesmos grupos. Imagina o adversário a ocupar uma delas e verifica se ainda podes ligar pela outra.",
   "N{0}: {1} vitórias em {2} jogos (meta: ≥50% em ≥4)": "N{0}: {1} vitórias em {2} jogos (meta: ≥50% em ≥4)"
 }

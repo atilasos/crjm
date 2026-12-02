@@ -1,0 +1,87 @@
+{
+  "engineSha256": "789e48a4c5327d88bae102f04193a25808185a3c55bd8d6f4c80faffa7dbab7e",
+  "host": {
+    "runtime": "Bun 1.3.14",
+    "platform": "linux",
+    "release": "7.0.0-44-generic",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12600K",
+    "logicalCpus": 16,
+    "availableParallelism": 16
+  },
+  "mode": "stratified",
+  "config": {
+    "4": {
+      "variant": "bridges"
+    }
+  },
+  "master": "n4-dev-confirm-strat-v1",
+  "count": 50,
+  "includedPairs": 50,
+  "normalWorkLimits": {
+    "3": {
+      "opening": 1850,
+      "midgame": 720,
+      "endgame": 640
+    },
+    "4": {
+      "opening": 9500,
+      "midgame": 4300,
+      "endgame": 3400
+    }
+  },
+  "excludedPairSeeds": [],
+  "seats": [
+    42,
+    38
+  ],
+  "winRate": 0.8,
+  "intervals": {
+    "seed": 1970330315,
+    "samples": 20000,
+    "ci9834": [
+      0.71,
+      0.89
+    ],
+    "ci95": [
+      0.72,
+      0.87
+    ]
+  },
+  "latency": {
+    "3": {
+      "count": 2113,
+      "p50": 9.406230000000505,
+      "p95": 18.132921999997052,
+      "max": 28.38409199999296,
+      "timeBudgetMs": 250,
+      "withinBudgetPlus100": true,
+      "nodes": 649086,
+      "deadlineHits": 0,
+      "inferredHits": 0,
+      "workLimitHits": 0,
+      "timeouts": 0
+    },
+    "4": {
+      "count": 2143,
+      "p50": 39.68957699999737,
+      "p95": 49.48575300000084,
+      "max": 88.82951300000002,
+      "timeBudgetMs": 450,
+      "withinBudgetPlus100": true,
+      "nodes": 7361423,
+      "deadlineHits": 0,
+      "inferredHits": 0,
+      "workLimitHits": 1800,
+      "timeouts": 0
+    }
+  },
+  "target": 50,
+  "uniqueCanonicalPrefixes": 50,
+  "swaps": 64,
+  "strata": {
+    "corner": 17,
+    "edge": 17,
+    "interior": 16
+  },
+  "logSha256": "34e1f3c1261ca8cf7372670e4622b8ce110f39db538f6ad769c8faf9c5441ca5"
+}

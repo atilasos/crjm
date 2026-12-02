@@ -1,0 +1,50 @@
+{
+  "engineSha256": "91dd853103388fb7b0c12783ac586dedd3d5c4429a09d8ed145ceefc30136228",
+  "host": {
+    "runtime": "Bun 1.3.14",
+    "platform": "linux",
+    "release": "7.0.0-44-generic",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12600K",
+    "logicalCpus": 16,
+    "availableParallelism": 16
+  },
+  "mode": "empty",
+  "config": {
+    "4": {
+      "variant": "distance"
+    }
+  },
+  "master": "n4-dev-empty-screen-v1",
+  "count": 20,
+  "includedPairs": 0,
+  "excludedPairSeeds": [
+    357208065,
+    1155745089,
+    1499491729,
+    101446660,
+    1224933026,
+    210414975,
+    1079078839,
+    301500742,
+    93065817,
+    2114836199,
+    482345971,
+    564361366,
+    388335843,
+    1294853395,
+    739799612,
+    730179392,
+    1561541769,
+    1662302836,
+    1897912592,
+    772207113
+  ],
+  "seats": [
+    0,
+    0
+  ],
+  "winRate": null,
+  "intervals": null,
+  "latency": {},
+  "logSha256": "7fa5a93246b84491c51c9c8b4493d30518932a2bb45d67df757bc8a332b1f2d1"
+}

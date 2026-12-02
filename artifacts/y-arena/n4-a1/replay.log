@@ -1,0 +1,67 @@
+n4-n3-normal
+{
+  "replayed": 100
+}
+
+n4-n3-reduced
+{
+  "replayed": 100
+}
+
+n4-n3-empty
+{
+  "replayed": 50
+}
+
+tactics
+{
+  "replayed": 25
+}
+
+tactics-reduced
+{
+  "replayed": 25
+}
+
+{
+  "proved": 25,
+  "categories": {
+    "win": 5,
+    "block": 5,
+    "fork": 5,
+    "bridge": 5,
+    "corner": 5
+  }
+}
+
+n4-n3-normal bootstrap 1389219487 {
+  seed: 1389219487,
+  samples: 20000,
+  ci9834: [ 0.67, 0.85 ],
+  ci95: [ 0.69, 0.83 ],
+}
+n4-n3-reduced bootstrap 3890645964 {
+  seed: 3890645964,
+  samples: 20000,
+  ci9834: [ 0.67, 0.86 ],
+  ci95: [ 0.69, 0.85 ],
+}
+n4-n3-empty bootstrap 1269315722 {
+  seed: 1269315722,
+  samples: 20000,
+  ci9834: [ 0.7, 0.96 ],
+  ci95: [ 0.72, 0.94 ],
+}
+Worker: 49 legal responses, 25/25 correct tactical choices
+Swap examples {
+  accept: {
+    prefix: [ "A1" ],
+    seed: 144107061,
+    action: "swap",
+  },
+  refuse: {
+    prefix: [ "A9" ],
+    seed: 1938323989,
+    action: "A1",
+  },
+}
