@@ -1,3 +1,4 @@
+import { browserGatePort, gateBunExecutable } from './gate-runtime';
 import { checkYTournament, checkMixedTournamentSpectator } from './y-tournament-flow';
 import { checkWinnerAnnouncement } from './winner-browser-check';
 import { checkFaiscaTournament } from './faisca-tournament-flow';
@@ -12,7 +13,7 @@ import ne from '../src/i18n/ne.json' with { type: 'json' };
 import { checkYTutor, checkYReview, checkYHintCancellation, playYLocalExample } from './y-browser-flow';
 import { checkFaiscaHintCancellation, checkFaiscaTutor, playFaiscaLocalExample } from './faisca-browser-flow';
 
-const PORT = 4800 + (process.pid % 500);
+const PORT = browserGatePort({ gate: 'classroom' });
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 const TOURNAMENT_PORT = PORT + 10000;
 const TOURNAMENT_URL = `http://127.0.0.1:${TOURNAMENT_PORT}`;
@@ -631,7 +632,7 @@ async function runPuzzleLaboratory(page: Page): Promise<void> {
 
 async function main(): Promise<void> {
   await rm(DB_PATH, { force: true });
-  const server: ChildProcessWithoutNullStreams = spawn('bun', ['src/index.ts'], {
+  const server: ChildProcessWithoutNullStreams = spawn(gateBunExecutable(), ['src/index.ts'], {
     cwd: PROJECT_ROOT,
     env: {
       ...process.env,
@@ -643,7 +644,7 @@ async function main(): Promise<void> {
     stdio: 'pipe',
   });
 
-  const tournamentServer = spawn('bun', ['src/server/tournament-server.ts'], {
+  const tournamentServer = spawn(gateBunExecutable(), ['src/server/tournament-server.ts'], {
     cwd: PROJECT_ROOT,
     env: { ...process.env, PORT: String(TOURNAMENT_PORT), ADMIN_KEY, CLASS_STORE_PATH: `/tmp/crjm-archive-classes-${process.pid}.json` },
     stdio: 'ignore',

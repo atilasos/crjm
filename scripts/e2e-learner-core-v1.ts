@@ -1,3 +1,4 @@
+import { browserGatePort, gateBunExecutable } from './gate-runtime';
 import { checkYLaboratory } from './y-laboratory-flow';
 import { checkFaiscaLaboratory } from './faisca-laboratory-flow';
 import { chromium, type Browser } from 'playwright';
@@ -5,10 +6,10 @@ import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { playYAgainstComputer, checkYTutor, checkYReview } from './y-browser-flow';
+import { playYAgainstComputer, playYLocalExample, checkYTutor, checkYReview } from './y-browser-flow';
 import { checkFaiscaTutor, playFaiscaAgainstComputer, playFaiscaLocalExample } from './faisca-browser-flow';
 
-const PORT = 3200 + (process.pid % 1000);
+const PORT = browserGatePort({ gate: 'learner' });
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 const DB_PATH = `/tmp/crjm-e2e-learner-core-${process.pid}.sqlite`;
 const LEGACY_PROFILE_KEY = 'crjm.gamification.v1';
@@ -80,7 +81,7 @@ async function expectText(page: import('playwright').Page, text: string): Promis
 async function main() {
   await rm(DB_PATH, { force: true });
 
-  const server: ChildProcessWithoutNullStreams = spawn('bun', ['src/index.ts'], {
+  const server: ChildProcessWithoutNullStreams = spawn(gateBunExecutable(), ['src/index.ts'], {
     cwd: PROJECT_ROOT,
     env: {
       ...process.env,
@@ -246,14 +247,7 @@ async function main() {
     await page.reload({ waitUntil: 'networkidle' });
     await page.getByText('Já praticaste os três lados com ajuda. Esse registo mantém-se entre sessões e não conta como resolução autónoma.', { exact: true }).waitFor();
     if (await page.locator('[data-thinking-tutor]').getAttribute('data-hint-level') !== '0') throw new Error('Y: reload revealed a solution');
-    await page.getByLabel('O meu perfil corresponde a:').selectOption('jogador2');
-    const yBoard = page.getByRole('group', { name: 'Intersecções de Y' });
-    const placeY = (id: string) => yBoard.getByRole('button', { name: new RegExp(`^${id}:`) }).click();
-    await placeY('A1');
-    await page.getByRole('button', { name: 'Trocar de cores', exact: true }).click();
-    const path = ['B1', 'C1', 'D3', 'E3', 'E4', 'E5', 'E6', 'E7', 'D8', 'C7', 'B8', 'A9'];
-    const replies = ['M1', 'L1', 'K1', 'J1', 'I1', 'G1', 'E1', 'D1', 'I9', 'J7', 'K5', 'L3'];
-    for (let i = 0; i < path.length; i++) { await placeY(replies[i]!); await placeY(path[i]!); }
+    await playYLocalExample(page, 'jogador2', true);
     await page.getByRole('status').filter({ hasText: 'Venceu Jogador 2 com Azul!' }).waitFor();
     await page.waitForFunction(async () => {
       const dashboard = await (await fetch('/api/learner/dashboard')).json();

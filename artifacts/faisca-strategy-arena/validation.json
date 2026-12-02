@@ -1,0 +1,24 @@
+{
+  "date": "2026-09-18T11:35:31.577644+00:00",
+  "baseCommit": "f49975c07fe5d1a1d9f0ba054da618a5e01872df",
+  "tests": {
+    "command": "bun test",
+    "passed": 580,
+    "failed": 0,
+    "files": 72
+  },
+  "build": {
+    "command": "bun run build -- --skip-wasm",
+    "exitCode": 0,
+    "wasmRebuilt": false
+  },
+  "typecheck": {
+    "typescript": "5.9.3",
+    "command": "tsc --noEmit --pretty false",
+    "baselineDiagnostics": 714,
+    "currentDiagnostics": 714,
+    "added": [],
+    "removed": [],
+    "comparison": "file, diagnostic code and message; locations ignored"
+  }
+}
