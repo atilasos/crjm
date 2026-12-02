@@ -1,0 +1,20 @@
+{
+  "mode": "swap",
+  "higher": 5,
+  "summaries": {
+    "corner": {
+      "swaps": 1,
+      "total": 3
+    },
+    "edge": {
+      "swaps": 0,
+      "total": 21
+    },
+    "interior": {
+      "swaps": 42,
+      "total": 69
+    }
+  },
+  "output": "/home/proteu/.t3/worktrees/crjm/t3-5e1ce313-4dbd0d76399b00c0/artifacts/y-arena/n5-a2/swap-sweep.json"
+}
+
