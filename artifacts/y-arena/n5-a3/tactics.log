@@ -1,0 +1,29 @@
+{
+  "mode": "tactics",
+  "level": 5,
+  "covered": {
+    "win": 5,
+    "block": 5,
+    "fork": 5,
+    "bridge": 5,
+    "corner": 5
+  },
+  "passed": true,
+  "latency": {
+    "5": {
+      "count": 25,
+      "p50": 0.028777999999988424,
+      "p95": 0.1560349999999744,
+      "max": 1.7259000000000242,
+      "timeBudgetMs": 800,
+      "withinBudgetPlus100": true,
+      "nodes": 162,
+      "deadlineHits": 0,
+      "inferredHits": 0,
+      "workLimitHits": 0,
+      "timeouts": 0
+    }
+  },
+  "output": "/home/proteu/.t3/worktrees/crjm/t3-5e1ce313-4dbd0d76399b00c0/artifacts/y-arena/n5-a3/tactics.json"
+}
+

@@ -1,0 +1,367 @@
+n5-n4-normal
+{
+  "replayed": 100
+}
+
+n5-n4-reduced
+{
+  "replayed": 100
+}
+
+n5-n4-empty
+{
+  "replayed": 50
+}
+
+tactics
+{
+  "replayed": 25
+}
+
+tactics-reduced
+{
+  "replayed": 25
+}
+
+{
+  "proved": 25,
+  "categories": {
+    "win": 5,
+    "block": 5,
+    "fork": 5,
+    "bridge": 5,
+    "corner": 5
+  }
+}
+
+[
+  {
+    "level": 4,
+    "sha256": "16849638823826aa1aaf58e13b9ab2beb9a93ca6cf602f5abdb307acf7f34240",
+    "reproduced": 24,
+    "clockCutoffs": 16
+  },
+  {
+    "level": 5,
+    "sha256": "1175b9fbbaed70d0a385ef6ddd95522cc24dcdd798b8473f5a3272f7855e49e1",
+    "reproduced": 24,
+    "clockCutoffs": 18
+  }
+]
+
+normal {
+  seats: {
+    jogador1: 45,
+    jogador2: 46,
+  },
+  intervals: {
+    seed: 3779754649,
+    samples: 20000,
+    ci9834: [ 0.83, 0.97 ],
+    ci95: [ 0.85, 0.96 ],
+  },
+  latency: {
+    "4": {
+      count: 2348,
+      p50: 33.272601000004215,
+      p95: 44.30296900001122,
+      max: 87.76299799999924,
+      timeBudgetMs: 450,
+      withinBudgetPlus100: true,
+      nodes: 9024779,
+      deadlineHits: 0,
+      inferredHits: 0,
+      workLimitHits: 2271,
+      timeouts: 0,
+    },
+    "5": {
+      count: 2389,
+      p50: 199.37956099999428,
+      p95: 251.28736399998888,
+      max: 626.9705579999991,
+      timeBudgetMs: 800,
+      withinBudgetPlus100: true,
+      nodes: 42052135,
+      deadlineHits: 0,
+      inferredHits: 0,
+      workLimitHits: 1999,
+      timeouts: 0,
+    },
+  },
+  passed: true,
+}
+reduced {
+  seats: {
+    jogador1: 44,
+    jogador2: 40,
+  },
+  intervals: {
+    seed: 3155109381,
+    samples: 20000,
+    ci9834: [ 0.74, 0.93 ],
+    ci95: [ 0.76, 0.91 ],
+  },
+  latency: {
+    "4": {
+      count: 2197,
+      p50: 11.082715999989887,
+      p95: 17.055672999998933,
+      max: 56.536193000000026,
+      timeBudgetMs: 450,
+      withinBudgetPlus100: true,
+      nodes: 1995807,
+      deadlineHits: 0,
+      inferredHits: 0,
+      workLimitHits: 2091,
+      timeouts: 0,
+    },
+    "5": {
+      count: 2231,
+      p50: 34.08222899999964,
+      p95: 40.60944300000119,
+      max: 72.74392,
+      timeBudgetMs: 800,
+      withinBudgetPlus100: true,
+      nodes: 5421786,
+      deadlineHits: 0,
+      inferredHits: 0,
+      workLimitHits: 1901,
+      timeouts: 0,
+    },
+  },
+  passed: true,
+}
+empty {
+  seats: {
+    jogador1: 23,
+    jogador2: 21,
+  },
+  intervals: {
+    seed: 466773458,
+    samples: 20000,
+    ci9834: [ 0.78, 0.98 ],
+    ci95: [ 0.8, 0.96 ],
+  },
+  latency: {
+    "4": {
+      count: 1261,
+      p50: 41.52481499998248,
+      p95: 98.27631700000347,
+      max: 170.30804000000353,
+      timeBudgetMs: 450,
+      withinBudgetPlus100: true,
+      nodes: 5214808,
+      deadlineHits: 0,
+      inferredHits: 0,
+      workLimitHits: 1194,
+      timeouts: 0,
+    },
+    "5": {
+      count: 1280,
+      p50: 199.4808400000038,
+      p95: 256.0865229999981,
+      max: 600.0700060000004,
+      timeBudgetMs: 800,
+      withinBudgetPlus100: true,
+      nodes: 22063161,
+      deadlineHits: 0,
+      inferredHits: 0,
+      workLimitHits: 1039,
+      timeouts: 0,
+    },
+  },
+  passed: true,
+}
+tactics.json {
+  correct: 25,
+  passed: true,
+}
+tactics-reduced.json {
+  correct: 25,
+  passed: true,
+}
+mobile-n4.json {
+  responses: 24,
+  correct: 0,
+  tacticalDeadlineHits: 0,
+  tacticalWorkLimitHits: 0,
+  passed: true,
+}
+mobile-n5.json {
+  responses: 24,
+  correct: 0,
+  tacticalDeadlineHits: 0,
+  tacticalWorkLimitHits: 0,
+  passed: true,
+}
+mobile-tactics.json {
+  responses: 49,
+  correct: 25,
+  tacticalDeadlineHits: 0,
+  tacticalWorkLimitHits: 0,
+  passed: true,
+}
+Reference {
+  decisions: 4344,
+  simulationsPerReferenceDecision: 2000,
+  sampledDecisions: {
+    "midgame/jogador1": 2,
+    "endgame/jogador1": 2,
+    "midgame/jogador2": 2,
+    "endgame/jogador2": 2,
+  },
+  referenceCandidateDeadlineHits: 0,
+  referenceCandidateWorkLimitHits: 1740,
+  desktopBudgetPassed: true,
+  wins: 84,
+  pairs: 50,
+  games: 100,
+  winsBySeat: {
+    jogador1: 46,
+    jogador2: 38,
+  },
+  swaps: 60,
+  timeouts: 0,
+  intervals: {
+    seed: 4195501604,
+    samples: 20000,
+    ci9834: [ 0.75, 0.92 ],
+    ci95: [ 0.77, 0.91 ],
+  },
+  latencyMs: {
+    opponent: {
+      moves: 2189,
+      p50: 211.58254800000577,
+      p95: 261.91777299999376,
+      max: 650.7093789999999,
+    },
+    reference: {
+      moves: 2155,
+      p50: 20.588145999994595,
+      p95: 31.514740000013262,
+      max: 55.57998100000259,
+    },
+  },
+  invalidGames: 0,
+  passed: true,
+}
+Archive {
+  "originalGames": [
+    {
+      "file": "YY-Stieglitz-aardman-2025-06-05-0338.sgf",
+      "placements": 36,
+      "winner": "vitoria-jogador2",
+      "archiveWinner": "aardman",
+      "sha256": "ccec4c4e04e5b834abcb1ee1a71dce784c62d7b5f6984e80a4598cdf0c6628bf"
+    },
+    {
+      "file": "YY-aardman-Stieglitz-2025-06-05-0329.sgf",
+      "placements": 29,
+      "winner": "vitoria-jogador1",
+      "archiveWinner": "aardman",
+      "sha256": "ea1f91db853a8fd0683d0b998d35378107c0eb59ca44591cb3abac1ddadf1f05"
+    }
+  ],
+  "annotations": [
+    {
+      "category": "block",
+      "game": "YY-guest-Dumbot-2025-01-28-1201.sgf",
+      "prefixActions": 28,
+      "seat": "jogador1",
+      "correct": [
+        "K3"
+      ],
+      "candidateChoice": "K3",
+      "archivedChoice": "K3",
+      "passed": true
+    },
+    {
+      "category": "win",
+      "game": "YY-Dumbot-POS314-2024-04-12-1751.sgf",
+      "prefixActions": 35,
+      "seat": "jogador2",
+      "correct": [
+        "I9"
+      ],
+      "candidateChoice": "I9",
+      "archivedChoice": "I9",
+      "passed": true
+    },
+    {
+      "category": "fork",
+      "game": "YY-aardman-Stieglitz-2025-06-05-0329.sgf",
+      "prefixActions": 26,
+      "seat": "jogador1",
+      "correct": [
+        "A9"
+      ],
+      "candidateChoice": "A9",
+      "archivedChoice": "C7",
+      "forkProof": {
+        "repliesCheckedForCandidateChoice": 66,
+        "continuations": [
+          [
+            "A9",
+            "C7",
+            "D9"
+          ],
+          [
+            "A9",
+            "D9",
+            "C7"
+          ]
+        ]
+      },
+      "passed": true
+    }
+  ],
+  "passed": true
+}
+N5 swap in empty duels {
+  swaps: 12,
+  responses: 25,
+}
+Swap sweep {
+  corner: {
+    swaps: 1,
+    total: 3,
+  },
+  edge: {
+    swaps: 0,
+    total: 21,
+  },
+  interior: {
+    swaps: 42,
+    total: 69,
+  },
+} {
+  refuse: {
+    prefix: [ "A1" ],
+    seed: 144107061,
+    action: "B8",
+  },
+  accept: {
+    prefix: [ "M1" ],
+    seed: 1058388620,
+    action: "swap",
+  },
+} {
+  passed: true,
+}
+Replay totals {
+  games: 350,
+  tacticalDecisions: 78,
+  openingResponses: 93,
+}
+Disjoint A3 lot evidence {
+  reservedPositions: 178,
+  reservedSeeds: 209,
+}
+Separation from previous measured lots {
+  earlierPositions: 706,
+  earlierSeeds: 823,
+}
+Separation from A3 development {
+  developmentPositions: 284,
+  developmentSeeds: 298,
+}

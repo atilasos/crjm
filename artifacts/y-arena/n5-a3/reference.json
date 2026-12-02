@@ -1,0 +1,54 @@
+{
+  "id": "n5-a3-reference",
+  "startedAt": "2026-12-02T18:30:30.850Z",
+  "lotSha256": "8226602a4b286a8f133959ab45688555e6b25f5561e8a6e8a265d3740158ed74",
+  "freezeSha256": "61f053543750bd932a4ef6350271f2529aa5a84c6618e951a760bff4d863bc36",
+  "engineSha256": "bd20b5cc1ab3164d389eb798c08addefde96b7bd5fafb5230c5a85fe69ac070d",
+  "referenceSha256": "8e3eb0e1577d16d36bceda1d009f55009e2fe27aaf0570a5455a81399e9edad8",
+  "host": {
+    "runtime": "Bun 1.3.14",
+    "platform": "linux",
+    "release": "7.0.0-44-generic",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12600K",
+    "logicalCpus": 16,
+    "availableParallelism": 16
+  },
+  "wins": 84,
+  "pairs": 50,
+  "games": 100,
+  "swaps": 60,
+  "winsBySeat": {
+    "jogador1": 46,
+    "jogador2": 38
+  },
+  "timeouts": 0,
+  "invalidGames": 0,
+  "latencyMs": {
+    "opponent": {
+      "moves": 2189,
+      "p50": 211.58254800000577,
+      "p95": 261.91777299999376,
+      "max": 650.7093789999999
+    },
+    "reference": {
+      "moves": 2155,
+      "p50": 20.588145999994595,
+      "p95": 31.514740000013262,
+      "max": 55.57998100000259
+    }
+  },
+  "intervals": {
+    "ci9834": [
+      0.75,
+      0.92
+    ],
+    "ci95": [
+      0.77,
+      0.91
+    ],
+    "samples": 20000
+  },
+  "traceSha256": "f98f33bc19ed1d711fcf5a343231e2e80db4028e49984c27983eb9f55a1b64db",
+  "passed": true
+}
+
