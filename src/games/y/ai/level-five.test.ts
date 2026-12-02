@@ -1,0 +1,55 @@
+import { expect, test } from 'bun:test';
+import { aplicarJogada, criarEstadoInicial, getJogadasValidas } from '../logic';
+import type { YState } from '../types';
+import { computeY, Y_DIFFICULTIES, Y_LEVEL_FIVE_VARIANT, Y_LEVEL_FIVE_WORK_LIMITS } from './engine';
+
+function replay(actions: readonly string[]): YState {
+  let state = criarEstadoInicial();
+  for (const action of actions) {
+    const next = aplicarJogada(state, action === 'swap' ? { type: 'swap' } : { type: 'place', node: action });
+    expect(next).not.toBe(state);
+    state = next;
+  }
+  return state;
+}
+
+function request(state: YState, timeBudgetMs?: number): Parameters<typeof computeY>[0] {
+  return { version: '1.0', requestId: 'n5-test', gameId: 'y', mode: 'competitive',
+    state, level: 5, seed: 351, timeBudgetMs };
+}
+
+test('o N5 devolve uma ação legal com 1 ms e reproduz o trabalho concluído', () => {
+  for (const prefix of [[], ['A1'], ['F4'], ['F4', 'swap', 'A1', 'A9', 'J4', 'E3']]) {
+    const state = replay(prefix);
+    const before = structuredClone(state);
+    const legal = getJogadasValidas(state);
+    for (const budget of [1, 800]) {
+      const first = computeY(request(state, budget), { workLimit: 1100 });
+      const second = computeY(request(state), { variant: Y_LEVEL_FIVE_VARIANT, workLimit: first.stats.nodes });
+      if (!first.bestMove || !second.bestMove) throw new Error('Esperava uma ação legal');
+      expect(legal).toContainEqual(first.bestMove);
+      expect(first.stats.nodes).toBe(second.stats.nodes);
+      expect(first.bestMove).toEqual(second.bestMove);
+      expect(state).toEqual(before);
+    }
+  }
+  expect(Y_DIFFICULTIES[5].timeBudgetMs).toBe(800);
+  expect(computeY(request(replay(['F4']), 1)).stats.workLimit).toBe(Y_LEVEL_FIVE_WORK_LIMITS.opening);
+});
+
+test.each([
+  { prefix: ['A1', 'swap', 'M1', 'B1', 'L1', 'C1', 'K1', 'D3', 'J1', 'E3', 'I1',
+    'E4', 'G1', 'E5', 'E1', 'E6', 'D1', 'E7', 'I9', 'D8', 'J7', 'C7', 'K5', 'B8', 'L3'], seat: 'jogador2' },
+  { prefix: ['A1', 'M1', 'B1', 'L1', 'C1', 'K1', 'D3', 'J1', 'E3', 'I1',
+    'E4', 'G1', 'E5', 'E1', 'E6', 'D1', 'E7', 'I9', 'D8', 'J7', 'C7', 'K5', 'B8', 'L3'], seat: 'jogador1' },
+])('o N5 encontra a vitória de $seat e devolve null na posição terminal', ({ prefix, seat }) => {
+  const state = replay(prefix);
+  expect(state.jogadorAtual).toBe(seat);
+  const move = computeY(request(state)).bestMove;
+  if (!move) throw new Error('Esperava uma colocação vencedora');
+  const end = aplicarJogada(state, move);
+  expect(end.estado).toBe(`vitoria-${seat}`);
+  const finished = computeY(request(end));
+  expect(finished.bestMove).toBeNull();
+  expect(finished.stats.nodes).toBe(0);
+});

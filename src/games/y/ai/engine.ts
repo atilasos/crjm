@@ -6,18 +6,21 @@ import type { Cor, YMove, YState } from '../types';
 import { searchLevelThree, type YSearchOptions, type YSearchStats } from './level-three';
 
 import { searchLevelFour } from './level-four';
+import { searchLevelFive } from './level-five';
 
 export { Y_LEVEL_FOUR_VARIANT, Y_LEVEL_FOUR_WORK_LIMITS } from './level-four';
+export { Y_LEVEL_FIVE_VARIANT, Y_LEVEL_FIVE_WORK_LIMITS } from './level-five';
 export { getYPhase, Y_NORMAL_WORK_LIMITS } from './level-three';
 export type { YPhase, YSearchOptions } from './level-three';
 
-export type YLevel = 1 | 2 | 3 | 4;
+export type YLevel = 1 | 2 | 3 | 4 | 5;
 type YResponse = AIResponseV1<YMove> & { stats: AIStatsV1 & Partial<YSearchStats> };
 export const Y_DIFFICULTIES = {
   1: { label: 'Explorar', timeBudgetMs: 5 },
   2: { label: 'Antecipar', timeBudgetMs: 120 },
   3: { label: 'Tática', timeBudgetMs: 250 },
   4: { label: 'Estratégia', timeBudgetMs: 450 },
+  5: { label: 'Final', timeBudgetMs: 800 },
 } as const;
 
 // Adjacency comes exclusively from the validated drawing, never screen distance.
@@ -54,12 +57,12 @@ function connectionCost(state: YState, color: Cor): number {
 
 export function computeY(request: AIRequestV1<YState, YMove>, options: YSearchOptions = {}): YResponse {
   const start = performance.now();
-  if (request.level === 3 || request.level === 4) {
+  if (request.level === 3 || request.level === 4 || request.level === 5) {
     const profile = Y_DIFFICULTIES[request.level];
     const budget = request.timeBudgetMs ?? profile.timeBudgetMs;
     const duration = Number.isFinite(budget) ? Math.max(1, budget) : profile.timeBudgetMs;
-    const deadline = start + (request.level === 4 ? Math.min(duration, profile.timeBudgetMs) : duration);
-    const search = request.level === 4 ? searchLevelFour : searchLevelThree;
+    const deadline = start + (request.level >= 4 ? Math.min(duration, profile.timeBudgetMs) : duration);
+    const search = request.level === 5 ? searchLevelFive : request.level === 4 ? searchLevelFour : searchLevelThree;
     const { move, stats } = search({ state: request.state, seed: request.seed ?? 1, deadline, options });
     return {
       version: '1.0', requestId: request.requestId, gameId: 'y', mode: request.mode,

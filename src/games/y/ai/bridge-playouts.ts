@@ -64,6 +64,33 @@ export class PlayoutBoard {
     return this.place(node, color);
   }
 
+  get remaining(): number {
+    return this.length;
+  }
+
+  freeAt(index: number): number {
+    return this.available[index]!;
+  }
+
+  repairAt(last: number, color: Stone): number {
+    if (last < 0) return -1;
+    for (const { a, b, other } of replies[last]!) {
+      if (!this.board[other] && this.board[a] === color && this.board[b] === color) return other;
+    }
+    return -1;
+  }
+
+  connectionAt(node: number, color: Stone): number {
+    let mask = sideMasks[node]!;
+    let connected = 0;
+    for (const next of neighbors[node]!) {
+      if (this.board[next] !== color) continue;
+      mask |= this.mask[this.find(next)]!;
+      connected++;
+    }
+    return connected * 8 + mask;
+  }
+
   private find(node: number): number {
     while (this.parent[node] !== node) {
       this.parent[node] = this.parent[this.parent[node]!]!;
@@ -86,7 +113,7 @@ export class PlayoutBoard {
     return mask === 7;
   }
 
-  private winsAt(node: number, color: Stone): boolean {
+  winsAt(node: number, color: Stone): boolean {
     let mask = sideMasks[node]!;
     for (const next of neighbors[node]!) {
       if (this.board[next] === color) mask |= this.mask[this.find(next)]!;
