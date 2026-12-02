@@ -60,3 +60,5 @@ O dist completo está em `/home/proteu/.local/state/crjm/releases/y-n5-bd20b5cc/
 O perfil `research` estava ocupado pela QA móvel. Esta execução usou uma sessão `temporary` própria e encerrou-a com os servidores locais da QA. [Evidência do browser e tempos dos gates](browser-evidence.json).
 
 Os logs integrais e o verificador `final-http.sh` estão na cópia temporária. Para repetir a verificação do build, abre uma sessão Hub própria, exporta `HUB_CDP_URL` e corre `flock /tmp/crjm-y-benchmark.lock bash ./final-http.sh` nessa cópia.
+
+Após libertar o perfil `research`, repetimos a verificação HTTP do pacote nesse perfil. O Chromium concluiu duas partidas, uma em cada lugar, com o worker aprovado, compilou os cinco WASM e confirmou o endereço do torneio no domínio canónico simulado. [Evidência da repetição](research-browser.json)
