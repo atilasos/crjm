@@ -15,12 +15,13 @@ import { getMaxDifficultyLevel } from '../../ai-core/difficulty';
 import type { YState, YMove } from './types';
 import './y.css';
 
-/** Capacidade treinada por cada nível publicado; o texto explica o que a IA procura. */
+/** Orientação de treino para cada nível do seletor. */
 const COMPETENCIA = {
   1: 'Explorar: escolhe jogadas ao acaso, para treinar as regras e os lados.',
   2: 'Antecipar: compara o custo de ligação depois de cada jogada.',
   3: 'Tática: joga para vencer já, bloqueia a ameaça de uma jogada e procura ameaças duplas. Ainda não planeia várias respostas seguidas.',
   4: 'Estratégia. Antecipa respostas do adversário e procura caminhos alternativos para ligar os três lados.',
+  5: 'Final. Treina para a final do CRJM. Antes de jogar, imagina como o adversário pode responder e escolhe uma jogada que te deixe outra forma de ligar os três lados.',
 } satisfies Record<YLevel, MessageKey>;
 
 const REGRAS = [

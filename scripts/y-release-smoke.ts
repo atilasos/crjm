@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { playYAgainstComputer, Y_WORKER_ROUTE } from './y-browser-flow';
 import { Y_MAX_DIFFICULTY_LEVEL } from '../src/ai-core/difficulty';
+import type { LearnerDashboardPayload } from '../src/types/learner-core';
 
 const endpoint = process.env.HUB_CDP_URL;
 const base = process.env.Y_RELEASE_URL;
@@ -21,20 +22,28 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   const health = await context.request.get(new URL('/api/health', base).href);
   if (!health.ok() || !(await health.json()).ok) throw new Error('Public API unavailable');
+  const expectedLabels = ['Explorar', 'Antecipar', 'Tática', 'Estratégia', 'Final'];
   const games = [];
   for (const seat of ['jogador1', 'jogador2'] as const) {
     await page.goto(new URL('/#/y', base).href);
     await page.reload();
     await page.getByRole('button', { name: '🤖 vs Computador', exact: true }).click();
-    const levels = await page.getByRole('group', { name: 'Desafio da IA', exact: true }).getByRole('button').allTextContents();
-    if (levels.length !== level || levels.some((label, index) => !label.includes('N' + (index + 1)))) throw new Error('Unexpected public level selector: ' + JSON.stringify(levels));
+    const selector = page.getByRole('group', { name: 'Desafio da IA', exact: true });
+    const levels = await selector.getByRole('button').allTextContents();
+    if (levels.length !== expectedLabels.length) throw new Error('Unexpected public level selector: ' + JSON.stringify(levels));
+    for (const [index, label] of expectedLabels.entries()) {
+      await selector.getByRole('button', { name: new RegExp(`^N${index + 1}, ${label},`) }).waitFor();
+    }
     const humanWin = await playYAgainstComputer(page, seat, level);
     games.push({ seat, humanWin, levels });
     await page.waitForFunction(async ({ level, played, wins }) => {
       const response = await fetch('/api/learner/dashboard');
       if (!response.ok) return false;
-      const stats = (await response.json()).levelProgress?.y?.[level];
-      return stats?.played === played && stats.wins === wins;
+      const { levelProgress, gameProgress }: LearnerDashboardPayload = await response.json();
+      const levels = levelProgress.y ?? {};
+      const stats = levels[level];
+      return Object.keys(levels).length === 1 && stats?.played === played && stats.wins === wins &&
+        gameProgress.y.played === played && gameProgress.y.wins === wins;
     }, { level, played: games.length, wins: games.filter(g => g.humanWin).length });
   }
   if (errors.length || workerUrls.size !== 1) throw new Error('Unexpected browser errors or workers: ' + JSON.stringify([errors, [...workerUrls]]));

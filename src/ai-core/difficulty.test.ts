@@ -6,6 +6,7 @@ import {
   getDifficultyProfile,
   getMaxDifficultyLevel,
 } from './difficulty';
+import { Y_DIFFICULTIES } from '../games/y/ai/engine';
 
 describe('dificuldade — nível 6 (Mestre) apenas no Atari Go', () => {
   test('perfil 6 existe com budget de 2000 ms', () => {
@@ -23,13 +24,16 @@ describe('dificuldade — nível 6 (Mestre) apenas no Atari Go', () => {
     expect(getMaxDifficultyLevel()).toBe(5);
   });
 
-  test('Y oferece níveis até N4 Estratégia', () => {
-    expect(getMaxDifficultyLevel('y')).toBe(4);
+  test('Y oferece níveis até N5 Final', () => {
+    expect(getMaxDifficultyLevel('y')).toBe(5);
     expect(clampDifficultyLevelForGame(2, 'y')).toBe(2);
     expect(clampDifficultyLevelForGame(3, 'y')).toBe(3);
+    expect(clampDifficultyLevelForGame(4, 'y')).toBe(4);
     expect(getMaxDifficultyLevel('faisca')).toBe(2);
-    expect(clampDifficultyLevelForGame(9, 'y')).toBe(4);
+    expect(clampDifficultyLevelForGame(9, 'y')).toBe(5);
     expect(clampDifficultyLevelForGame(9, 'nex')).toBe(5);
+    expect(Y_DIFFICULTIES[4]).toMatchObject({ label: 'Estratégia', timeBudgetMs: 450 });
+    expect(Y_DIFFICULTIES[5]).toMatchObject({ label: 'Final', timeBudgetMs: 800 });
   });
 
   test('clamp clássico continua limitado a 5', () => {

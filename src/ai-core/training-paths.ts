@@ -104,7 +104,7 @@ export const TRAINING_PATHS = {
         puzzleIds: ['y-win-1'],
         desafio: 'Ganha pelo menos metade das partidas contra o N2.', desafioGoals: [{ level: 2, half: true, upTo: 2 }] },
     ],
-    orientacaoAvancada: 'No N3 Tática, começa por procurar vitórias imediatas, bloqueios de uma jogada e ameaças duplas. No N4 Estratégia, procura duas casas que possam ligar os mesmos grupos. Imagina o adversário a ocupar uma delas e verifica se ainda podes ligar pela outra.',
+    orientacaoAvancada: 'No N3 Tática, começa por procurar vitórias imediatas, bloqueios de uma jogada e ameaças duplas. No N4 Estratégia, procura duas casas que possam ligar os mesmos grupos. Imagina o adversário a ocupar uma delas e verifica se ainda podes ligar pela outra. No N5 Final, compara duas jogadas tuas. Para cada uma, imagina a resposta do adversário e decide por onde continuarias a ligar os três lados.',
   },
   faisca: {
     focusNow: 'Antecipar a próxima casa, os destinos vazios e as peças que ainda restam.',
