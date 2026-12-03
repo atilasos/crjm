@@ -1,0 +1,128 @@
+{
+ "schema": 1,
+ "generation": "v2",
+ "rulesVersion": "crjm-2027",
+ "motifIds": [
+  "immediate-capture",
+  "immediate-defense",
+  "quiet-safety",
+  "atari-chain",
+  "double-threat",
+  "ladder",
+  "atari-choice"
+ ],
+ "partitionOrder": [
+  "dev",
+  "pilot",
+  "test",
+  "reserve"
+ ],
+ "partitions": {
+  "dev": {
+   "dir": "artifacts/atari-go-2027/corpus/dev",
+   "manifestSha256": "0787be67a903e3c2144cde1d22a7f3d5d77d6810184c96100305b24dfce98073",
+   "itemsSha256": "f482d7de46286f600c79bf728da327c48ce50618f5eac46981efcf467638d6f3",
+   "certsSha256": "ec47c14a488dccb8cff726162e10dfaf37dda4dc45a9d76aad998f9ca07bee05",
+   "items": 280,
+   "seed": 20270101,
+   "sealed": false
+  },
+  "pilot": {
+   "dir": "artifacts/atari-go-2027/corpus/pilot",
+   "manifestSha256": "9b3bfec627d205a338eaec46f01a0c566d8424b2f41ad5ff0a05857accfa0301",
+   "itemsSha256": "338138737b2448b8c0e836f4160c446a7fdb837e909fc3ae4b6e5b6771bb5310",
+   "certsSha256": "1783df054953df7c9c5ebb55d72732d71111bb012f4289169b300354aeecd592",
+   "items": 280,
+   "seed": 20270202,
+   "sealed": false
+  },
+  "test": {
+   "commitment": "artifacts/atari-go-2027/corpus/commitments/test-v2.json",
+   "commitmentSha256": "e562fb72cf314b1f5081ef5468cf0f1b1ed8766b1d529d815afd6e07cb5d5191",
+   "itemsSha256": "fc03b10985f4013f2979b166400aaadc0b9c938d33b3d24a5b31d8a771ef8f1b",
+   "certsSha256": "1c28692082968ec7e698a405a3d0228b47e4e628994c02e5a4d4f72ceddefcdc",
+   "items": 352,
+   "countsPerMotif": {
+    "immediate-capture": 64,
+    "immediate-defense": 48,
+    "quiet-safety": 48,
+    "atari-chain": 48,
+    "double-threat": 48,
+    "ladder": 48,
+    "atari-choice": 48
+   },
+   "privateDir": "/home/proteu/.local/share/crjm/atari-go-2027/corpus-sealed-v2/test",
+   "sealed": true,
+   "seedCommitment": "44903992843bedaa215bb9ad7eb34a4acd37013eca15e3cd7714a53e1ad5ca96"
+  },
+  "reserve": {
+   "commitment": "artifacts/atari-go-2027/corpus/commitments/reserve-v2.json",
+   "commitmentSha256": "32ba4f9a796ff7b61f30330bd79cb74a28a475fa20bd78f6b4e0149ca26994ff",
+   "itemsSha256": "4582f692704ac6923953ae757527652ac9f0b75db400eebcc3642a79fbd9db53",
+   "certsSha256": "c0bfb5e71396b35b9aa71e9711de8ff965bd968802c705444773f1cf53a19897",
+   "items": 224,
+   "countsPerMotif": {
+    "immediate-capture": 32,
+    "immediate-defense": 32,
+    "quiet-safety": 32,
+    "atari-chain": 32,
+    "double-threat": 32,
+    "ladder": 32,
+    "atari-choice": 32
+   },
+   "privateDir": "/home/proteu/.local/share/crjm/atari-go-2027/corpus-sealed-v2/reserve",
+   "sealed": true,
+   "seedCommitment": "8bc8e627d852298c7ab9e9cc7ff6a0752ba79fe9890be7ff07ceeee68f1b651b"
+  }
+ },
+ "sources": {
+  "motifs.py": "fa72a75bb8a312b1",
+  "proposals.py": "32b4c209c79548c9",
+  "evaluate.py": "0fa3838beb1167cd",
+  "rules_ref.py": "9b7dc3b0579b668b",
+  "verify_certs.py": "52ad669ef26d3d5f",
+  "solver_client.py": "69282751708a3e98",
+  "generate_corpus.py": "1d66c8ff2166fca9",
+  "solver/atari_cert.cpp": "e1c0392005245588",
+  "solver-binary": "1f3a462bcf58f157"
+ },
+ "publicGenerationSources": {
+  "motifs.py": "fa72a75bb8a312b1",
+  "proposals.py": "32b4c209c79548c9",
+  "evaluate.py": "0fa3838beb1167cd",
+  "rules_ref.py": "9b7dc3b0579b668b",
+  "verify_certs.py": "52ad669ef26d3d5f",
+  "solver_client.py": "69282751708a3e98",
+  "generate_corpus.py": "9b7341d934bac34e",
+  "solver/atari_cert.cpp": "e1c0392005245588",
+  "solver-binary": "1f3a462bcf58f157"
+ },
+ "publicGenerationGeneratorSha256": "9b7341d934bac34ec5369c0f70bbfbefae977845959c718db3205295e876ad97",
+ "generatorSha256": "1d66c8ff2166fca9c419ed6fc9ca4a140de738276119b6f0762441b16ac2d867",
+ "supersedes": {
+  "file": "artifacts/atari-go-2027/corpus/TACTICS-MANIFEST.json",
+  "sha256": "c302494ad11361cc9f670456a05b29555e01378f3d4154d303a592bda163ca68"
+ },
+ "seedPrecommit": {
+  "file": "artifacts/atari-go-2027/corpus/commitments/seeds-v2.json",
+  "sha256": "f78d667c6058cfe3dac28101966f1c0874998d54000de65bab9c415355982581"
+ },
+ "validation": {
+  "file": "artifacts/atari-go-2027/corpus/validation-v2.json",
+  "sha256": "34aaeb7f416b9b43ae02b7f2c017d0befcbbbcfbc198ef53d7ca8c7afbee54d1"
+ },
+ "validationCodeSha256": "1d3c8810d55135b137f760929fbfcfc9cbefd8f8f5d2075c903e1d5d8ee820f2",
+ "verifyReport": {
+  "file": "artifacts/atari-go-2027/corpus/verify-test-reserve-v2.json",
+  "sha256": "7897fabec1495cf857877ac81b49e58ca553d7ccfdef4ff96b6c7a5403a6f854"
+ },
+ "caps": {
+  "nodes": 200000,
+  "proposalsPerMotifPartition": 10000
+ },
+ "knownDeviations": [
+  "zona/cobertura: double-threat tem pouca cobertura de interior; quiet-safety usa a zona do 1.º lance correcto (pouco informativa)",
+  "dois ramos mortos (and False) em proposals._quiet_ok e generate_corpus.run_motif: sem efeito comportamental; limpeza adiada para revisão futura (hashes fixados)",
+  "nós = invocações de procura com h>=3 sem acerto em TT; avaliações de folha (evals) reportadas à parte"
+ ]
+}

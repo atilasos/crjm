@@ -1,0 +1,32 @@
+{
+ "schema": 1,
+ "generation": "v2",
+ "rulesVersion": "crjm-2027",
+ "sources": {
+  "motifs.py": "fa72a75bb8a312b1",
+  "proposals.py": "32b4c209c79548c9",
+  "evaluate.py": "0fa3838beb1167cd",
+  "rules_ref.py": "9b7dc3b0579b668b",
+  "verify_certs.py": "52ad669ef26d3d5f",
+  "solver_client.py": "69282751708a3e98",
+  "generate_corpus.py": "1d66c8ff2166fca9",
+  "solver/atari_cert.cpp": "e1c0392005245588",
+  "solver-binary": "1f3a462bcf58f157"
+ },
+ "generatorSha256": "1d66c8ff2166fca9c419ed6fc9ca4a140de738276119b6f0762441b16ac2d867",
+ "publicFamiliesSha256": {
+  "dev": "89f2b8e39b6542fd1e6199b7f1bdabebd0b38a35a8a92cd31ae400a8698b2b8d",
+  "pilot": "2fc889e2640f811d5b2f6950ab87d871390f3424f17f36944b7d77e5cce224e2"
+ },
+ "nodeCap": 200000,
+ "proposalCap": 10000,
+ "expectedItems": {
+  "test": 352,
+  "reserve": 224
+ },
+ "committedAt": "2026-12-03T00:42:13Z",
+ "seedCommitments": {
+  "test": "44903992843bedaa215bb9ad7eb34a4acd37013eca15e3cd7714a53e1ad5ca96",
+  "reserve": "8bc8e627d852298c7ab9e9cc7ff6a0752ba79fe9890be7ff07ceeee68f1b651b"
+ }
+}

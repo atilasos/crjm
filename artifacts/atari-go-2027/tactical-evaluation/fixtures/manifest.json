@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "partition": "dev",
+  "sealed": false,
+  "rulesVersion": "crjm-2027",
+  "items": 3,
+  "itemsSha256": "128a8ec53ab4a60a11065e356f5d31bb122cb49a07ed20e4fb8529b418b48ee7",
+  "certsSha256": "334d34b897534b825f19a647cc9814c1f5dc61a1ccb37dce60910b767e883ce8",
+  "counts": {
+    "immediate-capture": {
+      "items": 1
+    },
+    "immediate-defense": {
+      "items": 1
+    },
+    "quiet-safety": {
+      "items": 1
+    }
+  }
+}

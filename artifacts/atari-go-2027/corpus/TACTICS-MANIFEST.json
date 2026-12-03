@@ -1,0 +1,105 @@
+{
+ "schema": 1,
+ "rulesVersion": "crjm-2027",
+ "motifIds": [
+  "immediate-capture",
+  "immediate-defense",
+  "quiet-safety",
+  "atari-chain",
+  "double-threat",
+  "ladder",
+  "atari-choice"
+ ],
+ "partitionOrder": [
+  "dev",
+  "pilot",
+  "test",
+  "reserve"
+ ],
+ "partitions": {
+  "dev": {
+   "dir": "artifacts/atari-go-2027/corpus/dev",
+   "manifestSha256": "0787be67a903e3c2144cde1d22a7f3d5d77d6810184c96100305b24dfce98073",
+   "itemsSha256": "f482d7de46286f600c79bf728da327c48ce50618f5eac46981efcf467638d6f3",
+   "certsSha256": "ec47c14a488dccb8cff726162e10dfaf37dda4dc45a9d76aad998f9ca07bee05",
+   "items": 280,
+   "seed": 20270101,
+   "sealed": false
+  },
+  "pilot": {
+   "dir": "artifacts/atari-go-2027/corpus/pilot",
+   "manifestSha256": "9b3bfec627d205a338eaec46f01a0c566d8424b2f41ad5ff0a05857accfa0301",
+   "itemsSha256": "338138737b2448b8c0e836f4160c446a7fdb837e909fc3ae4b6e5b6771bb5310",
+   "certsSha256": "1783df054953df7c9c5ebb55d72732d71111bb012f4289169b300354aeecd592",
+   "items": 280,
+   "seed": 20270202,
+   "sealed": false
+  },
+  "test": {
+   "commitment": "artifacts/atari-go-2027/corpus/commitments/test.json",
+   "commitmentSha256": "3402f85e13065eb1eb320453166dd074a8d1f26ee5dc417960e111632b33c687",
+   "itemsSha256": "f94fc528b6b224d0dba9c9c7cec4ecbdd733b377b51254eef8e24e90fc9cee43",
+   "certsSha256": "65383e7d672cd6e550f69f44b46c207d4579b7af10910b2e5f36a0e4cbcc4dfb",
+   "items": 352,
+   "countsPerMotif": {
+    "immediate-capture": 64,
+    "immediate-defense": 48,
+    "quiet-safety": 48,
+    "atari-chain": 48,
+    "double-threat": 48,
+    "ladder": 48,
+    "atari-choice": 48
+   },
+   "privateDir": "/home/proteu/.local/share/crjm/atari-go-2027/corpus-sealed/test",
+   "sealed": true,
+   "seedCommitment": "2bc8127e604ea6a2d1b90c3303d1fb7206a83a7b98afbeb67b7157eb5e0f6b1a"
+  },
+  "reserve": {
+   "commitment": "artifacts/atari-go-2027/corpus/commitments/reserve.json",
+   "commitmentSha256": "e99140222f234e0f9c0199e88170a236ec563408d2de923835058683cd874c39",
+   "itemsSha256": "5596442efc1c254efc04beaac2258cde44923f621d21e28b0cec7de405523949",
+   "certsSha256": "9cd27c8919d68242f364dbe8a46e73250171124978c1b20543706c01847f26cf",
+   "items": 224,
+   "countsPerMotif": {
+    "immediate-capture": 32,
+    "immediate-defense": 32,
+    "quiet-safety": 32,
+    "atari-chain": 32,
+    "double-threat": 32,
+    "ladder": 32,
+    "atari-choice": 32
+   },
+   "privateDir": "/home/proteu/.local/share/crjm/atari-go-2027/corpus-sealed/reserve",
+   "sealed": true,
+   "seedCommitment": "ea0bd721e689a495d4c914bf9d1a7c87be2f1287ec6db85ff98c2e684c84ad7a"
+  }
+ },
+ "sources": {
+  "motifs.py": "fa72a75bb8a312b1",
+  "proposals.py": "32b4c209c79548c9",
+  "evaluate.py": "0fa3838beb1167cd",
+  "rules_ref.py": "9b7dc3b0579b668b",
+  "verify_certs.py": "52ad669ef26d3d5f",
+  "solver_client.py": "69282751708a3e98",
+  "generate_corpus.py": "9b7341d934bac34e",
+  "solver/atari_cert.cpp": "e1c0392005245588",
+  "solver-binary": "1f3a462bcf58f157"
+ },
+ "validation": {
+  "file": "artifacts/atari-go-2027/corpus/validation.json",
+  "sha256": "544821a4b5b3fc898ba2554892a569202848d8d0b11932aff0e6e73654632605"
+ },
+ "verifyReport": {
+  "file": "artifacts/atari-go-2027/corpus/verify-pilot-test-reserve.json"
+ },
+ "caps": {
+  "nodes": 200000,
+  "proposalsPerMotifPartition": 10000
+ },
+ "knownDeviations": [
+  "seeds de test/reserve est\u00e3o no c\u00f3digo-fonte (generate_corpus.py SEEDS): o compromisso s\u00f3 liga seed+sal; sigilo depende de processo at\u00e9 uma revis\u00e3o futura que leia as seeds do armazenamento selado",
+  "zona/cobertura: double-threat tem pouca cobertura de interior; quiet-safety usa a zona do 1.\u00ba lance correcto (pouco informativa)",
+  "dois ramos mortos (and False) em proposals._quiet_ok e generate_corpus.run_motif: sem efeito comportamental; limpeza adiada para revis\u00e3o futura (hashes fixados)",
+  "n\u00f3s = invoca\u00e7\u00f5es de procura com h>=3 sem acerto em TT; avalia\u00e7\u00f5es de folha (evals) reportadas \u00e0 parte"
+ ]
+}

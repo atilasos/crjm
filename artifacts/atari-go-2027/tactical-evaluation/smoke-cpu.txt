@@ -1,0 +1,3 @@
+Normal runs in the current user scope.
+Slow runs in a user systemd scope with CPUQuota=20%.
+Both use the same logical CPU affinity.
