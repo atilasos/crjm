@@ -1,0 +1,1042 @@
+{
+  "matches": {
+    "r1-n4-expanded-quarter": {
+      "pairs": 10,
+      "wins": 11,
+      "losses": 9,
+      "draws": 0,
+      "score": 0.55,
+      "paired95": [
+        0.5,
+        0.65
+      ],
+      "openingRange": [
+        64,
+        73
+      ],
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "engines": [
+        {
+          "level": 5,
+          "cap": 32000,
+          "wasmSha256": "6aaa9ff3a16fcb6a93f1c7eaa313275e61b96882fa5f0943b51e2857a7009bc3"
+        },
+        {
+          "level": 4,
+          "cap": 16000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        }
+      ],
+      "journalSha256": "496473e0dd85b44d128eb3a7c157da19a7a7e50eeccb26fa98ae2077153337d7",
+      "deltaAgainstMatchedV5": {
+        "points": 0.05,
+        "paired95": [
+          0.0,
+          0.15
+        ]
+      }
+    },
+    "r1-n4-expanded": {
+      "pairs": 10,
+      "wins": 12,
+      "losses": 8,
+      "draws": 0,
+      "score": 0.6,
+      "paired95": [
+        0.5,
+        0.75
+      ],
+      "openingRange": [
+        64,
+        73
+      ],
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "engines": [
+        {
+          "level": 5,
+          "cap": 128000,
+          "wasmSha256": "6aaa9ff3a16fcb6a93f1c7eaa313275e61b96882fa5f0943b51e2857a7009bc3"
+        },
+        {
+          "level": 4,
+          "cap": 64000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        }
+      ],
+      "journalSha256": "b1470ab0ef857894ff1cc940040c317ef2aa9e6a7755da63ce5f7addc8e24557",
+      "deltaAgainstMatchedV5": {
+        "points": 0.05,
+        "paired95": [
+          0.0,
+          0.15
+        ]
+      }
+    },
+    "r1-n4-quarter": {
+      "pairs": 10,
+      "wins": 13,
+      "losses": 7,
+      "draws": 0,
+      "score": 0.65,
+      "paired95": [
+        0.5,
+        0.8
+      ],
+      "openingRange": [
+        48,
+        57
+      ],
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "engines": [
+        {
+          "level": 5,
+          "cap": 16000,
+          "wasmSha256": "6aaa9ff3a16fcb6a93f1c7eaa313275e61b96882fa5f0943b51e2857a7009bc3"
+        },
+        {
+          "level": 4,
+          "cap": 8000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        }
+      ],
+      "journalSha256": "fd898705d93931c3a765878f2f3c226ab3539dad4aed333a54ffd72ab0e2b511",
+      "deltaAgainstMatchedV5": {
+        "points": 0.05,
+        "paired95": [
+          -0.2,
+          0.3
+        ]
+      }
+    },
+    "r1-n4-standard": {
+      "pairs": 10,
+      "wins": 13,
+      "losses": 7,
+      "draws": 0,
+      "score": 0.65,
+      "paired95": [
+        0.5,
+        0.8
+      ],
+      "openingRange": [
+        48,
+        57
+      ],
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "engines": [
+        {
+          "level": 5,
+          "cap": 64000,
+          "wasmSha256": "6aaa9ff3a16fcb6a93f1c7eaa313275e61b96882fa5f0943b51e2857a7009bc3"
+        },
+        {
+          "level": 4,
+          "cap": 32000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        }
+      ],
+      "journalSha256": "b6c957a753f48ac7a923c61bcbd635347ebfb0f37dfd29c49e85ae0ff1b6886d",
+      "deltaAgainstMatchedV5": {
+        "points": 0.0,
+        "paired95": [
+          -0.15,
+          0.15
+        ]
+      }
+    },
+    "r1-n5-expanded-quarter": {
+      "pairs": 10,
+      "wins": 9,
+      "losses": 11,
+      "draws": 0,
+      "score": 0.45,
+      "paired95": [
+        0.35,
+        0.5
+      ],
+      "openingRange": [
+        64,
+        73
+      ],
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "engines": [
+        {
+          "level": 5,
+          "cap": 32000,
+          "wasmSha256": "6aaa9ff3a16fcb6a93f1c7eaa313275e61b96882fa5f0943b51e2857a7009bc3"
+        },
+        {
+          "level": 5,
+          "cap": 32000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        }
+      ],
+      "journalSha256": "6ee6624427c268d3dbf008ce5c2c59dd3e80fcde358e5cc0d2576d8e5db195f8"
+    },
+    "r1-n5-expanded": {
+      "pairs": 10,
+      "wins": 10,
+      "losses": 10,
+      "draws": 0,
+      "score": 0.5,
+      "paired95": [
+        0.5,
+        0.5
+      ],
+      "openingRange": [
+        64,
+        73
+      ],
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "engines": [
+        {
+          "level": 5,
+          "cap": 128000,
+          "wasmSha256": "6aaa9ff3a16fcb6a93f1c7eaa313275e61b96882fa5f0943b51e2857a7009bc3"
+        },
+        {
+          "level": 5,
+          "cap": 128000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        }
+      ],
+      "journalSha256": "01c9a28463d3b6bbc14f2ba4304116e1c95eb85231378e4d3d0f33d4b8b60af0"
+    },
+    "r1-n5-quarter": {
+      "pairs": 10,
+      "wins": 11,
+      "losses": 9,
+      "draws": 0,
+      "score": 0.55,
+      "paired95": [
+        0.5,
+        0.65
+      ],
+      "openingRange": [
+        48,
+        57
+      ],
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "engines": [
+        {
+          "level": 5,
+          "cap": 16000,
+          "wasmSha256": "6aaa9ff3a16fcb6a93f1c7eaa313275e61b96882fa5f0943b51e2857a7009bc3"
+        },
+        {
+          "level": 5,
+          "cap": 16000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        }
+      ],
+      "journalSha256": "eac1838e876296adf237517bd3c4b28d0c1e4f12029f35a929f2b2215e771dbc"
+    },
+    "r1-n5-standard": {
+      "pairs": 10,
+      "wins": 11,
+      "losses": 9,
+      "draws": 0,
+      "score": 0.55,
+      "paired95": [
+        0.4,
+        0.7
+      ],
+      "openingRange": [
+        48,
+        57
+      ],
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "engines": [
+        {
+          "level": 5,
+          "cap": 64000,
+          "wasmSha256": "6aaa9ff3a16fcb6a93f1c7eaa313275e61b96882fa5f0943b51e2857a7009bc3"
+        },
+        {
+          "level": 5,
+          "cap": 64000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        }
+      ],
+      "journalSha256": "82d6900e88598eefdb83fca4feb83617697e1e271b9a4f67bd0f7a322683db75"
+    },
+    "r2-n4-quarter": {
+      "pairs": 10,
+      "wins": 12,
+      "losses": 8,
+      "draws": 0,
+      "score": 0.6,
+      "paired95": [
+        0.4,
+        0.8
+      ],
+      "openingRange": [
+        48,
+        57
+      ],
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "engines": [
+        {
+          "level": 5,
+          "cap": 16000,
+          "wasmSha256": "09b2e4ff0ab7839364c3219ac22e23862f940ec52afcdd8f1b4b13f8937f4304"
+        },
+        {
+          "level": 4,
+          "cap": 8000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        }
+      ],
+      "journalSha256": "85e9cc8c4e908955e196fa351ac78d3c34616f3b08eed6186df9fb08968809b5",
+      "deltaAgainstMatchedV5": {
+        "points": 0.0,
+        "paired95": [
+          -0.35,
+          0.35
+        ]
+      }
+    },
+    "r2-n4-standard": {
+      "pairs": 10,
+      "wins": 13,
+      "losses": 7,
+      "draws": 0,
+      "score": 0.65,
+      "paired95": [
+        0.5,
+        0.8
+      ],
+      "openingRange": [
+        48,
+        57
+      ],
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "engines": [
+        {
+          "level": 5,
+          "cap": 64000,
+          "wasmSha256": "09b2e4ff0ab7839364c3219ac22e23862f940ec52afcdd8f1b4b13f8937f4304"
+        },
+        {
+          "level": 4,
+          "cap": 32000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        }
+      ],
+      "journalSha256": "68843f8fa6aef151588530595d019fa985bc2d402fcc6951773f9ea4686257c3",
+      "deltaAgainstMatchedV5": {
+        "points": 0.0,
+        "paired95": [
+          -0.2,
+          0.2
+        ]
+      }
+    },
+    "r2-n5-quarter": {
+      "pairs": 10,
+      "wins": 10,
+      "losses": 10,
+      "draws": 0,
+      "score": 0.5,
+      "paired95": [
+        0.5,
+        0.5
+      ],
+      "openingRange": [
+        48,
+        57
+      ],
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "engines": [
+        {
+          "level": 5,
+          "cap": 16000,
+          "wasmSha256": "09b2e4ff0ab7839364c3219ac22e23862f940ec52afcdd8f1b4b13f8937f4304"
+        },
+        {
+          "level": 5,
+          "cap": 16000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        }
+      ],
+      "journalSha256": "5138d28ef826a48f52a4fa3ccfa493123f0c9bfe781ddac756248452aeec42ca"
+    },
+    "r2-n5-standard": {
+      "pairs": 10,
+      "wins": 10,
+      "losses": 10,
+      "draws": 0,
+      "score": 0.5,
+      "paired95": [
+        0.35,
+        0.65
+      ],
+      "openingRange": [
+        48,
+        57
+      ],
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "engines": [
+        {
+          "level": 5,
+          "cap": 64000,
+          "wasmSha256": "09b2e4ff0ab7839364c3219ac22e23862f940ec52afcdd8f1b4b13f8937f4304"
+        },
+        {
+          "level": 5,
+          "cap": 64000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        }
+      ],
+      "journalSha256": "bc339f970189fdad331b0be85586f7d11c1fb4f414c8f60277bcb5e774fbe513"
+    },
+    "r3-n4-expanded-quarter": {
+      "pairs": 10,
+      "wins": 11,
+      "losses": 9,
+      "draws": 0,
+      "score": 0.55,
+      "paired95": [
+        0.5,
+        0.65
+      ],
+      "openingRange": [
+        64,
+        73
+      ],
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "engines": [
+        {
+          "level": 5,
+          "cap": 32000,
+          "wasmSha256": "f6939d536729013fe9247b05cd42158377fecc428bbd12385bfccfa23b1f04ab"
+        },
+        {
+          "level": 4,
+          "cap": 16000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        }
+      ],
+      "journalSha256": "0d08b5870d8873854b4b3007d797fd605d875c3680091ea0b23780fdb6f38a6a",
+      "deltaAgainstMatchedV5": {
+        "points": 0.05,
+        "paired95": [
+          0.0,
+          0.15
+        ]
+      }
+    },
+    "r3-n4-expanded": {
+      "pairs": 10,
+      "wins": 13,
+      "losses": 7,
+      "draws": 0,
+      "score": 0.65,
+      "paired95": [
+        0.5,
+        0.8
+      ],
+      "openingRange": [
+        64,
+        73
+      ],
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "engines": [
+        {
+          "level": 5,
+          "cap": 128000,
+          "wasmSha256": "f6939d536729013fe9247b05cd42158377fecc428bbd12385bfccfa23b1f04ab"
+        },
+        {
+          "level": 4,
+          "cap": 64000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        }
+      ],
+      "journalSha256": "ba4bf825bac0cf041db702ec1b5f4baafb45b2a45613d8cd926d1bb66bffb8ba",
+      "deltaAgainstMatchedV5": {
+        "points": 0.1,
+        "paired95": [
+          0.0,
+          0.25
+        ]
+      }
+    },
+    "r3-n4-quarter": {
+      "pairs": 10,
+      "wins": 12,
+      "losses": 8,
+      "draws": 0,
+      "score": 0.6,
+      "paired95": [
+        0.5,
+        0.75
+      ],
+      "openingRange": [
+        48,
+        57
+      ],
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "engines": [
+        {
+          "level": 5,
+          "cap": 16000,
+          "wasmSha256": "f6939d536729013fe9247b05cd42158377fecc428bbd12385bfccfa23b1f04ab"
+        },
+        {
+          "level": 4,
+          "cap": 8000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        }
+      ],
+      "journalSha256": "416f0a1d8fb4fb9c03904ed4b8abc1fdc78113661b0c7b8828fadb8ffbca055e",
+      "deltaAgainstMatchedV5": {
+        "points": 0.0,
+        "paired95": [
+          -0.15,
+          0.15
+        ]
+      }
+    },
+    "r3-n4-standard": {
+      "pairs": 10,
+      "wins": 11,
+      "losses": 9,
+      "draws": 0,
+      "score": 0.55,
+      "paired95": [
+        0.4,
+        0.7
+      ],
+      "openingRange": [
+        48,
+        57
+      ],
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "engines": [
+        {
+          "level": 5,
+          "cap": 64000,
+          "wasmSha256": "f6939d536729013fe9247b05cd42158377fecc428bbd12385bfccfa23b1f04ab"
+        },
+        {
+          "level": 4,
+          "cap": 32000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        }
+      ],
+      "journalSha256": "39cd99792d9f1feaf1f333c1235983a9ee900b54473e6b50abc99b868494b77c",
+      "deltaAgainstMatchedV5": {
+        "points": -0.1,
+        "paired95": [
+          -0.35,
+          0.1
+        ]
+      }
+    },
+    "r3-n5-expanded-quarter": {
+      "pairs": 10,
+      "wins": 10,
+      "losses": 10,
+      "draws": 0,
+      "score": 0.5,
+      "paired95": [
+        0.5,
+        0.5
+      ],
+      "openingRange": [
+        64,
+        73
+      ],
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "engines": [
+        {
+          "level": 5,
+          "cap": 32000,
+          "wasmSha256": "f6939d536729013fe9247b05cd42158377fecc428bbd12385bfccfa23b1f04ab"
+        },
+        {
+          "level": 5,
+          "cap": 32000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        }
+      ],
+      "journalSha256": "c261d3b7d8a54cb26cd6f064e8bed886a8938a5c52f42312434d37b845ecab2d"
+    },
+    "r3-n5-expanded": {
+      "pairs": 10,
+      "wins": 13,
+      "losses": 7,
+      "draws": 0,
+      "score": 0.65,
+      "paired95": [
+        0.5,
+        0.8
+      ],
+      "openingRange": [
+        64,
+        73
+      ],
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "engines": [
+        {
+          "level": 5,
+          "cap": 128000,
+          "wasmSha256": "f6939d536729013fe9247b05cd42158377fecc428bbd12385bfccfa23b1f04ab"
+        },
+        {
+          "level": 5,
+          "cap": 128000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        }
+      ],
+      "journalSha256": "ba41b7af89fe97cd7167a8c44230c8371aa6dad42c016a7255c8446d0bc6e946"
+    },
+    "r3-n5-quarter": {
+      "pairs": 10,
+      "wins": 10,
+      "losses": 10,
+      "draws": 0,
+      "score": 0.5,
+      "paired95": [
+        0.5,
+        0.5
+      ],
+      "openingRange": [
+        48,
+        57
+      ],
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "engines": [
+        {
+          "level": 5,
+          "cap": 16000,
+          "wasmSha256": "f6939d536729013fe9247b05cd42158377fecc428bbd12385bfccfa23b1f04ab"
+        },
+        {
+          "level": 5,
+          "cap": 16000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        }
+      ],
+      "journalSha256": "c443689261a4324de8faf4503039bc00571dad13c62fd5f9f793e41096e420a6"
+    },
+    "r3-n5-standard": {
+      "pairs": 10,
+      "wins": 14,
+      "losses": 6,
+      "draws": 0,
+      "score": 0.7,
+      "paired95": [
+        0.55,
+        0.85
+      ],
+      "openingRange": [
+        48,
+        57
+      ],
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "engines": [
+        {
+          "level": 5,
+          "cap": 64000,
+          "wasmSha256": "f6939d536729013fe9247b05cd42158377fecc428bbd12385bfccfa23b1f04ab"
+        },
+        {
+          "level": 5,
+          "cap": 64000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        }
+      ],
+      "journalSha256": "45dc66076759d7d7547463cfefdc76bf3215cbc3a578e4db9c23f69dc1b9ae1d"
+    },
+    "v5-n4-expanded-quarter": {
+      "pairs": 10,
+      "wins": 10,
+      "losses": 10,
+      "draws": 0,
+      "score": 0.5,
+      "paired95": [
+        0.5,
+        0.5
+      ],
+      "openingRange": [
+        64,
+        73
+      ],
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "engines": [
+        {
+          "level": 5,
+          "cap": 32000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        },
+        {
+          "level": 4,
+          "cap": 16000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        }
+      ],
+      "journalSha256": "94f720c4b3f21a0fd84272c8e7f579f1936c49a5569ca027daed13b72981c2a4"
+    },
+    "v5-n4-expanded": {
+      "pairs": 10,
+      "wins": 11,
+      "losses": 9,
+      "draws": 0,
+      "score": 0.55,
+      "paired95": [
+        0.5,
+        0.65
+      ],
+      "openingRange": [
+        64,
+        73
+      ],
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "engines": [
+        {
+          "level": 5,
+          "cap": 128000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        },
+        {
+          "level": 4,
+          "cap": 64000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        }
+      ],
+      "journalSha256": "666eb1349f19f5d7b1c71ab425532755ce753e6c3aedda26dd3acf4f45abb398"
+    },
+    "v5-n4-quarter": {
+      "pairs": 10,
+      "wins": 12,
+      "losses": 8,
+      "draws": 0,
+      "score": 0.6,
+      "paired95": [
+        0.4,
+        0.8
+      ],
+      "openingRange": [
+        48,
+        57
+      ],
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "engines": [
+        {
+          "level": 5,
+          "cap": 16000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        },
+        {
+          "level": 4,
+          "cap": 8000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        }
+      ],
+      "journalSha256": "f17584b5f5fc9b5be4911f3d923354e1eb1e6f7c250346b18c6ec6ce2051293a"
+    },
+    "v5-n4-standard": {
+      "pairs": 10,
+      "wins": 13,
+      "losses": 7,
+      "draws": 0,
+      "score": 0.65,
+      "paired95": [
+        0.5,
+        0.8
+      ],
+      "openingRange": [
+        48,
+        57
+      ],
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "engines": [
+        {
+          "level": 5,
+          "cap": 64000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        },
+        {
+          "level": 4,
+          "cap": 32000,
+          "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        }
+      ],
+      "journalSha256": "a3104e300bec72c1923be7027f74f4fae46da8944eb39c09759e6d2cc95f50f1"
+    }
+  },
+  "tactics": {
+    "r1": {
+      "candidate": {
+        "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/.tmp/atari-n5-reserve/r1/pkg",
+        "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+        "wasm": "6aaa9ff3a16fcb6a93f1c7eaa313275e61b96882fa5f0943b51e2857a7009bc3"
+      },
+      "baseline": {
+        "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/.tmp/atari-advanced/v5-pkg",
+        "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+        "wasm": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      },
+      "fixtureSha256": "f482d7de46286f600c79bf728da327c48ce50618f5eac46981efcf467638d6f3",
+      "results": {
+        "16000": {
+          "immediate-capture": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "immediate-defense": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "quiet-safety": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "atari-chain": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "double-threat": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "ladder": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "atari-choice": {
+            "total": 40,
+            "candidate": 39,
+            "baseline": 39
+          }
+        },
+        "64000": {
+          "immediate-capture": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "immediate-defense": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "quiet-safety": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "atari-chain": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "double-threat": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "ladder": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "atari-choice": {
+            "total": 40,
+            "candidate": 39,
+            "baseline": 39
+          }
+        }
+      },
+      "lowerLevelDecisions": 2240
+    },
+    "r2": {
+      "candidate": {
+        "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/.tmp/atari-n5-reserve/r2/pkg",
+        "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+        "wasm": "09b2e4ff0ab7839364c3219ac22e23862f940ec52afcdd8f1b4b13f8937f4304"
+      },
+      "baseline": {
+        "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/.tmp/atari-advanced/v5-pkg",
+        "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+        "wasm": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      },
+      "fixtureSha256": "f482d7de46286f600c79bf728da327c48ce50618f5eac46981efcf467638d6f3",
+      "results": {
+        "16000": {
+          "immediate-capture": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "immediate-defense": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "quiet-safety": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "atari-chain": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "double-threat": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "ladder": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "atari-choice": {
+            "total": 40,
+            "candidate": 39,
+            "baseline": 39
+          }
+        },
+        "64000": {
+          "immediate-capture": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "immediate-defense": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "quiet-safety": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "atari-chain": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "double-threat": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "ladder": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "atari-choice": {
+            "total": 40,
+            "candidate": 39,
+            "baseline": 39
+          }
+        }
+      },
+      "lowerLevelDecisions": 2240
+    },
+    "r3": {
+      "candidate": {
+        "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/.tmp/atari-n5-reserve/r3/pkg",
+        "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+        "wasm": "f6939d536729013fe9247b05cd42158377fecc428bbd12385bfccfa23b1f04ab"
+      },
+      "baseline": {
+        "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/.tmp/atari-advanced/v5-pkg",
+        "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+        "wasm": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      },
+      "fixtureSha256": "f482d7de46286f600c79bf728da327c48ce50618f5eac46981efcf467638d6f3",
+      "results": {
+        "16000": {
+          "immediate-capture": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "immediate-defense": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "quiet-safety": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "atari-chain": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "double-threat": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "ladder": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "atari-choice": {
+            "total": 40,
+            "candidate": 39,
+            "baseline": 39
+          }
+        },
+        "64000": {
+          "immediate-capture": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "immediate-defense": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "quiet-safety": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "atari-chain": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "double-threat": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "ladder": {
+            "total": 40,
+            "candidate": 40,
+            "baseline": 40
+          },
+          "atari-choice": {
+            "total": 40,
+            "candidate": 39,
+            "baseline": 39
+          }
+        }
+      },
+      "lowerLevelDecisions": 2240
+    }
+  }
+}

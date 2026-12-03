@@ -1,0 +1,42 @@
+--- a/src/core/search.rs
++++ b/src/core/search.rs
+@@ -131,7 +131,9 @@
+         let cached = tree.entries[index];
+         let cached =
+             cached.filter(|entry| entry.black == state.black && entry.white == state.white);
+-        if let Some(entry) = cached.filter(|entry| entry.depth == depth) {
++        if let Some(entry) =
++            cached.filter(|entry| entry.depth == depth || (tree.level_five && entry.depth > depth))
++        {
+             match entry.bound {
+                 Bound::Exact => return Some(entry.score),
+                 Bound::Lower if entry.score >= beta => return Some(entry.score),
+@@ -230,6 +232,7 @@
+     entries: Vec<Option<Entry>>,
+     root_stones: i32,
+     width: usize,
++    level_five: bool,
+ }
+ 
+ impl QuietTree {
+@@ -436,6 +439,7 @@
+         entries: vec![None; 1 << 16],
+         root_stones: (state.black | state.white).count_ones() as i32,
+         width,
++        level_five: level == 5,
+     };
+     let mut best_point = candidates[0].point;
+     for depth in 2..=max_depth {
+@@ -449,7 +453,11 @@
+                 -WIN,
+                 -best,
+             ) else {
+-                return Some(best_point);
++                return Some(if level == 5 && i > 0 {
++                    candidates[best_index].point
++                } else {
++                    best_point
++                });
+             };
+             let score = -reply;
+             if score > best {

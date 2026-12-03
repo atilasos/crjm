@@ -1,0 +1,66 @@
+--- a/src/core/search.rs
++++ b/src/core/search.rs
+@@ -131,7 +131,9 @@
+         let cached = tree.entries[index];
+         let cached =
+             cached.filter(|entry| entry.black == state.black && entry.white == state.white);
+-        if let Some(entry) = cached.filter(|entry| entry.depth == depth) {
++        if let Some(entry) =
++            cached.filter(|entry| entry.depth == depth || (tree.level_five && entry.depth > depth))
++        {
+             match entry.bound {
+                 Bound::Exact => return Some(entry.score),
+                 Bound::Lower if entry.score >= beta => return Some(entry.score),
+@@ -167,7 +169,22 @@
+                 let next = state.place(candidate.point);
+                 let next_depth = depth.saturating_sub(1);
+                 let score = if index > 0 && next_depth > 0 && beta > alpha + 1 {
+-                    let probe = -self.score(next, tree, next_depth, -alpha - 1, -alpha)?;
++                    // A reduced scout on quiet late moves saves visits. A promising
++                    // reduction must still pass the normal-depth scout.
++                    let late_quiet = tree.level_five
++                        && index >= 4
++                        && next_depth >= 3
++                        && (turn.attacks & (1u128 << candidate.point)) == 0;
++                    let mut probe = -self.score(
++                        next,
++                        tree,
++                        next_depth - u8::from(late_quiet),
++                        -alpha - 1,
++                        -alpha,
++                    )?;
++                    if late_quiet && probe > alpha {
++                        probe = -self.score(next, tree, next_depth, -alpha - 1, -alpha)?;
++                    }
+                     if probe > alpha && probe < beta {
+                         -self.score(next, tree, next_depth, -beta, -alpha)?
+                     } else {
+@@ -230,6 +247,7 @@
+     entries: Vec<Option<Entry>>,
+     root_stones: i32,
+     width: usize,
++    level_five: bool,
+ }
+ 
+ impl QuietTree {
+@@ -436,6 +454,7 @@
+         entries: vec![None; 1 << 16],
+         root_stones: (state.black | state.white).count_ones() as i32,
+         width,
++        level_five: level == 5,
+     };
+     let mut best_point = candidates[0].point;
+     for depth in 2..=max_depth {
+@@ -449,7 +468,11 @@
+                 -WIN,
+                 -best,
+             ) else {
+-                return Some(best_point);
++                return Some(if level == 5 && i > 0 {
++                    candidates[best_index].point
++                } else {
++                    best_point
++                });
+             };
+             let score = -reply;
+             if score > best {

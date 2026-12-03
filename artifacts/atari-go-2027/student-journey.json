@@ -1,0 +1,1163 @@
+{
+  "schema": 1,
+  "createdAt": "2026-12-03T00:13:44.315Z",
+  "assets": {
+    "revision": "87058232bf7e0d001d4072eca237f169550e270df97e1b52882d3e9c468f68a7",
+    "files": {
+      "atari-go.worker.js": "c0a206c12365be58911ddff31e235be755ded1402e743e45b95e871f5ee0a5b3",
+      "wasm/pkg/atari_go_ai.js": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+      "wasm/pkg/atari_go_ai_bg.wasm": "732f03a9d6197b833221392bbcd6cf7216ebd8a011316a5d22011b79e5dc8224"
+    }
+  },
+  "rulesVersion": "crjm-2027",
+  "simulation": "All N6 replies come from the deterministic loopback stub. WASM, TS fallback, UI, HTTP proxy and learner database are the candidate implementations.",
+  "runnerFiles": {
+    "run.mjs": "20a9195407751113bab64ea512b263a1b880f983993fe04dca8ec4fb100b66ef",
+    "portal.ts": "7bd39d4ec95386f382b086f1378f10c86c1e5ca4da3b70c9e15463e9230bd33b"
+  },
+  "browser": {
+    "product": "Chromium",
+    "version": "158.0.8127.88",
+    "profile": "temporary"
+  },
+  "portal": {
+    "html": "baf12eae900c19368a005e0e5ad74ea71b561d2b31e6e6ee63aa104adfaa0be2",
+    "main": "/chunk-0t856r64.js",
+    "scripts": {
+      "/chunk-0t856r64.js": "f9c7163fe0d4f8b4ac8077538084608541ddc795df2e4335c119e8363303961d"
+    }
+  },
+  "profiles": {
+    "desktop": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "page": {
+        "orientation": {
+          "axes": [
+            "ABCDEFGHI",
+            "987654321"
+          ],
+          "corners": [
+            "A9",
+            "I9",
+            "A1",
+            "I1"
+          ],
+          "intersections": 81
+        },
+        "exercises": [
+          {
+            "chosenLevel": 1,
+            "targetLevel": 2,
+            "id": "ag-mestre-defesa-1",
+            "title": "A última liberdade",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 2,
+            "targetLevel": 2,
+            "id": "ag-mestre-defesa-1",
+            "title": "A última liberdade",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 3,
+            "targetLevel": 3,
+            "id": "ag-mestre-conexao-1",
+            "title": "Ligar antes do corte",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 4,
+            "targetLevel": 4,
+            "id": "ag-mestre-contra-1",
+            "title": "Defender atacando",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 5,
+            "targetLevel": 5,
+            "id": "ag-escada-1",
+            "title": "Ler a escada",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 6,
+            "targetLevel": 6,
+            "id": "ag-duplo-1",
+            "title": "Dois ataris de uma vez",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          }
+        ]
+      },
+      "games": [
+        {
+          "level": 1,
+          "expected": 1,
+          "hint": null,
+          "playLog": [
+            "A9",
+            "C1",
+            "B9",
+            "D5",
+            "C9",
+            "D1",
+            "D9",
+            "C4",
+            "E9",
+            "E4",
+            "D4",
+            "D3"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 2,
+            "removed": [
+              48
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms"
+          ],
+          "n6Responses": [],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador2",
+            "humanPlayer": "jogador1",
+            "creditedLevel": 1,
+            "localWorker": "./ai/atari-go/87058232bf7e0d001d4072eca237f169550e270df97e1b52882d3e9c468f68a7/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 74,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 39,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 75,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 47,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 49,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 57,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "1": {
+                "played": 1,
+                "wins": 0,
+                "currentWinStreak": 0,
+                "bestWinStreak": 0
+              }
+            },
+            "played": 1,
+            "won": false
+          }
+        },
+        {
+          "level": 2,
+          "expected": 2,
+          "hint": null,
+          "playLog": [
+            "A9",
+            "E5",
+            "B9",
+            "F6",
+            "C9",
+            "D4",
+            "D9",
+            "D6",
+            "E6",
+            "E7"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 2,
+            "removed": [
+              31
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • WASM · N2 • 0ms",
+            "IA pronta • WASM · N2 • 0ms",
+            "IA pronta • WASM · N2 • 0ms",
+            "IA pronta • WASM · N2 • 0ms",
+            "IA pronta • WASM · N2 • 0ms"
+          ],
+          "n6Responses": [],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador2",
+            "humanPlayer": "jogador1",
+            "creditedLevel": 2,
+            "localWorker": "./ai/atari-go/87058232bf7e0d001d4072eca237f169550e270df97e1b52882d3e9c468f68a7/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 40,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 2,
+                "assisted": false
+              },
+              {
+                "move": 32,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 2,
+                "assisted": false
+              },
+              {
+                "move": 48,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 2,
+                "assisted": false
+              },
+              {
+                "move": 30,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 2,
+                "assisted": false
+              },
+              {
+                "move": 22,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 2,
+                "assisted": false
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "2": {
+                "played": 1,
+                "wins": 0,
+                "currentWinStreak": 0,
+                "bestWinStreak": 0
+              }
+            },
+            "played": 1,
+            "won": false
+          }
+        },
+        {
+          "level": 3,
+          "expected": 3,
+          "hint": null,
+          "playLog": [
+            "A9",
+            "E5",
+            "B9",
+            "D6",
+            "C9",
+            "F6",
+            "E6",
+            "E7"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 2,
+            "removed": [
+              31
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • WASM · N3 • 0ms",
+            "IA pronta • WASM · N3 • 0ms",
+            "IA pronta • WASM · N3 • 0ms",
+            "IA pronta • WASM · N3 • 0ms"
+          ],
+          "n6Responses": [],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador2",
+            "humanPlayer": "jogador1",
+            "creditedLevel": 3,
+            "localWorker": "./ai/atari-go/87058232bf7e0d001d4072eca237f169550e270df97e1b52882d3e9c468f68a7/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 40,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 3,
+                "assisted": false
+              },
+              {
+                "move": 30,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 3,
+                "assisted": false
+              },
+              {
+                "move": 32,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 3,
+                "assisted": false
+              },
+              {
+                "move": 22,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 3,
+                "assisted": false
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "3": {
+                "played": 1,
+                "wins": 0,
+                "currentWinStreak": 0,
+                "bestWinStreak": 0
+              }
+            },
+            "played": 1,
+            "won": false
+          }
+        },
+        {
+          "level": 4,
+          "expected": 4,
+          "hint": null,
+          "playLog": [
+            "A9",
+            "B9",
+            "C9",
+            "A8"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 2,
+            "removed": [
+              0
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • WASM · N4 • 1ms",
+            "IA pronta • WASM · N4 • 0ms"
+          ],
+          "n6Responses": [],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador2",
+            "humanPlayer": "jogador1",
+            "creditedLevel": 4,
+            "localWorker": "./ai/atari-go/87058232bf7e0d001d4072eca237f169550e270df97e1b52882d3e9c468f68a7/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 1,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 4,
+                "assisted": false
+              },
+              {
+                "move": 9,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 4,
+                "assisted": false
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "4": {
+                "played": 1,
+                "wins": 0,
+                "currentWinStreak": 0,
+                "bestWinStreak": 0
+              }
+            },
+            "played": 1,
+            "won": false
+          }
+        },
+        {
+          "level": 5,
+          "expected": 5,
+          "hint": null,
+          "playLog": [
+            "A9",
+            "B8",
+            "B9",
+            "C9",
+            "D9",
+            "A8"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 2,
+            "removed": [
+              0,
+              1
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • WASM · N5 • 0ms",
+            "IA pronta • WASM · N5 • 0ms",
+            "IA pronta • WASM · N5 • 0ms"
+          ],
+          "n6Responses": [],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador2",
+            "humanPlayer": "jogador1",
+            "creditedLevel": 5,
+            "localWorker": "./ai/atari-go/87058232bf7e0d001d4072eca237f169550e270df97e1b52882d3e9c468f68a7/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 10,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 5,
+                "assisted": false
+              },
+              {
+                "move": 2,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 5,
+                "assisted": false
+              },
+              {
+                "move": 9,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 5,
+                "assisted": false
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "5": {
+                "played": 1,
+                "wins": 0,
+                "currentWinStreak": 0,
+                "bestWinStreak": 0
+              }
+            },
+            "played": 1,
+            "won": false
+          }
+        },
+        {
+          "level": 6,
+          "expected": 6,
+          "hint": {
+            "rung": "H3",
+            "label": "Dica calculada no nível N5 (o nível jogado é N6) · WASM",
+            "n6Requests": 0
+          },
+          "playLog": [
+            "A9",
+            "B9",
+            "I1",
+            "A8"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 2,
+            "removed": [
+              0
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • Rede neural · Simulated N6 • 35ms\n\nModelo 77777777",
+            "IA pronta • Rede neural · Simulated N6 • 8ms\n\nModelo 77777777"
+          ],
+          "n6Responses": [
+            200,
+            200
+          ],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador2",
+            "humanPlayer": "jogador1",
+            "creditedLevel": 6,
+            "localWorker": "./ai/atari-go/87058232bf7e0d001d4072eca237f169550e270df97e1b52882d3e9c468f68a7/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 1,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "Simulated N6",
+                "modelHash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+              },
+              {
+                "move": 9,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "Simulated N6",
+                "modelHash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "6": {
+                "played": 1,
+                "wins": 0,
+                "currentWinStreak": 0,
+                "bestWinStreak": 0
+              }
+            },
+            "played": 1,
+            "won": false
+          }
+        },
+        {
+          "level": 6,
+          "expected": 6,
+          "hint": null,
+          "playLog": [
+            "B9",
+            "A9",
+            "A8"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 1,
+            "removed": [
+              0
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • Rede neural · Simulated N6 • 27ms\n\nModelo 77777777"
+          ],
+          "n6Responses": [
+            200
+          ],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador1",
+            "humanPlayer": "jogador1",
+            "creditedLevel": 6,
+            "localWorker": "./ai/atari-go/87058232bf7e0d001d4072eca237f169550e270df97e1b52882d3e9c468f68a7/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 0,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "Simulated N6",
+                "modelHash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "6": {
+                "played": 1,
+                "wins": 1,
+                "currentWinStreak": 1,
+                "bestWinStreak": 1
+              }
+            },
+            "played": 1,
+            "won": true
+          }
+        },
+        {
+          "level": 6,
+          "expected": 5,
+          "hint": null,
+          "playLog": [
+            "A9",
+            "B9",
+            "H1",
+            "A8"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 2,
+            "removed": [
+              0
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • Rede neural · Simulated N6 • 12ms\n\nModelo 77777777",
+            "IA pronta • WASM · N5 • 0ms\n\nNível efetivo N5 (escolhido N6)"
+          ],
+          "n6Responses": [
+            200,
+            503
+          ],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador2",
+            "humanPlayer": "jogador1",
+            "creditedLevel": 5,
+            "localWorker": "./ai/atari-go/87058232bf7e0d001d4072eca237f169550e270df97e1b52882d3e9c468f68a7/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 1,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "Simulated N6",
+                "modelHash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+              },
+              {
+                "move": 9,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 5,
+                "assisted": false
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "5": {
+                "played": 1,
+                "wins": 0,
+                "currentWinStreak": 0,
+                "bestWinStreak": 0
+              }
+            },
+            "played": 1,
+            "won": false
+          }
+        },
+        {
+          "level": 6,
+          "expected": null,
+          "hint": null,
+          "playLog": [
+            "A9",
+            "B9",
+            "G1",
+            "A8"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 2,
+            "removed": [
+              0
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • Rede neural · Simulated N6 • 5ms\n\nModelo 77777777",
+            "IA pronta • Treino assistido (sem crédito de nível) • 1ms\n\nNível efetivo N5 (escolhido N6)"
+          ],
+          "n6Responses": [
+            200,
+            503
+          ],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador2",
+            "humanPlayer": "jogador1",
+            "creditedLevel": null,
+            "localWorker": "./ai/atari-go/87058232bf7e0d001d4072eca237f169550e270df97e1b52882d3e9c468f68a7/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 1,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "Simulated N6",
+                "modelHash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+              },
+              {
+                "move": 9,
+                "path": "engine",
+                "engine": "ts-fallback",
+                "effectiveLevel": 5,
+                "assisted": true
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {},
+            "played": 1,
+            "won": false
+          }
+        }
+      ]
+    },
+    "mobile": {
+      "viewport": {
+        "width": 390,
+        "height": 664
+      },
+      "page": {
+        "orientation": {
+          "axes": [
+            "ABCDEFGHI",
+            "987654321"
+          ],
+          "corners": [
+            "A9",
+            "I9",
+            "A1",
+            "I1"
+          ],
+          "intersections": 81
+        },
+        "exercises": [
+          {
+            "chosenLevel": 1,
+            "targetLevel": 2,
+            "id": "ag-mestre-defesa-1",
+            "title": "A última liberdade",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 2,
+            "targetLevel": 2,
+            "id": "ag-mestre-defesa-1",
+            "title": "A última liberdade",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 3,
+            "targetLevel": 3,
+            "id": "ag-mestre-conexao-1",
+            "title": "Ligar antes do corte",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 4,
+            "targetLevel": 4,
+            "id": "ag-mestre-contra-1",
+            "title": "Defender atacando",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 5,
+            "targetLevel": 5,
+            "id": "ag-escada-1",
+            "title": "Ler a escada",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 6,
+            "targetLevel": 6,
+            "id": "ag-duplo-1",
+            "title": "Dois ataris de uma vez",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          }
+        ]
+      },
+      "games": [
+        {
+          "level": 1,
+          "expected": 1,
+          "hint": null,
+          "playLog": [
+            "A9",
+            "D5",
+            "B9",
+            "F5",
+            "C9",
+            "G6",
+            "D9",
+            "G4",
+            "G5",
+            "H5"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 2,
+            "removed": [
+              42
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms"
+          ],
+          "n6Responses": [],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador2",
+            "humanPlayer": "jogador1",
+            "creditedLevel": 1,
+            "localWorker": "./ai/atari-go/87058232bf7e0d001d4072eca237f169550e270df97e1b52882d3e9c468f68a7/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 39,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 41,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 33,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 51,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 43,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "1": {
+                "played": 1,
+                "wins": 0,
+                "currentWinStreak": 0,
+                "bestWinStreak": 0
+              }
+            },
+            "played": 1,
+            "won": false
+          }
+        },
+        {
+          "level": 6,
+          "expected": 6,
+          "hint": {
+            "rung": "H3",
+            "label": "Dica calculada no nível N5 (o nível jogado é N6) · WASM",
+            "n6Requests": 0
+          },
+          "playLog": [
+            "A9",
+            "B9",
+            "I1",
+            "A8"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 2,
+            "removed": [
+              0
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • Rede neural · Simulated N6 • 5ms\n\nModelo 77777777",
+            "IA pronta • Rede neural · Simulated N6 • 19ms\n\nModelo 77777777"
+          ],
+          "n6Responses": [
+            200,
+            200
+          ],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador2",
+            "humanPlayer": "jogador1",
+            "creditedLevel": 6,
+            "localWorker": "./ai/atari-go/87058232bf7e0d001d4072eca237f169550e270df97e1b52882d3e9c468f68a7/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 1,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "Simulated N6",
+                "modelHash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+              },
+              {
+                "move": 9,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "Simulated N6",
+                "modelHash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "6": {
+                "played": 1,
+                "wins": 0,
+                "currentWinStreak": 0,
+                "bestWinStreak": 0
+              }
+            },
+            "played": 1,
+            "won": false
+          }
+        },
+        {
+          "level": 6,
+          "expected": 6,
+          "hint": null,
+          "playLog": [
+            "B9",
+            "A9",
+            "A8"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 1,
+            "removed": [
+              0
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • Rede neural · Simulated N6 • 4ms\n\nModelo 77777777"
+          ],
+          "n6Responses": [
+            200
+          ],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador1",
+            "humanPlayer": "jogador1",
+            "creditedLevel": 6,
+            "localWorker": "./ai/atari-go/87058232bf7e0d001d4072eca237f169550e270df97e1b52882d3e9c468f68a7/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 0,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "Simulated N6",
+                "modelHash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "6": {
+                "played": 1,
+                "wins": 1,
+                "currentWinStreak": 1,
+                "bestWinStreak": 1
+              }
+            },
+            "played": 1,
+            "won": true
+          }
+        },
+        {
+          "level": 6,
+          "expected": 5,
+          "hint": null,
+          "playLog": [
+            "A9",
+            "B9",
+            "H1",
+            "A8"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 2,
+            "removed": [
+              0
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • Rede neural · Simulated N6 • 5ms\n\nModelo 77777777",
+            "IA pronta • WASM · N5 • 0ms\n\nNível efetivo N5 (escolhido N6)"
+          ],
+          "n6Responses": [
+            200,
+            503
+          ],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador2",
+            "humanPlayer": "jogador1",
+            "creditedLevel": 5,
+            "localWorker": "./ai/atari-go/87058232bf7e0d001d4072eca237f169550e270df97e1b52882d3e9c468f68a7/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 1,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "Simulated N6",
+                "modelHash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+              },
+              {
+                "move": 9,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 5,
+                "assisted": false
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "5": {
+                "played": 1,
+                "wins": 0,
+                "currentWinStreak": 0,
+                "bestWinStreak": 0
+              }
+            },
+            "played": 1,
+            "won": false
+          }
+        },
+        {
+          "level": 6,
+          "expected": null,
+          "hint": null,
+          "playLog": [
+            "A9",
+            "B9",
+            "G1",
+            "A8"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 2,
+            "removed": [
+              0
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • Rede neural · Simulated N6 • 5ms\n\nModelo 77777777",
+            "IA pronta • Treino assistido (sem crédito de nível) • 2ms\n\nNível efetivo N5 (escolhido N6)"
+          ],
+          "n6Responses": [
+            200,
+            503
+          ],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador2",
+            "humanPlayer": "jogador1",
+            "creditedLevel": null,
+            "localWorker": "./ai/atari-go/87058232bf7e0d001d4072eca237f169550e270df97e1b52882d3e9c468f68a7/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 1,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "Simulated N6",
+                "modelHash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+              },
+              {
+                "move": 9,
+                "path": "engine",
+                "engine": "ts-fallback",
+                "effectiveLevel": 5,
+                "assisted": true
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {},
+            "played": 1,
+            "won": false
+          }
+        }
+      ]
+    }
+  },
+  "pass": true,
+  "isolatedStudents": 16
+}
