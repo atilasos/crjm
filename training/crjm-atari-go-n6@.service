@@ -1,0 +1,27 @@
+[Unit]
+Description=CRJM Atari Go N6 inference (%i)
+
+[Service]
+Type=exec
+Environment=AZ_SIMS=400 AZ_LEAF_TACTICS=0 CPUSET_CPUS=
+EnvironmentFile=%h/.config/crjm-atari-go/%i.env
+TimeoutStartSec=60s
+TimeoutStopSec=15s
+Restart=on-failure
+RestartSec=3s
+ExecStartPre=/usr/bin/timeout 8s /bin/sh -ec 'until /usr/bin/docker info >/dev/null 2>&1; do sleep 1; done'
+ExecStart=/usr/bin/docker run --rm --restart=no --pull=never --read-only --name crjm-atari-go-release-%i \
+  --gpus device=${GPU_UUID} --cpuset-cpus=${CPUSET_CPUS} --publish 127.0.0.1:${LOOPBACK_PORT}:8100 \
+  --mount type=bind,source=${MODEL_FILE},target=/models/${MODEL_SHA256}.pt,readonly \
+  --env MODEL_PATH=/models/${MODEL_SHA256}.pt --env MODEL_SHA256=${MODEL_SHA256} \
+  --env AZ_SIMS=${AZ_SIMS} --env AZ_LEAF_TACTICS=${AZ_LEAF_TACTICS} ${IMAGE_ID}
+ExecStartPost=/usr/bin/timeout 50s /bin/sh -ec 'n=0; while [ "$$n" -lt 3 ]; do if /usr/bin/python3 -c "$$1" 2>/dev/null; then n=$$((n+1)); else n=0; fi; [ "$$n" -ge 3 ] || sleep 1; done' readiness \
+  "import json, os; from urllib.request import urlopen; \
+  health = json.load(urlopen('http://127.0.0.1:' + os.environ['LOOPBACK_PORT'] + '/health', timeout=1)); \
+  expected = {'status': 'ok', 'modelHash': os.environ['MODEL_SHA256'], 'device': 'cuda', 'rulesVersions': ['legacy', 'crjm-2027'], 'targetSims': int(os.environ['AZ_SIMS']), 'leafTactics': os.environ['AZ_LEAF_TACTICS'] == '1'}; \
+  raise SystemExit(any(health.get(key) != value for key, value in expected.items()))"
+ExecStop=-/usr/bin/docker stop --time 8 crjm-atari-go-release-%i
+ExecStopPost=-/usr/bin/docker stop --time 8 crjm-atari-go-release-%i
+
+[Install]
+WantedBy=default.target

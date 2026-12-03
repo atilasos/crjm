@@ -6,7 +6,7 @@ Porta fiel de src/games/atari-go/logic.ts (fonte de verdade):
 - vitória = primeira captura (quem captura vence de imediato)
 - suicídio proibido, exceto se a jogada captura
 - sem jogadas legais para o jogador a mover => empate
-- máximo 81 plies (o tabuleiro enche e o jogo termina)
+- crjm-2027: 40 pedras por cor; a captura precede o empate por reserva
 """
 
 from __future__ import annotations
@@ -21,6 +21,14 @@ WIN = "win"
 DRAW = "draw"
 
 EMPTY, BLACK, WHITE = 0, 1, 2
+CRJM_2027 = "crjm-2027"
+STONE_RESERVE = 40
+
+
+def reserve_exhausted(board: np.ndarray, to_play: int, rules_version: str | None) -> bool:
+    # A primeira captura termina a partida, portanto todas as pedras gastas
+    # ainda estão no tabuleiro enquanto a partida decorre.
+    return rules_version == CRJM_2027 and np.count_nonzero(board == to_play) >= STONE_RESERVE
 
 
 def _build_neighbors() -> list[tuple[int, ...]]:
@@ -120,13 +128,15 @@ def _empty_neighbor_mask(board: np.ndarray) -> np.ndarray:
     return has.reshape(NUM_CELLS)
 
 
-def legal_moves(board: np.ndarray, to_play: int) -> np.ndarray:
+def legal_moves(board: np.ndarray, to_play: int, rules_version: str | None = None) -> np.ndarray:
     """Índices (ordenados) das jogadas legais para `to_play`.
 
     Caminho rápido: uma célula vazia com um vizinho vazio nunca é suicídio
     (a pedra colocada tem pelo menos essa liberdade). As restantes células
     vazias passam pela verificação completa.
     """
+    if reserve_exhausted(board, to_play, rules_version):
+        return np.empty(0, dtype=np.int32)
     empty_mask = board == EMPTY
     fast = empty_mask & _empty_neighbor_mask(board)
     result = list(np.flatnonzero(fast))
@@ -140,13 +150,17 @@ def legal_moves(board: np.ndarray, to_play: int) -> np.ndarray:
     return np.asarray(result, dtype=np.int32)
 
 
-def play(board: np.ndarray, to_play: int, move: int) -> tuple[np.ndarray, str]:
+def play(
+    board: np.ndarray, to_play: int, move: int, rules_version: str | None = None,
+) -> tuple[np.ndarray, str]:
     """Executa uma jogada legal; devolve (novo tabuleiro, status pós-jogada).
 
     status: WIN se a jogada capturou (to_play vence), DRAW se o adversário
     ficou sem jogadas legais, ONGOING caso contrário. Não muta o input.
     """
-    if board[move] != EMPTY:
+    if reserve_exhausted(board, to_play, rules_version):
+        raise ValueError("jogada ilegal: reserva esgotada")
+    if not 0 <= move < NUM_CELLS or board[move] != EMPTY:
         raise ValueError(f"jogada ilegal: célula {move} ocupada")
     new = board.copy()
     captured = _captures_after_placement(new, move, to_play)
@@ -158,7 +172,7 @@ def play(board: np.ndarray, to_play: int, move: int) -> tuple[np.ndarray, str]:
     if libs == 0:
         raise ValueError(f"jogada ilegal (suicídio): célula {move}")
     opp = opponent(to_play)
-    if legal_moves(new, opp).size == 0:
+    if legal_moves(new, opp, rules_version).size == 0:
         return new, DRAW
     return new, ONGOING
 

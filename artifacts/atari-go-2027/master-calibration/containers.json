@@ -1,0 +1,305 @@
+[
+  {
+    "name": "/crjm-atari-go-n6-candidate",
+    "image": "sha256:482e1344a9e810ddf1d7a76422977fa8bbcf3b87c53d61463e7d46cb2956a099",
+    "env": [
+      "MODEL_PATH=/models/ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23.pt",
+      "MODEL_SHA256=ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+      "HOST=0.0.0.0",
+      "PORT=8100",
+      "AZ_DEVICE=cuda",
+      "OMP_NUM_THREADS=1",
+      "MKL_NUM_THREADS=1"
+    ],
+    "cmd": [
+      "python",
+      "-m",
+      "atari_go.serve"
+    ],
+    "mounts": [
+      {
+        "Type": "bind",
+        "Source": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/training/runs/n6-crjm-2027/distill16-seed-52701/ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23.pt",
+        "Destination": "/models/ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23.pt",
+        "Mode": "ro",
+        "RW": false,
+        "Propagation": "rprivate"
+      }
+    ],
+    "binding": {
+      "8100/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "18101"
+        }
+      ]
+    },
+    "cpus": "",
+    "gpu": [
+      {
+        "Driver": "",
+        "Count": 0,
+        "DeviceIDs": [
+          "GPU-671215e4-a555-6bde-d885-f99d33fbc88e"
+        ],
+        "Capabilities": [
+          [
+            "gpu"
+          ]
+        ],
+        "Options": {}
+      }
+    ],
+    "readOnlyRoot": false,
+    "autoRemove": true,
+    "restart": {
+      "Name": "no",
+      "MaximumRetryCount": 0
+    }
+  },
+  {
+    "name": "/crjm-atari-go-n6-historical",
+    "image": "sha256:1687cc4594b6874e51bbbab4dcbec01f926af5a911d383d1530fd5e9279ef35e",
+    "env": [
+      "MODEL_PATH=/models/historical.pt",
+      "HOST=0.0.0.0",
+      "PORT=8100",
+      "AZ_DEVICE=cuda",
+      "OMP_NUM_THREADS=1",
+      "MKL_NUM_THREADS=1"
+    ],
+    "cmd": [
+      "python",
+      "-m",
+      "atari_go.serve"
+    ],
+    "mounts": [
+      {
+        "Type": "bind",
+        "Source": "/home/proteu/crjm/training/runs/az-v1/best.pt",
+        "Destination": "/models/historical.pt",
+        "Mode": "ro",
+        "RW": false,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "bind",
+        "Source": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/training/runs/n6-crjm-2027/frozen/training/atari_go",
+        "Destination": "/workspace/training/atari_go",
+        "Mode": "ro",
+        "RW": false,
+        "Propagation": "rprivate"
+      }
+    ],
+    "binding": {
+      "8100/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "18100"
+        }
+      ]
+    },
+    "cpus": "",
+    "gpu": [
+      {
+        "Driver": "",
+        "Count": 0,
+        "DeviceIDs": [
+          "GPU-671215e4-a555-6bde-d885-f99d33fbc88e"
+        ],
+        "Capabilities": [
+          [
+            "gpu"
+          ]
+        ],
+        "Options": {}
+      }
+    ],
+    "readOnlyRoot": false,
+    "autoRemove": true,
+    "restart": {
+      "Name": "no",
+      "MaximumRetryCount": 0
+    }
+  },
+  {
+    "name": "/crjm-atari-go-cal-18103",
+    "image": "sha256:b9d06f94a01ed6d560c5d827a8f884778797b767cc0f873163a0646a8ce45d4c",
+    "env": [
+      "MODEL_PATH=/models/weights.pt",
+      "MODEL_SHA256=ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+      "AZ_SIMS=1600",
+      "AZ_LEAF_TACTICS=1",
+      "HOST=0.0.0.0",
+      "PORT=8100",
+      "AZ_DEVICE=cuda",
+      "OMP_NUM_THREADS=1",
+      "MKL_NUM_THREADS=1"
+    ],
+    "cmd": [
+      "python",
+      "-m",
+      "atari_go.serve"
+    ],
+    "mounts": [
+      {
+        "Type": "bind",
+        "Source": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/training/runs/n6-crjm-2027/distill16-seed-52701/ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23.pt",
+        "Destination": "/models/weights.pt",
+        "Mode": "",
+        "RW": false,
+        "Propagation": "rprivate"
+      }
+    ],
+    "binding": {
+      "8100/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "18103"
+        }
+      ]
+    },
+    "cpus": "12",
+    "gpu": [
+      {
+        "Driver": "",
+        "Count": 0,
+        "DeviceIDs": [
+          "GPU-671215e4-a555-6bde-d885-f99d33fbc88e"
+        ],
+        "Capabilities": [
+          [
+            "gpu"
+          ]
+        ],
+        "Options": {}
+      }
+    ],
+    "readOnlyRoot": true,
+    "autoRemove": true,
+    "restart": {
+      "Name": "no",
+      "MaximumRetryCount": 0
+    }
+  },
+  {
+    "name": "/crjm-atari-go-cal-18104",
+    "image": "sha256:b9d06f94a01ed6d560c5d827a8f884778797b767cc0f873163a0646a8ce45d4c",
+    "env": [
+      "AZ_LEAF_TACTICS=0",
+      "MODEL_PATH=/models/weights.pt",
+      "MODEL_SHA256=ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+      "AZ_SIMS=1600",
+      "HOST=0.0.0.0",
+      "PORT=8100",
+      "AZ_DEVICE=cuda",
+      "OMP_NUM_THREADS=1",
+      "MKL_NUM_THREADS=1"
+    ],
+    "cmd": [
+      "python",
+      "-m",
+      "atari_go.serve"
+    ],
+    "mounts": [
+      {
+        "Type": "bind",
+        "Source": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/training/runs/n6-crjm-2027/distill16-seed-52701/ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23.pt",
+        "Destination": "/models/weights.pt",
+        "Mode": "",
+        "RW": false,
+        "Propagation": "rprivate"
+      }
+    ],
+    "binding": {
+      "8100/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "18104"
+        }
+      ]
+    },
+    "cpus": "12",
+    "gpu": [
+      {
+        "Driver": "",
+        "Count": 0,
+        "DeviceIDs": [
+          "GPU-671215e4-a555-6bde-d885-f99d33fbc88e"
+        ],
+        "Capabilities": [
+          [
+            "gpu"
+          ]
+        ],
+        "Options": {}
+      }
+    ],
+    "readOnlyRoot": true,
+    "autoRemove": true,
+    "restart": {
+      "Name": "no",
+      "MaximumRetryCount": 0
+    }
+  },
+  {
+    "name": "/crjm-atari-go-cal-18105",
+    "image": "sha256:b9d06f94a01ed6d560c5d827a8f884778797b767cc0f873163a0646a8ce45d4c",
+    "env": [
+      "MODEL_PATH=/models/weights.pt",
+      "MODEL_SHA256=ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+      "AZ_SIMS=400",
+      "AZ_LEAF_TACTICS=1",
+      "HOST=0.0.0.0",
+      "PORT=8100",
+      "AZ_DEVICE=cuda",
+      "OMP_NUM_THREADS=1",
+      "MKL_NUM_THREADS=1"
+    ],
+    "cmd": [
+      "python",
+      "-m",
+      "atari_go.serve"
+    ],
+    "mounts": [
+      {
+        "Type": "bind",
+        "Source": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/training/runs/n6-crjm-2027/distill16-seed-52701/ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23.pt",
+        "Destination": "/models/weights.pt",
+        "Mode": "",
+        "RW": false,
+        "Propagation": "rprivate"
+      }
+    ],
+    "binding": {
+      "8100/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "18105"
+        }
+      ]
+    },
+    "cpus": "12",
+    "gpu": [
+      {
+        "Driver": "",
+        "Count": 0,
+        "DeviceIDs": [
+          "GPU-671215e4-a555-6bde-d885-f99d33fbc88e"
+        ],
+        "Capabilities": [
+          [
+            "gpu"
+          ]
+        ],
+        "Options": {}
+      }
+    ],
+    "readOnlyRoot": true,
+    "autoRemove": true,
+    "restart": {
+      "Name": "no",
+      "MaximumRetryCount": 0
+    }
+  }
+]

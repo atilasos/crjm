@@ -1,0 +1,21 @@
+/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/training/runs/n6-crjm-2027/distill16-seed-52701/ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23.pt: OK
+crjm-atari-go-n6-candidate
+{
+  "status": "ok",
+  "model": "/models/ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23.pt",
+  "targetSims": 2000,
+  "leafTactics": false,
+  "rulesVersions": [
+    "legacy",
+    "crjm-2027"
+  ],
+  "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+  "device": "cuda",
+  "deviceName": "NVIDIA GeForce RTX 5070 Ti"
+}
+sha256:b9d06f94a01ed6d560c5d827a8f884778797b767cc0f873163a0646a8ce45d4c CPU=8 readOnly=true
+Cpus_allowed_list: 8
+crjm-atari-go-cal-18103
+crjm-atari-go-cal-18104
+crjm-atari-go-cal-18105
+crjm-atari-go-cal-18107

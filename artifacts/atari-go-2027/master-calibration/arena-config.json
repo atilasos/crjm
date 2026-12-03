@@ -1,0 +1,50 @@
+{
+  "revision": "87058232bf7e0d001d4072eca237f169550e270df97e1b52882d3e9c468f68a7",
+  "candidateN6": "server",
+  "candidatePkg": "/home/proteu/.local/share/crjm/atari-go-2027/candidates/87058232bf7e0d001d4072eca237f169550e270df97e1b52882d3e9c468f68a7/wasm/pkg",
+  "candidateWorker": "/home/proteu/.local/share/crjm/atari-go-2027/candidates/87058232bf7e0d001d4072eca237f169550e270df97e1b52882d3e9c468f68a7/atari-go.worker.js",
+  "slowProfile": {
+    "record": "/tmp/crjm-atari-dec/cpu-profile.txt"
+  },
+  "candidateServer": {
+    "checkpoint": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/training/runs/n6-crjm-2027/distill16-seed-52701/ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23.pt",
+    "files": [
+      "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/training/atari_go/net.py",
+      "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/training/atari_go/serve.py",
+      "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/training/atari_go/rules.py",
+      "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/training/atari_go/tactics.py",
+      "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/training/atari_go/mcts.py"
+    ],
+    "health": {
+      "status": "ok",
+      "model": "/models/ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23.pt",
+      "rulesVersions": [
+        "legacy",
+        "crjm-2027"
+      ],
+      "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+      "device": "cuda",
+      "deviceName": "NVIDIA GeForce RTX 5070 Ti"
+    },
+    "response": {
+      "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+      "device": "cuda"
+    }
+  },
+  "historicalServer": {
+    "checkpoint": "/home/proteu/.local/share/crjm/atari-go-2027/baseline-7ec367c7/a27901ef01499da222ebe4ef5b4b4323bb5711088e8bcb6a63ac6dc3ce17d651.pt",
+    "files": [
+      "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/training/runs/n6-crjm-2027/frozen/training/atari_go/net.py",
+      "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/training/runs/n6-crjm-2027/frozen/training/atari_go/serve.py",
+      "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/training/runs/n6-crjm-2027/frozen/training/atari_go/rules.py",
+      "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/training/runs/n6-crjm-2027/frozen/training/atari_go/mcts.py"
+    ],
+    "health": {
+      "status": "ok",
+      "model": "/models/historical.pt",
+      "device": "cuda"
+    },
+    "response": {}
+  },
+  "preserveHistoricalNetwork": false
+}

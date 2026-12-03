@@ -1,0 +1,23 @@
+............Process SpawnProcess-2:
+Traceback (most recent call last):
+  File "/opt/conda/lib/python3.11/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/opt/conda/lib/python3.11/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/workspace/training/atari_go/selfplay_test.py", line 17, in _crashing_worker
+    raise RuntimeError("falha intencional")
+RuntimeError: falha intencional
+.Process SpawnProcess-3:
+Traceback (most recent call last):
+  File "/opt/conda/lib/python3.11/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/opt/conda/lib/python3.11/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/workspace/training/atari_go/selfplay_test.py", line 27, in _reported_failure_worker
+    raise RuntimeError("falha reportada")
+RuntimeError: falha reportada
+...
+----------------------------------------------------------------------
+Ran 16 tests in 80.537s
+
+OK
