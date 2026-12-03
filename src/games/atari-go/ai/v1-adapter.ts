@@ -32,6 +32,7 @@ export interface AtariGoHintEngine {
 }
 
 export type AtariGoHintResponse = AIResponseV1<Posicao, AtariGoState> & {
+  bestMoveWinsImmediately: boolean;
   hintEngine: AtariGoHintEngine;
 };
 
@@ -83,9 +84,9 @@ export class AtariGoV1Adapter {
     const effectiveLevel = metrics.effectiveLevel ?? request.level;
     const assisted =
       metrics.assisted ?? (engine === 'ts-fallback' && !isTsLevelProven(effectiveLevel));
-    const topMoves = buildTopMoves(request.state, bestMove);
-    const criticalThreats = buildCriticalThreats(request.state, topMoves);
-    const turningPoints = buildTurningPoints(request.state, topMoves, criticalThreats);
+    const { topMoves, bestMoveWinsImmediately } = buildTopMoves(request.state, bestMove);
+    const criticalThreats = bestMoveWinsImmediately ? [] : buildCriticalThreats(request.state, topMoves);
+    const turningPoints = buildTurningPoints(request.state, topMoves, criticalThreats, bestMoveWinsImmediately);
     const elapsedMs = Math.max(
       this.client.metrics.lastTimeMs,
       performance.now() - startedAt,
@@ -98,13 +99,14 @@ export class AtariGoV1Adapter {
       gameId: 'atari-go',
       mode: request.mode,
       bestMove,
+      bestMoveWinsImmediately,
       topMoves,
-      explainText: buildExplainText(bestMove, criticalThreats),
+      explainText: buildExplainText(bestMove, criticalThreats, bestMoveWinsImmediately),
       confidence: topMoves[0]?.confidence,
       criticalThreats,
       reviewPatternId: selectReviewPattern('atari-go', { criticalThreats }).id,
       turningPoints,
-      pedagogy: buildPedagogy(topMoves, criticalThreats),
+      pedagogy: buildPedagogy(topMoves, criticalThreats, bestMoveWinsImmediately),
       stats: {
         elapsedMs,
         depth: this.client.metrics.lastStats?.depth,
@@ -141,17 +143,13 @@ export function mapLevelToLegacyDifficulty(level: DifficultyLevel): AIDifficulty
 function buildTopMoves(
   state: AtariGoState,
   bestMove: Posicao | null,
-): AIMoveCandidate<Posicao>[] {
+): { topMoves: AIMoveCandidate<Posicao>[]; bestMoveWinsImmediately: boolean } {
   // Um estado terminal nunca produz coordenadas de lance.
-  if (state.estado !== 'a-jogar') return [];
+  if (state.estado !== 'a-jogar') return { topMoves: [], bestMoveWinsImmediately: false };
   const legalMoves =
     state.jogadasValidas.length > 0
       ? state.jogadasValidas
       : calcularJogadasValidas(state.tabuleiro, state.jogadorAtual, state.rulesVersion);
-
-  if (legalMoves.length === 0) {
-    return [];
-  }
 
   const scored = legalMoves.map((move) => {
     const simulation = simulateMove(state, move, state.jogadorAtual);
@@ -178,10 +176,8 @@ function buildTopMoves(
   const minScore = scored[scored.length - 1]?.score ?? maxScore;
   const selected: typeof scored = [];
 
-  if (bestMove) {
-    const best = scored.find((item) => samePos(item.move, bestMove));
-    if (best) selected.push(best);
-  }
+  const best = bestMove === null ? undefined : scored.find((item) => samePos(item.move, bestMove));
+  if (best) selected.push(best);
 
   for (const item of scored) {
     if (selected.length >= 3) break;
@@ -189,13 +185,16 @@ function buildTopMoves(
     selected.push(item);
   }
 
-  return selected.map((item, index) => ({
-    move: item.move,
-    rank: (index + 1) as 1 | 2 | 3,
-    score: item.score,
-    confidence: normalizeConfidence(item.score, maxScore, minScore),
-    reasonShort: buildReason(item.isWinningCapture, item.putsOpponentInAtari),
-  }));
+  return {
+    bestMoveWinsImmediately: best?.isWinningCapture ?? false,
+    topMoves: selected.map((item, index) => ({
+      move: item.move,
+      rank: (index + 1) as 1 | 2 | 3,
+      score: item.score,
+      confidence: normalizeConfidence(item.score, maxScore, minScore),
+      reasonShort: buildReason(item.isWinningCapture, item.putsOpponentInAtari),
+    })),
+  };
 }
 
 function buildCriticalThreats(
@@ -231,34 +230,35 @@ function buildTurningPoints(
   state: AtariGoState,
   topMoves: AIMoveCandidate<Posicao>[],
   threats: AICriticalThreat<Posicao>[],
+  bestMoveWinsImmediately: boolean,
 ): AITurningPoint<Posicao>[] {
   const pivotMove = topMoves[0]?.move;
   if (!pivotMove) return [];
 
-  const occupied = countOccupied(state);
+  const turningPoint = { ply: countOccupied(state) + 1, playedMove: pivotMove, bestMove: pivotMove };
+
+  if (bestMoveWinsImmediately) {
+    return [{
+      ...turningPoint,
+      explanation: 'Esta captura dá a vitória imediata.',
+      patternId: 'TP-ATARI-CAPTURE',
+    }];
+  }
 
   if (threats.length > 0) {
-    return [
-      {
-        ply: occupied + 1,
-        playedMove: pivotMove,
-        bestMove: pivotMove,
-        explanation: 'Momento-chave: bloquear captura imediata evita derrota no turno seguinte.',
-        patternId: 'TP-ATARI-DEFENSE',
-      },
-    ];
+    return [{
+      ...turningPoint,
+      explanation: 'Momento-chave: bloquear captura imediata evita derrota no turno seguinte.',
+      patternId: 'TP-ATARI-DEFENSE',
+    }];
   }
 
   if ((topMoves[0]?.score ?? 0) - (topMoves[1]?.score ?? 0) >= 120) {
-    return [
-      {
-        ply: occupied + 1,
-        playedMove: pivotMove,
-        bestMove: pivotMove,
-        explanation: 'Momento-chave: esta jogada aumenta a pressão tática e cria vantagem de liberdades.',
-        patternId: 'TP-ATARI-PRESSURE',
-      },
-    ];
+    return [{
+      ...turningPoint,
+      explanation: 'Momento-chave: esta jogada aumenta a pressão tática e cria vantagem de liberdades.',
+      patternId: 'TP-ATARI-PRESSURE',
+    }];
   }
 
   return [];
@@ -267,7 +267,12 @@ function buildTurningPoints(
 function buildPedagogy(
   topMoves: AIMoveCandidate<Posicao>[],
   threats: AICriticalThreat<Posicao>[],
+  bestMoveWinsImmediately: boolean,
 ): AIPedagogyV1 {
+  if (bestMoveWinsImmediately) {
+    return { hintLevelSuggested: 'H1', aeCompetency: ['leitura de liberdades', 'captura imediata'] };
+  }
+
   const severeThreat = threats.some((threat) => threat.severity === 'high');
   const confidence = topMoves[0]?.confidence ?? 0.5;
 
@@ -289,9 +294,14 @@ function buildPedagogy(
 function buildExplainText(
   bestMove: Posicao | null,
   threats: AICriticalThreat<Posicao>[],
+  bestMoveWinsImmediately: boolean,
 ): string {
   if (!bestMove) {
     return 'Sem jogadas válidas nesta posição. Tenta manter grupos com mais liberdades no turno anterior.';
+  }
+
+  if (bestMoveWinsImmediately) {
+    return 'Esta jogada ocupa a última liberdade de um grupo adversário. A primeira captura vence a partida.';
   }
 
   if (threats[0]?.severity === 'high') {

@@ -466,6 +466,9 @@ describe('AtariGoAIClient — worker (níveis reais, cancelamento, reinício)', 
     await flush();
     worker.onerror?.();
     const outcome = await pending;
+    expect(client.ready).toBe(true);
+    expect(client.metrics.lastEngine).toBe('ts-fallback');
+    expect(client.metrics.effectiveLevel).toBe(2);
     expect(outcome?.engine).toBe('ts-fallback');
     expect(outcome?.assisted).toBe(true);
     expect(outcome?.effectiveLevel).toBe(2);

@@ -165,9 +165,11 @@ export class AtariGoAIClient {
     this.worker = null;
     const pending = [...this.pending.values()];
     this.pending.clear();
+    const wasReady = this.isReady;
+    this.isReady = true;
+    if (!wasReady) this.options.onReady?.();
+    if (pending.length === 0) this.publish({ ...INITIAL_METRICS });
     for (const request of pending) request.resolve(request.runFallback());
-    this.currentMetrics = { ...INITIAL_METRICS };
-    this.options.onMetricsUpdate?.(this.currentMetrics);
     console.warn?.('[AtariGoAI] Falling back (no worker):', reason);
   }
 

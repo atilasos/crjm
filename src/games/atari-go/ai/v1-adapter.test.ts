@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { AIRequestV1 } from '../../../ai-core';
-import { calcularJogadasValidas, criarEstadoInicial } from '../logic';
+import { getSuggestedAction } from '../AtariGoGame';
+import { calcularJogadasValidas, colocarPedra, criarEstadoInicial } from '../logic';
 import type { AtariGoState, Posicao } from '../types';
 import {
   AtariGoV1Adapter,
@@ -82,6 +83,17 @@ function buildRequest(
   };
 }
 
+function mutualAtari(player: AtariGoState['jogadorAtual']): AtariGoState {
+  const topCorner = { linha: 0, coluna: 0 };
+  const aboveBottomCorner = { linha: 7, coluna: 8 };
+  const belowTopCorner = { linha: 1, coluna: 0 };
+  const bottomCorner = { linha: 8, coluna: 8 };
+  const moves = player === 'jogador1'
+    ? [topCorner, belowTopCorner, aboveBottomCorner, bottomCorner]
+    : [belowTopCorner, topCorner, bottomCorner, aboveBottomCorner, { linha: 4, coluna: 4 }];
+  return moves.reduce(colocarPedra, criarEstadoInicial('vs-computador', 'crjm-2027'));
+}
+
 describe('AtariGoV1Adapter', () => {
   test('maps state into AIResponseV1 mandatory fields', async () => {
     const state = criarEstadoInicial('vs-computador');
@@ -141,6 +153,47 @@ describe('AtariGoV1Adapter', () => {
     expect(response.turningPoints?.length).toBe(1);
     expect(response.turningPoints?.[0]?.patternId).toBe('TP-ATARI-DEFENSE');
     expect(response.pedagogy?.hintLevelSuggested).toBe('H3');
+  });
+
+  test.each(['jogador1', 'jogador2'] as const)('explains an immediate win for %s despite own atari', async (player) => {
+    const state = mutualAtari(player);
+    expect(state.jogadorAtual).toBe(player);
+    const opponent = player === 'jogador1' ? 'jogador2' : 'jogador1';
+    const threats: AtariGoState = {
+      ...state,
+      jogadorAtual: opponent,
+      jogadasValidas: calcularJogadasValidas(state.tabuleiro, opponent, state.rulesVersion),
+    };
+    const winningMove = { linha: 8, coluna: 7 };
+    expect(colocarPedra(threats, { linha: 0, coluna: 1 }).estado).toBe(`vitoria-${opponent}`);
+    expect(colocarPedra(state, winningMove).estado).toBe(`vitoria-${player}`);
+
+    const adapter = new AtariGoV1Adapter({ client: new FakeClient(79) });
+    const response = await adapter.compute(buildRequest(state));
+
+    expect(response.bestMove).toEqual(winningMove);
+    expect(response.bestMoveWinsImmediately).toBe(true);
+    expect(response.explainText).toBe('Esta jogada ocupa a última liberdade de um grupo adversário. A primeira captura vence a partida.');
+    expect(getSuggestedAction(response, 'H3')).toBe('Confirma que a interseção destacada é a última liberdade do grupo adversário. Joga aí para capturar e vencer.');
+    expect(response.criticalThreats).toEqual([]);
+    expect(response.pedagogy?.aeCompetency).toContain('captura imediata');
+    expect(response.turningPoints).toEqual([{
+      ply: player === 'jogador1' ? 5 : 6,
+      playedMove: winningMove,
+      bestMove: winningMove,
+      explanation: 'Esta captura dá a vitória imediata.',
+      patternId: 'TP-ATARI-CAPTURE',
+    }]);
+  });
+
+  test('does not describe a defensive selection as a win when only an alternative captures', async () => {
+    const adapter = new AtariGoV1Adapter({ client: new FakeClient(1) });
+    const response = await adapter.compute(buildRequest(mutualAtari('jogador1')));
+
+    expect(response.bestMoveWinsImmediately).toBe(false);
+    expect(response.topMoves[1]?.move).toEqual({ linha: 8, coluna: 7 });
+    expect(response.criticalThreats?.[0]?.id).toBe('opponent-immediate-capture');
+    expect(response.turningPoints?.[0]?.patternId).toBe('TP-ATARI-DEFENSE');
   });
 
   test('maps core levels to legacy difficulty buckets', () => {

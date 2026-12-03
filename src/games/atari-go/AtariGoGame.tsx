@@ -77,12 +77,16 @@ function shortModelHash(hash: string): string {
   return hash.replace(/^sha256:/, '').slice(0, 8);
 }
 
-function getSuggestedAction(
+export function getSuggestedAction(
   response: AtariGoHintResponse | null,
   hintLevel: 'H1' | 'H2' | 'H3',
 ): string {
   if (!response?.bestMove) {
     return 'Mantém grupos com mais de uma liberdade para evitar captura imediata.';
+  }
+
+  if (response.bestMoveWinsImmediately) {
+    return 'Confirma que a interseção destacada é a última liberdade do grupo adversário. Joga aí para capturar e vencer.';
   }
 
   if (hintLevel === 'H1') {
@@ -697,7 +701,14 @@ export function AtariGoGame({ onVoltar }: AtariGoGameProps) {
 
         {state.estado === 'a-jogar' && !isVezDaIA && (
           <div className="order-6 md:order-none space-y-3">
-            <ThinkingTutor gameId="atari-go" tutor={thinking} solutionReady={showTutorSolution}>
+            <ThinkingTutor
+              gameId="atari-go"
+              tutor={thinking}
+              solutionReady={showTutorSolution}
+              solutionPrompt={showTutorSolution && tutorResponse?.bestMoveWinsImmediately
+                ? 'Observa o exemplo e identifica o grupo que será capturado.'
+                : undefined}
+            >
               {showTutorSolution && <>
                 <TutorContextBar items={buildTutorContextItems(tutorResponse)} />
                 <HintLegend showThreat={Boolean(criticalThreat)} showAlternative />
