@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { homedir } from 'node:os';
-import { historicalIdentity, wasmIdentity, checkServer } from '../atari-go-matches/engines.mjs';
+import { historicalIdentity, wasmIdentity } from '../atari-go-matches/engines.mjs';
 import { verifyCpuProfile } from '../atari-go-matches/cpu-profile.mjs';
 import { fileHash, sha256 } from '../atari-go-matches/openings.mjs';
 
@@ -157,7 +157,14 @@ export async function serverManifest({ role, name, image, checkpoint, checkpoint
     return { source, destination: mount.Destination, sha256: manifestDigest(source) };
   }).sort((a, b) => a.destination.localeCompare(b.destination));
   const healthIdentity = { status: 'ok', model, device: 'cuda', ...(!historical && { modelHash: checkpointSha256 }) };
-  const health = await checkServer({ endpoint: `http://127.0.0.1:${port}`, health: healthIdentity });
+  // The study process blocks while a timed runner owns the CPU. Close each
+  // preflight connection so the next check cannot reuse an idle socket.
+  const response = await fetch(`http://127.0.0.1:${port}/health`, {
+    headers: { connection: 'close' }, signal: AbortSignal.timeout(2500),
+  });
+  assert.ok(response.ok, `${name} health returned HTTP ${response.status}`);
+  const health = await response.json();
+  for (const [field, expected] of Object.entries(healthIdentity)) eq(health[field], expected, `${name} health ${field} differs`);
   let settings = {};
   if (!historical) {
     assert.ok(Array.isArray(health.rulesVersions) && health.rulesVersions.includes('crjm-2027'), 'Candidate lacks CRJM rules in health');
