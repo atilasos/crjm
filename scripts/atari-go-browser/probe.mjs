@@ -7,6 +7,7 @@ import { once } from 'node:events';
 import { join } from 'node:path';
 import { cpus } from 'node:os';
 import { chromium } from 'playwright';
+import { calibrateFixedWork } from './calibration.mjs';
 import { readCommitted } from '../atari-go-matches/openings.mjs';
 import { legal, replay } from '../atari-go-matches/referee.mjs';
 import { identifyRenderer, isolateRenderer } from './cpu.mjs';
@@ -14,6 +15,23 @@ import { identifyRenderer, isolateRenderer } from './cpu.mjs';
 const [session, expectedRevision, output] = process.argv.slice(2);
 assert(session && expectedRevision && output, 'Use scripts/atari-go-browser/run.sh');
 const assetsRoot = process.env.ATARI_BROWSER_ASSETS ?? 'dist/ai/atari-go';
+const browserSourceRoot = process.env.ATARI_BROWSER_SOURCE_ROOT ?? process.cwd();
+const engineeringOnly = process.env.ATARI_BROWSER_ENGINEERING_CALIBRATION === '1';
+const calibrationReceipt = process.env.ATARI_BROWSER_CALIBRATION_RECEIPT;
+const bracketReceipt = process.env.ATARI_BROWSER_BRACKET_RECEIPT;
+const formalPlanPath = process.env.ATARI_BROWSER_FORMAL_CONFIRMATION_PLAN;
+const formalPlanBytes = formalPlanPath ? readFileSync(formalPlanPath) : null;
+const formalPlan = formalPlanBytes ? JSON.parse(formalPlanBytes) : null;
+const idleReferencePid = process.env.ATARI_BROWSER_IDLE_REFERENCE_PID === undefined
+  ? undefined : Number(process.env.ATARI_BROWSER_IDLE_REFERENCE_PID);
+assert(calibrationReceipt === undefined || calibrationReceipt.length > 0);
+assert(!(engineeringOnly && calibrationReceipt), 'Choose engineering calibration or its independent confirmation');
+assert(!formalPlan || (!engineeringOnly && !calibrationReceipt && idleReferencePid !== undefined));
+assert(bracketReceipt === undefined || engineeringOnly, 'A prior bracket is only for engineering calibration');
+assert(idleReferencePid === undefined || (Number.isSafeInteger(idleReferencePid) && idleReferencePid > 1));
+const measuredProfile = engineeringOnly || calibrationReceipt !== undefined || formalPlan !== null;
+const selectedBytes = calibrationReceipt ? readFileSync(calibrationReceipt) : null;
+const selectedCalibration = selectedBytes ? JSON.parse(selectedBytes) : null;
 const calibrationLevel = Number(process.env.ATARI_BROWSER_CALIBRATION_LEVEL ?? 5);
 assert(Number.isInteger(calibrationLevel) && calibrationLevel >= 1 && calibrationLevel <= 5);
 const arena = 'artifacts/atari-go-2027/arena';
@@ -26,6 +44,14 @@ const glue = 'wasm/pkg/atari_go_ai.js';
 const wasm = 'wasm/pkg/atari_go_ai_bg.wasm';
 assert.match(expectedRevision, /^[a-f0-9]{64}$/);
 assert.equal(assets.revision, expectedRevision);
+if (formalPlan) {
+  assert.equal(formalPlan.revision, expectedRevision);
+  assert.equal(formalPlan.calibration.level, calibrationLevel);
+  assert.equal(formalPlan.calibration.quotaPercent, 24);
+  assert.equal(formalPlan.calibration.periodUSec, 20_000);
+  assert.deepEqual(formalPlan.calibration.developmentRange, [16, 24]);
+  assert.equal(formalPlan.validation.decisions, 400);
+}
 assert.deepEqual(Object.keys(assets.files), [worker, glue, wasm]);
 assert.equal(sha256(JSON.stringify(assets.files)), assets.revision);
 const bytes = Object.fromEntries(Object.entries(assets.files).map(([name, hash]) => {
@@ -40,16 +66,18 @@ const gluePath = releaseRoute + '/' + glue;
 const requests = [];
 
 const commitment = readJson(join(arena, 'openings-commitment.json'));
-const validation = readCommitted(join(arena, 'validation.json'), commitment, 'validation');
-assert.equal(validation.rulesVersion, 'crjm-2027');
-// Use the first 40 published validation families in committed order. The
-// generator cycles lengths 4–12; the prefix includes both sides to move.
-const openings = validation.openings.slice(0, 40).map((opening) => {
-  const state = replay(opening.moves);
-  assert(!state.terminal);
-  return { family: opening.family, moves: opening.moves, seed: opening.seed, legal: legal(state) };
-});
-assert.equal(new Set(openings.map(({ family }) => family)).size, 40);
+function publishedOpenings(partition, start, count) {
+  const document = readCommitted(join(arena, partition + '.json'), commitment, partition);
+  assert.equal(document.rulesVersion, 'crjm-2027');
+  const result = document.openings.slice(start, start + count).map((opening) => {
+    const state = replay(opening.moves);
+    assert(!state.terminal);
+    return { family: opening.family, moves: opening.moves, seed: opening.seed, legal: legal(state) };
+  });
+  assert.equal(new Set(result.map(({ family }) => family)).size, count);
+  return result;
+}
+let openings = measuredProfile ? [] : publishedOpenings('validation', 0, 40);
 
 const metadata = JSON.parse(execFileSync('abh', ['--json', 'session', 'show', session], { encoding: 'utf8' }));
 assert.equal(metadata.status, 'running');
@@ -60,7 +88,8 @@ assert.equal(endpoint.hostname, '127.0.0.1');
 assert(['http:', 'ws:'].includes(endpoint.protocol));
 
 const browserBundle = execFileSync(process.env.CRJM_GATE_BUN || 'bun', ['build', 'scripts/atari-go-browser/page.ts',
-  '--target=browser', '--define', 'CRJM_BUILT_ATARI_WORKER=' + JSON.stringify(workerPath)], { maxBuffer: 8 * 1024 * 1024 });
+  '--target=browser', '--define', 'CRJM_BUILT_ATARI_WORKER=' + JSON.stringify(workerPath)],
+{ cwd: browserSourceRoot, maxBuffer: 8 * 1024 * 1024 });
 const trap = `
 const original = WebAssembly.instantiateStreaming;
 WebAssembly.instantiateStreaming = async (...args) => {
@@ -159,10 +188,13 @@ function timedNodeRates(normal, slow, budgetMs) {
 }
 
 const report = { schema: 1, startedAt: new Date().toISOString(), assets,
-  assetsRoot, partition: { name: 'validation', ...commitment.partitions.validation },
+  assetsRoot, browserSourceRoot, mode: formalPlan ? 'formal-browser-confirmation' : engineeringOnly ? 'fixed-work-calibration'
+    : calibrationReceipt ? 'confirmed-browser-gate' : 'browser-gate',
+  partition: { name: 'validation', ...commitment.partitions.validation },
   browser: null, node: process.version, cpuModel: cpus()[4].model, openings, profiles: {}, requests,
-  probeFiles: Object.fromEntries(['run.sh', 'probe.mjs', 'page.ts', 'cpu.mjs'].map((name) =>
-    [name, sha256(readFileSync(new URL(name, import.meta.url)))])),
+  probeFiles: Object.fromEntries(['run.sh', 'probe.mjs', 'page.ts', 'cpu.mjs', 'calibration.mjs'].map((name) =>
+    [name, sha256(readFileSync(name === 'page.ts'
+      ? join(browserSourceRoot, 'scripts/atari-go-browser/page.ts') : new URL(name, import.meta.url)))])),
 };
 let browser;
 let context;
@@ -178,10 +210,30 @@ try {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(origin);
+  if (measuredProfile) await page.bringToFront();
   await page.waitForFunction(() => !!globalThis.atariProbe);
   report.browser.userAgent = await page.evaluate(() => navigator.userAgent);
+  report.browser.visibility = await page.evaluate(() => document.visibilityState);
+  if (measuredProfile) assert.equal(report.browser.visibility, 'visible');
   const pid = await identifyRenderer(browser, page, metadata.pid);
   const quota = await isolateRenderer(pid, 4);
+  let idleReference;
+  if (idleReferencePid !== undefined) {
+    const policy = execFileSync('chrt', ['--pid', String(idleReferencePid)], { encoding: 'utf8' });
+    const status = readFileSync(`/proc/${idleReferencePid}/status`, 'utf8');
+    const group = readFileSync(`/proc/${idleReferencePid}/cgroup`, 'utf8').trim();
+    const rendererGroup = readFileSync(`/proc/${pid}/cgroup`, 'utf8').trim();
+    assert.match(policy, /SCHED_IDLE/);
+    assert.match(status, /^Cpus_allowed_list:\s+4$/m);
+    assert.notEqual(group, rendererGroup);
+    idleReference = { pid: idleReferencePid, policy: 'SCHED_IDLE', cpus: '4', cgroup: group };
+    if (formalPlan) {
+      assert.equal(group.slice(0, group.lastIndexOf('/')), rendererGroup.slice(0, rendererGroup.lastIndexOf('/')));
+      const idleFlag = readFileSync(join('/sys/fs/cgroup', group.slice(3), 'cpu.idle'), 'utf8').trim();
+      assert.equal(idleFlag, '1');
+      idleReference.cpuIdle = Number(idleFlag);
+    }
+  }
 
   const glueDigest = await page.evaluate(async (path) => {
     const response = await fetch(path);
@@ -193,103 +245,187 @@ try {
 
   // One cold move after the ready message. All remaining moves use a ready worker.
   const call = (method, ...args) => page.evaluate(async ([name, input]) => globalThis.atariProbe[name](...input), [method, args]);
-  const fixedCases = openings.slice(0, 8);
-  let repetitions = 1;
-  async function calibrationBatch(percent, increaseRepetitions = false) {
-    quota.setQuota(percent);
-    const ready = await call('startWorker', workerPath);
-    assert.equal(ready.usedWasm, true, 'Calibration worker must load production WASM');
-    // Give each fresh worker the same opening sequence before timing the queue.
-    await call('fixedWork', fixedCases, 1, calibrationLevel);
-    for (;;) {
-      const before = quota.snapshot();
-      const batch = await call('fixedWork', fixedCases, repetitions, calibrationLevel);
-      const after = quota.snapshot();
-      if (!increaseRepetitions || batch.elapsedMs >= 1000 || repetitions === 512) {
-        return { ...batch, cpu: { before, after } };
-      }
-      repetitions = Math.min(512, Math.max(repetitions * 2,
-        Math.ceil(repetitions * 1250 / Math.max(batch.elapsedMs, 1))));
-    }
-  }
-
   let fixedNormal;
   let fixedSlow;
   let slowPercent = 24;
-  report.calibrationAttempts = [];
-  try {
-    fixedNormal = await calibrationBatch(null, true);
-    for (let attempt = 0; attempt < 4; attempt++) {
-      fixedSlow = await calibrationBatch(slowPercent);
-      report.throughput = throughput(fixedNormal, fixedSlow, fixedCases, repetitions);
-      const { slowdown, pass, identical } = report.throughput;
-      report.calibrationAttempts.push({ percent: slowPercent, cpu: fixedSlow.cpu, slowdown, pass, identical });
-      console.log(JSON.stringify({ calibrationLevel, quotaPercent: slowPercent, slowdown, throughputPass: pass }));
-      if (pass || !identical || !Number.isFinite(slowdown)) break;
-      // Linux quota limits CPU time. The observed speed may also vary with CPU frequency.
-      const adjusted = Math.max(15, Math.min(40, Math.round(slowPercent * slowdown / 4.2)));
-      if (report.calibrationAttempts.some(({ percent }) => percent === adjusted) || attempt === 3) break;
-      slowPercent = adjusted;
+  if (measuredProfile) {
+    const selected = selectedCalibration;
+    if (selected) {
+      assert.equal(selected.mode, 'fixed-work-calibration');
+      assert.equal(selected.pass, true);
+      assert.equal(selected.assets.revision, assets.revision);
+      assert.equal(selected.engineering.level, calibrationLevel);
+      assert.equal(selected.engineering.idleReference?.policy, idleReference?.policy);
+      assert.equal(selected.browser.version, report.browser.version);
+      const accepted = selected.engineering.comparisons.slice(-2);
+      assert.equal(accepted.length, 2);
+      assert(accepted.every((result) => result.pass && result.percent === selected.engineering.percent));
     }
-  } catch (error) {
-    report.calibrationError = String(error);
-    slowPercent = report.calibrationAttempts.at(-1)?.percent ?? slowPercent;
-    console.error(error);
+    const cases = publishedOpenings('development', formalPlan ? 16 : engineeringOnly ? 0 : 8, 8);
+    report.engineering = { partition: { name: 'development', ...commitment.partitions.development },
+      level: calibrationLevel, cases, idleReference,
+      selectedReceiptSha256: selectedBytes ? sha256(selectedBytes) : null,
+      formalPlanSha256: formalPlanBytes ? sha256(formalPlanBytes) : null };
+    let priorBracket;
+    if (bracketReceipt) {
+      const priorBytes = readFileSync(bracketReceipt);
+      const prior = JSON.parse(priorBytes);
+      assert.equal(prior.mode, 'fixed-work-calibration');
+      assert.equal(prior.assets.revision, assets.revision);
+      assert.equal(prior.engineering.level, calibrationLevel);
+      assert.equal(prior.engineering.idleReference?.policy, idleReference?.policy);
+      assert.deepEqual(prior.engineering.cases, cases);
+      const runs = prior.engineering.comparisons.filter(({ identical }) => identical);
+      const brackets = runs.filter(({ slowdown }) => slowdown > 4.5).flatMap(({ percent: lower }) =>
+        runs.filter(({ percent, slowdown }) => percent > lower && slowdown < 4)
+          .map(({ percent: upper }) => ({ lower, upper })));
+      brackets.sort((a, b) => (a.upper - a.lower) - (b.upper - b.lower));
+      priorBracket = brackets[0];
+      assert(priorBracket, 'The earlier receipt does not bracket the target slowdown');
+      report.engineering.priorBracket = { ...priorBracket, sha256: sha256(priorBytes) };
+    }
+    if (engineeringOnly) {
+      report.partition = report.engineering.partition;
+      report.openings = cases;
+    }
+    await browser.startTracing(page, { categories: ['blink.user_timing', 'v8.wasm', 'disabled-by-default-v8.wasm'] });
+    try {
+      const result = await calibrateFixedWork({
+        call, quota, mark: (phase) => page.evaluate((name) => performance.mark('crjm-fixed:' + name).name, phase),
+        cases, level: calibrationLevel, workerPath, throughput,
+        fixedPercent: formalPlan ? 24 : selected?.engineering.percent, priorBracket,
+        idleReferencePid, report: report.engineering, formalConfirmation: formalPlan !== null,
+      });
+      fixedNormal = result.normal;
+      fixedSlow = result.slow;
+      report.throughput = result.stats;
+      slowPercent = result.percent;
+    } finally {
+      const trace = JSON.parse((await browser.stopTracing()).toString());
+      const events = trace.traceEvents.filter((event) => event.pid === pid && typeof event.name === 'string');
+      const marks = events.filter((event) => event.name.startsWith('crjm-fixed:'))
+        .map(({ name, ts }) => ({ name: name.slice(11), traceUs: ts }));
+      const compilation = events.filter((event) => /liftoff|turbofan|tier.?up|wasm.*compil|compil.*wasm/i.test(event.name))
+        .map(({ name, ts, tid, dur }) => ({ name, traceUs: ts, tid, durationUs: dur ?? null }));
+      const measuring = marks.filter(({ name }) => name.endsWith(':measure:start')).map((start) => {
+        const finish = marks.find(({ name }) => name === start.name.replace(/:start$/, ':end'));
+        return { batch: start.name.replace(/:measure:start$/, ''), compilationEvents: finish
+          ? compilation.filter(({ traceUs }) => traceUs >= start.traceUs && traceUs <= finish.traceUs).length
+          : null };
+      });
+      report.engineering.v8 = { marks, compilation, measuring };
+    }
+  } else {
+    const fixedCases = openings.slice(0, 8);
+    let repetitions = 1;
+    async function calibrationBatch(percent, increaseRepetitions = false) {
+      quota.setQuota(percent);
+      const ready = await call('startWorker', workerPath);
+      assert.equal(ready.usedWasm, true, 'Calibration worker must load production WASM');
+      // Give each fresh worker the same opening sequence before timing the queue.
+      await call('fixedWork', fixedCases, 1, calibrationLevel);
+      for (;;) {
+        const before = quota.snapshot();
+        const batch = await call('fixedWork', fixedCases, repetitions, calibrationLevel);
+        const after = quota.snapshot();
+        if (!increaseRepetitions || batch.elapsedMs >= 1000 || repetitions === 512) {
+          return { ...batch, cpu: { before, after } };
+        }
+        repetitions = Math.min(512, Math.max(repetitions * 2,
+          Math.ceil(repetitions * 1250 / Math.max(batch.elapsedMs, 1))));
+      }
+    }
+
+    report.calibrationAttempts = [];
+    try {
+      fixedNormal = await calibrationBatch(null, true);
+      for (let attempt = 0; attempt < 4; attempt++) {
+        fixedSlow = await calibrationBatch(slowPercent);
+        report.throughput = throughput(fixedNormal, fixedSlow, fixedCases, repetitions);
+        const { slowdown, pass, identical } = report.throughput;
+        report.calibrationAttempts.push({ percent: slowPercent, cpu: fixedSlow.cpu, slowdown, pass, identical });
+        console.log(JSON.stringify({ calibrationLevel, quotaPercent: slowPercent, slowdown, throughputPass: pass }));
+        if (pass || !identical || !Number.isFinite(slowdown)) break;
+        // Linux quota limits CPU time. The observed speed may also vary with CPU frequency.
+        const adjusted = Math.max(15, Math.min(40, Math.round(slowPercent * slowdown / 4.2)));
+        if (report.calibrationAttempts.some(({ percent }) => percent === adjusted) || attempt === 3) break;
+        slowPercent = adjusted;
+      }
+    } catch (error) {
+      report.calibrationError = String(error);
+      slowPercent = report.calibrationAttempts.at(-1)?.percent ?? slowPercent;
+      console.error(error);
+    }
   }
 
-  for (const [profile, percent, fixed] of [['normal', null, fixedNormal], ['slow', slowPercent, fixedSlow]]) {
-    const before = quota.setQuota(percent);
-    const ready = await call('startWorker', workerPath);
-    assert.equal(ready.usedWasm, true, 'Production worker must initialize production WASM');
-    const result = {
-      cpu: { before },
-      ready,
-      coldMove: await call('sample', openings[0], 5),
-      latency: {},
-      fixedWork: fixed ? {
-        cpu: fixed.cpu, elapsedMs: fixed.elapsedMs, jobs: fixed.results.length,
-        workerElapsedMaxMs: Math.max(...fixed.results.map((row) => row.elapsedMs)),
-      } : null,
-    };
-    report.profiles[profile] = result;
-    for (const [level, budgetMs] of approvedBudgets) {
-      const rows = await call('measure', workerPath, openings, level);
-      result.latency[level] = { summary: summarize(rows, level, budgetMs), rows };
-      console.log(JSON.stringify({ profile, level, ...result.latency[level].summary }));
+  if (engineeringOnly) {
+    report.assetsVerified = [workerPath, wasmPath, gluePath].every((path) =>
+      requests.some((entry) => entry.path === path && entry.status === 200));
+    report.pageErrors = errors;
+    report.pass = report.assetsVerified && report.throughput?.pass === true && !errors.length;
+  } else {
+    if (calibrationReceipt || formalPlan) {
+      openings = publishedOpenings('validation', 0, 40);
+      report.openings = openings;
     }
-    result.cpu.after = quota.snapshot();
-  }
+    for (const [profile, percent, fixed] of [['normal', null, fixedNormal], ['slow', slowPercent, fixedSlow]]) {
+      const before = quota.setQuota(percent);
+      const ready = await call('startWorker', workerPath);
+      assert.equal(ready.usedWasm, true, 'Production worker must initialize production WASM');
+      const result = {
+        cpu: { before },
+        ready,
+        coldMove: await call('sample', openings[0], 5),
+        latency: {},
+        fixedWork: fixed ? {
+          cpu: fixed.cpu, elapsedMs: fixed.elapsedMs, jobs: fixed.results.length,
+          workerElapsedMaxMs: Math.max(...fixed.results.map((row) => row.elapsedMs)),
+        } : null,
+      };
+      report.profiles[profile] = result;
+      for (const [level, budgetMs] of approvedBudgets) {
+        const rows = await call('measure', workerPath, openings, level);
+        result.latency[level] = { summary: summarize(rows, level, budgetMs), rows };
+        console.log(JSON.stringify({ profile, level, ...result.latency[level].summary }));
+      }
+      result.cpu.after = quota.snapshot();
+    }
 
-  report.timedNodeRates = Object.fromEntries([...approvedBudgets].map(([level, budgetMs]) =>
-    [level, timedNodeRates(report.profiles.normal.latency[level].rows, report.profiles.slow.latency[level].rows, budgetMs)]));
-  quota.setQuota(null);
-  report.faults = [];
-  for (const [kind, path] of [['no-wasm', noWasmBase + '/' + worker], ['runtime-trap', '/trap.js'],
-    ['timeout', '/stall.js'], ['remote-503', workerPath]]) {
-    const result = await call('fault', openings[0], kind, path);
-    const decision = result.decision;
-    result.pass = decision !== null && result.legal && decision.effectiveLevel === 5 &&
-      (kind === 'remote-503'
-        ? decision.engine === 'rust-wasm' && decision.path === 'engine' && result.elapsedMs < 5000
-        : decision.engine === 'ts-fallback' && decision.assisted &&
-          (kind === 'timeout'
-            ? decision.path === 'fallback-timeout' && result.workerCount === 2 && result.retryLegal &&
-              result.retry?.engine === 'rust-wasm' && result.retry.effectiveLevel === 5 &&
-              result.retryElapsedMs < result.deadlineMs
-            : decision.path === 'engine' && result.elapsedMs < 2250)) &&
-      (kind !== 'runtime-trap' || result.injections.includes('injected-runtime-trap'));
-    report.faults.push(result);
-    console.log(JSON.stringify({ fault: kind, outcome: result.decision, elapsedMs: result.elapsedMs, pass: result.pass }));
+    report.timedNodeRates = Object.fromEntries([...approvedBudgets].map(([level, budgetMs]) =>
+      [level, timedNodeRates(report.profiles.normal.latency[level].rows, report.profiles.slow.latency[level].rows, budgetMs)]));
+    report.faults = [];
+    const faultProfiles = calibrationReceipt || formalPlan ? [['normal', null], ['slow', slowPercent]] : [['normal', null]];
+    for (const [profile, percent] of faultProfiles) {
+      quota.setQuota(percent);
+      for (const [kind, path] of [['no-wasm', noWasmBase + '/' + worker], ['runtime-trap', '/trap.js'],
+        ['timeout', '/stall.js'], ['remote-503', workerPath]]) {
+        const result = await call('fault', openings[0], kind, path);
+        const decision = result.decision;
+        result.pass = decision !== null && result.legal && decision.effectiveLevel === 5 &&
+          (kind === 'remote-503'
+            ? decision.engine === 'rust-wasm' && decision.path === 'engine' && result.elapsedMs < 5000
+            : decision.engine === 'ts-fallback' && decision.assisted &&
+              (kind === 'timeout'
+                ? decision.path === 'fallback-timeout' && result.workerCount === 2 && result.retryLegal &&
+                  result.retry?.engine === 'rust-wasm' && result.retry.effectiveLevel === 5 &&
+                  result.retryElapsedMs < result.deadlineMs
+                : decision.path === 'engine' && result.elapsedMs < 2250)) &&
+          (kind !== 'runtime-trap' || result.injections.includes('injected-runtime-trap'));
+        report.faults.push({ profile, ...result });
+        console.log(JSON.stringify({ profile, fault: kind, outcome: result.decision, elapsedMs: result.elapsedMs, pass: result.pass }));
+      }
+    }
+    const saw = (path, status) => requests.some((request) => request.path === path && request.status === status);
+    report.assetsVerified = [workerPath, wasmPath, gluePath].every((path) => saw(path, 200)) &&
+      saw(noWasmBase + '/' + wasm, 404) && saw('/offline/move', 503);
+    report.pageErrors = errors;
+    if (formalPlan) report.profileClassification = report.throughput?.pass === true ? 'calibrated' : 'stress';
+    report.pass = report.assetsVerified && report.throughput?.pass === true && !report.calibrationError && !errors.length &&
+      report.faults.every((fault) => fault.pass) &&
+      Object.values(report.profiles).every(({ latency, coldMove }) =>
+        coldMove.legal && coldMove.usedWasm && coldMove.actualLevel === 5 && coldMove.roundTripMs < coldMove.deadlineMs &&
+        Object.values(latency).every(({ summary }) => summary.pass));
   }
-  const saw = (path, status) => requests.some((request) => request.path === path && request.status === status);
-  report.assetsVerified = [workerPath, wasmPath, gluePath].every((path) => saw(path, 200)) &&
-    saw(noWasmBase + '/' + wasm, 404) && saw('/offline/move', 503);
-  report.pageErrors = errors;
-  report.pass = report.assetsVerified && report.throughput?.pass === true && !report.calibrationError && !errors.length &&
-    report.faults.every((fault) => fault.pass) &&
-    Object.values(report.profiles).every(({ latency, coldMove }) =>
-      coldMove.legal && coldMove.usedWasm && coldMove.actualLevel === 5 && coldMove.roundTripMs < coldMove.deadlineMs &&
-      Object.values(latency).every(({ summary }) => summary.pass));
   process.exitCode = report.pass ? 0 : 1;
 } catch (error) {
   report.error = error.stack ?? String(error);

@@ -34,3 +34,14 @@ The runner checks the model hash, rules, device and device name on the browser h
 A second private portal points at a local fixture for the rate-limit and outage checks. It must return HTTP 429 with `Retry-After: 60` on the 31st request in one browser session while a new student still receives HTTP 200. Desktop and mobile both play a separate forced-down game that must persist N5 credit. Neither check sends requests to the candidate inference server. Close the dedicated Hub session after the run.
 
 For a rehearsal, replace `--real-n6 ... --model-sha256 ... --device ...` with `--fixture`, and write to a separate receipt. The rehearsal starts its own loopback inference fixture. It records `releaseAcceptance: false` even when every assertion passes.
+
+## Measure concurrent N6 requests from a class
+
+In a separate timing window, open a dedicated Agent Browser Hub session. Use the same frozen portal and verified N6 checkpoint as the pupil journey. Leave the private inference service available at `127.0.0.1:18101`.
+
+```bash
+node scripts/atari-go-student-journey/classroom-load.mjs \
+  "$hub_session" "$candidate" "$revision" "$approved_model_sha256" "$receipt"
+```
+
+The runner holds the shared timing lock and starts a private portal with a temporary learner database. It warms N6 once, then alternates bursts of 10 and 20 independent anonymous browser contexts, three of each size. Each browser context plays one opening move. The receipt records arrivals during the first successful response, HTTP 200 and 429 counts, upstream admission errors, browser response times and time to the rendered fallback. The browsers share one host and the inference service. Their fallback times include local contention from the other browser contexts. Close the Hub session after the run.

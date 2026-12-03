@@ -56,7 +56,7 @@ export async function isolateRenderer(pid, cpu) {
       control('set-property', '--runtime', unit, `CPUQuota=${percent === null ? '' : percent + '%'}`);
       const quota = read(join(scope, 'cpu.max'));
       if (percent === null) assert.match(quota, /^max \d+$/);
-      else assert.equal(quota, `${percent * periodUSec / 100} ${periodUSec}`);
+      else assert.equal(quota, `${Math.round(percent * periodUSec / 100)} ${periodUSec}`);
       return this.snapshot();
     },
     snapshot() {
