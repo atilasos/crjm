@@ -66,13 +66,17 @@ export function cpuList(text) {
   }))].sort((a, b) => a - b);
 }
 
+export function cpuCommands() {
+  const normal = ['taskset', '-c', String(CPU)];
+  return { normal, slow: [...CPU_SCOPE, ...normal] };
+}
+
 export function cpuRecord() {
   return {
     cpu: CPU,
     siblings: cpuList(read(join(CPU_SYS, 'topology/thread_siblings_list'))),
     governor: read(join(CPU_SYS, 'cpufreq/scaling_governor')),
-    normal: ['taskset', '-c', String(CPU)],
-    slow: [...CPU_SCOPE, 'taskset', '-c', String(CPU)],
+    ...cpuCommands(),
     quotaUs: PERIOD_US * SLOW_PERCENT / 100,
     periodUs: PERIOD_US,
   };

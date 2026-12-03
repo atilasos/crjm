@@ -17,7 +17,7 @@ import { fallbackVerdict, r2Runner } from '../atari-go-tactical-evaluation/fallb
 import { PROTOCOL, SOURCE as BOUNDED, validatePair, workload } from './bounded-work.mjs';
 import { V7_PILOT, assertV7Inputs, sizeV7, v7Inputs, v7Screen, v7Validation } from './v7-pilot.mjs';
 import { ASSET_REVISION, CPU, DATA, HISTORICAL_CHECKPOINT, SLOW_PERCENT, assets, assertPrivate, certificateCpus, checkCpu,
-  cpuRecord, serverConfig, serverManifest } from './preflight.mjs';
+  cpuCommands, cpuRecord, serverConfig, serverManifest } from './preflight.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
@@ -505,7 +505,7 @@ function supervisingUserUnit() {
 
 export function withProfile(ctx, job, owner = supervisingUserUnit()) {
   if (!job.profile) return job.argv;
-  const profile = cpuRecord()[job.profile];
+  const profile = cpuCommands()[job.profile];
   if (job.profile === 'slow' && owner) {
     // Stop the separate slow cgroup before systemd stops the flock-owning unit.
     profile.splice(profile.indexOf('--'), 0, '-p', `BindsTo=${owner}`, '-p', `After=${owner}`);
