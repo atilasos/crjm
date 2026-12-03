@@ -1,0 +1,18 @@
+{
+  "productCommit": "b091431da867ff80bec9c2fe503f3797da8b765e",
+  "worker": {
+    "revision": "bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0",
+    "files": {
+      "atari-go.worker.js": "bbd3dfe808c1f7e7e0634902b50db72566cf28e8f085716ed5868fb9f91335dd",
+      "wasm/pkg/atari_go_ai.js": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+      "wasm/pkg/atari_go_ai_bg.wasm": "029b40afecd0d7dc773591c21bd8f136f968ef1fb81406a0ed98c63b342f8fc9"
+    }
+  },
+  "build": "Clean git archive; lockfile frozen; full Bun release build, tsc --noEmit and bun test passed.",
+  "bunTests": {
+    "passed": 802,
+    "failed": 0,
+    "files": 97
+  },
+  "logSha256": "5853d87beb5093d957e0787e7192d5e244abced02cffb406863f6db2e2de061f"
+}
