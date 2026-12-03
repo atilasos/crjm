@@ -1,96 +1,124 @@
-use super::board::Board;
-use super::rules::{group_bits, liberties_bits, State};
+use super::board::{take_point, Board, CELLS};
+use super::rules::{Groups, State};
 
-/// Count total liberties across all groups (actual group liberties, not stone-by-stone)
-fn count_actual_liberties(stones: u128, empty: u128, board: &Board) -> (i32, i32, i32) {
-    let mut remaining = stones;
-    let mut total_libs = 0i32;
-    let mut atari_count = 0i32;  // Groups with 1 liberty (can be captured)
-    let mut threat_count = 0i32; // Groups with 2 liberties (near-atari)
-
-    while remaining != 0 {
-        let lsb = remaining & remaining.wrapping_neg();
-        let grp = group_bits(stones, lsb, board);
-        remaining &= !grp;
-
-        let libs = liberties_bits(grp, empty, board).count_ones() as i32;
-        total_libs += libs;
-
-        if libs == 1 {
-            atari_count += 1;
-        } else if libs == 2 {
-            threat_count += 1;
-        }
-    }
-
-    (total_libs, atari_count, threat_count)
+fn group_value(liberties: u32, size: u32) -> i32 {
+    // A group with two liberties can be put in atari on the very next turn.
+    // Extra liberties on an already healthy group have diminishing returns.
+    const LIBERTY_VALUE: [i32; 9] = [-240, -185, -46, 1, 26, 42, 52, 59, 64];
+    LIBERTY_VALUE[liberties.min(8) as usize] + 8 * size.min(5) as i32
 }
 
-/// Count connected groups
-fn count_groups(stones: u128, board: &Board) -> i32 {
-    let mut remaining = stones;
-    let mut count = 0i32;
-
-    while remaining != 0 {
-        let lsb = remaining & remaining.wrapping_neg();
-        let grp = group_bits(stones, lsb, board);
-        remaining &= !grp;
-        count += 1;
-    }
-
-    count
+#[derive(Clone, Copy)]
+pub struct Candidate {
+    pub point: u8,
+    pub score: i32,
 }
 
-pub fn evaluate(st: State, board: &Board) -> i32 {
-    let me = st.to_play;
-    let opp = me.other();
-    let empty = st.empty();
+fn advanced_group_value(liberties: u32, size: u32) -> i32 {
+    const LIBERTY: [i32; 11] = [-300, -170, -53, -11, 12, 31, 45, 54, 60, 65, 69];
+    LIBERTY[liberties.min(10) as usize] + 11 * size.min(6) as i32
+}
 
-    let my_stones = st.stones(me);
-    let opp_stones = st.stones(opp);
+pub fn evaluate(state: State, board: &Board) -> i32 {
+    let own = state.stones(state.to_play);
+    let enemy = state.stones(state.to_play.other());
+    let empty = state.empty();
+    let mut score = 0;
+    for (stones, sign) in [(own, 1), (enemy, -1)] {
+        for group in Groups::new(stones, empty) {
+            score += sign
+                * advanced_group_value(group.liberties.count_ones(), group.stones.count_ones());
+        }
+        let mut points = stones;
+        while points != 0 {
+            let at = take_point(&mut points) as usize;
+            score += sign
+                * (board.position_value[at]
+                    + 10 * (board.diagonals[at] & points).count_ones() as i32);
+        }
+    }
+    score
+}
 
-    // Actual group-based liberty counting (more accurate than neighbor union)
-    let (my_libs, my_atari, my_threat) = count_actual_liberties(my_stones, empty, board);
-    let (opp_libs, opp_atari, opp_threat) = count_actual_liberties(opp_stones, empty, board);
+pub fn rank_moves(state: State, mut moves: u128, board: &Board, basic: bool) -> Vec<Candidate> {
+    let own = state.stones(state.to_play);
+    let enemy = state.stones(state.to_play.other());
+    let empty = state.empty();
+    let group_value = if basic {
+        group_value
+    } else {
+        advanced_group_value
+    };
+    let diagonal_weight = if basic { 12 } else { 10 };
+    let mut group_at = [0; CELLS];
+    let mut groups = Vec::new();
+    let mut score = 0;
+    for group in Groups::new(own, empty) {
+        let value = group_value(group.liberties.count_ones(), group.stones.count_ones());
+        score += value;
+        let mut stones = group.stones;
+        while stones != 0 {
+            group_at[take_point(&mut stones) as usize] = groups.len();
+        }
+        groups.push((group, value));
+    }
 
-    // Group count (fewer groups is generally better - more connected)
-    let my_groups = count_groups(my_stones, board);
-    let opp_groups = count_groups(opp_stones, board);
-
-    // Centrality and edge control
-    let mut center_bonus = 0i32;
-    let mut my_edge_count = 0i32;
-    let mut tmp = my_stones;
-    while tmp != 0 {
-        let lsb = tmp & tmp.wrapping_neg();
-        tmp ^= lsb;
-        let idx = lsb.trailing_zeros() as usize;
-        let dist = board.dist_center[idx] as i32;
-        center_bonus -= dist * 3; // Increased from 1
-        // Edge penalty (dist_center of 4 = corner)
-        if dist >= 3 {
-            my_edge_count += 1;
+    let mut pressure = [0; CELLS];
+    for group in Groups::new(enemy, empty) {
+        let liberties = group.liberties.count_ones();
+        let size = group.stones.count_ones();
+        let value = group_value(liberties, size);
+        score -= value;
+        if liberties <= 1 {
+            continue;
+        }
+        let mut change = value - group_value(liberties - 1, size);
+        if basic {
+            change /= 2;
+        }
+        let mut points = group.liberties & moves;
+        while points != 0 {
+            pressure[take_point(&mut points) as usize] += change;
         }
     }
 
-    // Opponent edge exposure (good for us if they have edge stones)
-    let mut opp_edge_count = 0i32;
-    let mut tmp = opp_stones;
-    while tmp != 0 {
-        let lsb = tmp & tmp.wrapping_neg();
-        tmp ^= lsb;
-        let idx = lsb.trailing_zeros() as usize;
-        if board.dist_center[idx] >= 3 {
-            opp_edge_count += 1;
+    // Positional terms are part of the full score so scores can be compared
+    // across children of different parents.
+    for (mut stones, sign) in [(own, 1), (enemy, -1)] {
+        while stones != 0 {
+            let at = take_point(&mut stones) as usize;
+            let diagonal_pairs = (board.diagonals[at] & stones).count_ones() as i32;
+            score += sign * (board.position_value[at] + diagonal_weight * diagonal_pairs);
         }
     }
 
-    // Scoring weights
-    let lib_score = 100 * (my_libs - opp_libs);          // Liberty advantage
-    let atari_score = 300 * (opp_atari - my_atari);      // Atari advantage (increased from 200)
-    let threat_score = 100 * (opp_threat - my_threat);   // Near-atari advantage
-    let group_score = 25 * (opp_groups - my_groups);     // Connectivity bonus
-    let edge_score = 15 * (opp_edge_count - my_edge_count); // Edge exposure
-
-    lib_score + atari_score + threat_score + group_score + center_bonus + edge_score
+    let mut ranked = Vec::with_capacity(moves.count_ones() as usize);
+    while moves != 0 {
+        let point = take_point(&mut moves);
+        let idx = point as usize;
+        let neighbours = board.neigh[idx];
+        let mut attached = neighbours & own;
+        let mut liberties = neighbours & empty;
+        let mut size = 1;
+        let mut delta = board.position_value[idx] + pressure[idx];
+        while attached != 0 {
+            let at = attached.trailing_zeros() as usize;
+            let (group, value) = groups[group_at[at]];
+            attached &= !group.stones;
+            liberties |= group.liberties;
+            size += group.stones.count_ones();
+            delta -= value;
+        }
+        liberties &= !(1u128 << point);
+        delta += group_value(liberties.count_ones(), size);
+        // Diagonal support leaves two ways to connect and room to spread.
+        let diagonals = board.diagonals[idx];
+        delta += diagonal_weight * (diagonals & own).count_ones() as i32;
+        ranked.push(Candidate {
+            point,
+            score: score + delta,
+        });
+    }
+    ranked.sort_unstable_by_key(|candidate| (std::cmp::Reverse(candidate.score), candidate.point));
+    ranked
 }

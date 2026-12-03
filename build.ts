@@ -2,7 +2,8 @@
 import { parseBuildArgs } from "./scripts/build-args";
 import plugin from "bun-plugin-tailwind";
 import { existsSync } from "fs";
-import { rm, mkdir, copyFile, cp } from "fs/promises";
+import { createHash } from "node:crypto";
+import { rm, mkdir, copyFile, cp, rename, readdir } from "fs/promises";
 import path from "path";
 
 if (process.argv.includes("--help") || process.argv.includes("-h")) {
@@ -613,6 +614,43 @@ if (existsSync(outdir)) {
 
 const start = performance.now();
 
+// Keep each worker with its own relative WASM/glue URLs throughout a release swap.
+const atariOut = path.join(outdir, 'ai', 'atari-go');
+const atariSrc = path.resolve('src/games/atari-go/ai');
+let atariWorkerPath = './ai/atari-go/atari-go.worker.js';
+const atariWasm = 'wasm/pkg/atari_go_ai_bg.wasm';
+if (existsSync(path.join(atariSrc, atariWasm))) {
+  const staging = path.join(atariOut, '.bundle');
+  await mkdir(staging, { recursive: true });
+  await buildWorker(path.join(atariSrc, 'atari-go.worker.ts'), staging);
+  await copyDirIfExists(path.join(atariSrc, 'wasm/pkg'), path.join(staging, 'wasm/pkg'));
+  const files: Record<string, string> = {};
+  for (const name of ['atari-go.worker.js', 'wasm/pkg/atari_go_ai.js', atariWasm]) {
+    const bytes = await Bun.file(path.join(staging, name)).arrayBuffer();
+    files[name] = createHash('sha256').update(new Uint8Array(bytes)).digest('hex');
+  }
+  const revision = createHash('sha256').update(JSON.stringify(files)).digest('hex');
+  await rename(staging, path.join(atariOut, revision));
+  // Static installs can still have open tabs using the original unversioned URLs.
+  // The release build receives the previously served asset tree. A fresh install
+  // has no previous clients and exposes the new files at both sets of URLs.
+  const legacySource = process.env.ATARI_GO_PREVIOUS_ASSETS || path.join(atariOut, revision);
+  for (const name of ['atari-go.worker.js', 'atari-go.worker.js.map', 'wasm']) {
+    await cp(path.join(legacySource, name), path.join(atariOut, name), { recursive: true });
+  }
+  if (process.env.ATARI_GO_PREVIOUS_ASSETS) {
+    for (const entry of await readdir(legacySource, { withFileTypes: true })) {
+      if (entry.isDirectory() && /^[a-f0-9]{64}$/.test(entry.name) && entry.name !== revision) {
+        await cp(path.join(legacySource, entry.name), path.join(atariOut, entry.name), { recursive: true });
+      }
+    }
+  }
+  await Bun.write(path.join(atariOut, 'release.json'), JSON.stringify({ revision, files }, null, 2) + '\n');
+  atariWorkerPath = `./ai/atari-go/${revision}/atari-go.worker.js`;
+} else {
+  console.warn('Atari Go WASM unavailable. The client will use assisted training.');
+}
+
 // Build principal (index.html)
 const mainEntrypoint = path.resolve("src", "index.html");
 console.log(`📄 Building main app (index.html)\n`);
@@ -624,10 +662,12 @@ const mainResult = await Bun.build({
   minify: true,
   target: "browser",
   sourcemap: "linked",
+  ...cliConfig,
   define: {
     "process.env.NODE_ENV": JSON.stringify("production"),
+    ...((typeof cliConfig.define === "object" && cliConfig.define) || {}),
+    CRJM_BUILT_ATARI_WORKER: JSON.stringify(atariWorkerPath),
   },
-  ...cliConfig,
 });
 
 if (!mainResult.success) {
@@ -747,22 +787,6 @@ try {
   );
 } catch (e) {
   console.log(`⚠️  Failed to build/copy Produto worker assets: ${e instanceof Error ? e.message : String(e)}\n`);
-}
-
-try {
-  const aiAtariGoOut = path.join(outdir, "ai", "atari-go");
-  await mkdir(aiAtariGoOut, { recursive: true });
-
-  // Build Atari Go worker bundle to dist/ai/atari-go/atari-go.worker.js
-  await buildWorker(path.join(process.cwd(), "src", "games", "atari-go", "ai", "atari-go.worker.ts"), aiAtariGoOut);
-
-  // Copy WASM pkg to dist/ai/atari-go/wasm/pkg (worker imports "./wasm/pkg/...")
-  await copyDirIfExists(
-    path.join(process.cwd(), "src", "games", "atari-go", "ai", "wasm", "pkg"),
-    path.join(aiAtariGoOut, "wasm", "pkg")
-  );
-} catch (e) {
-  console.log(`⚠️  Failed to build/copy Atari Go worker assets: ${e instanceof Error ? e.message : String(e)}\n`);
 }
 
 try {

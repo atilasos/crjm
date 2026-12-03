@@ -1,6 +1,6 @@
 import { GAME_CATALOG, isGameAvailable, isIntegrationPreview, type BrowsableSelection, type GameCapability } from '../games/catalog';
 import { useTranslation } from '../i18n/LanguageProvider';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameId } from '../ai-core/types';
 import { evaluatePuzzleAnswer, getDisplayOptions, getPuzzlesForGame } from '../ai-core/puzzles';
 import { evaluateDesafioGoals, getTrainingPath } from '../ai-core/training-paths';
@@ -22,8 +22,25 @@ export function PuzzlePage({ onVoltar, selection, onSelectionChange }: PuzzlePag
     (['puzzles', 'training', 'strategy'] as const).some(capability => isGameAvailable(game, capability, isIntegrationPreview(), selection))
   );
   const { profile, levelProgress, recordPatternProgress, recordPuzzleSolved } = useGamification();
-  const [gameId, setGameId] = useState<GameId>(games[0]!.id);
-  const [puzzleIndex, setPuzzleIndex] = useState(0);
+  const [entry] = useState(() => {
+    const id = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('exercicio');
+    if (id) {
+      for (const game of games) {
+        const index = getPuzzlesForGame(game.id).findIndex(puzzle => puzzle.id === id);
+        if (index >= 0) return { gameId: game.id, index, linked: true };
+      }
+    }
+    return { gameId: games[0]!.id, index: 0, linked: false };
+  });
+  const exerciseHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (entry.linked) {
+      exerciseHeading.current?.focus({ preventScroll: true });
+      exerciseHeading.current?.scrollIntoView({ block: 'start' });
+    }
+  }, [entry]);
+  const [gameId, setGameId] = useState<GameId>(entry.gameId);
+  const [puzzleIndex, setPuzzleIndex] = useState(entry.index);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [usedHint, setUsedHint] = useState(false);
   const [result, setResult] = useState<{ correct: boolean; explanation: string } | null>(null);
@@ -36,6 +53,8 @@ export function PuzzlePage({ onVoltar, selection, onSelectionChange }: PuzzlePag
   const displayOptions = useMemo(() => puzzle ? getDisplayOptions(puzzle) : [], [puzzle]);
   const solved = new Set(profile.solvedPuzzleIds);
   const solvedCount = puzzles.filter((candidate) => solved.has(candidate.id)).length;
+  const strategyPractice = hasCapability('strategy') && <StrategyPractice key={gameId} gameId={gameId} />;
+  const openedExercise = entry.linked && gameId === entry.gameId;
 
   const selectGame = (nextGameId: GameId) => {
     setGameId(nextGameId);
@@ -106,7 +125,7 @@ export function PuzzlePage({ onVoltar, selection, onSelectionChange }: PuzzlePag
               ))}
             </nav>
 
-            {hasCapability('strategy') && <StrategyPractice key={gameId} gameId={gameId} />}
+            {!openedExercise && strategyPractice}
 
             {puzzle && <>
             <h3 className="mt-8 text-xl font-bold [color:var(--tinta)]">{t('Explorar ideias com explicações')}</h3>
@@ -118,7 +137,7 @@ export function PuzzlePage({ onVoltar, selection, onSelectionChange }: PuzzlePag
                   <span className="rounded-full border px-3 py-1 text-xs font-bold [border-color:var(--linha)] [color:var(--tinta-suave)]">{t(puzzleIndex + 1)} / {t(puzzles.length)}</span>
                 </div>
                 <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] [color:var(--ouro)]">{t("Padrão em treino")}</p>
-                <h3 className="mt-2 text-2xl font-black">{t(puzzle.title)}</h3>
+                <h3 ref={exerciseHeading} tabIndex={-1} className="mt-2 scroll-mt-6 text-2xl font-black">{t(puzzle.title)}</h3>
                 <p className="mt-4 text-base leading-relaxed [color:var(--tinta-suave)]">{t(puzzle.prompt)}</p>
                 {puzzle.diagram && <PuzzleDiagramView diagram={puzzle.diagram} />}
                 <button
@@ -183,6 +202,7 @@ export function PuzzlePage({ onVoltar, selection, onSelectionChange }: PuzzlePag
               </div>
             </article>
             </>}
+            {openedExercise && strategyPractice}
 
             {path && <section data-percurso aria-label={t(`Percurso para o campeonato — ${game.name}`)} className="mt-8 rounded-xl border p-5 [background:var(--fundo)] [border-color:var(--linha)]">
               <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">

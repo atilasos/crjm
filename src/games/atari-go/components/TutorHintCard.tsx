@@ -4,6 +4,8 @@ interface TutorHintCardProps {
   suggestedAction: string;
   hintLevel?: 'H1' | 'H2' | 'H3';
   isLoading?: boolean;
+  /** Motor e nível efetivo que calcularam a dica (o tutor pode usar um nível inferior ao jogado). */
+  engineNote?: string;
 }
 
 export function TutorHintCard({
@@ -11,6 +13,7 @@ export function TutorHintCard({
   suggestedAction,
   hintLevel = 'H2',
   isLoading = false,
+  engineNote,
 }: TutorHintCardProps) {
   const { t } = useTranslation();
   return (
@@ -33,6 +36,9 @@ export function TutorHintCard({
           <p>
             <strong>{t("Ação sugerida:")}</strong> {t(suggestedAction)}
           </p>
+          {engineNote && (
+            <p className="text-xs [color:var(--tinta-suave)]">{engineNote}</p>
+          )}
         </div>
       )}
     </section>

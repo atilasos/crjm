@@ -1,511 +1,468 @@
-use super::board::Board;
-use super::eval::evaluate;
-use super::rules::{apply_move, legal_moves, State};
-use super::tt::{TTEntry, TranspositionTable};
-
-const INF: i32 = 30000;
-const WIN: i32 = 29000;
-
-#[derive(Clone, Copy)]
-pub struct SearchConfig {
-    pub max_depth: u8,
-    pub use_tt: bool,
-    pub use_pvs: bool,
-    pub noise_top_k: u8,
-    pub noise_delta: i32,
-}
+use super::board::{take_point, Board};
+use super::eval::{evaluate, rank_moves, Candidate};
+use super::rng::SplitMix64;
+use super::rules::{State, Turn};
 
 #[derive(Default, Clone, Copy)]
 pub struct SearchStats {
     pub nodes: u64,
     pub depth: u8,
-    pub tt_hits: u64,
-    pub tt_probes: u64,
     pub cutoffs: u64,
     pub elapsed_ms: u32,
-    /// Sinal interno para propagar o deadline por toda a árvore sem guardar
-    /// resultados parciais na TT. Não faz parte do payload público do WASM.
-    pub timed_out: bool,
 }
 
-fn clamp_i16(v: i32) -> i16 {
-    v.clamp(i16::MIN as i32, i16::MAX as i32) as i16
+const WIN: i32 = 30_000;
+
+struct Search<'a, Clock> {
+    board: &'a Board,
+    now: &'a Clock,
+    deadline: f64,
+    stats: SearchStats,
 }
 
-fn tt_flag(value: i32, alpha0: i32, beta: i32) -> u8 {
-    if value <= alpha0 {
-        2 // upper
-    } else if value >= beta {
-        1 // lower
-    } else {
-        0 // exact
+impl<Clock: Fn() -> f64> Search<'_, Clock> {
+    fn visit(&mut self, state: State) -> Option<Turn> {
+        if (self.now)() >= self.deadline {
+            return None;
+        }
+        self.stats.nodes += 1;
+        Some(Turn::new(state))
+    }
+
+    // With no immediate capture, a three-ply win needs an atari on the
+    // first move. Replies that leave a capture are losing, except when the
+    // attacker has exhausted the reserve and cannot play the capture.
+    fn mate_in_three(&mut self, state: State, turn: &Turn) -> Option<Option<u8>> {
+        if turn.captures != 0 {
+            return Some(Some(turn.captures.trailing_zeros() as u8));
+        }
+        if turn.next_player_exhausted {
+            return Some(None);
+        }
+        let mut attacks = turn.attacks & turn.legal;
+        if turn.own_atari != 0 {
+            attacks &= turn.own_atari;
+        }
+        while attacks != 0 {
+            let point = take_point(&mut attacks);
+            let next = state.place(point);
+            let reply = self.visit(next)?;
+            if reply.legal != 0 && reply.safe_moves(next, self.board) == 0 {
+                return Some(Some(point));
+            }
+        }
+        Some(None)
+    }
+
+    fn wins_in_five(&mut self, state: State, reply: &Turn) -> Option<bool> {
+        if reply.legal == 0 || reply.captures != 0 || reply.next_player_exhausted {
+            return Some(false);
+        }
+        let safe = reply.safe_moves(state, self.board);
+        // When an atari can be defended, only that group extension can
+        // change the outcome. Without atari, check every safe reply.
+        for candidate in rank_moves(state, safe, self.board, false) {
+            let next = state.place(candidate.point);
+            let attack = self.visit(next)?;
+            if self.mate_in_three(next, &attack)?.is_none() {
+                self.stats.cutoffs += 1;
+                return Some(false);
+            }
+        }
+        Some(true)
+    }
+
+    // A non-capturing atari has at most one reply that prevents a
+    // capture. This reads consecutive ataris against all replies, with
+    // open branches reported as unproven.
+    fn forced_atari_win(&mut self, state: State, turn: &Turn, plies: u8) -> Option<Option<u8>> {
+        if turn.captures != 0 {
+            return Some(Some(turn.captures.trailing_zeros() as u8));
+        }
+        if plies < 3 || turn.next_player_exhausted {
+            return Some(None);
+        }
+        let mut attacks = turn.attacks & turn.legal;
+        if turn.own_atari != 0 {
+            attacks &= turn.own_atari;
+        }
+        while attacks != 0 {
+            let point = take_point(&mut attacks);
+            let defended = state.place(point);
+            let reply = self.visit(defended)?;
+            if reply.legal == 0 || reply.captures != 0 || reply.next_player_exhausted {
+                continue;
+            }
+            let safe = reply.safe_moves(defended, self.board);
+            if safe == 0 {
+                return Some(Some(point));
+            }
+            debug_assert_eq!(safe.count_ones(), 1);
+            let counter = defended.place(safe.trailing_zeros() as u8);
+            let turn = self.visit(counter)?;
+            if self.forced_atari_win(counter, &turn, plies - 2)?.is_some() {
+                return Some(Some(point));
+            }
+        }
+        Some(None)
+    }
+
+    fn score(
+        &mut self,
+        state: State,
+        tree: &mut QuietTree,
+        depth: u8,
+        mut alpha: i32,
+        beta: i32,
+    ) -> Option<i32> {
+        let turn = self.visit(state)?;
+        let ply = (state.black | state.white).count_ones() as i32 - tree.root_stones;
+        if turn.legal == 0 {
+            return Some(0);
+        }
+        if turn.captures != 0 {
+            return Some(WIN - ply - 1);
+        }
+        if turn.next_player_exhausted {
+            return Some(0);
+        }
+
+        let index = tree.index(state);
+        let cached = tree.entries[index];
+        let cached =
+            cached.filter(|entry| entry.black == state.black && entry.white == state.white);
+        if let Some(entry) = cached.filter(|entry| entry.depth == depth) {
+            match entry.bound {
+                Bound::Exact => return Some(entry.score),
+                Bound::Lower if entry.score >= beta => return Some(entry.score),
+                Bound::Upper if entry.score <= alpha => return Some(entry.score),
+                _ => (),
+            }
+        }
+
+        let original_alpha = alpha;
+        let mut best_point = None;
+        let score = if depth == 0 && turn.own_atari == 0 {
+            evaluate(state, self.board)
+        } else {
+            let safe = turn.safe_moves(state, self.board);
+            if safe == 0 {
+                return Some(-WIN + ply + 2);
+            }
+            // After a non-capturing atari, every safe reply must extend at the
+            // sole shared liberty. Follow that forced reply across the cutoff.
+            let mut candidates = rank_moves(state, safe, self.board, false);
+            candidates.truncate(tree.width.saturating_sub((ply as usize - 1) * 2).max(7));
+            if let Some(previous) = cached.and_then(|entry| entry.point) {
+                if let Some(i) = candidates
+                    .iter()
+                    .position(|candidate| candidate.point == previous)
+                {
+                    candidates.swap(0, i);
+                }
+            }
+
+            let mut best = -WIN;
+            for (index, candidate) in candidates.into_iter().enumerate() {
+                let next = state.place(candidate.point);
+                let next_depth = depth.saturating_sub(1);
+                let score = if index > 0 && next_depth > 0 && beta > alpha + 1 {
+                    let probe = -self.score(next, tree, next_depth, -alpha - 1, -alpha)?;
+                    if probe > alpha && probe < beta {
+                        -self.score(next, tree, next_depth, -beta, -alpha)?
+                    } else {
+                        probe
+                    }
+                } else {
+                    -self.score(next, tree, next_depth, -beta, -alpha)?
+                };
+                if score > best {
+                    best = score;
+                    best_point = Some(candidate.point);
+                }
+                alpha = alpha.max(best);
+                if alpha >= beta {
+                    self.stats.cutoffs += 1;
+                    break;
+                }
+            }
+            best
+        };
+        let bound = if score <= original_alpha {
+            Bound::Upper
+        } else if score >= beta {
+            Bound::Lower
+        } else {
+            Bound::Exact
+        };
+        tree.entries[index] = Some(Entry {
+            black: state.black,
+            white: state.white,
+            depth,
+            score,
+            bound,
+            point: best_point,
+        });
+        Some(score)
     }
 }
 
-fn order_moves_simple(moves: &mut [u8], board: &Board) {
-    moves.sort_by_key(|&m| board.dist_center[m as usize]);
+// The table belongs to a single root. Stone count determines the ply and
+// side to move, and all entries share the root's rules and search width.
+#[derive(Clone, Copy)]
+enum Bound {
+    Exact,
+    Lower,
+    Upper,
+}
+
+#[derive(Clone, Copy)]
+struct Entry {
+    black: u128,
+    white: u128,
+    depth: u8,
+    score: i32,
+    bound: Bound,
+    point: Option<u8>,
+}
+
+struct QuietTree {
+    entries: Vec<Option<Entry>>,
+    root_stones: i32,
+    width: usize,
+}
+
+impl QuietTree {
+    fn index(&self, state: State) -> usize {
+        let black = (state.black as u64) ^ ((state.black >> 64) as u64).rotate_left(29);
+        let white = (state.white as u64) ^ ((state.white >> 64) as u64).rotate_left(23);
+        let mixed =
+            black.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ white.wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        (mixed >> (64 - self.entries.len().trailing_zeros())) as usize
+    }
+}
+
+fn sample_index(count: u64, rng: &mut SplitMix64) -> u64 {
+    let mut sample = rng.next_u64();
+    while sample < count.wrapping_neg() % count {
+        sample = rng.next_u64();
+    }
+    sample % count
+}
+
+fn pick_move(mut moves: u128, rng: &mut SplitMix64) -> u8 {
+    for _ in 0..sample_index(u64::from(moves.count_ones()), rng) {
+        take_point(&mut moves);
+    }
+    moves.trailing_zeros() as u8
 }
 
 pub fn search_best_move(
-    root: State,
+    state: State,
     time_ms: u32,
-    cfg: SearchConfig,
+    level: u8,
     board: &Board,
-    tt: &mut TranspositionTable,
-    zobrist_stone: &[[u64; 81]; 2],
-    zobrist_to_play: u64,
-    now_ms: impl Fn() -> f64,
-    noise_selector: u64,
-) -> (i32, u8, SearchStats) {
-    let start = now_ms();
-    let deadline = start + (time_ms as f64);
+    now: &impl Fn() -> f64,
+    rng: &mut SplitMix64,
+) -> (Option<u8>, SearchStats) {
+    let start = now();
+    let mut search = Search {
+        board,
+        now,
+        deadline: start + f64::from(time_ms),
+        stats: SearchStats::default(),
+    };
+    let point = select_move(state, level, rng, &mut search);
+    search.stats.elapsed_ms = (now() - start).max(0.0) as u32;
+    (point, search.stats)
+}
 
-    let mut stats = SearchStats::default();
-    let mut best_score: i32 = -INF;
-
-    // Root legal moves (captures short-circuit)
-    let (mut moves, has_capture) = legal_moves(root, board, zobrist_stone, zobrist_to_play);
-    if moves.is_empty() {
-        stats.elapsed_ms = (now_ms() - start) as u32;
-        return (0, 0, stats);
+fn select_move(
+    state: State,
+    level: u8,
+    rng: &mut SplitMix64,
+    search: &mut Search<'_, impl Fn() -> f64>,
+) -> Option<u8> {
+    let turn = Turn::new(state);
+    if turn.legal == 0 {
+        return None;
     }
-
-    if has_capture {
-        let m = moves[0];
-        stats.depth = 1;
-        stats.nodes = 1;
-        stats.elapsed_ms = (now_ms() - start) as u32;
-        return (WIN, m, stats);
-    }
-
-    order_moves_simple(&mut moves, board);
-    // Mesmo que o budget termine antes de completar profundidade 1, a API
-    // tem sempre de devolver uma jogada legal.
-    let mut best_move = moves[0];
-
-    let mut pv_move: Option<u8> = None;
-    let mut aspiration = 250;
-
-    for depth in 1..=cfg.max_depth {
-        if now_ms() >= deadline {
-            break;
-        }
-
-        let mut alpha = -INF;
-        let mut beta = INF;
-        if depth > 1 {
-            alpha = best_score - aspiration;
-            beta = best_score + aspiration;
-        }
-
-        let (score, mv, completed) = root_search(
-            root,
-            depth,
-            alpha,
-            beta,
-            &moves,
-            pv_move,
-            cfg,
-            board,
-            tt,
-            zobrist_stone,
-            zobrist_to_play,
-            &mut stats,
-            deadline,
-            &now_ms,
-        );
-
-        if !completed {
-            break;
-        }
-
-        // Aspiration re-search if outside window
-        let (score, mv) = if score <= alpha || score >= beta {
-            aspiration *= 2;
-            let (s2, m2, completed2) = root_search(
-                root,
-                depth,
-                -INF,
-                INF,
-                &moves,
-                pv_move,
-                cfg,
-                board,
-                tt,
-                zobrist_stone,
-                zobrist_to_play,
-                &mut stats,
-                deadline,
-                &now_ms,
-            );
-            if !completed2 {
-                break;
-            }
-            (s2, m2)
+    search.stats.nodes = 1;
+    search.stats.depth = 1;
+    if turn.captures != 0 {
+        let point = if level == 1 {
+            pick_move(turn.captures, rng)
         } else {
-            aspiration = aspiration.max(60).min(500);
-            (score, mv)
+            turn.captures.trailing_zeros() as u8
         };
+        return Some(point);
+    }
+    let safe = turn.safe_moves(state, search.board);
+    if level == 1 {
+        if safe == 0 || state.black | state.white == 0 {
+            return Some(pick_move(turn.legal, rng));
+        }
+        if turn.own_atari != 0 || rng.next_u64() & 3 == 0 {
+            return Some(pick_move(safe, rng));
+        }
 
-        best_score = score;
-        best_move = mv;
-        pv_move = Some(mv);
-        stats.depth = depth;
+        // Explore moves that leave every friendly group room to breathe.
+        // Keep the full set of safe choices when that is impossible.
+        let mut candidates = safe;
+        let mut spacious = 0;
+        while candidates != 0 {
+            let point = take_point(&mut candidates);
+            if Turn::new(state.place(point)).attacks == 0 {
+                spacious |= 1u128 << point;
+            }
+        }
+        return Some(pick_move(if spacious != 0 { spacious } else { safe }, rng));
     }
 
-    // Noise for low levels: pick among top-k by 1-ply re-score around root (deterministic).
-    if cfg.noise_top_k > 1 && moves.len() > 1 {
-        let k = cfg.noise_top_k.min(moves.len() as u8) as usize;
-        let mut scored: Vec<(i32, u8)> = Vec::with_capacity(k);
-        for &m in moves.iter().take(k) {
-            let (nst, res) = apply_move(root, m, board, zobrist_stone, zobrist_to_play);
-            if !res.legal {
-                continue;
+    let allowed = if safe != 0 && (turn.own_atari != 0 || level >= 3) {
+        safe
+    } else {
+        turn.legal
+    };
+    let ranked = rank_moves(state, allowed, search.board, level == 2);
+    let mut fallback = ranked[0].point;
+    if level == 2 {
+        let choices = ranked
+            .iter()
+            .take_while(|candidate| candidate.score == ranked[0].score);
+        let tied = choices.fold(0, |mask, candidate| mask | (1u128 << candidate.point));
+        return Some(pick_move(tied, rng));
+    }
+
+    search.stats.depth = 2;
+    if allowed.count_ones() == 1 || turn.next_player_exhausted || safe == 0 {
+        return Some(fallback);
+    }
+    match search.mate_in_three(state, &turn) {
+        Some(Some(winning)) => {
+            search.stats.depth = 3;
+            return Some(winning);
+        }
+        Some(None) => search.stats.depth = 3,
+        None => return Some(fallback),
+    }
+    if level == 3 {
+        return choose_quiet_move(state, level, ranked, search);
+    }
+
+    // A completed refutation removes a candidate. Keep a safe fallback
+    // even when a short deadline interrupts the reading.
+    let mut surviving = Vec::with_capacity(ranked.len());
+    for candidate in &ranked {
+        let next = state.place(candidate.point);
+        let Some(reply) = search.visit(next) else {
+            return Some(fallback);
+        };
+        let Some(refutation) = search.mate_in_three(next, &reply) else {
+            return Some(fallback);
+        };
+        if refutation.is_none() {
+            if surviving.is_empty() {
+                fallback = candidate.point;
             }
-            let s = if res.winner.is_some() {
-                WIN
-            } else {
-                -evaluate(nst, board)
+            surviving.push(*candidate);
+        }
+    }
+    if surviving.is_empty() {
+        return Some(fallback);
+    }
+    search.stats.depth = 4;
+    if level == 5 {
+        for candidate in &surviving {
+            let next = state.place(candidate.point);
+            let Some(reply) = search.visit(next) else {
+                return Some(fallback);
             };
-            scored.push((s, m));
-        }
-        scored.sort_by(|a, b| b.0.cmp(&a.0));
-        if let Some(&(top, _)) = scored.first() {
-            let candidates: Vec<(i32, u8)> = scored
-                .into_iter()
-                .filter(|(s, _)| top - *s <= cfg.noise_delta)
-                .collect();
-            if !candidates.is_empty() {
-                let idx = (noise_selector as usize) % candidates.len();
-                best_move = candidates[idx].1;
-                best_score = candidates[idx].0;
-            }
-        }
-    }
-
-    stats.elapsed_ms = (now_ms() - start) as u32;
-    stats.tt_hits = tt.hits;
-    stats.tt_probes = tt.probes;
-    (best_score, best_move, stats)
-}
-
-fn root_search(
-    root: State,
-    depth: u8,
-    mut alpha: i32,
-    beta: i32,
-    moves: &[u8],
-    pv_move: Option<u8>,
-    cfg: SearchConfig,
-    board: &Board,
-    tt: &mut TranspositionTable,
-    zobrist_stone: &[[u64; 81]; 2],
-    zobrist_to_play: u64,
-    stats: &mut SearchStats,
-    deadline: f64,
-    now_ms: &impl Fn() -> f64,
-) -> (i32, u8, bool) {
-    let alpha0 = alpha;
-
-    // Move order: PV first if known
-    let mut ordered: Vec<u8> = Vec::with_capacity(moves.len());
-    if let Some(pv) = pv_move {
-        if moves.contains(&pv) {
-            ordered.push(pv);
-        }
-    }
-    for &m in moves {
-        if Some(m) != pv_move {
-            ordered.push(m);
-        }
-    }
-
-    let mut best_mv = ordered[0];
-    let mut best = -INF;
-
-    for (i, &m) in ordered.iter().enumerate() {
-        if stats.timed_out || now_ms() >= deadline {
-            stats.timed_out = true;
-            return (best, best_mv, false);
-        }
-        let (nst, res) = apply_move(root, m, board, zobrist_stone, zobrist_to_play);
-        if !res.legal {
-            continue;
-        }
-        stats.nodes += 1;
-        let score = if res.winner.is_some() {
-            WIN - (depth as i32)
-        } else if cfg.use_pvs && i > 0 {
-            // PVS: null window search first
-            let mut s = -negamax(
-                nst,
-                depth - 1,
-                -alpha - 1,
-                -alpha,
-                cfg,
-                board,
-                tt,
-                zobrist_stone,
-                zobrist_to_play,
-                stats,
-                deadline,
-                now_ms,
-            );
-            if s > alpha && s < beta {
-                s = -negamax(
-                    nst,
-                    depth - 1,
-                    -beta,
-                    -alpha,
-                    cfg,
-                    board,
-                    tt,
-                    zobrist_stone,
-                    zobrist_to_play,
-                    stats,
-                    deadline,
-                    now_ms,
-                );
-            }
-            s
-        } else {
-            -negamax(
-                nst,
-                depth - 1,
-                -beta,
-                -alpha,
-                cfg,
-                board,
-                tt,
-                zobrist_stone,
-                zobrist_to_play,
-                stats,
-                deadline,
-                now_ms,
-            )
-        };
-
-        if stats.timed_out {
-            return (best, best_mv, false);
-        }
-
-        if score > best {
-            best = score;
-            best_mv = m;
-        }
-        if score > alpha {
-            alpha = score;
-        }
-        if alpha >= beta {
-            stats.cutoffs += 1;
-            break;
-        }
-    }
-
-    if cfg.use_tt {
-        tt.store(TTEntry {
-            key: root.hash,
-            depth,
-            value: clamp_i16(best),
-            flag: tt_flag(best, alpha0, beta),
-            best_move: best_mv as i16,
-        });
-    }
-
-    (best, best_mv, true)
-}
-
-fn negamax(
-    st: State,
-    depth: u8,
-    mut alpha: i32,
-    beta: i32,
-    cfg: SearchConfig,
-    board: &Board,
-    tt: &mut TranspositionTable,
-    zobrist_stone: &[[u64; 81]; 2],
-    zobrist_to_play: u64,
-    stats: &mut SearchStats,
-    deadline: f64,
-    now_ms: &impl Fn() -> f64,
-) -> i32 {
-    if stats.timed_out {
-        return evaluate(st, board);
-    }
-    // `legal_moves` é relativamente caro no 9x9. Verificar a cada 32 nós
-    // mantém o overshoot curto; 2048 nós podiam representar vários segundos.
-    if (stats.nodes & 31) == 0 && now_ms() >= deadline {
-        stats.timed_out = true;
-        return evaluate(st, board);
-    }
-
-    if depth == 0 {
-        return evaluate(st, board);
-    }
-
-    let alpha0 = alpha;
-
-    if cfg.use_tt {
-        if let Some(e) = tt.probe(st.hash) {
-            if e.depth >= depth {
-                let v = e.value as i32;
-                match e.flag {
-                    0 => return v,          // exact
-                    1 if v >= beta => return v, // lower bound cut
-                    2 if v <= alpha => return v, // upper bound cut
-                    _ => {}
+            match search.wins_in_five(next, &reply) {
+                Some(true) => {
+                    search.stats.depth = 5;
+                    return Some(candidate.point);
                 }
+                Some(false) => (),
+                None => return Some(fallback),
             }
         }
-    }
-
-    let (mut moves, has_capture) = legal_moves(st, board, zobrist_stone, zobrist_to_play);
-    if moves.is_empty() {
-        return 0;
-    }
-    if has_capture {
-        return WIN - (depth as i32);
-    }
-    order_moves_simple(&mut moves, board);
-
-    let mut best = -INF;
-    let mut best_mv: i16 = -1;
-
-    for (i, &m) in moves.iter().enumerate() {
-        let (nst, res) = apply_move(st, m, board, zobrist_stone, zobrist_to_play);
-        if !res.legal {
-            continue;
-        }
-        stats.nodes += 1;
-        let score = if res.winner.is_some() {
-            WIN - (depth as i32)
-        } else if cfg.use_pvs && i > 0 {
-            let mut s = -negamax(
-                nst,
-                depth - 1,
-                -alpha - 1,
-                -alpha,
-                cfg,
-                board,
-                tt,
-                zobrist_stone,
-                zobrist_to_play,
-                stats,
-                deadline,
-                now_ms,
-            );
-            if s > alpha && s < beta {
-                s = -negamax(
-                    nst,
-                    depth - 1,
-                    -beta,
-                    -alpha,
-                    cfg,
-                    board,
-                    tt,
-                    zobrist_stone,
-                    zobrist_to_play,
-                    stats,
-                    deadline,
-                    now_ms,
-                );
+        search.stats.depth = 5;
+        match search.forced_atari_win(state, &turn, 7) {
+            Some(Some(point)) => {
+                search.stats.depth = 7;
+                return Some(point);
             }
-            s
-        } else {
-            -negamax(
-                nst,
-                depth - 1,
-                -beta,
-                -alpha,
-                cfg,
-                board,
-                tt,
-                zobrist_stone,
-                zobrist_to_play,
-                stats,
-                deadline,
-                now_ms,
-            )
-        };
-
-        if stats.timed_out {
-            return evaluate(st, board);
+            None => return Some(fallback),
+            Some(None) => (),
         }
-
-        if score > best {
-            best = score;
-            best_mv = m as i16;
+        let mut defended = Vec::with_capacity(surviving.len());
+        for candidate in &surviving {
+            let next = state.place(candidate.point);
+            let Some(reply) = search.visit(next) else {
+                return Some(fallback);
+            };
+            match search.forced_atari_win(next, &reply, 5) {
+                Some(None) => {
+                    if defended.is_empty() {
+                        fallback = candidate.point;
+                    }
+                    defended.push(*candidate);
+                }
+                Some(Some(_)) => (),
+                None => return Some(fallback),
+            }
         }
-        if score > alpha {
-            alpha = score;
-        }
-        if alpha >= beta {
-            stats.cutoffs += 1;
-            break;
+        if !defended.is_empty() {
+            surviving = defended;
         }
     }
-
-    if cfg.use_tt {
-        tt.store(TTEntry {
-            key: st.hash,
-            depth,
-            value: clamp_i16(best),
-            flag: tt_flag(best, alpha0, beta),
-            best_move: best_mv,
-        });
-    }
-
-    best
+    choose_quiet_move(state, level, surviving, search)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::core::board::Board;
-    use crate::core::rules::{Color, State};
-    use crate::core::zobrist::Zobrist;
-    use std::cell::Cell;
-
-    #[test]
-    fn deadline_curto_propaga_e_preserva_fallback_legal() {
-        let board = Board::new();
-        let zobrist = Zobrist::new(&board, 1234);
-        let state = State {
-            black: 1u128 << 40,
-            white: 1u128 << 31,
-            to_play: Color::Black,
-            hash: 0,
-        };
-        let mut tt = TranspositionTable::new(10);
-        let clock = Cell::new(0.0f64);
-        let now = || {
-            let value = clock.get();
-            clock.set(value + 0.25);
-            value
-        };
-        let cfg = SearchConfig {
-            max_depth: 10,
-            use_tt: true,
-            use_pvs: true,
-            noise_top_k: 1,
-            noise_delta: 0,
-        };
-
-        let (_, mv, stats) = search_best_move(
-            state,
-            1,
-            cfg,
-            &board,
-            &mut tt,
-            &zobrist.stone,
-            zobrist.to_play,
-            now,
-            0,
-        );
-        let (legal, _) = legal_moves(state, &board, &zobrist.stone, zobrist.to_play);
-
-        assert!(legal.contains(&mv));
-        assert!(stats.timed_out);
-        assert!(clock.get() < 20.0, "deadline não propagou: relógio={}", clock.get());
+fn choose_quiet_move(
+    state: State,
+    level: u8,
+    mut candidates: Vec<Candidate>,
+    search: &mut Search<'_, impl Fn() -> f64>,
+) -> Option<u8> {
+    let (root_width, width, max_depth) = match level {
+        3 => (36, 16, 5),
+        4 => (42, 16, 7),
+        _ => (54, 18, 9),
+    };
+    candidates.truncate(root_width);
+    let mut tree = QuietTree {
+        entries: vec![None; 1 << 16],
+        root_stones: (state.black | state.white).count_ones() as i32,
+        width,
+    };
+    let mut best_point = candidates[0].point;
+    for depth in 2..=max_depth {
+        let mut best = -WIN;
+        let mut best_index = 0;
+        for (i, candidate) in candidates.iter().enumerate() {
+            let Some(reply) = search.score(
+                state.place(candidate.point),
+                &mut tree,
+                depth - 1,
+                -WIN,
+                -best,
+            ) else {
+                return Some(best_point);
+            };
+            let score = -reply;
+            if score > best {
+                best = score;
+                best_index = i;
+            }
+        }
+        best_point = candidates[best_index].point;
+        search.stats.depth = search.stats.depth.max(depth);
+        if best >= WIN - i32::from(depth) {
+            break;
+        }
+        candidates[..=best_index].rotate_right(1);
     }
+    Some(best_point)
 }

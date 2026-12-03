@@ -1275,6 +1275,7 @@
   "Nível {0}, {1}, {2} XP — ver perfil e progresso": "Level {0}, {1}, {2} XP — view profile and progress",
   "Ver perfil e progresso": "View profile and progress",
   "Desafio da IA": "AI challenge",
+  "Preparar o N{0} · {1}": "Practise for level {0} · {1}",
   "Escolher nível de dificuldade": "Choose difficulty level",
   "N{0}, {1}, até {2}": "L{0}, {1}, up to {2}",
   "a IA pensa até": "the AI thinks for up to",
@@ -1908,5 +1909,16 @@
   "Final": "Final",
   "Final. Treina para a final do CRJM. Antes de jogar, imagina como o adversário pode responder e escolhe uma jogada que te deixe outra forma de ligar os três lados.": "Final. Practise for the CRJM final. Before you play, imagine how your opponent might reply and choose a move that leaves you another way to connect all three sides.",
   "No N3 Tática, começa por procurar vitórias imediatas, bloqueios de uma jogada e ameaças duplas. No N4 Estratégia, procura duas casas que possam ligar os mesmos grupos. Imagina o adversário a ocupar uma delas e verifica se ainda podes ligar pela outra. No N5 Final, compara duas jogadas tuas. Para cada uma, imagina a resposta do adversário e decide por onde continuarias a ligar os três lados.": "At N3 Tactics, start by looking for immediate wins, one-move blocks and double threats. At N4 Strategy, look for two spots that could connect the same groups. Imagine your opponent taking one of them and check whether you can still connect through the other. At N5 Final, compare two moves you could play. For each move, imagine your opponent’s reply and decide how you would keep connecting all three sides.",
-  "N{0}: {1} vitórias em {2} jogos (meta: ≥50% em ≥4)": "L{0}: {1} wins in {2} games (target: ≥50% in ≥4)"
+  "N{0}: {1} vitórias em {2} jogos (meta: ≥50% em ≥4)": "L{0}: {1} wins in {2} games (target: ≥50% in ≥4)",
+  "Rede neural": "Neural network",
+  "Rede neural · {0}": "Neural network · {0}",
+  "WASM · N{0}": "WASM · N{0}",
+  "Modelo {0}": "Model {0}",
+  "Nível efetivo N{0} (escolhido N{1})": "Effective level N{0} (chosen N{1})",
+  "Treino assistido (sem crédito de nível)": "Assisted training (no level credit)",
+  "Dica calculada no nível N{0} · {1}": "Hint computed at level N{0} · {1}",
+  "Dica calculada no nível N{0} (o nível jogado é N{1}) · {2}": "Hint computed at level N{0} (the level played is N{1}) · {2}",
+  "Empate por convenção do programa: o jogador seguinte já gastou as 40 pedras.": "Draw by program convention: the next player has already used all 40 stones.",
+  "Empate por convenção do programa: o jogador seguinte não tem nenhuma jogada legal.": "Draw by program convention: the next player has no legal move.",
+  "Cada cor tem 40 pedras: quem captura com a 40.ª pedra ganha. Se o jogador seguinte já gastou as 40 pedras ou não tem nenhuma jogada legal, a partida termina empatada (convenção do programa).": "Each colour has 40 stones: whoever captures with the 40th stone wins. If the next player has already used all 40 stones or has no legal move, the game ends in a draw (program convention)."
 }

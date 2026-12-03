@@ -7,7 +7,9 @@ import { join } from 'node:path';
 import type { ClientMessage, ServerMessage } from '../tournament/protocol';
 import type { TournamentExport, ExportedMatch } from './tournament-engine';
 import { criarEstadoInicial, colocarPeca, getJogadasValidas } from '../games/faisca/logic';
-import { toNetworkFaiscaMove } from '../tournament/game-protocol';
+import { criarEstadoInicial as criarAtari, colocarPedra } from '../games/atari-go/logic';
+import { REGRAS_CRJM_2027 } from '../games/atari-go/types';
+import { toNetworkAtariGoMove, toNetworkFaiscaMove } from '../tournament/game-protocol';
 
 const matches = (tournament: TournamentExport): ExportedMatch[] => [
   ...tournament.winnersMatches, ...tournament.losersMatches,
@@ -31,7 +33,7 @@ class Participant {
   }
 }
 
-test.each(['faisca', 'y'] as const)('%s real: autoridade, reconexão, espectador, administração e dupla eliminação', async gameId => {
+async function isolatedTournament(gameId: string, cwd = process.cwd()) {
   const directory = await mkdtemp(join(tmpdir(), `crjm-${gameId}-`));
   const reservation = Bun.serve({ port: 0, fetch: () => new Response() });
   const port = reservation.port!;
@@ -39,6 +41,7 @@ test.each(['faisca', 'y'] as const)('%s real: autoridade, reconexão, espectador
   const base = `http://127.0.0.1:${port}`;
   const adminKey = crypto.randomUUID();
   const server = Bun.spawn(['bun', 'src/server/tournament-server.ts'], {
+    cwd,
     env: { ...process.env, PORT: String(port), ADMIN_KEY: adminKey, CLASS_STORE_PATH: join(directory, 'classes.json') },
     stdout: 'ignore', stderr: 'pipe',
   });
@@ -61,12 +64,24 @@ test.each(['faisca', 'y'] as const)('%s real: autoridade, reconexão, espectador
     expect(response.ok).toBe(true);
     return response.json();
   }
+  async function close() {
+    for (const client of sockets) client.socket.close();
+    server.kill();
+    await server.exited;
+    await rm(directory, { recursive: true, force: true });
+  }
+  for (let i = 0; i < 100; i++) {
+    try { if ((await fetch(base + '/api/tournaments', { headers: { Authorization: 'Bearer ' + adminKey } })).ok) return { api, connect, close }; } catch {}
+    await Bun.sleep(20);
+  }
+  await close();
+  throw new Error('Tournament test server failed to start');
+}
+
+test.each(['faisca', 'y'] as const)('%s real: autoridade, reconexão, espectador, administração e dupla eliminação', async gameId => {
+  const { api, connect, close } = await isolatedTournament(gameId);
   const exported = async (): Promise<TournamentExport> => api(`tournaments/${gameId}/export`);
   try {
-    for (let i = 0; i < 100; i++) {
-      try { if ((await fetch(`${base}/api/tournaments`, { headers: { Authorization: `Bearer ${adminKey}` } })).ok) break; } catch {}
-      await Bun.sleep(20);
-    }
     const created = await api(`tournaments/${gameId}/create-with-players`, { players: ['Ana', 'Beto', 'Cris', 'Dina'].map(name => ({ name })) });
     const players = new Map<string, Participant>();
     const codes = new Map<string, string>();
@@ -230,10 +245,7 @@ test.each(['faisca', 'y'] as const)('%s real: autoridade, reconexão, espectador
     await api(`tournaments/${gameId}/import`, result);
     expect((await exported()).championId).toBe(result.championId);
   } finally {
-    for (const client of sockets) client.socket.close();
-    server.kill();
-    await server.exited;
-    await rm(directory, { recursive: true, force: true });
+    await close();
   }
 }, 30000);
 
@@ -249,3 +261,56 @@ function yMove(state: YState, swap: boolean): YMove {
   if (!node) throw new Error('Expected a completed Y game');
   return { type: 'place', node };
 }
+
+test('Atari Go: o torneio ainda aceita a 41.ª pedra após um empate de treino', async () => {
+  const { api, connect, close } = await isolatedTournament('atari-go', process.env.CRJM_COMPAT_TOURNAMENT_CWD);
+  try {
+    const endpoint = 'tournaments/atari-go';
+    const created = await api(endpoint + '/create-with-players', {
+      players: ['Ana', 'Beto', 'Cris', 'Dina'].map(name => ({ name })),
+    });
+    const participants = new Map<string, Participant>();
+    for (const player of created.players) {
+      const client = await connect();
+      client.send({ type: 'rejoin_tournament', reconnectionCode: player.reconnectionCode });
+      await client.next('welcome');
+      participants.set(player.id, client);
+    }
+    await api(endpoint + '/start', {});
+    const match = matches(await api(endpoint + '/export')).find(m => m.phase === 'waiting' && m.player1 && m.player2)!;
+    const one = participants.get(match.player1!.id)!;
+    const two = participants.get(match.player2!.id)!;
+    const game = { matchId: match.id, gameNumber: match.currentGame };
+    for (const seat of [one, two]) seat.send({ type: 'ready_for_match', ...game });
+    const started = await one.next('game_start');
+    await two.next('game_start');
+    let tournament = criarAtari('dois-jogadores');
+    let training = criarAtari('dois-jogadores', REGRAS_CRJM_2027);
+    expect(started.initialState).toEqual(tournament);
+
+    // Grow both connected groups outwards, leaving the central liberty until last.
+    const empty = tournament.jogadasValidas;
+    const radius = (p: typeof empty[number]) => Math.abs(p.coluna - 4) + Math.abs(p.linha - 4);
+    const black = empty.filter(p => p.coluna < 4 || (p.coluna === 4 && p.linha < 4)).sort((a, b) => radius(a) - radius(b));
+    const moves = black.flatMap(p => [p, { linha: 8 - p.linha, coluna: 8 - p.coluna }]);
+    moves.push({ linha: 4, coluna: 4 });
+    for (const [ply, move] of moves.entries()) {
+      const mover = ((ply % 2 === 0) === started.youStart) ? one : two;
+      mover.send({ type: 'submit_move', ...game, move: toNetworkAtariGoMove(move) });
+      tournament = colocarPedra(tournament, move);
+      if (ply < 80) training = colocarPedra(training, move);
+      if (ply < 80) {
+        expect((await one.next('game_state_update')).gameState).toEqual(tournament);
+        expect(tournament.estado).toBe('a-jogar');
+        expect(training.estado).toBe(ply === 79 ? 'empate' : 'a-jogar');
+      } else {
+        expect(training.motivoEmpate).toBe('reserva-esgotada');
+        expect((await one.next('game_end')).finalState).toEqual(tournament);
+        expect(tournament.estado).toBe('vitoria-jogador1');
+        expect(tournament.pedrasCapturadas.brancas).toBe(40);
+      }
+    }
+  } finally {
+    await close();
+  }
+}, 15000);

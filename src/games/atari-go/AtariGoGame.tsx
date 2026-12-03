@@ -1,3 +1,6 @@
+import { getPuzzlesForGame } from '../../ai-core/puzzles';
+import { BOARD_COLUMNS, formatMove } from './notation';
+import { atariGoWorkerPath } from '../../atari-go-worker-path';
 import { ThinkingTutor, useThinkingTutor } from '../../components/tutor/ThinkingTutor';
 import { thinkingTurnKey } from '../../ai-core/thinking-tutor';
 import { useTranslation } from '../../i18n/LanguageProvider';
@@ -18,12 +21,11 @@ import { HintLegend } from '../../components/tutor/HintLegend';
 import { TutorContextBar } from '../../components/tutor/TutorContextBar';
 import { WinnerAnnouncement } from '../../components/WinnerAnnouncement';
 import type { AIRequestV1, AIResponseV1, DifficultyLevel } from '../../ai-core';
-import { type AtariGoState, type Posicao, TAMANHO_TABULEIRO } from './types';
+import { type AtariGoState, type Posicao, REGRAS_CRJM_2027, TAMANHO_TABULEIRO } from './types';
 import {
   criarEstadoInicial,
   colocarPedra,
   isJogadaValida,
-  jogadaComputador,
 } from './logic';
 import type { GameMode, Player } from '../../types';
 import {
@@ -31,9 +33,14 @@ import {
   SERVER_AI_WITH_FALLBACK_TIMEOUT_MS,
   idxToPos,
 } from './ai/ai-client';
-import { AtariGoV1Adapter, mapLevelToLegacyDifficulty } from './ai/v1-adapter';
+import {
+  AtariGoV1Adapter,
+  mapLevelToLegacyDifficulty,
+  type AtariGoHintResponse,
+} from './ai/v1-adapter';
 import { INITIAL_METRICS, type AIDifficulty, type AIMetrics } from './ai/types';
-import { withTimeout } from '../../utils/withTimeout';
+import { decideAiMove, type AiMoveDecision } from './ai/play-move';
+import { LevelCreditTracker } from './ai/level-credit';
 import { TutorHintCard } from './components/TutorHintCard';
 import { TopMovesRail } from './components/TopMovesRail';
 
@@ -49,14 +56,29 @@ const REGRAS = [
   'Se um grupo ficar com 0 liberdades, é capturado e removido.',
   'Suicídio proibido (exceto se captura pedras adversárias).',
   'OBJETIVO: O primeiro a fazer QUALQUER captura VENCE!',
+  'Cada cor tem 40 pedras: quem captura com a 40.ª pedra ganha. Se o jogador seguinte já gastou as 40 pedras ou não tem nenhuma jogada legal, a partida termina empatada (convenção do programa).',
 ];
 
-function formatMove(move: Posicao): string {
-  return `(${move.linha + 1},${move.coluna + 1})`;
+const transitionPuzzles = {
+  2: 'ag-mestre-defesa-1',
+  3: 'ag-mestre-conexao-1',
+  4: 'ag-mestre-contra-1',
+  5: 'ag-escada-1',
+  6: 'ag-duplo-1',
+} as const;
+const practicePuzzles = getPuzzlesForGame('atari-go');
+
+function novoEstado(modo: GameMode): AtariGoState {
+  // O portal ativa explicitamente a convenção de treino do 11.º CRJM.
+  return criarEstadoInicial(modo, REGRAS_CRJM_2027);
+}
+
+function shortModelHash(hash: string): string {
+  return hash.replace(/^sha256:/, '').slice(0, 8);
 }
 
 function getSuggestedAction(
-  response: AIResponseV1<Posicao, AtariGoState> | null,
+  response: AtariGoHintResponse | null,
   hintLevel: 'H1' | 'H2' | 'H3',
 ): string {
   if (!response?.bestMove) {
@@ -91,7 +113,7 @@ function getThreatClasses(severity: 'low' | 'medium' | 'high'): string {
 }
 
 function getPostGameTurningPoint(
-  history: Array<AIResponseV1<Posicao, AtariGoState>>,
+  history: Array<AtariGoHintResponse>,
 ): NonNullable<AIResponseV1<Posicao, AtariGoState>['turningPoints']>[number] | null {
   for (let i = history.length - 1; i >= 0; i--) {
     const response = history[i];
@@ -103,7 +125,7 @@ function getPostGameTurningPoint(
 }
 
 export function AtariGoGame({ onVoltar }: AtariGoGameProps) {
-  const { t } = useTranslation();
+  const { t, msg } = useTranslation();
   const {
     acceptDifficultyRecommendation,
     getDifficultyRecommendation,
@@ -113,19 +135,19 @@ export function AtariGoGame({ onVoltar }: AtariGoGameProps) {
     recordReviewCompleted,
     resetAdaptiveSession,
   } = useGamification();
-  const [state, setState] = useState<AtariGoState>(() =>
-    criarEstadoInicial('vs-computador')
-  );
+  const [state, setState] = useState<AtariGoState>(() => novoEstado('vs-computador'));
   const [mostrarVencedor, setMostrarVencedor] = useState(false);
   const [humanPlayer, setHumanPlayer] = useState<Player>('jogador1');
   const [difficultyLevel, setDifficultyLevel] = useState<ExtendedDifficultyLevel>(3);
   const adaptiveDifficultyLevel: DifficultyLevel = clampDifficultyLevel(difficultyLevel);
   const aiDifficulty: AIDifficulty = mapLevelToLegacyDifficulty(adaptiveDifficultyLevel);
   const [aiMetrics, setAiMetrics] = useState<AIMetrics>({ ...INITIAL_METRICS });
-  const [tutorResponse, setTutorResponse] =
-    useState<AIResponseV1<Posicao, AtariGoState> | null>(null);
+  const [tutorResponse, setTutorResponse] = useState<AtariGoHintResponse | null>(null);
   const [tutorLoading, setTutorLoading] = useState(false);
-  const [tutorHistory, setTutorHistory] = useState<Array<AIResponseV1<Posicao, AtariGoState>>>([]);
+  const [tutorHistory, setTutorHistory] = useState<Array<AtariGoHintResponse>>([]);
+  const [lastAiMove, setLastAiMove] = useState<AiMoveDecision | null>(null);
+  const levelCreditRef = useRef(new LevelCreditTracker());
+  const aiMoveHistory = useRef<AiMoveDecision[]>([]);
   const tutorTurn = thinkingTurnKey(state, humanPlayer, difficultyLevel);
   const thinking = useThinkingTutor(tutorTurn);
   const hintLevel = 'H3' as const;
@@ -239,39 +261,33 @@ export function AtariGoGame({ onVoltar }: AtariGoGameProps) {
         await new Promise(r => setTimeout(r, 80));
         if (cancelled) return;
 
-        try {
-          const mv = client
-            ? await withTimeout(client.getBestMove(state, aiDifficulty, { timeBudgetMs, level: difficultyLevel }), maxWaitMs, () => client.cancel())
-            : null;
-          if (cancelled) return;
+        // Qualquer falha do motor (null, timeout, erro, ilegal) recua para a
+        // política TS local, identificada como assistida e sem crédito de nível.
+        const decision = await decideAiMove({
+          client,
+          state,
+          difficulty: aiDifficulty,
+          level: difficultyLevel,
+          timeBudgetMs,
+          maxWaitMs,
+          isCancelled: () => cancelled,
+        });
+        if (cancelled || decision === null) return;
 
-          if (mv === null) {
-            // fallback TS local (IA básica)
-            finished = true;
-            setState(prev => jogadaComputador(prev));
-            return;
+        finished = true;
+        levelCreditRef.current.record(decision);
+        aiMoveHistory.current.push(decision);
+        setLastAiMove(decision);
+        setState(prev => {
+          if (
+            prev.modo !== 'vs-computador' ||
+            prev.estado !== 'a-jogar' ||
+            prev.jogadorAtual === humanPlayer
+          ) {
+            return prev;
           }
-
-          finished = true;
-          setState(prev => {
-            if (
-              prev.modo !== 'vs-computador' ||
-              prev.estado !== 'a-jogar' ||
-              prev.jogadorAtual === humanPlayer
-            ) {
-              return prev;
-            }
-            const pos = idxToPos(mv);
-            if (!isJogadaValida(prev, pos)) {
-              return jogadaComputador(prev);
-            }
-            return colocarPedra(prev, pos);
-          });
-        } catch {
-          if (cancelled) return;
-          finished = true;
-          setState(prev => jogadaComputador(prev));
-        }
+          return colocarPedra(prev, idxToPos(decision.move));
+        });
       };
 
       void run();
@@ -303,9 +319,28 @@ export function AtariGoGame({ onVoltar }: AtariGoGameProps) {
       ((state.estado === 'vitoria-jogador1' && humanPlayer === 'jogador1') ||
         (state.estado === 'vitoria-jogador2' && humanPlayer === 'jogador2'));
 
-    recordGameCompleted('atari-go', humanWon, state.modo === 'vs-computador' ? difficultyLevel : undefined);
+    // Crédito = menor nível efetivamente enfrentado; TS sem prova (assistido) não credita nível.
+    recordGameCompleted(
+      'atari-go',
+      humanWon,
+      state.modo === 'vs-computador' ? levelCreditRef.current.credit() : undefined,
+    );
+    if (state.modo === 'vs-computador') {
+      try {
+        sessionStorage.setItem('crjm.atari-go.last-game', JSON.stringify({
+          rulesVersion: state.rulesVersion,
+          result: state.estado,
+          humanPlayer,
+          creditedLevel: levelCreditRef.current.credit() ?? null,
+          localWorker: atariGoWorkerPath,
+          aiMoves: aiMoveHistory.current,
+        }));
+      } catch {
+        // Browsers with session storage disabled can still record learner progress.
+      }
+    }
     awardedResultRef.current = state.estado;
-  }, [difficultyLevel, humanPlayer, recordGameCompleted, state.estado, state.modo]);
+  }, [humanPlayer, recordGameCompleted, state.estado, state.modo, state.rulesVersion]);
 
   const handleCellClick = useCallback((pos: Posicao) => {
     if (state.estado !== 'a-jogar') return;
@@ -324,42 +359,51 @@ export function AtariGoGame({ onVoltar }: AtariGoGameProps) {
     }
   }, [state, humanPlayer, tutorResponse, recordAdaptiveDecision, thinking.usedHint, tutorPosition, tutorTurn, tutorLoading]);
 
+  const resetAiProgress = useCallback(() => {
+    levelCreditRef.current.reset();
+    aiMoveHistory.current = [];
+    setLastAiMove(null);
+  }, []);
+
   const novoJogo = useCallback(() => {
     aiRef.current?.cancel();
     tutorAdapterRef.current?.cancel();
-    setState(criarEstadoInicial(state.modo));
+    resetAiProgress();
+    setState(novoEstado(state.modo));
     setMostrarVencedor(false);
     setTutorResponse(null);
     setTutorLoading(false);
     setTutorHistory([]);
     thinking.reset();
     resetAdaptiveSession('atari-go');
-  }, [resetAdaptiveSession, state.modo]);
+  }, [resetAdaptiveSession, resetAiProgress, state.modo]);
 
   const trocarModo = useCallback(() => {
     aiRef.current?.cancel();
     tutorAdapterRef.current?.cancel();
     const novoModo: GameMode = state.modo === 'vs-computador' ? 'dois-jogadores' : 'vs-computador';
-    setState(criarEstadoInicial(novoModo));
+    resetAiProgress();
+    setState(novoEstado(novoModo));
     setMostrarVencedor(false);
     setHumanPlayer('jogador1');
     setTutorResponse(null);
     setTutorLoading(false);
     setTutorHistory([]);
     thinking.reset();
-  }, [state.modo]);
+  }, [resetAiProgress, state.modo]);
 
   const handleChangeHumanPlayer = useCallback((player: Player) => {
     aiRef.current?.cancel();
     tutorAdapterRef.current?.cancel();
     setHumanPlayer(player);
-    setState(criarEstadoInicial('vs-computador'));
+    resetAiProgress();
+    setState(novoEstado('vs-computador'));
     setMostrarVencedor(false);
     setTutorResponse(null);
     setTutorLoading(false);
     setTutorHistory([]);
     thinking.reset();
-  }, []);
+  }, [resetAiProgress]);
 
   // Verificar se é última jogada
   const isUltimaJogada = (linha: number, coluna: number): boolean => {
@@ -395,6 +439,8 @@ export function AtariGoGame({ onVoltar }: AtariGoGameProps) {
     return (
       <button
         key={`${linha}-${coluna}`}
+        aria-label={formatMove({ linha, coluna })}
+        title={formatMove({ linha, coluna })}
         onClick={() => handleCellClick({ linha, coluna })}
         className={`
           relative w-full aspect-square
@@ -482,6 +528,46 @@ export function AtariGoGame({ onVoltar }: AtariGoGameProps) {
   };
 
   const criticalThreat = showTutorSolution ? tutorResponse?.criticalThreats?.[0] : undefined;
+  const engineText = lastAiMove === null
+    ? null
+    : lastAiMove.assisted
+      ? t('Treino assistido (sem crédito de nível)')
+      : lastAiMove.engine === 'server-nn'
+        ? (lastAiMove.deviceName ?? lastAiMove.device
+          ? msg('Rede neural · {0}', [lastAiMove.deviceName ?? lastAiMove.device ?? ''])
+          : t('Rede neural'))
+        : msg('WASM · N{0}', [lastAiMove.effectiveLevel]);
+  const modelNote = lastAiMove?.engine === 'server-nn' && lastAiMove.modelHash
+    ? msg('Modelo {0}', [shortModelHash(lastAiMove.modelHash)])
+    : null;
+  const levelNote = lastAiMove
+    ? [
+        lastAiMove.effectiveLevel !== difficultyLevel
+          ? msg('Nível efetivo N{0} (escolhido N{1})', [lastAiMove.effectiveLevel, difficultyLevel])
+          : null,
+        modelNote,
+      ].filter(Boolean).join(' • ') || null
+    : null;
+  const targetLevel = difficultyLevel === 1 ? 2 : difficultyLevel;
+  const practice = practicePuzzles.find(puzzle => puzzle.id === transitionPuzzles[targetLevel]);
+  const hintEngine = tutorResponse?.hintEngine;
+  const hintEngineLabel = hintEngine === undefined
+    ? ''
+    : hintEngine.assisted
+      ? t('Treino assistido (sem crédito de nível)')
+      : hintEngine.engine === 'server-nn' ? t('Rede neural') : 'WASM';
+  const hintEngineNote = hintEngine === undefined
+    ? undefined
+    : hintEngine.effectiveLevel === difficultyLevel
+      ? msg('Dica calculada no nível N{0} · {1}', [hintEngine.effectiveLevel, hintEngineLabel])
+      : msg('Dica calculada no nível N{0} (o nível jogado é N{1}) · {2}', [
+        hintEngine.effectiveLevel, difficultyLevel, hintEngineLabel,
+      ]);
+  const drawNote = state.estado === 'empate' && state.motivoEmpate
+    ? t(state.motivoEmpate === 'reserva-esgotada'
+      ? 'Empate por convenção do programa: o jogador seguinte já gastou as 40 pedras.'
+      : 'Empate por convenção do programa: o jogador seguinte não tem nenhuma jogada legal.')
+    : null;
   const postGameTurningPoint = getPostGameTurningPoint(tutorHistory);
   const reviewPattern = selectReviewPattern('atari-go', tutorHistory.at(-1) ?? tutorResponse);
   const difficultyRecommendation = getDifficultyRecommendation('atari-go', adaptiveDifficultyLevel);
@@ -530,16 +616,18 @@ export function AtariGoGame({ onVoltar }: AtariGoGameProps) {
                 acceptDifficultyRecommendation('atari-go');
               }}
             />
+            {practice && (
+              <a className="block text-sm underline [color:var(--tinta)]" href={`?exercicio=${practice.id}#/puzzles`} target="_blank" rel="noopener noreferrer">
+                {msg('Preparar o N{0} · {1}', [targetLevel, t(practice.title)])}
+              </a>
+            )}
             <div className="rounded-xl border p-2 text-center text-xs [border-color:var(--linha)] [background:var(--painel)] [color:var(--tinta-suave)]">
                 {t(aiMetrics.isThinking ? 'IA a pensar…' : 'IA pronta')}
+                {engineText && <>{t(' • ')}{engineText}</>}
                 {t(' • ')}
-                {t(aiMetrics.lastEngine === 'server-nn'
-                  ? 'Rede neural · GPU'
-                  : aiMetrics.usedWasm
-                    ? 'WASM'
-                    : 'TS fallback')}
-                {t(' • ')}
-                {t(aiMetrics.lastTimeMs.toFixed(0))}{t("ms")}</div>
+                {t(aiMetrics.lastTimeMs.toFixed(0))}{t("ms")}
+                {levelNote && <p className="mt-1">{levelNote}</p>}
+            </div>
           </div>
         )}
 
@@ -547,11 +635,17 @@ export function AtariGoGame({ onVoltar }: AtariGoGameProps) {
         <div className="game-container order-2 md:order-none">
           <div className="aspect-square max-w-md mx-auto">
             <div
-              className="w-full h-full bg-amber-200 p-4 rounded-xl shadow-inner"
+              className="relative w-full h-full bg-amber-200 p-4 rounded-xl shadow-inner"
               style={{
                 backgroundImage: 'linear-gradient(135deg, #f5d89a 0%, #e8c76b 100%)',
               }}
             >
+              <div aria-hidden="true" className="absolute grid grid-cols-9 inset-x-4 bottom-0 text-center text-xs text-stone-700">
+                {[...BOARD_COLUMNS].map(letter => <span key={letter}>{letter}</span>)}
+              </div>
+              <div aria-hidden="true" className="absolute grid grid-rows-9 items-center inset-y-4 left-1 text-xs text-stone-700">
+                {Array.from({ length: TAMANHO_TABULEIRO }, (_, i) => <span key={i}>{TAMANHO_TABULEIRO - i}</span>)}
+              </div>
               <div className="grid grid-cols-9 gap-0 h-full w-full">
                 {t(Array.from({ length: TAMANHO_TABULEIRO }, (_, linha) =>
                   Array.from({ length: TAMANHO_TABULEIRO }, (_, coluna) =>
@@ -595,6 +689,9 @@ export function AtariGoGame({ onVoltar }: AtariGoGameProps) {
                 </>
               )
             )}
+            {drawNote && (
+              <p className="mt-2 font-medium [color:var(--tinta-no-papel)]">{drawNote}</p>
+            )}
           </div>
         </div>
 
@@ -612,6 +709,7 @@ export function AtariGoGame({ onVoltar }: AtariGoGameProps) {
                   suggestedAction={getSuggestedAction(tutorResponse, hintLevel)}
                   hintLevel={hintLevel}
                   isLoading={tutorLoading}
+                  engineNote={hintEngineNote}
                 />
 
                 <TopMovesRail moves={tutorResponse?.topMoves ?? []} isLoading={tutorLoading} />

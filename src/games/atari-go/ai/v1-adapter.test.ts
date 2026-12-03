@@ -190,3 +190,63 @@ describe('AtariGoV1Adapter', () => {
     expect(client.lastOverrides?.timeBudgetMs).toBe(2000);
   });
 });
+
+describe('AtariGoV1Adapter — identificação do motor e nível efetivo da dica', () => {
+  test('dica WASM no nível efetivo 5 (tutor limitado a N5 num jogo N6) identifica o nível', async () => {
+    const client = new FakeClient(40, {
+      usedWasm: true, lastEngine: 'rust-wasm', effectiveLevel: 5, assisted: false,
+    });
+    const adapter = new AtariGoV1Adapter({ client });
+    const response = await adapter.compute(buildRequest(criarEstadoInicial('vs-computador'), 5));
+
+    expect(response.hintEngine).toEqual({
+      engine: 'rust-wasm', requestedLevel: 5, effectiveLevel: 5, assisted: false,
+    });
+    expect(response.stats.engine).toBe('rust-wasm');
+    expect(response.warnings).toBeUndefined();
+    expect(client.lastOverrides?.level).toBe(5);
+  });
+
+  test('dica TS sem prova é identificada como assistida (sem crédito de nível)', async () => {
+    const client = new FakeClient(40, { lastEngine: 'ts-fallback', effectiveLevel: 3 });
+    const adapter = new AtariGoV1Adapter({ client });
+    const response = await adapter.compute(buildRequest(criarEstadoInicial('vs-computador'), 3));
+
+    expect(response.hintEngine.assisted).toBe(true);
+    expect(response.hintEngine.engine).toBe('ts-fallback');
+    expect(response.hintEngine.effectiveLevel).toBe(3);
+    expect(response.warnings).toHaveLength(1);
+  });
+
+  test('sem métricas de nível, assume o nível pedido; a versão de regras chega ao cliente', async () => {
+    let seen: AtariGoState | null = null;
+    const client: AtariGoV1Client = {
+      metrics: { isThinking: false, lastTimeMs: 1, usedWasm: true },
+      async getBestMove(state) {
+        seen = state;
+        return 40;
+      },
+      cancel() {},
+      terminate() {},
+    };
+    const adapter = new AtariGoV1Adapter({ client });
+    const state = criarEstadoInicial('vs-computador', 'crjm-2027');
+    const response = await adapter.compute(buildRequest(state, 4));
+
+    expect(seen!.rulesVersion).toBe('crjm-2027');
+    expect(response.hintEngine).toMatchObject({ effectiveLevel: 4, assisted: false, engine: 'rust-wasm' });
+  });
+
+  test('estado terminal nunca produz coordenadas de dica', async () => {
+    const base = criarEstadoInicial('vs-computador', 'crjm-2027');
+    for (const estado of ['vitoria-jogador1', 'vitoria-jogador2', 'empate'] as const) {
+      const terminal: AtariGoState = { ...base, estado, jogadasValidas: [] };
+      const adapter = new AtariGoV1Adapter({ client: new FakeClient(null) });
+      const response = await adapter.compute(buildRequest(terminal, 3));
+      expect(response.bestMove).toBeNull();
+      expect(response.topMoves).toEqual([]);
+      expect(response.criticalThreats).toEqual([]);
+      expect(response.turningPoints).toEqual([]);
+    }
+  });
+});

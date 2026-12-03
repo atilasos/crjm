@@ -16,8 +16,24 @@ import {
   encontrarGruposEmAtari,
 } from '../logic';
 import type { AtariGoState, Posicao } from '../types';
+import type { ExtendedDifficultyLevel } from '../../../ai-core/difficulty';
 import { AtariGoAIClient, type AIClientOptions, idxToPos } from './ai-client';
-import type { AIDifficulty, AIMetrics, AIComputeOverrides } from './types';
+import { isTsLevelProven } from './engine-proof';
+import type { AIDifficulty, AIEngine, AIMetrics, AIComputeOverrides } from './types';
+
+/** Identificação do motor/nível que realmente calculou a dica. */
+export interface AtariGoHintEngine {
+  engine: AIEngine;
+  requestedLevel: DifficultyLevel;
+  /** Pode ser inferior ao nível jogado (o tutor nunca passa de N5). */
+  effectiveLevel: ExtendedDifficultyLevel;
+  /** TS sem prova: a dica é «Treino assistido». */
+  assisted: boolean;
+}
+
+export type AtariGoHintResponse = AIResponseV1<Posicao, AtariGoState> & {
+  hintEngine: AtariGoHintEngine;
+};
 
 export interface AtariGoV1AdapterOptions {
   client?: AtariGoV1Client;
@@ -52,7 +68,7 @@ export class AtariGoV1Adapter {
 
   async compute(
     request: AIRequestV1<AtariGoState, Posicao>,
-  ): Promise<AIResponseV1<Posicao, AtariGoState>> {
+  ): Promise<AtariGoHintResponse> {
     const startedAt = performance.now();
     const difficulty = mapLevelToLegacyDifficulty(request.level);
     const bestMoveIdx = await this.client.getBestMove(request.state, difficulty, {
@@ -61,6 +77,12 @@ export class AtariGoV1Adapter {
       level: request.level,
     });
     const bestMove = bestMoveIdx === null ? null : idxToPos(bestMoveIdx);
+    const metrics = this.client.metrics;
+    const engine: AIEngine =
+      metrics.lastEngine ?? (metrics.usedWasm ? 'rust-wasm' : 'ts-fallback');
+    const effectiveLevel = metrics.effectiveLevel ?? request.level;
+    const assisted =
+      metrics.assisted ?? (engine === 'ts-fallback' && !isTsLevelProven(effectiveLevel));
     const topMoves = buildTopMoves(request.state, bestMove);
     const criticalThreats = buildCriticalThreats(request.state, topMoves);
     const turningPoints = buildTurningPoints(request.state, topMoves, criticalThreats);
@@ -70,6 +92,7 @@ export class AtariGoV1Adapter {
     );
 
     return {
+      hintEngine: { engine, requestedLevel: request.level, effectiveLevel, assisted },
       version: '1.0',
       requestId: request.requestId,
       gameId: 'atari-go',
@@ -91,10 +114,9 @@ export class AtariGoV1Adapter {
           this.client.metrics.lastEngine ??
           (this.client.metrics.usedWasm ? 'rust-wasm' : 'ts-fallback'),
       },
-      warnings:
-        this.client.metrics.usedWasm || this.client.metrics.lastEngine === 'server-nn'
-          ? undefined
-          : ['A análise desta dica usou o fallback atual do Atari Go.'],
+      warnings: assisted
+        ? ['A análise desta dica usou o fallback atual do Atari Go.']
+        : undefined,
     };
   }
 
@@ -120,10 +142,12 @@ function buildTopMoves(
   state: AtariGoState,
   bestMove: Posicao | null,
 ): AIMoveCandidate<Posicao>[] {
+  // Um estado terminal nunca produz coordenadas de lance.
+  if (state.estado !== 'a-jogar') return [];
   const legalMoves =
     state.jogadasValidas.length > 0
       ? state.jogadasValidas
-      : calcularJogadasValidas(state.tabuleiro, state.jogadorAtual);
+      : calcularJogadasValidas(state.tabuleiro, state.jogadorAtual, state.rulesVersion);
 
   if (legalMoves.length === 0) {
     return [];
@@ -179,7 +203,8 @@ function buildCriticalThreats(
   topMoves: AIMoveCandidate<Posicao>[],
 ): AICriticalThreat<Posicao>[] {
   const opponent = getOpponent(state.jogadorAtual);
-  const opponentMoves = calcularJogadasValidas(state.tabuleiro, opponent);
+  if (state.estado !== 'a-jogar') return [];
+  const opponentMoves = calcularJogadasValidas(state.tabuleiro, opponent, state.rulesVersion);
   const immediateWins = opponentMoves.filter((move) =>
     simulateMove(state, move, opponent).isWinningCapture,
   );
@@ -308,7 +333,7 @@ function simulateMove(
   opponentAtariCount: number;
   ownLiberties: number;
 } {
-  const validMoves = calcularJogadasValidas(state.tabuleiro, player);
+  const validMoves = calcularJogadasValidas(state.tabuleiro, player, state.rulesVersion);
   const simulationState: AtariGoState = {
     ...state,
     jogadorAtual: player,

@@ -27,6 +27,7 @@ const proxyQuelhasAi = createAtariGoAiProxy({
 
 const server = serve({
   port,
+  hostname: process.env.CRJM_BIND_HOST,
   routes: {
     '/api/*': false,
     '/ai/*': false,

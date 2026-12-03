@@ -1275,6 +1275,7 @@
   "Nível {0}, {1}, {2} XP — ver perfil e progresso": "स्तर {0}, {1}, {2} XP — प्रोफाइल र प्रगति हेर",
   "Ver perfil e progresso": "प्रोफाइल र प्रगति हेर",
   "Desafio da IA": "कम्प्युटरको चुनौती",
+  "Preparar o N{0} · {1}": "स्तर {0} का लागि अभ्यास · {1}",
   "Escolher nível de dificuldade": "कठिनाइको स्तर छान",
   "N{0}, {1}, até {2}": "स्तर {0}, {1}, बढीमा {2}",
   "a IA pensa até": "प्रत्येक चालमा कम्प्युटरले सोच्ने अधिकतम समय:",
@@ -1908,5 +1909,16 @@
   "Final": "फाइनल",
   "Final. Treina para a final do CRJM. Antes de jogar, imagina como o adversário pode responder e escolhe uma jogada que te deixe outra forma de ligar os três lados.": "फाइनल। CRJM को फाइनलका लागि अभ्यास गर। चाल खेल्नुअघि विपक्षीले कस्तो चाल खेल्न सक्छ भनेर सोच र तीनै किनारा जोड्ने अर्को बाटो बाँकी रहने चाल छान।",
   "No N3 Tática, começa por procurar vitórias imediatas, bloqueios de uma jogada e ameaças duplas. No N4 Estratégia, procura duas casas que possam ligar os mesmos grupos. Imagina o adversário a ocupar uma delas e verifica se ainda podes ligar pela outra. No N5 Final, compara duas jogadas tuas. Para cada uma, imagina a resposta do adversário e decide por onde continuarias a ligar os três lados.": "N3 चालको योजनामा पहिले तुरुन्त जित्ने चाल, एक चालमा रोक्ने उपाय र दोहोरो खतरा खोज। N4 रणनीतिमा उही समूहहरू जोड्न सक्ने दुई ठाउँ खोज। विपक्षीले तीमध्ये एउटा ठाउँ ओगटेको कल्पना गर र अर्को ठाउँबाट अझै जोड्न सकिन्छ कि जाँच गर। N5 फाइनलमा आफूले खेल्न सक्ने दुई चाल तुलना गर। हरेक चालमा विपक्षीले कस्तो जवाफ दिन सक्छ भनेर सोच र त्यसपछि तीनै किनारा जोड्न कुन बाटो लिने भनेर छान।",
-  "N{0}: {1} vitórias em {2} jogos (meta: ≥50% em ≥4)": "स्तर {0}: {2} खेलमा {1} जित (लक्ष्य: कम्तीमा 4 खेलमा ≥50%)"
+  "N{0}: {1} vitórias em {2} jogos (meta: ≥50% em ≥4)": "स्तर {0}: {2} खेलमा {1} जित (लक्ष्य: कम्तीमा 4 खेलमा ≥50%)",
+  "Rede neural": "न्युरल सञ्जाल",
+  "Rede neural · {0}": "न्युरल सञ्जाल · {0}",
+  "WASM · N{0}": "WASM · N{0}",
+  "Modelo {0}": "मोडेल {0}",
+  "Nível efetivo N{0} (escolhido N{1})": "प्रभावकारी स्तर N{0} (छानिएको N{1})",
+  "Treino assistido (sem crédito de nível)": "सहायता प्राप्त अभ्यास (स्तर क्रेडिट बिना)",
+  "Dica calculada no nível N{0} · {1}": "सङ्केत स्तर N{0} मा गणना गरिएको · {1}",
+  "Dica calculada no nível N{0} (o nível jogado é N{1}) · {2}": "सङ्केत स्तर N{0} मा गणना गरिएको (खेलिएको स्तर N{1}) · {2}",
+  "Empate por convenção do programa: o jogador seguinte já gastou as 40 pedras.": "कार्यक्रमको नियमअनुसार बराबरी: अर्को खेलाडीले 40 वटै ढुङ्गा प्रयोग गरिसकेको छ।",
+  "Empate por convenção do programa: o jogador seguinte não tem nenhuma jogada legal.": "कार्यक्रमको नियमअनुसार बराबरी: अर्को खेलाडीसँग कुनै वैध चाल छैन।",
+  "Cada cor tem 40 pedras: quem captura com a 40.ª pedra ganha. Se o jogador seguinte já gastou as 40 pedras ou não tem nenhuma jogada legal, a partida termina empatada (convenção do programa).": "प्रत्येक रङसँग 40 ढुङ्गा हुन्छन्: 40 औं ढुङ्गाले कब्जा गर्नेले जित्छ। अर्को खेलाडीले 40 वटै ढुङ्गा प्रयोग गरिसकेको छ वा कुनै वैध चाल छैन भने खेल बराबरी हुन्छ (कार्यक्रमको नियम)।"
 }

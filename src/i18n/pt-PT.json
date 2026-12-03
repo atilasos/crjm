@@ -1275,6 +1275,7 @@
   "Nível {0}, {1}, {2} XP — ver perfil e progresso": "Nível {0}, {1}, {2} XP — ver perfil e progresso",
   "Ver perfil e progresso": "Ver perfil e progresso",
   "Desafio da IA": "Desafio da IA",
+  "Preparar o N{0} · {1}": "Preparar o N{0} · {1}",
   "Escolher nível de dificuldade": "Escolher nível de dificuldade",
   "N{0}, {1}, até {2}": "N{0}, {1}, até {2}",
   "a IA pensa até": "a IA pensa até",
@@ -1908,5 +1909,16 @@
   "Final": "Final",
   "Final. Treina para a final do CRJM. Antes de jogar, imagina como o adversário pode responder e escolhe uma jogada que te deixe outra forma de ligar os três lados.": "Final. Treina para a final do CRJM. Antes de jogar, imagina como o adversário pode responder e escolhe uma jogada que te deixe outra forma de ligar os três lados.",
   "No N3 Tática, começa por procurar vitórias imediatas, bloqueios de uma jogada e ameaças duplas. No N4 Estratégia, procura duas casas que possam ligar os mesmos grupos. Imagina o adversário a ocupar uma delas e verifica se ainda podes ligar pela outra. No N5 Final, compara duas jogadas tuas. Para cada uma, imagina a resposta do adversário e decide por onde continuarias a ligar os três lados.": "No N3 Tática, começa por procurar vitórias imediatas, bloqueios de uma jogada e ameaças duplas. No N4 Estratégia, procura duas casas que possam ligar os mesmos grupos. Imagina o adversário a ocupar uma delas e verifica se ainda podes ligar pela outra. No N5 Final, compara duas jogadas tuas. Para cada uma, imagina a resposta do adversário e decide por onde continuarias a ligar os três lados.",
-  "N{0}: {1} vitórias em {2} jogos (meta: ≥50% em ≥4)": "N{0}: {1} vitórias em {2} jogos (meta: ≥50% em ≥4)"
+  "N{0}: {1} vitórias em {2} jogos (meta: ≥50% em ≥4)": "N{0}: {1} vitórias em {2} jogos (meta: ≥50% em ≥4)",
+  "Rede neural": "Rede neural",
+  "Rede neural · {0}": "Rede neural · {0}",
+  "WASM · N{0}": "WASM · N{0}",
+  "Modelo {0}": "Modelo {0}",
+  "Nível efetivo N{0} (escolhido N{1})": "Nível efetivo N{0} (escolhido N{1})",
+  "Treino assistido (sem crédito de nível)": "Treino assistido (sem crédito de nível)",
+  "Dica calculada no nível N{0} · {1}": "Dica calculada no nível N{0} · {1}",
+  "Dica calculada no nível N{0} (o nível jogado é N{1}) · {2}": "Dica calculada no nível N{0} (o nível jogado é N{1}) · {2}",
+  "Empate por convenção do programa: o jogador seguinte já gastou as 40 pedras.": "Empate por convenção do programa: o jogador seguinte já gastou as 40 pedras.",
+  "Empate por convenção do programa: o jogador seguinte não tem nenhuma jogada legal.": "Empate por convenção do programa: o jogador seguinte não tem nenhuma jogada legal.",
+  "Cada cor tem 40 pedras: quem captura com a 40.ª pedra ganha. Se o jogador seguinte já gastou as 40 pedras ou não tem nenhuma jogada legal, a partida termina empatada (convenção do programa).": "Cada cor tem 40 pedras: quem captura com a 40.ª pedra ganha. Se o jogador seguinte já gastou as 40 pedras ou não tem nenhuma jogada legal, a partida termina empatada (convenção do programa)."
 }
