@@ -1,0 +1,35 @@
+{
+ "games": 2472,
+ "winInOne": {
+  "seen": 2472,
+  "played": 2472
+ },
+ "blockOne": {
+  "seen": 1104,
+  "blocked": 1104
+ },
+ "lostToDouble": 2472,
+ "doubleThreat": {
+  "seen": 2467,
+  "played": 2467,
+  "wonAnyway": 0
+ },
+ "stopDouble": {
+  "seen": 4498,
+  "stopped": 2262,
+  "stoppable": 2262,
+  "stopperWon": 542
+ },
+ "repairTrap": {
+  "quiet": 12724,
+  "repaired": 9993,
+  "trap": 49,
+  "avoided": 26,
+  "repairedAnyway": 4,
+  "avoidedWon": 6
+ },
+ "endings": {
+  "byDoubleThreat": 2472,
+  "bySingleMissed": 0
+ }
+}

@@ -1,0 +1,142 @@
+[
+ {
+  "node": "B1",
+  "line": 2,
+  "side": "superior",
+  "classSize": 3,
+  "connected": true,
+  "zone": [
+   "A1",
+   "A2"
+  ]
+ },
+ {
+  "node": "B1",
+  "line": 2,
+  "side": "esquerdo",
+  "classSize": 3,
+  "connected": true,
+  "zone": [
+   "A1",
+   "D1"
+  ]
+ },
+ {
+  "node": "B2",
+  "line": 2,
+  "side": "superior",
+  "classSize": 6,
+  "connected": true,
+  "zone": [
+   "A2",
+   "A3"
+  ]
+ },
+ {
+  "node": "B3",
+  "line": 2,
+  "side": "superior",
+  "classSize": 6,
+  "connected": true,
+  "zone": [
+   "A3",
+   "A4"
+  ]
+ },
+ {
+  "node": "B4",
+  "line": 2,
+  "side": "superior",
+  "classSize": 6,
+  "connected": true,
+  "zone": [
+   "A4",
+   "A5"
+  ]
+ },
+ {
+  "node": "C1",
+  "line": 3,
+  "side": "superior",
+  "classSize": 3,
+  "connected": true,
+  "zone": [
+   "A1",
+   "A2",
+   "A3",
+   "A4",
+   "B1",
+   "B2",
+   "B3",
+   "C2"
+  ]
+ },
+ {
+  "node": "C1",
+  "line": 3,
+  "side": "esquerdo",
+  "classSize": 3,
+  "connected": true,
+  "zone": [
+   "A1",
+   "B1",
+   "D1",
+   "D2",
+   "E1",
+   "E2",
+   "F1",
+   "G1"
+  ]
+ },
+ {
+  "node": "C2",
+  "line": 3,
+  "side": "superior",
+  "classSize": 6,
+  "connected": true,
+  "zone": [
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "B2",
+   "B3",
+   "B4",
+   "C3"
+  ]
+ },
+ {
+  "node": "C3",
+  "line": 3,
+  "side": "superior",
+  "classSize": 6,
+  "connected": true,
+  "zone": [
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "B3",
+   "B4",
+   "B5",
+   "C4"
+  ]
+ },
+ {
+  "node": "C4",
+  "line": 3,
+  "side": "superior",
+  "classSize": 3,
+  "connected": true,
+  "zone": [
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "B4",
+   "B5",
+   "B6",
+   "C5"
+  ]
+ }
+]

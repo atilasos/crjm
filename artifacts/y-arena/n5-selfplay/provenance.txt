@@ -1,0 +1,63 @@
+## 2026-12-02T20:10:38+00:00 etapas: natural forced redo
+1.3.14
+79cffeb36214fb5218a2ad39ffc7a1d0940bc7d1
+0f7156a2350ae0510f69bb141205d531090d182a9229a183d48060aa9a725e3d  src/games/y/ai/ai-client.ts
+112ce96ac3101b047bab93f00446f6451c989a9a55e359128db68c68fb8c9a80  src/games/y/ai/bridge-playouts.ts
+b12fdb0711398a00f95a60f714dc3c3dcb13281be19accb963e963961a5e4e03  src/games/y/ai/engine.test.ts
+4d3f45f2af9f6c2be92f311c2cf963570b6a9183d57e5bb63bc31452cd7fcdee  src/games/y/ai/engine.ts
+fe5f06edd8eb574290f893ab42a20645a6bbf5b33953ca4b47818b76f0fadde6  src/games/y/ai/final-policy.ts
+f61fb27a2278f533540426b59bc73481126ace71d50f9149b05a7301340fcd87  src/games/y/ai/indexed-board.ts
+4e9d21bfb93b6650337bb64c16975e4d66a5dbb4638bc39591d8e0f42564fe18  src/games/y/ai/level-five.test.ts
+51bfb08da17859d295bad04eb13db26184059ce8cd427e9a322fb4056bbeed7c  src/games/y/ai/level-five.ts
+28b94287c69df5c57dee3d82faf023e04f45f92d55f38de2ed7170a79b7580ec  src/games/y/ai/level-four.test.ts
+675d877c771e5f0a28730749e2e52fcf83e79613e79547e068088e81b0e42d1c  src/games/y/ai/level-four.ts
+03f4d0226a073fe9b1e601c1073b5df7e2d9d1356172939f4d3a8999575d0e66  src/games/y/ai/level-three.test.ts
+6f034819014fe7acaac083686ef67cd9cb91e221398f3ca01936ce251b39916c  src/games/y/ai/level-three.ts
+1a89f7255ebd86ce07dd2d7d6a4280c766a79b86ae6929c2507767530d5c94b9  src/games/y/ai/position-value.ts
+7312999d9870e55058dd026ec09ca8d9a2819b3e9ec3c13be0618f70bf9aa8a0  src/games/y/ai/strategic-opening.ts
+63397d0baec3edbbfbfe7849983262be45041c86107b12e39f7c2ab3a4cbbe62  src/games/y/ai/tactics.ts
+6e009324a280639d0daed508a657858b92ea18eede261ac9fa7723ec295e1755  src/games/y/ai/virtual-connection.ts
+283e1e3c0f0893458f6866a66a6f62f63a47469c740085a30c48303e89b96221  src/games/y/ai/y.worker.ts
+c394308ff9e147df02859d98dfa4fb08edc034c3484428aad8c0e4d8b4d3dde0  src/games/y/board.ts
+31e08b6cf4e92772a2b32d1a6398c4b7e344141f7a394325304e0a807c1e370e  src/games/y/logic.ts
+## 2026-12-02T21:14:36+00:00 fim
+## 2026-12-02T21:14:40+00:00 verificação: 128 tarefas
+79cffeb36214fb5218a2ad39ffc7a1d0940bc7d1
+0f7156a2350ae0510f69bb141205d531090d182a9229a183d48060aa9a725e3d  src/games/y/ai/ai-client.ts
+112ce96ac3101b047bab93f00446f6451c989a9a55e359128db68c68fb8c9a80  src/games/y/ai/bridge-playouts.ts
+b12fdb0711398a00f95a60f714dc3c3dcb13281be19accb963e963961a5e4e03  src/games/y/ai/engine.test.ts
+4d3f45f2af9f6c2be92f311c2cf963570b6a9183d57e5bb63bc31452cd7fcdee  src/games/y/ai/engine.ts
+fe5f06edd8eb574290f893ab42a20645a6bbf5b33953ca4b47818b76f0fadde6  src/games/y/ai/final-policy.ts
+f61fb27a2278f533540426b59bc73481126ace71d50f9149b05a7301340fcd87  src/games/y/ai/indexed-board.ts
+4e9d21bfb93b6650337bb64c16975e4d66a5dbb4638bc39591d8e0f42564fe18  src/games/y/ai/level-five.test.ts
+51bfb08da17859d295bad04eb13db26184059ce8cd427e9a322fb4056bbeed7c  src/games/y/ai/level-five.ts
+28b94287c69df5c57dee3d82faf023e04f45f92d55f38de2ed7170a79b7580ec  src/games/y/ai/level-four.test.ts
+675d877c771e5f0a28730749e2e52fcf83e79613e79547e068088e81b0e42d1c  src/games/y/ai/level-four.ts
+03f4d0226a073fe9b1e601c1073b5df7e2d9d1356172939f4d3a8999575d0e66  src/games/y/ai/level-three.test.ts
+6f034819014fe7acaac083686ef67cd9cb91e221398f3ca01936ce251b39916c  src/games/y/ai/level-three.ts
+1a89f7255ebd86ce07dd2d7d6a4280c766a79b86ae6929c2507767530d5c94b9  src/games/y/ai/position-value.ts
+7312999d9870e55058dd026ec09ca8d9a2819b3e9ec3c13be0618f70bf9aa8a0  src/games/y/ai/strategic-opening.ts
+63397d0baec3edbbfbfe7849983262be45041c86107b12e39f7c2ab3a4cbbe62  src/games/y/ai/tactics.ts
+6e009324a280639d0daed508a657858b92ea18eede261ac9fa7723ec295e1755  src/games/y/ai/virtual-connection.ts
+283e1e3c0f0893458f6866a66a6f62f63a47469c740085a30c48303e89b96221  src/games/y/ai/y.worker.ts
+## 2026-12-02T21:47:41+00:00 fim da verificação
+## 2026-12-02T21:48:10+00:00 verificação: 128 tarefas
+79cffeb36214fb5218a2ad39ffc7a1d0940bc7d1
+0f7156a2350ae0510f69bb141205d531090d182a9229a183d48060aa9a725e3d  src/games/y/ai/ai-client.ts
+112ce96ac3101b047bab93f00446f6451c989a9a55e359128db68c68fb8c9a80  src/games/y/ai/bridge-playouts.ts
+b12fdb0711398a00f95a60f714dc3c3dcb13281be19accb963e963961a5e4e03  src/games/y/ai/engine.test.ts
+4d3f45f2af9f6c2be92f311c2cf963570b6a9183d57e5bb63bc31452cd7fcdee  src/games/y/ai/engine.ts
+fe5f06edd8eb574290f893ab42a20645a6bbf5b33953ca4b47818b76f0fadde6  src/games/y/ai/final-policy.ts
+f61fb27a2278f533540426b59bc73481126ace71d50f9149b05a7301340fcd87  src/games/y/ai/indexed-board.ts
+4e9d21bfb93b6650337bb64c16975e4d66a5dbb4638bc39591d8e0f42564fe18  src/games/y/ai/level-five.test.ts
+51bfb08da17859d295bad04eb13db26184059ce8cd427e9a322fb4056bbeed7c  src/games/y/ai/level-five.ts
+28b94287c69df5c57dee3d82faf023e04f45f92d55f38de2ed7170a79b7580ec  src/games/y/ai/level-four.test.ts
+675d877c771e5f0a28730749e2e52fcf83e79613e79547e068088e81b0e42d1c  src/games/y/ai/level-four.ts
+03f4d0226a073fe9b1e601c1073b5df7e2d9d1356172939f4d3a8999575d0e66  src/games/y/ai/level-three.test.ts
+6f034819014fe7acaac083686ef67cd9cb91e221398f3ca01936ce251b39916c  src/games/y/ai/level-three.ts
+1a89f7255ebd86ce07dd2d7d6a4280c766a79b86ae6929c2507767530d5c94b9  src/games/y/ai/position-value.ts
+7312999d9870e55058dd026ec09ca8d9a2819b3e9ec3c13be0618f70bf9aa8a0  src/games/y/ai/strategic-opening.ts
+63397d0baec3edbbfbfe7849983262be45041c86107b12e39f7c2ab3a4cbbe62  src/games/y/ai/tactics.ts
+6e009324a280639d0daed508a657858b92ea18eede261ac9fa7723ec295e1755  src/games/y/ai/virtual-connection.ts
+283e1e3c0f0893458f6866a66a6f62f63a47469c740085a30c48303e89b96221  src/games/y/ai/y.worker.ts
+## 2026-12-02T22:24:19+00:00 fim da verificação
