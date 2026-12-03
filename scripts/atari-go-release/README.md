@@ -51,6 +51,24 @@ python3 scripts/atari-go-release/release.py rollback /absolute/path/to/release.j
 
 `rollback` changes the same symlink back and restarts the portal. The old bundle, older legacy URLs and the candidate's versioned worker/WASM remain available. Keeping the portal drop-in after rollback is necessary for open candidate tabs. The original checkout, original systemd configuration, learner database, and tournament process remain available throughout. The public browser checks and the elected N6 performance check are separate release steps.
 
+## Dispositivo do Mestre no portal
+
+No servidor de produção, usa o comando instalado na conta que corre o portal.
+
+```bash
+crjm-atari-go-device status
+crjm-atari-go-device cpu
+crjm-atari-go-device gpu
+```
+
+Usa CPU no treino habitual com um ou dois jogadores. O serviço CPU aceita duas jogadas N6 em simultâneo. Usa GPU quando a latência e a profundidade de pesquisa forem prioritárias. O perfil GPU retoma o serviço calibrado do campeonato, com uma inferência de cada vez.
+
+A troca verifica o modelo no serviço de destino. Reinicia brevemente o portal e valida o JavaScript, o WASM e uma jogada N6 através do proxy. Só então para o serviço anterior e desativa o seu arranque automático. A última seleção fica ativa após reiniciar a máquina. O torneio corre no seu próprio serviço. Podes repetir o mesmo comando para confirmar ou recuperar a seleção.
+
+Os dois perfis usam os pesos do campeonato. A vista CPU reutiliza os ficheiros da versão aprovada e aponta o proxy para `127.0.0.1:18103`. O perfil GPU está em `127.0.0.1:18102`. O `rollback` da versão completa do portal continua a selecionar a cópia anterior e é independente desta troca de dispositivo.
+
+Para reinstalar o comando, copia `device.py` e `release.py` para `~/.local/lib/crjm-atari-go/` e liga `~/.local/bin/crjm-atari-go-device` a `device.py` com permissão de execução. Instala `training/crjm-atari-go-n6-cpu.service` nas unidades de utilizador. Em `~/.config/crjm-atari-go/championship-cpu.env`, usa `MODEL_FILE`, `MODEL_SHA256`, `AZ_SIMS` e `AZ_LEAF_TACTICS` do serviço GPU, o ID da imagem CPU em `IMAGE_ID`, `CPUSET_CPUS=0,2,6,10` e `CPU_THREADS=2`. A imagem CPU é construída com `training/atari-go-cpu.Dockerfile` sobre a imagem GPU já validada, com apenas `atari_go/serve.py` no contexto. Corre `systemctl --user daemon-reload` antes da primeira troca.
+
 ## Verify the published portal in Chromium
 
 After activation, open a dedicated Agent Browser Hub session. Set the origin to the published HTTPS portal and supply the manifest from the approved local release. Use a new path for the receipt.
@@ -61,6 +79,8 @@ revision="$(jq -er .revision "$manifest")"
 node scripts/atari-go-release/verify-public.mjs "$portal_origin" "$hub_session" \
   "$revision" "$approved_model_sha256" "$receipt" --manifest "$manifest"
 ```
+
+When the published portal uses CPU, append `--device cpu`. For the GPU profile, use the command as shown.
 
 The command plays the same opening at all six levels in one anonymous learner session. At each local level it checks the rendered reply against the referee, checks the effective level, and observes Chromium's requests for the versioned worker and WASM. It hashes the browser response bodies when available, or downloads the same URLs if Chromium has already released those bodies. It also checks the separately published WASM glue. It starts a fresh game at N6 and checks one same-origin reply, the rendered stone, the effective level and the approved model identity. Each game stops after the computer's first reply. The browser request filter permits the N6 move request and blocks other writes. Close the Hub session after the command exits.
 

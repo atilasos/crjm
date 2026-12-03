@@ -25,6 +25,7 @@ DEFAULT_MODEL = "runs/az-v1/best.pt"
 
 TARGET_SIMS = int(os.environ.get("AZ_SIMS", "400"))
 LEAF_TACTICS = os.environ.get("AZ_LEAF_TACTICS", "0") == "1"
+CONCURRENT_MOVES = int(os.environ.get("AZ_CONCURRENT_MOVES", "1"))
 DEFAULT_BUDGET_MS = int(os.environ.get("AZ_BUDGET_MS", "1800"))
 BUDGET_MARGIN = 0.85  # fração do budget dedicada à pesquisa (margem p/ overhead)
 PORT = int(os.environ.get("PORT", "8100"))
@@ -175,7 +176,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="crjm-az-serve", version="2.0", lifespan=lifespan)
-_admission = threading.BoundedSemaphore(1)
+_admission = threading.BoundedSemaphore(CONCURRENT_MOVES)
 
 
 def metadata(manager: ModelManager) -> dict:

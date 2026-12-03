@@ -10,13 +10,17 @@ import { checkReply, moveRequest, proxy } from '../atari-go-student-journey/acce
 const { positionals, values } = parseArgs({ allowPositionals: true, options: {
   manifest: { type: 'string', default: 'dist/ai/atari-go/release.json' },
   fixture: { type: 'boolean' },
+  device: { type: 'string' },
 } });
 const [portal, session, revision, modelHash, receipt] = positionals;
 assert(positionals.length === 5 && [revision, modelHash].every((hash) => /^[a-f0-9]{64}$/.test(hash)),
-  'Use verify-public.mjs ORIGIN HUB_SESSION REVISION MODEL_SHA256 RECEIPT.json [--manifest PATH] [--fixture]');
+  'Use verify-public.mjs ORIGIN HUB_SESSION REVISION MODEL_SHA256 RECEIPT.json [--manifest PATH] [--fixture] [--device cpu|cuda]');
+const expectedDevice = values.device ?? (values.fixture ? 'cpu' : 'cuda');
+assert(['cpu', 'cuda'].includes(expectedDevice), 'Device must be cpu or cuda');
 const origin = new URL(portal);
 assert.equal(portal, origin.origin, 'Use an origin without a path, query, credentials or trailing slash');
 if (values.fixture) {
+  assert.equal(expectedDevice, 'cpu', 'The loopback fixture runs on CPU');
   assert(origin.protocol === 'http:' && origin.hostname === '127.0.0.1' && Number(origin.port) > 1024);
 } else {
   assert.equal(origin.protocol, 'https:', 'Public verification requires HTTPS');
@@ -134,7 +138,7 @@ try {
   const health = await healthReply.json();
   assert.equal(health.status, 'ok');
   assert.equal(health.modelHash, modelHash);
-  assert.match(health.device, values.fixture ? /^cpu$/ : /^cuda(?::\d+)?$/);
+  assert.match(health.device, expectedDevice === 'cpu' ? /^cpu$/ : /^cuda(?::\d+)?$/);
   assert(typeof health.deviceName === 'string' && health.deviceName.trim().length > 0);
   assert.deepEqual(health.rulesVersions, ['legacy', RULES]);
   const identity = { modelHash, device: health.device, deviceName: health.deviceName };

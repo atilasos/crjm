@@ -2,6 +2,8 @@
 
 Estado a 2026-07-17. O site passa a ser servido a partir do servidor de casa (`ubuntusala`), em vez do GitHub Pages, o que permite backend completo (API learner-core, torneios e IA server-side com GPU).
 
+O N6 do Atari Go usa agora CPU por defeito. Para mudar o dispositivo, segue as [instruções do Mestre](../../scripts/atari-go-release/README.md#dispositivo-do-mestre-no-portal).
+
 ## Topologia
 
 | Serviço | Processo | Porta | Exposição |
