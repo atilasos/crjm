@@ -1,6 +1,6 @@
 // Run the actual portal entry with an isolated upstream and loopback listener.
 const rulesVersion = 'crjm-2027';
-const modelHash = 'sha256:' + '7'.repeat(64);
+const modelHash = '7'.repeat(64);
 const replyByLastMove = new Map([[0, 1], [1, 0], [80, 9]]);
 const upstream = Bun.serve({
   hostname: '127.0.0.1',
@@ -30,4 +30,6 @@ const upstream = Bun.serve({
   },
 });
 process.env.ATARI_GO_AI_URL = upstream.url.origin;
+process.env.ATARI_GO_MODEL_SHA256 = modelHash;
+process.env.ATARI_GO_MODEL_DEVICE = 'cuda';
 await import('../../src/index');

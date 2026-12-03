@@ -17,6 +17,8 @@ interface RateBucket {
 
 export interface AtariGoAiProxyOptions {
   upstreamBaseUrl: string;
+  /** Identidade da inferência eleita para o N6 nesta release. */
+  approvedInference?: { modelHash: string; device: string };
   /** Prefixo do caminho público; default ATARI_GO_AI_PROXY_PREFIX. */
   prefix?: string;
   sessionCookieName: string;
@@ -195,7 +197,16 @@ export function createAtariGoAiProxy(options: AtariGoAiProxyOptions) {
         body,
         signal: AbortSignal.timeout(upstreamTimeoutMs),
       });
-      return new Response(await response.arrayBuffer(), {
+      const bytes = await response.arrayBuffer();
+      if (response.ok && suffix === '/move' && options.approvedInference) {
+        const { modelHash, device } = options.approvedInference;
+        const stats = JSON.parse(new TextDecoder().decode(bytes))?.stats;
+        if (!/^[a-f0-9]{64}$/.test(modelHash) || !device ||
+            stats?.modelHash !== modelHash || stats.device !== device) {
+          return Response.json({ error: 'unapproved-inference' }, { status: 503 });
+        }
+      }
+      return new Response(bytes, {
         status: response.status,
         headers: { 'Content-Type': response.headers.get('Content-Type') ?? 'application/json' },
       });

@@ -69,6 +69,7 @@ async function startPortal(name, upstream) {
         PORT: '0', NODE_ENV: 'production', CRJM_BIND_HOST: '127.0.0.1', CRJM_COOKIE_SECURE: 'false',
         CRJM_SESSION_SECRET: crypto.randomUUID(), CRJM_LEARNER_DB_PATH: join(workDir, `${name}.sqlite`),
         ...(upstream ? { ATARI_GO_AI_URL: upstream } : {}),
+        ...(acceptance ? { ATARI_GO_MODEL_SHA256: acceptance.modelHash, ATARI_GO_MODEL_DEVICE: acceptance.device } : {}),
         ...(tournamentUrl ? { BUN_PUBLIC_TOURNAMENT_SERVER_URL: tournamentUrl } : {}),
         QUELHAS_AI_URL: 'http://127.0.0.1:1',
       },

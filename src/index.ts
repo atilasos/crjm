@@ -14,6 +14,10 @@ const quelhasAiBase = process.env.QUELHAS_AI_URL || 'http://127.0.0.1:8101';
 const learnerCoreConfig = getLearnerCoreConfig();
 const proxyAtariGoAi = createAtariGoAiProxy({
   upstreamBaseUrl: atariGoAiBase,
+  approvedInference: {
+    modelHash: process.env.ATARI_GO_MODEL_SHA256 ?? '',
+    device: process.env.ATARI_GO_MODEL_DEVICE ?? '',
+  },
   sessionCookieName: learnerCoreConfig.sessionCookieName,
   sessionSecret: learnerCoreConfig.sessionSecret,
 });

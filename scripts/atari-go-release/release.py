@@ -365,6 +365,9 @@ def stage(config, root, rehearsal=False):
             value = config[f'{name}_ai_url']
             contents = f'ATARI_GO_AI_URL={value}\n'
             if name == 'candidate':
+                if config.get('candidate_model_hash'):
+                    contents += f"ATARI_GO_MODEL_SHA256={config['candidate_model_hash']}\n"
+                    contents += f"ATARI_GO_MODEL_DEVICE={config['candidate_inference_settings']['device']}\n"
                 tournament_url = config.get('bundle_tournament_url', PRODUCTION_TOURNAMENT)
                 require(rehearsal or tournament_url == PRODUCTION_TOURNAMENT, 'invalid production tournament bundle URL')
                 require(re.fullmatch(r'wss?://[a-zA-Z0-9.:-]+', tournament_url), 'invalid tournament bundle URL')
