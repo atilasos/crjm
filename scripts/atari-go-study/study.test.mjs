@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { CPU_SCOPE, cpuList } from './preflight.mjs';
 import { matchJobs, reserveOpenings, tacticsJob, withProfile } from './study.mjs';
 import { paths } from '../atari-go-matches/experiment.mjs';
+import { schedule } from '../atari-go-matches/matches.mjs';
+import { V7_PILOT, sizeV7Matches, v7Cohort, v7Inputs } from './v7-pilot.mjs';
 import { PROTOCOL, validatePair } from './bounded-work.mjs';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -99,4 +101,43 @@ test('a successor uses unused validation families and preserves both sealed comm
   const tactics = tacticsJob(ctx, 'slow', 'pilot').argv;
   assert.equal(argument(tactics, '--opening-commitment'), first.path);
   assert.equal(argument(tactics, '--verify-jobs'), '2');
+});
+
+test('V7 binds fresh cohorts to its pilot runner without routing promotion through it', (t) => {
+  const directory = mkdtempSync(join(tmpdir(), 'atari-study-v7-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const original = paths({ commitment: join(root, 'artifacts/atari-go-2027/arena/openings-commitment.json') });
+  const input = reserveOpenings(directory, true);
+  const files = paths({ commitment: input.path, sealed: join(directory, 'missing-private-archive') });
+  for (const partition of ['heldout', 'reserve']) {
+    assert.deepEqual(files.manifest.partitions[partition], original.manifest.partitions[partition]);
+  }
+  assert.deepEqual(files.read('validation').openings, original.read('validation').openings.slice(96));
+  const ctx = { ...context('server'), openingCommitment: input.path, v7: v7Inputs() };
+  assert.equal(matchJobs(ctx, 'historical-1', 'pilot')[0].argv[1], V7_PILOT);
+  assert.notEqual(matchJobs(ctx, 'historical-1', 'promotion')[0].argv[1], V7_PILOT);
+  assert.deepEqual(v7Cohort({ id: 'access-candidate', gate: 'accessibility' }), { start: 96, pairs: 96 });
+  assert.deepEqual(v7Cohort({ id: 'historical-1', gate: 'superiority' }), { start: 96, pairs: 96 });
+  assert.deepEqual(v7Cohort({ id: 'access-historical', gate: 'reference' }), { start: 96, pairs: 96 });
+  assert.deepEqual(v7Cohort({ id: 'historical-6', gate: 'superiority' }), { start: 192, pairs: 24 });
+  assert.deepEqual(v7Cohort({ id: 'slow-5', gate: 'slow' }), { start: 224, pairs: 32 });
+});
+
+test('V7 sizing consumes the full pilot sample for each comparison', () => {
+  const config = { candidateN6: 'server' };
+  const reads = new Map(schedule(config).map(spec => {
+    const { pairs } = v7Cohort(spec);
+    return [spec.id, {
+      scores: new Map(Array.from({ length: pairs }, (_, i) => [`synthetic-${i}`, [0, 0.5, 1, 1][i % 4]])),
+      pairMs: Array(pairs).fill(100),
+      raw: { path: spec.id, sha256: 'synthetic' },
+    }];
+  }));
+  const plan = sizeV7Matches(config, reads, 2048);
+  assert.ok(plan.jointPowerLower >= 0.8);
+  assert.equal(plan.accessException, false);
+  for (const spec of schedule(config)) assert.equal(plan.matches[spec.id].pilotPairs, v7Cohort(spec).pairs);
+  assert.ok(plan.matches['access-candidate'].n >= 64);
+  reads.get('historical-1').scores.delete('synthetic-0');
+  assert.throws(() => sizeV7Matches(config, reads, 2048), /Pilot pair count differs/);
 });

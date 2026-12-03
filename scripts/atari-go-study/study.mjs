@@ -12,6 +12,7 @@ import { wasmIdentity } from '../atari-go-matches/engines.mjs';
 import { workerEvidence } from '../atari-go-matches/worker-probe.mjs';
 import { progression } from '../atari-go-tactical-evaluation/corpus.mjs';
 import { PROTOCOL, SOURCE as BOUNDED, validatePair, workload } from './bounded-work.mjs';
+import { V7_PILOT, sizeV7, v7Inputs, v7Screen, v7Validation } from './v7-pilot.mjs';
 import { ASSET_REVISION, CPU, DATA, HISTORICAL_CHECKPOINT, SLOW_PERCENT, assets, assertPrivate, certificateCpus, checkCpu,
   cpuRecord, serverConfig, serverManifest } from './preflight.mjs';
 
@@ -152,13 +153,14 @@ function reservePreflight(dataRoot, options, declared) {
   return { release, previous, equivalence, selected, priorConfig };
 }
 
-export function reserveOpenings(study) {
+export function reserveOpenings(study, v7 = false) {
   const original = paths({ commitment: OPENINGS });
   const development = original.read('development');
   const validation = original.read('validation');
   // The held-out pilot used validation indices 0–23 and 24–47. The worker
   // probe also stayed within those indices.
-  const fresh = { ...validation, openings: validation.openings.slice(48) };
+  const fresh = v7 ? v7Validation(validation, original.manifest.partitions.validation.sha256) :
+    { ...validation, openings: validation.openings.slice(48) };
   assert.ok(fresh.openings.length >= 48, 'Need fresh normal and slow public pilot cohorts');
   verifyPartitions([development, validation]);
   const directory = join(study, 'openings');
@@ -196,6 +198,14 @@ async function prepare(study, options) {
   }
   const historical = readRoutes(options.routes);
   const reserve = reservePreflight(dataRoot, options, declared);
+  const v7 = options['pilot-protocol-sha256'] && v7Inputs();
+  if (v7) {
+    assert.ok(reserve, 'The V7 pilot requires a separately pinned reserve study');
+    assert.equal(v7.protocol.sha256, sha(options['pilot-protocol-sha256'], 'pilot-protocol-sha256'),
+      'V7 pilot preregistration SHA-256 differs');
+    const v6 = join(dataRoot, 'study-v6', 'config.json');
+    if (existsSync(v6)) assert.notEqual(reserve.selected.revision, readJson(v6).revision, 'V7 requires a new candidate revision');
+  }
   if (reserve) {
     assert.notEqual(study, dirname(reserve.previous.path), 'Use a separate study directory for the reserve');
     assert.deepEqual(historical, reserve.priorConfig.historical, 'An N1-only reserve cannot reselect historical comparison routes');
@@ -221,16 +231,22 @@ async function prepare(study, options) {
   ].map(asInput);
   if (options['dry-run']) return print({ config, profile, declared, anchors, reserve: reserve && {
     previousPlan: reserve.previous, release: reserve.release, equivalence: reserve.equivalence,
-    publicValidation: 'Original validation indices 48–255',
+    publicValidation: v7 ? 'Original validation indices 96–255 and V7 cohort selection' : 'Original validation indices 48–255',
+    ...(v7 && { pilotV7: v7 }),
   }, verifier });
   mkdirSync(study, { recursive: true, mode: 0o700 });
   assertPrivate(study, dirname(study));
   safeWrite(config.slowProfile.record, profile, true);
   for (const [role, manifest] of Object.entries(declared)) safeWrite(join(study, `${role}-inference.json`), manifest, true);
+  const openingCommitment = reserve ? reserveOpenings(study, Boolean(v7)) : undefined;
+  if (v7) {
+    config.pilotV7 = v7;
+    config.pilotCommitment = openingCommitment;
+  }
   safeWrite(configPath, config, true);
   const receipt = { dataRoot, frozen: freeze(config, configPath), anchors,
     ...(reserve ? { reserve: { previousPlan: reserve.previous, release: reserve.release, equivalence: reserve.equivalence,
-      openingCommitment: reserveOpenings(study),
+      openingCommitment,
     } } : {}),
     ...(verifier ? { verifier } : {}),
   };
@@ -246,14 +262,23 @@ function context(study) {
   const frozen = freeze(config, configPath);
   assert.deepEqual(frozen, receipt.frozen, 'Frozen study inputs changed');
   const { reserve, verifier } = receipt;
+  const v7 = config.pilotV7;
+  if (v7) {
+    assert.deepEqual(v7, v7Inputs(), 'V7 pilot protocol or runner changed');
+    assert.deepEqual(config.pilotCommitment, reserve?.openingCommitment, 'V7 opening commitment differs');
+  }
   if (reserve) {
     for (const input of Object.values(reserve)) assert.deepEqual(asInput(input.path), input, 'Reserve study pin changed');
     const original = paths({ commitment: OPENINGS }).manifest;
     const files = paths({ commitment: reserve.openingCommitment.path });
     const fresh = files.manifest;
-    files.read('validation');
+    const validation = files.read('validation');
     for (const split of ['development', 'heldout', 'reserve']) {
       assert.deepEqual(fresh.partitions[split], original.partitions[split], `Unexpected ${split} opening commitment`);
+    }
+    if (v7) {
+      assert.deepEqual(validation, v7Validation(paths({ commitment: OPENINGS }).read('validation'),
+        original.partitions.validation.sha256), 'V7 public validation tail changed');
     }
   }
   const assetInputs = assets(receipt.dataRoot, reserve && readJson(reserve.release.path));
@@ -267,7 +292,7 @@ function context(study) {
     assert.deepEqual(asInput(join(VERIFIER_BIN, 'python3')), verifier.launcher, 'Certificate scope launcher changed');
   }
   return { study, config, configPath, dataRoot: receipt.dataRoot, manifests, frozen, anchors: receipt.anchors,
-    reserve, verifier, openingCommitment: reserve?.openingCommitment.path ?? OPENINGS };
+    reserve, verifier, v7, openingCommitment: reserve?.openingCommitment.path ?? OPENINGS };
 }
 
 function readingPlan(ctx, value) {
@@ -286,6 +311,7 @@ function readingPlan(ctx, value) {
   }
   const review = readJson(join(ctx.study, 'plan-review.json'));
   assert.deepEqual(review.plan, actual, 'Plan has no completed sizing receipt');
+  if (ctx.v7) assert.deepEqual(plan.pilotScreen, asInput(join(ctx.study, 'n1-pilot-screen.json')), 'V7 screening evidence changed');
   assert.deepEqual(review.workerInputs, workerInputs(ctx),
     'Worker evidence has changed since plan review');
   assert.deepEqual(review.workerSelection, workerSelection(ctx), 'Worker selection changed since plan review');
@@ -304,11 +330,12 @@ export function matchJobs(ctx, match, phase, plan, sealed) {
   assert.ok(specs.length, `Unknown scheduled match ${match}`);
   return specs.map((spec) => {
     const profile = spec.gate === 'slow' ? 'slow' : 'normal';
+    const runner = ctx.v7 && phase === 'pilot' ? [P, V7_PILOT] : [P, ARENA, 'run', '--phase', phase];
     return {
       name: spec.id, profile,
       services: [...new Set([spec.subject, spec.opponent].flatMap((engine) =>
         engine === 'h6' ? ['historical'] : engine === 'c6' && ctx.config.candidateN6 === 'server' ? ['candidate'] : []))],
-      argv: [P, ARENA, 'run', '--phase', phase, '--profile', profile, '--match', spec.id,
+      argv: [...runner, '--profile', profile, '--match', spec.id,
         '--config', ctx.configPath, '--commitment', ctx.openingCommitment ?? OPENINGS, '--out', join(ctx.study, phase),
         ...(plan ? ['--plan', plan.path, '--sealed', sealed] : [])],
     };
@@ -625,19 +652,14 @@ function size(ctx, options) {
       ctx.reserve.previousPlan, 'Previous plan digest differs from the prepared study');
   } else assert.ok(!ctx.reserve, 'A successor study requires reserve sizing arguments');
   if (!existsSync(destination)) {
-    const scratch = mkdtempSync(join(ctx.study, '.size-'));
-    try {
-      const output = join(scratch, 'plan.json');
-      invoke([P, ARENA, 'size', '--config', ctx.configPath, '--commitment', ctx.openingCommitment, '--pilot', join(ctx.study, 'pilot'),
-        '--tactical-pilot', tacticsPilot, '--out', output,
-        ...(reserve ? ['--partition', 'reserve', '--previous-plan', resolve(options['previous-plan']), '--improvement', resolve(options.improvement)] : [])]);
-      const value = readJson(output);
-      validatePlan(value, ctx.frozen, paths({ commitment: ctx.openingCommitment }), ctx.config);
-      assertTacticalCapacity(value, promotion.binding);
-      safeWrite(destination, { ...value, tacticalPromotion: promotion.input, tacticalVerification,
-        ...(ctx.reserve ? { reserveInputs: ctx.reserve, ...(ctx.verifier && { certificateVerifier: ctx.verifier }) } : {}),
-      }, true);
-    } finally { rmSync(scratch, { recursive: true, force: true }); }
+    const files = paths({ commitment: ctx.openingCommitment });
+    const sizeOptions = { ...options, 'tactical-pilot': tacticsPilot };
+    const value = ctx.v7 ? sizeV7(ctx, files, sizeOptions) : legacySize(ctx, sizeOptions, reserve);
+    validatePlan(value, ctx.frozen, files, ctx.config);
+    assertTacticalCapacity(value, promotion.binding);
+    safeWrite(destination, { ...value, tacticalPromotion: promotion.input, tacticalVerification,
+      ...(ctx.reserve ? { reserveInputs: ctx.reserve, ...(ctx.verifier && { certificateVerifier: ctx.verifier }) } : {}),
+    }, true);
   }
   const plan = readJson(destination);
   assert.equal(plan.partition, reserve ? 'reserve' : 'heldout', 'This study already has a plan for the other partition');
@@ -645,6 +667,7 @@ function size(ctx, options) {
   assert.deepEqual(plan.tacticalPromotion, promotion.input, 'This plan binds a different sealed tactical commitment');
   assert.deepEqual(plan.tacticalVerification, tacticalVerification, 'Tactical verification differs from the sized plan');
   assert.deepEqual(plan.tacticalPilot, asInput(tacticsPilot), 'Tactical pilot differs from the sized plan');
+  if (ctx.v7) assert.deepEqual(plan.pilotScreen, asInput(join(ctx.study, 'n1-pilot-screen.json')), 'V7 screening evidence changed');
   if (reserve) {
     assert.deepEqual(plan.previousPlan, asInput(options['previous-plan']), 'Prior plan differs from the sized plan');
     assert.deepEqual(plan.improvement, asInput(options.improvement), 'Improvement evidence differs from the sized plan');
@@ -655,12 +678,24 @@ function size(ctx, options) {
     plan: asInput(destination), partition: plan.partition, throughput: result.throughputEvidence, workerInputs: result.inputs,
     workerSelection: workerSelection(ctx), tacticalCommitment, tacticalPromotion: promotion.input, tacticalVerification,
     ...(ctx.reserve ? { reserveInputs: ctx.reserve, ...(ctx.verifier && { certificateVerifier: ctx.verifier }) } : {}),
+    ...(ctx.v7 ? { pilotScreen: plan.pilotScreen } : {}),
     jointPowerLower: plan.jointPowerLower, estimatedMatchHours: plan.estimatedHours,
     accessException: plan.accessException,
     matches: Object.values(plan.matches).map(({ id, gate, n, items, seconds, pilotRaw }) => ({ id, gate, pairs: n, items, seconds, pilotRaw })),
   };
   safeWrite(join(ctx.study, 'plan-review.json'), review, true);
   print(review);
+}
+
+function legacySize(ctx, options, reserve) {
+  const scratch = mkdtempSync(join(ctx.study, '.size-'));
+  try {
+    const output = join(scratch, 'plan.json');
+    invoke([P, ARENA, 'size', '--config', ctx.configPath, '--commitment', ctx.openingCommitment, '--pilot', join(ctx.study, 'pilot'),
+      '--tactical-pilot', options['tactical-pilot'], '--out', output,
+      ...(reserve ? ['--partition', 'reserve', '--previous-plan', resolve(options['previous-plan']), '--improvement', resolve(options.improvement)] : [])]);
+    return readJson(output);
+  } finally { rmSync(scratch, { recursive: true, force: true }); }
 }
 
 function reviewTransitions(ctx, options) {
@@ -737,15 +772,15 @@ const stringOptions = ['study', 'assets', 'historical-manifest', 'candidate-mani
   'role', 'container', 'image', 'checkpoint', 'checkpoint-sha256', 'match', 'profile', 'plan-sha256',
   'sealed-openings', 'sealed-corpus', 'previous-plan', 'previous-plan-sha256', 'improvement', 'transitions',
   'public-manifest', 'manifest-sha256', 'candidate-release', 'candidate-release-sha256',
-  'equivalence', 'equivalence-sha256', 'certificate-cpus'];
-const verbs = ['snapshot-server', 'prepare', 'verify', 'pilot', 'tactics-pilot', 'bind-promotion-tactics', 'worker', 'size', 'promote', 'report'];
+  'equivalence', 'equivalence-sha256', 'certificate-cpus', 'pilot-protocol-sha256'];
+const verbs = ['snapshot-server', 'prepare', 'verify', 'pilot', 'screen-n1', 'tactics-pilot', 'bind-promotion-tactics', 'worker', 'size', 'promote', 'report'];
 
 async function main(args) {
   const [command, ...commandArgs] = args;
   if (command === '_cpu-exec') {
     const [profile, configPath, ...argv] = commandArgs;
-    assert.ok(PROFILES.includes(profile) && argv[0] === P && [ARENA, TACTICS, BOUNDED].includes(argv[1]),
-      'Internal CPU runner requires an arena, tactical evaluation or bounded work job');
+    assert.ok(PROFILES.includes(profile) && argv[0] === P && [ARENA, V7_PILOT, TACTICS, BOUNDED].includes(argv[1]),
+      'Internal CPU runner requires an arena, pilot, tactical evaluation or bounded work job');
     const config = readJson(configPath);
     checkCpu(config, profile);
     const { verifier } = readJson(join(dirname(configPath), 'study.json'));
@@ -785,9 +820,17 @@ async function main(args) {
   if (verb === 'verify') {
     if (options.services) await verifyServices(ctx.manifests, Object.keys(ctx.manifests));
     return print({ config: ctx.frozen.config, cpu: cpuRecord(), liveServicesChecked: options.services ? Object.keys(ctx.manifests) : [],
-      ...(ctx.reserve && { reserve: ctx.reserve }), ...(ctx.verifier && { verifier: ctx.verifier }) });
+      ...(ctx.reserve && { reserve: ctx.reserve }), ...(ctx.verifier && { verifier: ctx.verifier }), ...(ctx.v7 && { pilotV7: ctx.v7 }) });
   }
   if (verb === 'pilot') return await runJobs(ctx, matchJobs(ctx, need(options.match, 'match'), 'pilot'), options['dry-run']);
+  if (verb === 'screen-n1') {
+    assert.ok(ctx.v7, 'The N1 point-estimate screen requires the preregistered V7 pilot');
+    const screen = v7Screen(ctx, paths({ commitment: ctx.openingCommitment }));
+    if (!options['dry-run']) safeWrite(join(ctx.study, 'n1-pilot-screen.json'), screen, true);
+    print(screen);
+    process.exitCode = screen.pass ? 0 : 1;
+    return;
+  }
   if (verb === 'bind-promotion-tactics') return bindPromotionTactics(ctx, options);
   if (verb === 'tactics-pilot') {
     const job = tacticsJob(ctx, need(options.profile, 'profile'), 'pilot');

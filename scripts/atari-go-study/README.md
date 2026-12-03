@@ -145,3 +145,44 @@ cat "$second/plan-review.json"
 ```
 
 The regular accessibility route requires at least 64 paired families and a beginner score of at least 25%. The original design effect is 40% for the beginner. Sizing can increase the sample to meet the joint power target. The regular criterion is the point estimate, and the report also publishes its paired interval. The historical exception applies only when the fresh pilot scores the beginner below 25% against the historical N1. Use the approved successor SHA for every required promotion match and both tactical profiles after reviewing the new plan. The runner records use of the reserve against that single SHA.
+
+## V7 public N1 pilot preregistration
+
+### Opening indices and sample sizes
+
+Indices are zero-based in the original public validation file. Each pair uses one opening and both colors.
+
+| Comparisons | Original indices | Pairs per comparison |
+| --- | --- | ---: |
+| `access-candidate`, `historical-1`, `access-historical` | 96–191 | 96 |
+| All other normal comparisons | 192–215 | 24 |
+| All slow comparisons | 224–255 | 32 |
+
+### Public screen and sizing
+
+The public screen requires the beginner to score at least 25% against V7 and V7 to score at least 60% against the historical N1. Report the two paired 95% intervals. The public screen uses the point estimates. The final reserve comparison retains the historical strength condition of at least 60% with the lower 95% bound above 50%, plus the accessibility floor and the other original gates. Replaying all 96 pairs gives the screen finer precision than the former 24-pair sample. The sizing command checks the screen receipt and journal hashes and uses the same observations. It uses the 96-pair historical accessibility reference to determine whether the original exception applies.
+
+The preregistration is `scripts/atari-go-study/v7-pilot.json`, SHA-256 `be0ac995e16e04f33fccc97ff1c067dbb325cd3feba52915cd60fc6b76523880`. Follow **Prepare a second attempt using the reserve** for the separate archived release, equivalence proof, original V5 predecessor, exact model settings and public tactical binding. Use `study-v7` as the new study directory. Add `--pilot-protocol-sha256` with the digest above to `prepare`. Starting the tests requires the reviewed V7 release.
+
+### Development check
+
+After approval of the V7 asset revision, measure the two N1 criteria on development indices 0–111 with four seeds per opening and both colors. The fixed-clock comparison here is development evidence. It leaves the 96 formal validation families and the committed reserve outside the measured sample. This reuses the established comparator and seed derivation.
+
+```bash
+calibration=artifacts/atari-go-2027/calibration/n1-v6/duels.mjs
+v5_pkg="$atari_data/candidates/6b3d0512fb663cdd5be601bf06231664d0115084be5e2ce44449908e35ec25d9/wasm/pkg"
+test ! -e "$second/n1-development.json"
+taskset -c 2 node "$calibration" "$bundle/wasm/pkg" "$v5_pkg" 0 112 4 "$second/n1-development.json" screen
+```
+
+The comparator checks the archived historical hashes in `/tmp/crjm-atari-dec/baseline`, the existing development fixture on the study host.
+
+### Run the V7 screen
+
+```bash
+node "$runner" pilot --study "$second" --match access-candidate
+node "$runner" pilot --study "$second" --match historical-1
+node "$runner" screen-n1 --study "$second"
+```
+
+Use the remaining pilot commands and reserve sizing command only after the N1 screen passes. The original `pilot --match all` resumes the two completed N1 journals and collects the 96-pair historical accessibility reference. It runs the other normal comparisons on the 24-pair cohort. The slow command uses the separate 32-pair cohort. Both tactical profiles use the original certified public pilot. The powered reserve plan retains the approved test criteria and the reserve digests.
