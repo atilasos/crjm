@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CPU_SCOPE, cpuList } from './preflight.mjs';
-import { matchJobs, reserveOpenings, tacticsJob, withProfile } from './study.mjs';
-import { paths } from '../atari-go-matches/experiment.mjs';
+import { matchJobs, prepareV7Promotion, reserveOpenings, tacticsJob, withProfile } from './study.mjs';
+import { asInput, paths, readJson } from '../atari-go-matches/experiment.mjs';
 import { schedule } from '../atari-go-matches/matches.mjs';
 import { V7_PILOT, sizeV7Matches, v7Cohort, v7Inputs } from './v7-pilot.mjs';
 import { PROTOCOL, validatePair } from './bounded-work.mjs';
@@ -116,6 +116,10 @@ test('V7 binds fresh cohorts to its pilot runner without routing promotion throu
   const ctx = { ...context('server'), openingCommitment: input.path, v7: v7Inputs() };
   assert.equal(matchJobs(ctx, 'historical-1', 'pilot')[0].argv[1], V7_PILOT);
   assert.notEqual(matchJobs(ctx, 'historical-1', 'promotion')[0].argv[1], V7_PILOT);
+  const tactics = tacticsJob(ctx, 'normal', 'pilot').argv;
+  assert.equal(tactics[1], join(root, 'scripts/atari-go-tactical-evaluation/evaluate-r1.mjs'));
+  assert.equal(argument(tactics, '--out'), join(study, 'tactical-pilot-r1'));
+  assert.equal(argument(tactics, '--corpus'), join(corpus, 'pilot/items.jsonl'));
   assert.deepEqual(v7Cohort({ id: 'access-candidate', gate: 'accessibility' }), { start: 96, pairs: 96 });
   assert.deepEqual(v7Cohort({ id: 'historical-1', gate: 'superiority' }), { start: 96, pairs: 96 });
   assert.deepEqual(v7Cohort({ id: 'access-historical', gate: 'reference' }), { start: 96, pairs: 96 });
@@ -123,7 +127,39 @@ test('V7 binds fresh cohorts to its pilot runner without routing promotion throu
   assert.deepEqual(v7Cohort({ id: 'slow-5', gate: 'slow' }), { start: 224, pairs: 32 });
 });
 
-test('V7 sizing consumes the full pilot sample for each comparison', () => {
+test('V7 registers promotion before qualifying the reserve and dry-run does neither', (t) => {
+  const dataRoot = mkdtempSync(join(tmpdir(), 'atari-study-v7-promotion-'));
+  t.after(() => rmSync(dataRoot, { recursive: true, force: true }));
+  const directory = join(dataRoot, 'partition-use');
+  const markers = { heldout: join(directory, 'heldout.json'), reserve: join(directory, 'reserve.json') };
+  const ctx = { dataRoot, study: dataRoot };
+  const archives = { tactics: join(dataRoot, 'fixture-corpus') };
+  const planPath = join(dataRoot, 'plan.json');
+  const inputPath = join(dataRoot, 'commitment.json');
+  const previousPlan = { path: '/fixture/heldout.json', sha256: 'a'.repeat(64) };
+  const fixture = join(archives.tactics, 'reserve');
+  const items = join(fixture, 'items.jsonl');
+  const certificates = join(fixture, 'certs.jsonl.gz');
+  mkdirSync(directory, { mode: 0o700 });
+  mkdirSync(fixture, { recursive: true });
+  writeFileSync(markers.heldout, JSON.stringify(previousPlan));
+  writeFileSync(planPath, '{}');
+  prepareV7Promotion(ctx, null, null, true, true);
+  assert.ok(!existsSync(markers.reserve));
+
+  const publicRow = readFileSync(join(corpus, 'pilot/items.jsonl'), 'utf8').split('\n')
+    .find((line) => JSON.parse(line).id === 'pilot-atari-choice-002');
+  writeFileSync(items, publicRow + '\n');
+  writeFileSync(certificates, 'fixture certificate');
+  writeFileSync(inputPath, JSON.stringify({ itemsSha256: asInput(items).sha256, certsSha256: asInput(certificates).sha256 }));
+  const plan = { path: planPath, partition: 'reserve', previousPlan, matches: {},
+    promotionTactics: { partitions: { reserve: { input: asInput(inputPath) } } } };
+  assert.throws(() => prepareV7Promotion(ctx, plan, archives, true, false), /needs 24 qualifying independent families, found 1/);
+  assert.deepEqual(readJson(markers.reserve), asInput(planPath));
+  assert.ok(!existsSync(join(dataRoot, 'promotion-tactical-qualification.json')));
+});
+
+test('V7 sizing consumes the full pilot sample for each comparison', { timeout: 180_000 }, () => {
   const config = { candidateN6: 'server' };
   const reads = new Map(schedule(config).map(spec => {
     const { pairs } = v7Cohort(spec);

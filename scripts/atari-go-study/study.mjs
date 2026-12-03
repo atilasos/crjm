@@ -11,6 +11,9 @@ import { fileHash, verifyPartitions } from '../atari-go-matches/openings.mjs';
 import { wasmIdentity } from '../atari-go-matches/engines.mjs';
 import { workerEvidence } from '../atari-go-matches/worker-probe.mjs';
 import { progression } from '../atari-go-tactical-evaluation/corpus.mjs';
+import { r1Runner } from '../atari-go-tactical-evaluation/evaluate-r1.mjs';
+import { atariChoiceQualification } from '../atari-go-tactical-evaluation/atari-choice.mjs';
+import { fallbackVerdict, r2Runner } from '../atari-go-tactical-evaluation/fallback-r2.mjs';
 import { PROTOCOL, SOURCE as BOUNDED, validatePair, workload } from './bounded-work.mjs';
 import { V7_PILOT, assertV7Inputs, sizeV7, v7Inputs, v7Screen, v7Validation } from './v7-pilot.mjs';
 import { ASSET_REVISION, CPU, DATA, HISTORICAL_CHECKPOINT, SLOW_PERCENT, assets, assertPrivate, certificateCpus, checkCpu,
@@ -21,6 +24,7 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const ARENA = join(ROOT, 'scripts/atari-go-matches/arena.mjs');
 const TACTICS_DIR = join(ROOT, 'scripts/atari-go-tactical-evaluation');
 const TACTICS = join(TACTICS_DIR, 'evaluate.mjs');
+const TACTICS_R1 = join(TACTICS_DIR, 'evaluate-r1.mjs');
 const CORPUS = join(ROOT, 'artifacts/atari-go-2027/corpus');
 const CORPUS_MANIFEST = join(CORPUS, 'TACTICS-MANIFEST.json');
 const OPENINGS = join(ROOT, 'artifacts/atari-go-2027/arena/openings-commitment.json');
@@ -314,6 +318,8 @@ function readingPlan(ctx, value) {
   if (ctx.v7) {
     assert.deepEqual(plan.pilotScreen, asInput(join(ctx.study, 'n1-pilot-screen.json')), 'V7 screening evidence changed');
     assert.deepEqual(readJson(plan.pilotScreen.path).replayRunner, asInput(V7_PILOT), 'V7 pilot replay runner changed');
+    assert.deepEqual(plan.tacticalQualification, tacticalQualification(ctx, plan.tacticalPilot.path),
+      'V7 tactical qualification differs from the powered plan');
   }
   assert.deepEqual(review.workerInputs, workerInputs(ctx),
     'Worker evidence has changed since plan review');
@@ -346,8 +352,9 @@ export function matchJobs(ctx, match, phase, plan, sealed) {
 }
 
 export function tacticsJob(ctx, profile, phase, plan, sealed) {
-  const out = join(ctx.study, `tactical-${phase}`);
-  if (profile === 'merge') return { stageOutput: true, argv: [P, TACTICS, 'merge', '--normal', join(out, 'normal.json'),
+  const runner = ctx.v7 ? TACTICS_R1 : TACTICS;
+  const out = join(ctx.study, ctx.v7 && phase === 'pilot' ? 'tactical-pilot-r1' : `tactical-${phase}`);
+  if (profile === 'merge') return { stageOutput: true, argv: [P, runner, 'merge', '--normal', join(out, 'normal.json'),
     '--slow', join(out, 'slow.json'), '--out', join(ctx.study, `tactics-${phase}.json`)] };
   assert.ok(profile === 'normal' || profile === 'slow', 'Use --profile normal, slow or merge');
   const split = phase === 'pilot' ? 'pilot' : plan.partition === 'heldout' ? 'test' : 'reserve';
@@ -356,13 +363,15 @@ export function tacticsJob(ctx, profile, phase, plan, sealed) {
     plan.promotionTactics?.partitions[split].input;
   assert.ok(pinned, 'Tactical commitment was not frozen');
   const prior = [join(CORPUS, 'dev'), ...(plan ? [join(CORPUS, 'pilot')] : []), ...(split === 'reserve' ? [join(sealed, 'test')] : [])];
+  const priorPilot = join(ctx.study, 'tactical-pilot', `${profile}.json`);
   return {
     name: `tactics-${phase}-${profile}`, profile,
     services: profile === 'normal' ? Object.keys(ctx.manifests) : ctx.config.candidateN6 === 'local' ? ['historical'] : [],
-    argv: [P, TACTICS, 'run', '--phase', phase, '--profile', profile, '--config', ctx.configPath,
+    argv: [P, runner, 'run', '--phase', phase, '--profile', profile, '--config', ctx.configPath,
       '--corpus', items, '--commitment', pinned.path, '--commitment-sha256', pinned.sha256,
       '--out', out, '--opening-commitment', ctx.openingCommitment ?? OPENINGS, ...prior.flatMap((path) => ['--prior', path]),
       ...(ctx.verifier ? ['--verify-jobs', String(ctx.verifier.cpus.length)] : []),
+      ...(ctx.v7 && phase === 'pilot' && existsSync(priorPilot) ? ['--reuse', priorPilot] : []),
       ...(plan ? ['--plan', plan.path, '--plan-sha256', plan.sha256] : [])],
   };
 }
@@ -673,6 +682,19 @@ function tacticalVerificationEvidence(ctx) {
   return { proof: asInput(proof), relocation: asInput(relocation) };
 }
 
+function tacticalQualification(ctx, path) {
+  const pilot = readJson(path);
+  const runner = r1Runner();
+  assert.equal(pilot.phase, 'pilot', 'V7 R1 evidence must be public pilot evidence');
+  assert.deepEqual(pilot.r1Runner, runner, 'V7 R1 pilot evaluator changed');
+  assert.ok(pilot.groups.every(({ pass }) => pass === true), 'V7 tactical pilot failed a candidate competence gate');
+  assert.ok(pilot.qualification?.qualifyingFamilies >= 24 && pilot.qualification.selected.length >= 24,
+    'V7 R1 pilot lacks a qualified atari-choice cohort');
+  const fallback = fallbackVerdict(path, 'pilot', ctx.frozen, r2Runner());
+  assert.ok(fallback.pass, 'TypeScript fallback failed pilot competence');
+  return { runner, orchestrator: asInput(SELF), pilot: asInput(path), fallback };
+}
+
 function size(ctx, options) {
   const result = throughput(ctx);
   assert.ok(result.pass, 'Worker evidence must pass latency, diversity and fourfold throughput reduction before sizing');
@@ -682,6 +704,7 @@ function size(ctx, options) {
   const promotion = promotionCommitment(ctx);
   assert.equal(runJob(ctx, tacticsJob(ctx, 'merge', 'pilot')), 0, 'Tactical pilot failed verification');
   const tacticalVerification = tacticalVerificationEvidence(ctx);
+  const qualification = ctx.v7 ? tacticalQualification(ctx, tacticsPilot) : undefined;
   const destination = join(ctx.study, 'plan.json');
   const reserve = Boolean(options['previous-plan']);
   assert.ok(reserve === Boolean(options.improvement) && reserve === Boolean(options['previous-plan-sha256']),
@@ -698,6 +721,7 @@ function size(ctx, options) {
     validatePlan(value, ctx.frozen, files, ctx.config);
     assertTacticalCapacity(value, promotion.binding);
     safeWrite(destination, { ...value, tacticalPromotion: promotion.input, tacticalVerification,
+      ...(qualification && { tacticalQualification: qualification }),
       ...(ctx.reserve ? { reserveInputs: ctx.reserve, ...(ctx.verifier && { certificateVerifier: ctx.verifier }) } : {}),
     }, true);
   }
@@ -707,7 +731,10 @@ function size(ctx, options) {
   assert.deepEqual(plan.tacticalPromotion, promotion.input, 'This plan binds a different sealed tactical commitment');
   assert.deepEqual(plan.tacticalVerification, tacticalVerification, 'Tactical verification differs from the sized plan');
   assert.deepEqual(plan.tacticalPilot, asInput(tacticsPilot), 'Tactical pilot differs from the sized plan');
-  if (ctx.v7) assert.deepEqual(plan.pilotScreen, asInput(join(ctx.study, 'n1-pilot-screen.json')), 'V7 screening evidence changed');
+  if (ctx.v7) {
+    assert.deepEqual(plan.pilotScreen, asInput(join(ctx.study, 'n1-pilot-screen.json')), 'V7 screening evidence changed');
+    assert.deepEqual(plan.tacticalQualification, qualification, 'V7 tactical qualification changed');
+  }
   if (reserve) {
     assert.deepEqual(plan.previousPlan, asInput(options['previous-plan']), 'Prior plan differs from the sized plan');
     assert.deepEqual(plan.improvement, asInput(options.improvement), 'Improvement evidence differs from the sized plan');
@@ -718,7 +745,7 @@ function size(ctx, options) {
     plan: asInput(destination), partition: plan.partition, throughput: result.throughputEvidence, workerInputs: result.inputs,
     workerSelection: workerSelection(ctx), tacticalCommitment, tacticalPromotion: promotion.input, tacticalVerification,
     ...(ctx.reserve ? { reserveInputs: ctx.reserve, ...(ctx.verifier && { certificateVerifier: ctx.verifier }) } : {}),
-    ...(ctx.v7 ? { pilotScreen: plan.pilotScreen } : {}),
+    ...(ctx.v7 ? { pilotScreen: plan.pilotScreen, tacticalQualification: qualification } : {}),
     jointPowerLower: plan.jointPowerLower, estimatedMatchHours: plan.estimatedHours,
     accessException: plan.accessException,
     matches: Object.values(plan.matches).map(({ id, gate, n, items, seconds, pilotRaw }) => ({ id, gate, pairs: n, items, seconds, pilotRaw })),
@@ -786,6 +813,30 @@ function recordPromotion(ctx, plan, mustExist = false) {
   safeWrite(receipt, input, true);
 }
 
+function qualifyPromotionTactics(ctx, plan, archives) {
+  const { partition } = plan;
+  const split = partition === 'heldout' ? 'test' : 'reserve';
+  const { input } = plan.promotionTactics.partitions[split];
+  assert.deepEqual(asInput(input.path), input, 'Promotion tactical commitment changed');
+  const manifest = readJson(input.path);
+  const directory = join(archives.tactics, split);
+  const items = { path: join(directory, 'items.jsonl'), sha256: manifest.itemsSha256 };
+  const certificates = asInput(join(directory, 'certs.jsonl.gz'));
+  assert.equal(certificates.sha256, manifest.certsSha256, 'Promotion certificates differ from the committed bytes');
+  const count = Math.max(24, ...Object.values(plan.matches)
+    .filter(({ motif }) => motif === 'atari-choice').map(({ items }) => items));
+  const qualification = atariChoiceQualification({ items }, count);
+  safeWrite(join(ctx.study, 'promotion-tactical-qualification.json'), {
+    plan: asInput(plan.path), runner: plan.tacticalQualification.runner, commitment: input, items, certificates, qualification,
+  }, true);
+}
+
+export function prepareV7Promotion(ctx, plan, archives, needsQualification, dryRun) {
+  if (dryRun) return;
+  recordPromotion(ctx, plan, !needsQualification);
+  if (needsQualification) qualifyPromotionTactics(ctx, plan, archives);
+}
+
 function report(ctx, options, plan, archives) {
   const worker = throughput(ctx);
   const review = readJson(join(ctx.study, 'plan-review.json'));
@@ -802,10 +853,14 @@ function report(ctx, options, plan, archives) {
   assert.equal(result.arenaEligible, status === 0, 'Arena eligibility differs from exit status');
   assert.deepEqual(result.worker, worker, 'Arena throughput evidence differs');
   result.workerSelection = workerSelection(ctx);
+  if (ctx.v7) {
+    result.fallback = fallbackVerdict(tactics, 'promotion', ctx.frozen, plan.tacticalQualification.fallback.runner);
+    result.arenaEligible = result.arenaEligible && result.fallback.pass;
+  }
   safeWrite(join(ctx.study, 'arena-report.json'), result);
   print({ report: asInput(join(ctx.study, 'arena-report.json')), arenaEligible: result.arenaEligible,
     throughput: worker.throughputEvidence, transitionsRequired: result.matches.filter((row) => row.reexamineJump && !row.jumpReviewed).map((row) => row.id) });
-  process.exitCode = status;
+  process.exitCode = result.arenaEligible ? 0 : 1;
 }
 
 const stringOptions = ['study', 'assets', 'historical-manifest', 'candidate-manifest', 'local-n6-level', 'routes',
@@ -819,13 +874,13 @@ async function main(args) {
   const [command, ...commandArgs] = args;
   if (command === '_cpu-exec') {
     const [profile, configPath, ...argv] = commandArgs;
-    assert.ok(PROFILES.includes(profile) && argv[0] === P && [ARENA, V7_PILOT, TACTICS, BOUNDED].includes(argv[1]),
+    assert.ok(PROFILES.includes(profile) && argv[0] === P && [ARENA, V7_PILOT, TACTICS, TACTICS_R1, BOUNDED].includes(argv[1]),
       'Internal CPU runner requires an arena, pilot, tactical evaluation or bounded work job');
     const config = readJson(configPath);
     checkCpu(config, profile);
     const { verifier } = readJson(join(dirname(configPath), 'study.json'));
     let env = process.env;
-    if (argv[1] === TACTICS && argv[2] === 'run' && verifier) {
+    if ([TACTICS, TACTICS_R1].includes(argv[1]) && argv[2] === 'run' && verifier) {
       assert.deepEqual(asInput(verifier.python.path), verifier.python, 'Python verifier interpreter changed');
       assert.deepEqual(asInput(join(VERIFIER_BIN, 'python3')), verifier.launcher, 'Certificate scope launcher changed');
       env = { ...env, PATH: `${VERIFIER_BIN}:${env.PATH}`, CRJM_STUDY_PYTHON: verifier.python.path,
@@ -901,10 +956,13 @@ async function main(args) {
   const plan = readingPlan(ctx, options['plan-sha256']);
   if (verb === 'promote') {
     assert.ok(Boolean(options.match) !== Boolean(options.profile), 'Promotion needs one --match or one tactical --profile');
-    const archives = checkArchives(ctx, plan, options, { openings: options.match, tactics: options.profile && options.profile !== 'merge' });
+    const usesTactics = options.profile !== 'merge' && (ctx.v7 || options.profile);
+    const archives = checkArchives(ctx, plan, options, { openings: options.match, tactics: usesTactics });
     const jobs = options.match ? matchJobs(ctx, options.match, 'promotion', plan, archives.openings) :
       [tacticsJob(ctx, options.profile, 'promotion', plan, archives.tactics)];
-    return await runJobs(ctx, jobs, options['dry-run'], () => recordPromotion(ctx, plan, options.profile === 'merge'));
+    if (ctx.v7) prepareV7Promotion(ctx, plan, archives, usesTactics, options['dry-run']);
+    return await runJobs(ctx, jobs, options['dry-run'], ctx.v7 ? undefined :
+      () => recordPromotion(ctx, plan, options.profile === 'merge'));
   }
   assert.ok(!options['dry-run'], 'Report reads the completed promotion evidence');
   recordPromotion(ctx, plan, true);
