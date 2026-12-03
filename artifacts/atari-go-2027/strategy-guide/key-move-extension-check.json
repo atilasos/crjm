@@ -1,0 +1,10 @@
+{
+  "gerado": "2026-12-03",
+  "comando": "node artifacts/atari-go-2027/strategy-guide/key-move-extension-check.mjs <pasta com games/ e games-ext/>",
+  "metodo": "Nas 430 derrotas do programa D (H4) contra o N6 (games{,-ext}/H4-N6.jsonl), posição depois da jogada do N6 cinco meios-lances antes do fim. Para os casos em que nenhum grupo do programa está em atari e exatamente um tem duas liberdades (classe 'calm: 1 group with 2 libs' de lossStats.json), joga-se o programa em cada uma das duas liberdades desse grupo e conta-se o máximo de liberdades do grupo resultante.",
+  "derrotas": 430,
+  "umGrupoComDuasLiberdades": 303,
+  "semExtensaoParaTresOuMais": 303,
+  "comExtensaoParaTresOuMais": 0,
+  "maximoDeLiberdadesAposExtensao": { "1": 42, "2": 261 }
+}

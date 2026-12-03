@@ -1,0 +1,420 @@
+{
+  "data": "2026-12-03T21:10:24.458Z",
+  "oraculo": true,
+  "falhas": 0,
+  "html": "os dados embutidos no HTML são iguais a dados.json",
+  "itens": [
+    {
+      "id": "liberdades",
+      "kind": "diagrama",
+      "notes": [
+        "início: E5 tem 4 liberdade(s)",
+        "início: I5 tem 3 liberdade(s)",
+        "início: A1 tem 2 liberdade(s)",
+        "início: C8 tem 6 liberdade(s)"
+      ]
+    },
+    {
+      "id": "captura",
+      "kind": "diagrama",
+      "notes": [
+        "início: E5 tem 1 liberdade(s)",
+        "sequência legal de 1 jogadas, acaba em captura"
+      ]
+    },
+    {
+      "id": "proibido",
+      "kind": "diagrama",
+      "notes": [
+        "início: A1 é ilegal",
+        "início: I1 é legal",
+        "sequência legal de 1 jogadas, acaba em captura"
+      ]
+    },
+    {
+      "id": "autoatari",
+      "kind": "diagrama",
+      "notes": [
+        "sequência legal de 2 jogadas, acaba em captura"
+      ]
+    },
+    {
+      "id": "boca-tigre",
+      "kind": "diagrama",
+      "notes": [
+        "sequência legal de 2 jogadas, acaba em captura"
+      ]
+    },
+    {
+      "id": "diagonal",
+      "kind": "diagrama",
+      "notes": [
+        "sequência legal de 2 jogadas, sem captura"
+      ]
+    },
+    {
+      "id": "canto",
+      "kind": "diagrama",
+      "notes": [
+        "início: depois de H8, todas as respostas legais perdem em ≤7 meios-lances",
+        "sequência legal de 5 jogadas, acaba em captura",
+        "cada jogada do atacante na linha mostrada mantém a vitória forçada"
+      ]
+    },
+    {
+      "id": "linha1",
+      "kind": "diagrama",
+      "notes": [
+        "paridade certa (X=1, O=1)",
+        "início: cadeia vencedora em ≤9 só com [D1,F1]",
+        "sequência legal de 9 jogadas, acaba em captura",
+        "cada jogada do atacante na linha mostrada mantém a vitória forçada"
+      ]
+    },
+    {
+      "id": "borda-certo",
+      "kind": "diagrama",
+      "notes": [
+        "paridade certa (X=2, O=2)",
+        "início: cadeia vencedora em ≤5 só com [E2]",
+        "sequência legal de 5 jogadas, acaba em captura",
+        "cada jogada do atacante na linha mostrada mantém a vitória forçada"
+      ]
+    },
+    {
+      "id": "borda-errado",
+      "kind": "diagrama",
+      "notes": [
+        "paridade certa (X=2, O=2)",
+        "sequência legal de 2 jogadas, sem captura",
+        "fim: E2 tem 3 liberdade(s)",
+        "fim: D1 tem 2 liberdade(s)",
+        "fim: X não tem cadeia de ataris vencedora em ≤13 meios-lances"
+      ]
+    },
+    {
+      "id": "linha2",
+      "kind": "diagrama",
+      "notes": [
+        "paridade certa (X=5, O=5)",
+        "início: cadeia vencedora em ≤3 só com [F2]",
+        "sequência legal de 3 jogadas, acaba em captura",
+        "cada jogada do atacante na linha mostrada mantém a vitória forçada"
+      ]
+    },
+    {
+      "id": "escada",
+      "kind": "diagrama",
+      "notes": [
+        "paridade certa (X=3, O=3)",
+        "início: cadeia vencedora em ≤15 só com [E5]",
+        "sequência legal de 15 jogadas, acaba em captura",
+        "cada jogada do atacante na linha mostrada mantém a vitória forçada"
+      ]
+    },
+    {
+      "id": "escada-errada",
+      "kind": "diagrama",
+      "notes": [
+        "paridade certa (X=3, O=3)",
+        "sequência legal de 2 jogadas, sem captura",
+        "fim: E5 tem 3 liberdade(s)",
+        "fim: X não tem cadeia de ataris vencedora em ≤13 meios-lances"
+      ]
+    },
+    {
+      "id": "quebra-escada",
+      "kind": "diagrama",
+      "notes": [
+        "paridade certa (X=3, O=3)",
+        "início: X não tem cadeia de ataris vencedora em ≤19 meios-lances",
+        "sequência legal de 12 jogadas, acaba em captura",
+        "após 8 jogadas: X perde contra qualquer jogada (cadeia ≤13)"
+      ]
+    },
+    {
+      "id": "rede",
+      "kind": "diagrama",
+      "notes": [
+        "paridade certa (X=4, O=4)",
+        "início: X não tem cadeia de ataris vencedora em ≤15 meios-lances",
+        "início: depois de F4, todas as respostas legais perdem em ≤5 meios-lances",
+        "início: única(s) jogada(s) calma(s) vencedora(s): [F4]",
+        "início: oráculo exato (h=7, 148583 nós) confirma vitória forçada só com [F4]",
+        "sequência legal de 5 jogadas, acaba em captura",
+        "cada jogada do atacante na linha mostrada mantém a vitória forçada"
+      ]
+    },
+    {
+      "id": "duplo",
+      "kind": "diagrama",
+      "notes": [
+        "paridade certa (X=4, O=4)",
+        "início: cadeia vencedora em ≤3 só com [E5]",
+        "início: oráculo exato (h=3, 0 nós) confirma vitória forçada só com [E5]",
+        "sequência legal de 3 jogadas, acaba em captura",
+        "cada jogada do atacante na linha mostrada mantém a vitória forçada"
+      ]
+    },
+    {
+      "id": "corrida",
+      "kind": "diagrama",
+      "notes": [
+        "paridade certa (X=5, O=5)",
+        "início: C2 tem 2 liberdade(s)",
+        "início: E2 tem 2 liberdade(s)",
+        "início: cadeia vencedora em ≤3 só com [E1,F1]",
+        "sequência legal de 3 jogadas, acaba em captura",
+        "cada jogada do atacante na linha mostrada mantém a vitória forçada"
+      ]
+    },
+    {
+      "id": "corrida-perdida",
+      "kind": "diagrama",
+      "notes": [
+        "paridade certa (X=5, O=5)",
+        "início: C2 tem 2 liberdade(s)",
+        "início: E2 tem 3 liberdade(s)",
+        "início: X perde contra qualquer jogada (cadeia ≤9)",
+        "sequência legal de 4 jogadas, acaba em captura"
+      ]
+    },
+    {
+      "id": "mestre-h7",
+      "kind": "diagrama",
+      "notes": [
+        "paridade certa (X=9, O=8)",
+        "início: O não tem cadeia de ataris vencedora em ≤13 meios-lances",
+        "início: depois de H7, todas as respostas legais perdem em ≤7 meios-lances",
+        "início: única(s) jogada(s) calma(s) vencedora(s): [H7]",
+        "início: oráculo exato (h=5, 276 nós) confirma vitória forçada só com [H7]",
+        "sequência legal de 5 jogadas, acaba em captura",
+        "cada jogada do atacante na linha mostrada mantém a vitória forçada"
+      ]
+    },
+    {
+      "id": "reservas",
+      "kind": "diagrama",
+      "notes": [
+        "paridade certa (X=33, O=33)",
+        "início: E7 tem 4 liberdade(s)",
+        "início: X tem 4 pontos seguros (sem atari próprio nem captura forçada em 3)",
+        "início: O tem 7 pontos seguros (sem atari próprio nem captura forçada em 3)",
+        "sequência legal de 6 jogadas, acaba em captura",
+        "após 1 jogadas: E7 tem 3 liberdade(s)",
+        "após 1 jogadas: X tem 3 pontos seguros (sem atari próprio nem captura forçada em 3)",
+        "após 2 jogadas: O tem 6 pontos seguros (sem atari próprio nem captura forçada em 3)",
+        "após 3 jogadas: E7 tem 2 liberdade(s)",
+        "após 3 jogadas: X tem 0 pontos seguros (sem atari próprio nem captura forçada em 3)",
+        "após 4 jogadas: O tem 5 pontos seguros (sem atari próprio nem captura forçada em 3)",
+        "após 4 jogadas: X tem 0 jogadas que não deixam um grupo seu em atari"
+      ]
+    },
+    {
+      "id": "abertura",
+      "kind": "diagrama",
+      "notes": [
+        "paridade certa (X=0, O=0)",
+        "sequência legal de 2 jogadas, sem captura"
+      ]
+    },
+    {
+      "id": "partida",
+      "kind": "diagrama",
+      "notes": [
+        "paridade certa (X=0, O=0)",
+        "sequência legal de 33 jogadas, acaba em captura",
+        "após 3 jogadas: C6 tem 3 liberdade(s)",
+        "após 3 jogadas: D6 tem 3 liberdade(s)",
+        "após 4 jogadas: C6 tem 2 liberdade(s)",
+        "após 5 jogadas: C6 tem 4 liberdade(s)",
+        "após 6 jogadas: D6 tem 6 liberdade(s)",
+        "após 7 jogadas: B7 tem 5 liberdade(s)",
+        "após 8 jogadas: B7 tem 4 liberdade(s)",
+        "após 8 jogadas: B8 tem 3 liberdade(s)",
+        "após 13 jogadas: G6 tem 5 liberdade(s)",
+        "após 13 jogadas: G5 tem 3 liberdade(s)",
+        "após 14 jogadas: G5 tem 5 liberdade(s)",
+        "após 15 jogadas: F5 tem 3 liberdade(s)",
+        "após 16 jogadas: F5 tem 2 liberdade(s)",
+        "após 17 jogadas: F5 tem 4 liberdade(s)",
+        "após 19 jogadas: G8 tem 6 liberdade(s)",
+        "após 19 jogadas: F8 tem 3 liberdade(s)",
+        "após 20 jogadas: G9 tem 2 liberdade(s)",
+        "após 21 jogadas: F8 tem 2 liberdade(s)",
+        "após 21 jogadas: G9 tem 2 liberdade(s)",
+        "após 22 jogadas: F8 tem 3 liberdade(s)",
+        "após 23 jogadas: F8 tem 2 liberdade(s)",
+        "após 24 jogadas: F9 tem 3 liberdade(s)",
+        "após 25 jogadas: F6 tem 6 liberdade(s)",
+        "após 25 jogadas: F9 tem 2 liberdade(s)",
+        "após 27 jogadas: F9 tem 1 liberdade(s)",
+        "após 27 jogadas: E9 tem 3 liberdade(s)",
+        "após 28 jogadas: H9 tem 3 liberdade(s)",
+        "após 28 jogadas: X não tem cadeia de ataris vencedora em ≤13 meios-lances",
+        "após 28 jogadas: depois de H7, todas as respostas legais perdem em ≤5 meios-lances",
+        "após 28 jogadas: única(s) jogada(s) calma(s) vencedora(s): [H7]",
+        "após 28 jogadas: oráculo exato (h=7, 19319 nós) confirma vitória forçada só com [H7]",
+        "após 29 jogadas: H9 tem 2 liberdade(s)",
+        "após 31 jogadas: I7 tem 1 liberdade(s)",
+        "após 31 jogadas: I6 tem 2 liberdade(s)",
+        "após 32 jogadas: I8 tem 1 liberdade(s)"
+      ]
+    },
+    {
+      "id": "mestre-aperta",
+      "kind": "diagrama",
+      "notes": [
+        "paridade certa (X=11, O=10)",
+        "início: B7 tem 3 liberdade(s)",
+        "início: O não tem cadeia de ataris vencedora em ≤11 meios-lances",
+        "início: depois de A7, todas as respostas legais perdem em ≤5 meios-lances",
+        "início: única(s) jogada(s) calma(s) vencedora(s): [A5,A7]",
+        "início: oráculo exato (h=7, 70434 nós) confirma vitória forçada só com [A7,A5,A4]",
+        "sequência legal de 5 jogadas, acaba em captura",
+        "cada jogada do atacante na linha mostrada mantém a vitória forçada",
+        "após 1 jogadas: B7 tem 2 liberdade(s)",
+        "após 1 jogadas: A7 tem 2 liberdade(s)",
+        "após 3 jogadas: B7 tem 1 liberdade(s)",
+        "após 3 jogadas: A6 tem 2 liberdade(s)"
+      ]
+    },
+    {
+      "id": "p-capturar",
+      "kind": "problema",
+      "notes": [
+        "paridade certa (X=7, O=7)",
+        "sequência legal de 1 jogadas, acaba em captura",
+        "cada jogada do atacante na linha mostrada mantém a vitória forçada",
+        "solver de cadeias: solução(ões) [F3], mais nenhuma no prazo do exercício",
+        "oráculo exato (h=9, 12606 nós, todas as jogadas legais dos dois lados): [F3 em 1] ganha(m) à força; mais nenhuma jogada ganha neste horizonte",
+        "  erro B3: assinatura do oráculo OOOOOOOOO"
+      ]
+    },
+    {
+      "id": "p-borda",
+      "kind": "problema",
+      "notes": [
+        "paridade certa (X=2, O=2)",
+        "sequência legal de 5 jogadas, acaba em captura",
+        "cada jogada do atacante na linha mostrada mantém a vitória forçada",
+        "solver de cadeias: solução(ões) [B4], mais nenhuma no prazo do exercício",
+        "oráculo exato (h=9, 1904263 nós, todas as jogadas legais dos dois lados): [B4 em 5] ganha(m) à força; mais lentas e assinaladas: [C4 em 7,B3 em 7]",
+        "  erro A5: assinatura do oráculo OOOOOOOOO"
+      ]
+    },
+    {
+      "id": "p-duplo",
+      "kind": "problema",
+      "notes": [
+        "paridade certa (X=4, O=4)",
+        "sequência legal de 3 jogadas, acaba em captura",
+        "cada jogada do atacante na linha mostrada mantém a vitória forçada",
+        "solver de cadeias: solução(ões) [G5], mais nenhuma no prazo do exercício",
+        "oráculo exato (h=9, 1200280 nós, todas as jogadas legais dos dois lados): [G5 em 3] ganha(m) à força; mais lentas e assinaladas: [G7 em 7,G3 em 7]"
+      ]
+    },
+    {
+      "id": "p-rede",
+      "kind": "problema",
+      "notes": [
+        "paridade certa (X=4, O=4)",
+        "sequência legal de 5 jogadas, acaba em captura",
+        "cada jogada do atacante na linha mostrada mantém a vitória forçada",
+        "solver de cadeias: solução(ões) [D6], mais nenhuma no prazo do exercício",
+        "oráculo exato (h=9, 18182985 nós, todas as jogadas legais dos dois lados): [D6 em 5] ganha(m) à força; mais nenhuma jogada ganha neste horizonte",
+        "  erro E6: assinatura do oráculo OOOOOOOOO",
+        "  erro D5: assinatura do oráculo OOOOOOOOO"
+      ]
+    },
+    {
+      "id": "p-canto",
+      "kind": "problema",
+      "notes": [
+        "paridade certa (X=1, O=1)",
+        "sequência legal de 5 jogadas, acaba em captura",
+        "cada jogada do atacante na linha mostrada mantém a vitória forçada",
+        "solver de cadeias: solução(ões) [B2], mais nenhuma no prazo do exercício",
+        "solver de cadeias (≤19): vitórias mais lentas [A2,B1]",
+        "oráculo exato (h=7, 373264 nós, todas as jogadas legais dos dois lados): [B2 em 5] ganha(m) à força; mais nenhuma jogada ganha neste horizonte"
+      ]
+    },
+    {
+      "id": "p-linha1",
+      "kind": "problema",
+      "notes": [
+        "paridade certa (X=2, O=2)",
+        "sequência legal de 9 jogadas, acaba em captura",
+        "cada jogada do atacante na linha mostrada mantém a vitória forçada",
+        "solver de cadeias: solução(ões) [D1], mais nenhuma no prazo do exercício",
+        "oráculo exato (h=9, 1554022 nós, todas as jogadas legais dos dois lados): [D1 em 9] ganha(m) à força; mais nenhuma jogada ganha neste horizonte",
+        "  erro F1: assinatura do oráculo OOOOOOOOO"
+      ]
+    },
+    {
+      "id": "p-corrida",
+      "kind": "problema",
+      "notes": [
+        "paridade certa (X=7, O=7)",
+        "sequência legal de 5 jogadas, acaba em captura",
+        "cada jogada do atacante na linha mostrada mantém a vitória forçada",
+        "variante G1: sequência legal de 5 jogadas, forçada, acaba em captura",
+        "solver de cadeias: solução(ões) [E1,G1], mais nenhuma no prazo do exercício",
+        "oráculo exato (h=9, 3223044 nós, todas as jogadas legais dos dois lados): [E1 em 5,G1 em 5] ganha(m) à força; mais lentas e assinaladas: [D1 em 9]",
+        "  erro F1: assinatura do oráculo OOOLLLLLL"
+      ]
+    },
+    {
+      "id": "p-mestre-i3",
+      "kind": "problema",
+      "notes": [
+        "paridade certa (X=4, O=3)",
+        "sequência legal de 5 jogadas, acaba em captura",
+        "cada jogada do atacante na linha mostrada mantém a vitória forçada",
+        "solver de cadeias: solução(ões) [I3], mais nenhuma no prazo do exercício",
+        "oráculo exato (h=9, 4234234 nós, todas as jogadas legais dos dois lados): [I3 em 5] ganha(m) à força; mais nenhuma jogada ganha neste horizonte",
+        "  erro H2: assinatura do oráculo OOOOOOOOO",
+        "  erro I1: assinatura do oráculo OLLLLLLLL"
+      ]
+    },
+    {
+      "id": "p-mestre-g8",
+      "kind": "problema",
+      "notes": [
+        "paridade certa (X=10, O=10)",
+        "sequência legal de 5 jogadas, acaba em captura",
+        "cada jogada do atacante na linha mostrada mantém a vitória forçada",
+        "solver de cadeias: solução(ões) [G8], mais nenhuma no prazo do exercício",
+        "oráculo exato (h=9, 608432 nós, todas as jogadas legais dos dois lados): [G8 em 5] ganha(m) à força; mais nenhuma jogada ganha neste horizonte",
+        "  erro H9: assinatura do oráculo OOOLLLLLL"
+      ]
+    },
+    {
+      "id": "p-mestre-a7",
+      "kind": "problema",
+      "notes": [
+        "paridade certa (X=10, O=9)",
+        "sequência legal de 5 jogadas, acaba em captura",
+        "cada jogada do atacante na linha mostrada mantém a vitória forçada",
+        "solver de cadeias: solução(ões) [A7], mais nenhuma no prazo do exercício",
+        "oráculo exato (h=9, 1306905 nós, todas as jogadas legais dos dois lados): [A7 em 5] ganha(m) à força; mais lentas e assinaladas: [F6 em 9,E5 em 9]",
+        "  erro A8: assinatura do oráculo OOOLLLLLL",
+        "  erro A6: assinatura do oráculo OOOOOOOOO"
+      ]
+    },
+    {
+      "id": "p-defesa",
+      "kind": "problema",
+      "notes": [
+        "paridade certa (X=9, O=9)",
+        "sequência legal de 3 jogadas, acaba em captura de quem defende",
+        "variante A5: sequência legal de 5 jogadas",
+        "variante A7: sequência legal de 2 jogadas",
+        "solver de cadeias: depois de A7 o adversário não tem cadeia (≤13) nem jogada calma vencedora (≤5)",
+        "solver de cadeias: depois de A6 o adversário não tem cadeia (≤13) nem jogada calma vencedora (≤5)",
+        "solver de cadeias: depois de A5 o adversário não tem cadeia (≤13) nem jogada calma vencedora (≤5)",
+        "oráculo exato (h=7, 6247 nós): só [A7,A6,A5] não perdem à força; as outras 60 jogadas legais perdem em ≤6 meios-lances"
+      ]
+    }
+  ]
+}
