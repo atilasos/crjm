@@ -1,25 +1,11 @@
-"""Serviço de inferência AlphaZero para Atari Go 9x9 (FastAPI, porta 8100).
-
-Endpoints:
-  GET  /health -> {status, model, device}
-  POST /move   -> {move, value, topMoves, stats}
-    body: {board: int[81] (0 vazio/1 pretas/2 brancas), toPlay: 1|2,
-           lastMove?: int, timeBudgetMs?: number, seed?: number}
-
-Camada de segurança tática determinística (antes do MCTS):
-  1. Se existe captura imediata legal -> joga-a (menor índice).
-  2. Se alguma jogada deixaria o adversário com captura imediata na resposta,
-     a raiz do MCTS é restringida às defesas (jogadas após as quais nenhum
-     grupo próprio fica em atari). Se não houver defesas, pesquisa livre.
-
-Checkpoint: env MODEL_PATH (default runs/az-v1/best.pt, fallback
-runs/smoke/best.pt, relativo ao diretório training/). O ficheiro é recarregado
-automaticamente quando o mtime muda (o treino atualiza best.pt em contínuo).
-
-Arranque: python -m atari_go.serve  (ou uvicorn atari_go.serve:app)
-"""
+"""Serve immutable Atari Go weights with tactical capture proofs and PUCT."""
 
 from __future__ import annotations
+
+from contextlib import asynccontextmanager
+from hashlib import sha256
+from io import BytesIO
+from typing import Literal
 
 import os
 import threading
@@ -31,79 +17,43 @@ import torch
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-from atari_go import mcts, rules
+from atari_go import mcts, rules, tactics
 from atari_go.net import AtariGoNet, encode_features
 
 TRAINING_DIR = Path(__file__).resolve().parent.parent  # .../training
 DEFAULT_MODEL = "runs/az-v1/best.pt"
-FALLBACK_MODEL = "runs/smoke/best.pt"
 
 TARGET_SIMS = int(os.environ.get("AZ_SIMS", "400"))
+LEAF_TACTICS = os.environ.get("AZ_LEAF_TACTICS", "0") == "1"
+CONCURRENT_MOVES = int(os.environ.get("AZ_CONCURRENT_MOVES", "1"))
 DEFAULT_BUDGET_MS = int(os.environ.get("AZ_BUDGET_MS", "1800"))
 BUDGET_MARGIN = 0.85  # fração do budget dedicada à pesquisa (margem p/ overhead)
 PORT = int(os.environ.get("PORT", "8100"))
 HOST = os.environ.get("HOST", "127.0.0.1")
 
 
-def _resolve_model_path() -> Path:
-    configured = os.environ.get("MODEL_PATH", DEFAULT_MODEL)
-    candidates = [configured, FALLBACK_MODEL]
-    for cand in candidates:
-        path = Path(cand)
-        if not path.is_absolute():
-            path = TRAINING_DIR / path
-        if path.exists():
-            return path
-    raise FileNotFoundError(
-        f"nenhum checkpoint encontrado (tentado: {candidates}, base {TRAINING_DIR})"
-    )
-
-
-def _pick_device() -> str:
-    forced = os.environ.get("AZ_DEVICE")
-    if forced:
-        return forced
-    return "cuda" if torch.cuda.is_available() else "cpu"
-
-
 class ModelManager:
-    """Mantém o modelo carregado e recarrega quando best.pt muda no disco."""
-
     def __init__(self) -> None:
-        self.device = _pick_device()
-        self.path = _resolve_model_path()
-        self.net: AtariGoNet | None = None
-        self.loaded_mtime = 0.0
-        self.lock = threading.Lock()
-        self._load(self.path)
-
-    def _load(self, path: Path) -> None:
-        ckpt = torch.load(path, map_location="cpu", weights_only=True)
-        net = AtariGoNet()
-        net.load_state_dict(ckpt["model"])
-        net.to(self.device).eval()
-        self.net = net
-        self.loaded_mtime = path.stat().st_mtime
-
-    def maybe_reload(self) -> None:
-        try:
-            preferred = _resolve_model_path()
-            mtime = preferred.stat().st_mtime
-        except (OSError, FileNotFoundError):
-            return
-        if preferred == self.path and mtime <= self.loaded_mtime:
-            return
-        try:
-            self._load(preferred)
-            self.path = preferred
-        except Exception:
-            # best.pt pode estar a meio de escrita pelo treino; mantém o atual
-            pass
+        self.device = os.environ.get("AZ_DEVICE") or ("cuda" if torch.cuda.is_available() else "cpu")
+        self.device_name = torch.cuda.get_device_name(self.device) if self.device.startswith("cuda") else "cpu"
+        self.path = TRAINING_DIR / os.environ.get("MODEL_PATH", DEFAULT_MODEL)
+        weights = self.path.read_bytes()
+        self.model_hash = sha256(weights).hexdigest()
+        expected_hash = os.environ.get("MODEL_SHA256")
+        if expected_hash is not None and self.model_hash != expected_hash:
+            raise RuntimeError(f"checkpoint SHA-256 {self.model_hash}, expected {expected_hash}")
+        ckpt = torch.load(BytesIO(weights), map_location="cpu", weights_only=True)
+        self.net = AtariGoNet()
+        self.net.load_state_dict(ckpt["model"])
+        self.net.to(self.device).eval()
+        policy, value = self.evaluate(rules.new_board(), rules.BLACK, -1)
+        if not np.isfinite(policy).all() or not np.isfinite(value):
+            raise RuntimeError("o checkpoint produziu uma avaliação de arranque inválida")
 
     def evaluate(self, board: np.ndarray, to_play: int, last_move: int) -> tuple[np.ndarray, float]:
         feats = encode_features(board, to_play, last_move)[None]
         x = torch.from_numpy(feats).to(self.device)
-        with torch.no_grad():
+        with torch.inference_mode():
             logits, value = self.net(x)
             policy = torch.softmax(logits.float(), dim=-1)[0].cpu().numpy()
         return policy, float(value[0].item())
@@ -114,33 +64,9 @@ class MoveRequest(BaseModel):
     toPlay: int
     lastMove: int | None = Field(default=None, ge=0, le=rules.NUM_CELLS - 1)
     timeBudgetMs: int | None = None
-    seed: int | None = None
-
-
-def _tactical_scan(board: np.ndarray, to_play: int) -> tuple[list[int], list[int], list[int]]:
-    """Uma passagem pelas jogadas legais.
-
-    Devolve (capturas imediatas, defesas seguras, jogadas inseguras).
-    Insegura = após a jogada, algum grupo próprio fica com 1 liberdade
-    (o adversário captura — e vence — na resposta).
-    """
-    legal = rules.legal_moves(board, to_play)
-    wins: list[int] = []
-    safe: list[int] = []
-    unsafe: list[int] = []
-    for mv in legal:
-        mv = int(mv)
-        new_board, status = rules.play(board, to_play, mv)
-        if status == rules.WIN:
-            wins.append(mv)
-            continue
-        if status == rules.DRAW:
-            safe.append(mv)  # adversário sem jogadas legais
-            continue
-        libs = rules.stone_liberty_counts(new_board)
-        own_in_atari = bool(np.any((new_board == to_play) & (libs == 1)))
-        (unsafe if own_in_atari else safe).append(mv)
-    return wins, safe, unsafe
+    seed: int | None = Field(default=None, ge=0)
+    rulesVersion: Literal["crjm-2027", "legacy"] | None = None
+    status: Literal["ongoing", "win", "draw"] | None = None
 
 
 def _restrict_root(root: mcts.Node, allowed: set[int]) -> None:
@@ -154,6 +80,27 @@ def _restrict_root(root: mcts.Node, allowed: set[int]) -> None:
     root.children = {}
 
 
+def _read_leaf(
+    position: tactics.Position, legal: int, threats: int, reader: tactics.Reader,
+) -> tuple[float | None, set[int] | None]:
+    # A previous atari must be answered unless the opponent has exhausted
+    # its reserve. Captures and draws have already been checked by the caller.
+    replies = legal
+    if not position.reserve or position.enemy.bit_count() < rules.STONE_RESERVE:
+        replies = position.atari_replies(legal)
+        if replies != legal:
+            replies = sum(move for move in tactics.bits(replies)
+                          if not reader.moves(position.after(move))[1])
+            if not replies:
+                return -1.0, None
+    for move in tactics.bits(threats & replies):
+        if reader.proves(position.after(move), 2, False):
+            return 1.0, None
+    if replies == legal:
+        return None, None
+    return None, {move.bit_length() - 1 for move in tactics.bits(replies)}
+
+
 def _search(
     manager: ModelManager,
     board: np.ndarray,
@@ -163,10 +110,11 @@ def _search(
     deadline: float,
     restrict: set[int] | None,
     rng: np.random.Generator | None,
+    rules_version: str | None,
 ) -> tuple[mcts.Node, int, float]:
     """MCTS síncrono (1 folha por simulação), sem ruído Dirichlet."""
     policy, root_value = manager.evaluate(board, to_play, last_move)
-    root = mcts.Node(board.copy(), to_play, last_move)
+    root = mcts.Node(board, to_play, last_move, rules_version=rules_version)
     root.expand(policy)
     if restrict is not None:
         _restrict_root(root, restrict)
@@ -177,6 +125,7 @@ def _search(
         root.P = 0.97 * root.P + 0.03 * noise
         root.P /= root.P.sum()
     done = 0
+    reader = tactics.Reader(deadline, 12_000) if LEAF_TACTICS else None
     while done < sims and time.monotonic() < deadline and root.legal.size > 0:
         node = root
         path: list[tuple[mcts.Node, int]] = []
@@ -189,8 +138,24 @@ def _search(
                 if child.terminal is not None:
                     value = child.terminal
                 else:
-                    pol, value = manager.evaluate(child.board, child.to_play, child.last_move)
-                    child.expand(pol)
+                    position = tactics.Position.from_board(child.board, child.to_play, rules_version)
+                    legal, captures, threats = position.moves()
+                    if captures:
+                        child.terminal = value = 1.0
+                    else:
+                        solved, allowed = None, None
+                        if reader is not None:
+                            try:
+                                solved, allowed = _read_leaf(position, legal, threats, reader)
+                            except tactics.LimitReached:
+                                reader = None
+                        if solved is not None:
+                            child.terminal = value = solved
+                        else:
+                            pol, value = manager.evaluate(child.board, child.to_play, child.last_move)
+                            child.expand(pol)
+                            if allowed is not None:
+                                _restrict_root(child, allowed)
                 break
             if child.terminal is not None:
                 value = child.terminal
@@ -204,117 +169,99 @@ def _search(
     return root, done, root_value
 
 
-app = FastAPI(title="crjm-az-serve", version="1.0")
-_manager: ModelManager | None = None
-_serve_lock = threading.Lock()
-_admission = threading.BoundedSemaphore(1)
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.manager = ModelManager()
+    yield
 
 
-def get_manager() -> ModelManager:
-    global _manager
-    if _manager is None:
-        _manager = ModelManager()
-    return _manager
+app = FastAPI(title="crjm-az-serve", version="2.0", lifespan=lifespan)
+_admission = threading.BoundedSemaphore(CONCURRENT_MOVES)
+
+
+def metadata(manager: ModelManager) -> dict:
+    return {"modelHash": manager.model_hash, "device": manager.device, "deviceName": manager.device_name}
 
 
 @app.get("/health")
 def health() -> dict:
-    manager = get_manager()
-    return {"status": "ok", "model": str(manager.path), "device": manager.device}
+    manager = app.state.manager
+    return {"status": "ok", "model": str(manager.path),
+            "targetSims": TARGET_SIMS, "leafTactics": LEAF_TACTICS,
+            "rulesVersions": ["legacy", rules.CRJM_2027], **metadata(manager)}
 
 
-def _compute_move(req: MoveRequest) -> dict:
+def _compute_move(req: MoveRequest, manager: ModelManager, *, fixed_sims: int | None = None) -> dict:
     started = time.monotonic()
     if req.toPlay not in (rules.BLACK, rules.WHITE):
         raise HTTPException(status_code=422, detail="toPlay deve ser 1 (pretas) ou 2 (brancas)")
     if any(cell not in (0, 1, 2) for cell in req.board):
         raise HTTPException(status_code=422, detail="board deve conter apenas 0, 1 ou 2")
+    if req.status in ("win", "draw"):
+        raise HTTPException(status_code=422, detail="a posição é terminal")
 
     board = np.asarray(req.board, dtype=np.int8)
-    to_play = req.toPlay
-    budget_ms = req.timeBudgetMs if req.timeBudgetMs and req.timeBudgetMs > 0 else DEFAULT_BUDGET_MS
-    budget_ms = min(budget_ms, 2_200)
-    deadline = started + (budget_ms / 1000.0) * BUDGET_MARGIN
-
-    with _serve_lock:
-        manager = get_manager()
-        manager.maybe_reload()
-
-        wins, safe, unsafe = _tactical_scan(board, to_play)
-        if not wins and not safe and not unsafe:
-            raise HTTPException(status_code=422, detail="sem jogadas legais nesta posição")
-
-        if wins:
-            elapsed_ms = (time.monotonic() - started) * 1000.0
-            return {
-                "move": wins[0],
-                "value": 1.0,
-                "topMoves": [{"move": wins[0], "prior": 1.0, "visits": 0}],
-                "stats": {
-                    "sims": 0,
-                    "elapsedMs": round(elapsed_ms, 2),
-                    "engine": "server-nn",
-                    "tactical": "immediate-capture",
-                },
-            }
-
-        restrict = set(safe) if safe and unsafe else None
-        rng = np.random.default_rng(req.seed) if req.seed is not None else None
-        root, sims_done, root_value = _search(
-            manager,
-            board,
-            to_play,
-            last_move=req.lastMove if req.lastMove is not None else -1,
-            sims=TARGET_SIMS,
-            deadline=deadline,
-            restrict=restrict,
-            rng=rng,
-        )
-
-    if root.legal.size == 0:
+    position = tactics.Position.from_board(board, req.toPlay, req.rulesVersion)
+    legal, captures, _ = position.moves()
+    if not legal:
         raise HTTPException(status_code=422, detail="sem jogadas legais nesta posição")
 
-    total_visits = int(root.N.sum())
-    if total_visits > 0:
-        best_edge = int(np.argmax(root.N))
-        value = float(root.W[best_edge] / root.N[best_edge]) if root.N[best_edge] > 0 else root_value
-    else:
-        best_edge = int(np.argmax(root.P))
-        value = root_value
+    budget_ms = min(req.timeBudgetMs or DEFAULT_BUDGET_MS, 2200)
+    if budget_ms <= 0:
+        budget_ms = DEFAULT_BUDGET_MS
+    deadline = started + (budget_ms / 1000.0) * BUDGET_MARGIN
+    stats = {"engine": "server-nn", "sims": 0, "tacticalNodes": 0,
+             "rulesVersion": req.rulesVersion or "legacy", **metadata(manager)}
 
-    order = np.argsort(-root.N, kind="stable")[:5]
-    top_moves = [
-        {
-            "move": int(root.legal[e]),
-            "prior": round(float(root.P[e]), 4),
-            "visits": int(root.N[e]),
+    def response(move, value, top_moves, tactical):
+        return {
+            "move": move, "value": round(value, 4), "topMoves": top_moves,
+            "stats": {**stats, "tactical": tactical,
+                      "elapsedMs": round((time.monotonic() - started) * 1000.0, 2)},
         }
+
+    def winning(move, tactical):
+        return response(move, 1.0, [{"move": move, "prior": 1.0, "visits": 0}], tactical)
+
+    if captures:
+        return winning(next(tactics.bits(captures)).bit_length() - 1, "immediate-capture")
+
+    safe = [move.bit_length() - 1 for move in tactics.bits(legal)
+            if not position.after(move).moves()[1]]
+    tactical_deadline = started + min(0.35, budget_ms / 4000)
+    if fixed_sims is not None:
+        deadline = tactical_deadline = float("inf")
+    forced, depth, remaining, stats["tacticalNodes"] = tactics.choose(
+        position, safe, tactical_deadline, 12_000,
+    )
+    if forced is not None:
+        stats["capturePlies"] = depth
+        return winning(forced, "forced-capture")
+
+    restrict = set(remaining) if remaining and len(remaining) < legal.bit_count() else None
+    rng = np.random.default_rng(req.seed) if req.seed is not None else None
+    root, stats["sims"], root_value = _search(
+        manager, board, req.toPlay, req.lastMove if req.lastMove is not None else -1,
+        TARGET_SIMS if fixed_sims is None else fixed_sims, deadline, restrict, rng, req.rulesVersion,
+    )
+    scores = root.N if root.N.any() else root.P
+    best_edge = int(np.argmax(scores))
+    value = float(root.W[best_edge] / root.N[best_edge]) if root.N[best_edge] else root_value
+    order = np.argsort(-scores, kind="stable")[:5]
+    top_moves = [
+        {"move": int(root.legal[e]), "prior": round(float(root.P[e]), 4), "visits": int(root.N[e])}
         for e in order
     ]
-
-    elapsed_ms = (time.monotonic() - started) * 1000.0
-    return {
-        "move": int(root.legal[best_edge]),
-        "value": round(value, 4),
-        "topMoves": top_moves,
-        "stats": {
-            "sims": sims_done,
-            "elapsedMs": round(elapsed_ms, 2),
-            "engine": "server-nn",
-            "tactical": "defense-restricted" if restrict is not None else None,
-        },
-    }
+    return response(int(root.legal[best_edge]), value, top_moves,
+                    "defense-restricted" if restrict is not None else None)
 
 
 @app.post("/move")
 def move(req: MoveRequest) -> dict:
     if not _admission.acquire(blocking=False):
-        raise HTTPException(
-            status_code=429,
-            detail="inferência ocupada; o cliente deve usar o fallback N5",
-        )
+        raise HTTPException(status_code=429, detail="inferência ocupada")
     try:
-        return _compute_move(req)
+        return _compute_move(req, app.state.manager)
     finally:
         _admission.release()
 
@@ -322,5 +269,4 @@ def move(req: MoveRequest) -> dict:
 if __name__ == "__main__":
     import uvicorn
 
-    get_manager()  # carrega o modelo antes de aceitar pedidos
     uvicorn.run(app, host=HOST, port=PORT)

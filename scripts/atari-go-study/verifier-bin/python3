@@ -1,0 +1,33 @@
+#!/bin/bash
+set -euo pipefail
+
+python=${CRJM_STUDY_PYTHON:?}
+if [[ ${1:-} != "${CRJM_STUDY_CERTIFIER:?}" ]]; then
+  exec "$python" "$@"
+fi
+
+# The evaluator waits synchronously for this child. The worker stays in its
+# original scope while the deterministic certificate replay uses other cores.
+owner=$(awk -v uid="$(id -u)" 'index($0,"/user@" uid ".service/") {sub(/^.*\//, ""); print; exit}' /proc/self/cgroup)
+properties=()
+if [[ $owner == *.scope || $owner == *.service ]]; then
+  properties=(-p "BindsTo=$owner" -p "After=$owner")
+fi
+
+scope_path() { sed -n 's/^0:://p' /proc/self/cgroup; }
+affinity() { awk '/^Cpus_allowed_list:/ {print $2}' /proc/self/status; }
+quota() {
+  local file="/sys/fs/cgroup$(scope_path)/cpu.max"
+  if [[ -r $file ]]; then cat "$file"; fi
+}
+original_scope=$(scope_path)
+original_affinity=$(affinity)
+original_quota=$(quota)
+if [[ ${CRJM_STUDY_TACTICAL_PROFILE:-} == slow ]]; then
+  [[ $original_affinity == 4 && $original_quota == '2000 10000' ]]
+fi
+
+systemd-run --user --scope "${properties[@]}" -- \
+  taskset -c "${CRJM_STUDY_CERTIFICATE_CPUS:?}" "$python" "$@"
+[[ $(scope_path) == "$original_scope" && $(affinity) == "$original_affinity" && $(quota) == "$original_quota" ]]
+printf 'Evaluator scope after certificate replay has CPU %s and cpu.max %s\n' "$original_affinity" "${original_quota:-unavailable}" >&2

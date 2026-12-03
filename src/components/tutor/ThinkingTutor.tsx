@@ -15,11 +15,12 @@ export function useThinkingTutor(turn: string) {
   };
 }
 
-export function ThinkingTutor({ gameId, tutor, children, solutionReady }: {
+export function ThinkingTutor({ gameId, tutor, children, solutionReady, solutionPrompt }: {
   gameId: GameId;
   tutor: ReturnType<typeof useThinkingTutor>;
   children: ReactNode;
   solutionReady: boolean;
+  solutionPrompt?: string;
 }) {
   const { t } = useTranslation();
   const prompt = THINKING_PROMPTS[gameId];
@@ -40,7 +41,7 @@ export function ThinkingTutor({ gameId, tutor, children, solutionReady }: {
       )}
       {tutor.showSolution && (
         <div data-tutor-solution className="mt-3 space-y-3">
-          <p className="text-sm font-medium">{t('Observa o exemplo e prevê a resposta do adversário. Na próxima jogada, começa com uma ideia tua.')}</p>
+          <p className="text-sm font-medium">{t(solutionPrompt ?? 'Observa o exemplo e prevê a resposta do adversário. Na próxima jogada, começa com uma ideia tua.')}</p>
           {!solutionReady && <p role="status" className="text-sm">{t('A preparar o exemplo. Podes continuar a jogar.')}</p>}
           {children}
         </div>

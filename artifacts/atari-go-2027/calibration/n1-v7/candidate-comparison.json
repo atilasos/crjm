@@ -1,0 +1,47 @@
+{
+  "phase": "development",
+  "familyStart": 112,
+  "families": 144,
+  "seedsPerFamily": 4,
+  "choice": "pressure 1/12",
+  "measurements": {
+    "pressure 1/12": {
+      "wasm": "029b40afecd0d7dc773591c21bd8f136f968ef1fb81406a0ed98c63b342f8fc9",
+      "scores": {
+        "beginner-candidate": {
+          "estimate": 0.4079861111111111,
+          "ci95": [
+            0.3819444444444444,
+            0.4340277777777778
+          ]
+        },
+        "candidate-historical": {
+          "estimate": 0.7118055555555556,
+          "ci95": [
+            0.6779513888888888,
+            0.7456597222222222
+          ]
+        }
+      }
+    },
+    "softmax 195": {
+      "wasm": "8580a1fb89b3df283405065362a55f18483b323e32c70cf25fba5d2940a305dd",
+      "scores": {
+        "beginner-candidate": {
+          "estimate": 0.3975694444444444,
+          "ci95": [
+            0.3697916666666667,
+            0.4262152777777778
+          ]
+        },
+        "candidate-historical": {
+          "estimate": 0.6857638888888888,
+          "ci95": [
+            0.6519097222222222,
+            0.7196180555555556
+          ]
+        }
+      }
+    }
+  }
+}

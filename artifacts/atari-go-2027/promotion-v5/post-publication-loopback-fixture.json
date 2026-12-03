@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "mode": "loopback-fixture",
+  "origin": "http://127.0.0.1:34233",
+  "revision": "6b3d0512fb663cdd5be601bf06231664d0115084be5e2ce44449908e35ec25d9",
+  "startedAt": "2026-12-03T01:24:56.841Z",
+  "selectedLevels": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "assets": {
+    "atari-go.worker.js": {
+      "url": "http://127.0.0.1:34233/ai/atari-go/6b3d0512fb663cdd5be601bf06231664d0115084be5e2ce44449908e35ec25d9/atari-go.worker.js",
+      "sha256": "bbd3dfe808c1f7e7e0634902b50db72566cf28e8f085716ed5868fb9f91335dd",
+      "observed": "browser",
+      "bytes": "browser response"
+    },
+    "wasm/pkg/atari_go_ai_bg.wasm": {
+      "url": "http://127.0.0.1:34233/ai/atari-go/6b3d0512fb663cdd5be601bf06231664d0115084be5e2ce44449908e35ec25d9/wasm/pkg/atari_go_ai_bg.wasm",
+      "sha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628",
+      "observed": "browser",
+      "bytes": "browser response"
+    },
+    "wasm/pkg/atari_go_ai.js": {
+      "url": "http://127.0.0.1:34233/ai/atari-go/6b3d0512fb663cdd5be601bf06231664d0115084be5e2ce44449908e35ec25d9/wasm/pkg/atari_go_ai.js",
+      "sha256": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+      "observed": "asset GET"
+    }
+  },
+  "pass": true,
+  "chromium": "158.0.8127.88",
+  "n1": {
+    "effectiveLevel": 1,
+    "renderedWhite": "C7"
+  },
+  "n6": {
+    "url": "http://127.0.0.1:34233/api/ai/atari-go/move",
+    "status": 200,
+    "effectiveLevel": 6,
+    "rulesVersion": "crjm-2027",
+    "renderedWhite": "E5",
+    "replyMs": 8.096,
+    "modelHash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "device": "cpu",
+    "deviceName": "Private acceptance fixture"
+  },
+  "sameAnonymousSession": true,
+  "completedGames": 0
+}

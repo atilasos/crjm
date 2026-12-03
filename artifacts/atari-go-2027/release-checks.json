@@ -1,0 +1,40 @@
+{
+  "productCommit": "f893fd8991d86bf75b56c201acc1910ae0bddfb4",
+  "releaseBun": "1.3.14",
+  "worker": {
+    "revision": "6b3d0512fb663cdd5be601bf06231664d0115084be5e2ce44449908e35ec25d9",
+    "files": {
+      "atari-go.worker.js": "bbd3dfe808c1f7e7e0634902b50db72566cf28e8f085716ed5868fb9f91335dd",
+      "wasm/pkg/atari_go_ai.js": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+      "wasm/pkg/atari_go_ai_bg.wasm": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+    }
+  },
+  "build": "clean git archive, frozen dependencies, full release build",
+  "typecheck": "tsc --noEmit, exit 0",
+  "bunTests": {
+    "passed": 801,
+    "failed": 0,
+    "files": 97
+  },
+  "catalogues": {
+    "languages": [
+      "pt-PT",
+      "en",
+      "ne"
+    ],
+    "keysPerLanguage": 1927
+  },
+  "directWasm": {
+    "positions": 3,
+    "budgetMs": 25,
+    "p95Ms": 26.8
+  },
+  "classroomSmoke": "passed",
+  "learnerCoreE2E": "passed",
+  "logsSha256": {
+    "clean-f893fd89.log": "84127b0efbf150ce73db8e236080212acdf00d347c51bc42160dfcd70f1b1930",
+    "direct-budget-v5.log": "b621b83f5a429e632680c9b6dcdb69967cf6b979dbbb448665c29a4c2c87a53c",
+    "classroom-final.log": "6c498606f5f00af79ea99b859932bf7e4d2c251f1fd384d2c559670988d9c475",
+    "learner-e2e-v5.log": "1fd37e04cbac6a28921050aed96685cb4189ee3162ce037c5f60194208a14929"
+  }
+}

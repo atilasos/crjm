@@ -31,12 +31,13 @@ EvalReply = tuple[np.ndarray, float]
 
 
 class Node:
-    __slots__ = ("board", "to_play", "last_move", "legal", "P", "N", "W", "children", "terminal")
+    __slots__ = ("board", "to_play", "last_move", "legal", "P", "N", "W", "children", "terminal", "rules_version")
 
-    def __init__(self, board, to_play, last_move, terminal=None):
+    def __init__(self, board, to_play, last_move, terminal=None, rules_version=None):
         self.board = board
         self.to_play = to_play
         self.last_move = last_move
+        self.rules_version = rules_version
         self.terminal = terminal  # None, ou valor terminal na perspetiva de to_play
         self.legal = None
         self.P = None
@@ -45,7 +46,7 @@ class Node:
         self.children = None
 
     def expand(self, policy: np.ndarray) -> None:
-        legal = rules.legal_moves(self.board, self.to_play)
+        legal = rules.legal_moves(self.board, self.to_play, self.rules_version)
         self.legal = legal
         p = policy[legal].astype(np.float64)
         s = p.sum()
@@ -69,15 +70,15 @@ def _select_edge(node: Node, c_puct: float) -> int:
 
 def _make_child(node: Node, edge: int) -> Node:
     move = int(node.legal[edge])
-    new_board, status = rules.play(node.board, node.to_play, move)
+    new_board, status = rules.play(node.board, node.to_play, move, node.rules_version)
     opp = rules.opponent(node.to_play)
     if status == rules.WIN:
         # quem jogou capturou e venceu: valor -1 para o jogador a mover no filho
-        child = Node(new_board, opp, move, terminal=-1.0)
+        child = Node(new_board, opp, move, terminal=-1.0, rules_version=node.rules_version)
     elif status == rules.DRAW:
-        child = Node(new_board, opp, move, terminal=0.0)
+        child = Node(new_board, opp, move, terminal=0.0, rules_version=node.rules_version)
     else:
-        child = Node(new_board, opp, move)
+        child = Node(new_board, opp, move, rules_version=node.rules_version)
     node.children[edge] = child
     return child
 

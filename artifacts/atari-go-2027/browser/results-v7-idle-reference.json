@@ -1,0 +1,3795 @@
+{
+  "schema": 1,
+  "startedAt": "2026-12-03T11:07:58.154Z",
+  "assets": {
+    "revision": "bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0",
+    "files": {
+      "atari-go.worker.js": "bbd3dfe808c1f7e7e0634902b50db72566cf28e8f085716ed5868fb9f91335dd",
+      "wasm/pkg/atari_go_ai.js": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+      "wasm/pkg/atari_go_ai_bg.wasm": "029b40afecd0d7dc773591c21bd8f136f968ef1fb81406a0ed98c63b342f8fc9"
+    }
+  },
+  "assetsRoot": "/home/proteu/.local/share/crjm/atari-go-2027/candidates/portal-b091431d-bf6de7ff07fa/dist/ai/atari-go",
+  "mode": "confirmed-browser-gate",
+  "partition": {
+    "name": "validation",
+    "sha256": "5de643fb68adbce3de7232c3907b0b1c370229b23d16192f9288848f7bbad6af",
+    "count": 256,
+    "proposals": 311
+  },
+  "browser": {
+    "version": "158.0.8127.88",
+    "profile": "temporary",
+    "product": "Chromium",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "visibility": "visible"
+  },
+  "node": "v24.22.1",
+  "cpuModel": "12th Gen Intel(R) Core(TM) i5-12600K",
+  "openings": [],
+  "profiles": {},
+  "requests": [
+    {
+      "path": "/",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/probe.js",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/ai/atari-go/bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0/wasm/pkg/atari_go_ai.js",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/ai/atari-go/bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0/atari-go.worker.js",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/ai/atari-go/bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0/wasm/pkg/atari_go_ai_bg.wasm",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/ai/atari-go/bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0/atari-go.worker.js",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/ai/atari-go/bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0/wasm/pkg/atari_go_ai_bg.wasm",
+      "method": "GET",
+      "status": 200
+    }
+  ],
+  "probeFiles": {
+    "run.sh": "0b882a47924930333e85b820e806685ebaed04bedcb0f58faa2ce61acc5514ff",
+    "probe.mjs": "c7c38f09ffe1ab26230dba20f968dc6ce2cb5aac9185e5c2720b082505ca4f0f",
+    "page.ts": "0854586a6f3e52cba852b58b3c4a5612f2b017f4a9a08439c7a80c5bf6a35ced",
+    "cpu.mjs": "b73426730c72356000a015418106637b5b8bcc8e8405a81db8c8e0809b0e7b6f",
+    "calibration.mjs": "7e74b9d536042172c9e99db37d84fe926d1e7f96c9bcb1d0d1b1a3d5382622b5"
+  },
+  "engineering": {
+    "partition": {
+      "name": "development",
+      "sha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "count": 256,
+      "proposals": 342
+    },
+    "level": 3,
+    "cases": [
+      {
+        "family": "83bb50c52ab98b242eadc4fb77e41998e857fba9cd430c0c04361f676f49a89a",
+        "moves": [
+          51,
+          77,
+          48,
+          20,
+          80,
+          66,
+          70,
+          19,
+          39,
+          15,
+          68,
+          67
+        ],
+        "seed": 2191113305,
+        "legal": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          16,
+          17,
+          18,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          49,
+          50,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          69,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          78,
+          79
+        ]
+      },
+      {
+        "family": "a7d0eeb0469eb69d7ba7fd5420ed98cfa6653ea3143f31232787a726bf1c4559",
+        "moves": [
+          52,
+          61,
+          53,
+          50
+        ],
+        "seed": 1742019186,
+        "legal": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          51,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80
+        ]
+      },
+      {
+        "family": "fc0b4399a90974c7f60564bf773c03b90401d4ed0d41d158b3d3bb3a522f0f3a",
+        "moves": [
+          12,
+          21,
+          13,
+          5,
+          11
+        ],
+        "seed": 422962512,
+        "legal": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9,
+          10,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80
+        ]
+      },
+      {
+        "family": "87dc13d39e26e3e4bab0f5fe88d6be2f4d1514f36e03610fb3d8bcc18425158b",
+        "moves": [
+          36,
+          28,
+          19,
+          27,
+          11,
+          45
+        ],
+        "seed": 1422222876,
+        "legal": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80
+        ]
+      },
+      {
+        "family": "77453d0d7246b4b97601817cfaa7ddc784627b36da7dc08d2b718df8589313d6",
+        "moves": [
+          69,
+          61,
+          68,
+          78,
+          43,
+          77,
+          58
+        ],
+        "seed": 3089010365,
+        "legal": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          59,
+          60,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          79,
+          80
+        ]
+      },
+      {
+        "family": "e2c381a9df0b05485b614f9253a26c6609e60a3efacc934bcc66d0b51fb349d7",
+        "moves": [
+          70,
+          78,
+          62,
+          60,
+          51,
+          49,
+          57,
+          42
+        ],
+        "seed": 3765902022,
+        "legal": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          50,
+          52,
+          53,
+          54,
+          55,
+          56,
+          58,
+          59,
+          61,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          79,
+          80
+        ]
+      },
+      {
+        "family": "8778251285715e7d5ea059f52a5b8e325d6f4f2012345a0bc4aa7ffd6ef17318",
+        "moves": [
+          78,
+          68,
+          76,
+          69,
+          71,
+          53,
+          77,
+          43,
+          25
+        ],
+        "seed": 3279548421,
+        "legal": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          70,
+          72,
+          73,
+          74,
+          75,
+          79,
+          80
+        ]
+      },
+      {
+        "family": "eed40dde8e8718834e5d3d08831f74f85522368e28ed18ac775ce1c267d1bf9e",
+        "moves": [
+          76,
+          78,
+          70,
+          52,
+          79,
+          58,
+          50,
+          66,
+          59,
+          69
+        ],
+        "seed": 3396991084,
+        "legal": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          51,
+          53,
+          54,
+          55,
+          56,
+          57,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          67,
+          68,
+          71,
+          72,
+          73,
+          74,
+          75,
+          77,
+          80
+        ]
+      }
+    ],
+    "idleReference": {
+      "pid": 1808523,
+      "policy": "SCHED_IDLE",
+      "cpus": "4",
+      "cgroup": "0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-t3code.slice/app-t3code-agents.slice/app-t3code-agents-f14d66e0d34f.slice/t3code-codex-6f90250c.scope"
+    },
+    "selectedReceiptSha256": "5a7629b4cc069bdb42556a21298206b0b2e8368aa3b405f64634fb67f79223b2",
+    "topology": {
+      "governor": "powersave",
+      "driver": "intel_pstate",
+      "energyPreference": "balance_performance",
+      "minimumKHz": 800000,
+      "maximumKHz": 4900000,
+      "siblings": "4-5",
+      "perfEventParanoid": 4
+    },
+    "warmBlocks": 3,
+    "repetitionsPerWarmBlock": 8,
+    "settleRepetitions": 6,
+    "maximumWarmCpuRatio": 1.2,
+    "minimumNormalMs": 2000,
+    "warmups": [
+      {
+        "name": "fixed-0",
+        "percent": null,
+        "blocks": [
+          {
+            "jobs": 64,
+            "elapsedMs": 308.09999999403954,
+            "cpuMs": 322.081
+          },
+          {
+            "jobs": 64,
+            "elapsedMs": 300.5,
+            "cpuMs": 296.949
+          },
+          {
+            "jobs": 64,
+            "elapsedMs": 298.80000001192093,
+            "cpuMs": 285.903
+          }
+        ],
+        "warmCpuRatio": 1.0386354812646248,
+        "settledJobs": 48,
+        "settledMs": 253.2999999821186
+      },
+      {
+        "name": "fixed-1",
+        "percent": 22,
+        "blocks": [
+          {
+            "jobs": 64,
+            "elapsedMs": 296.19999998807907,
+            "cpuMs": 308.149
+          },
+          {
+            "jobs": 64,
+            "elapsedMs": 278.5,
+            "cpuMs": 282.591
+          },
+          {
+            "jobs": 64,
+            "elapsedMs": 283,
+            "cpuMs": 287.078
+          }
+        ],
+        "warmCpuRatio": 1.0158780711346078,
+        "settledJobs": 48,
+        "settledMs": 964.9000000059605
+      }
+    ],
+    "batches": [
+      {
+        "name": "fixed-0",
+        "percent": null,
+        "repetitions": 64,
+        "elapsedMs": 2281.0999999940395,
+        "warmup": {
+          "name": "fixed-0",
+          "percent": null,
+          "blocks": [
+            {
+              "jobs": 64,
+              "elapsedMs": 308.09999999403954,
+              "cpuMs": 322.081
+            },
+            {
+              "jobs": 64,
+              "elapsedMs": 300.5,
+              "cpuMs": 296.949
+            },
+            {
+              "jobs": 64,
+              "elapsedMs": 298.80000001192093,
+              "cpuMs": 285.903
+            }
+          ],
+          "warmCpuRatio": 1.0386354812646248,
+          "settledJobs": 48,
+          "settledMs": 253.2999999821186
+        },
+        "cpu": {
+          "before": {
+            "pid": 1810154,
+            "cpus": "4",
+            "quota": "max 100000",
+            "usage": "usage_usec 1146925\nuser_usec 1133831\nsystem_usec 13094\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0"
+          },
+          "after": {
+            "pid": 1810154,
+            "cpus": "4",
+            "quota": "max 100000",
+            "usage": "usage_usec 3427251\nuser_usec 3407208\nsystem_usec 20042\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0"
+          }
+        },
+        "telemetry": {
+          "driverMs": 2315.625494,
+          "samples": [
+            {
+              "atMs": 1980.318067,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4699573 854 963240 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719337 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 2105.426875,
+              "requestedKHz": 4500000,
+              "averageKHz": 4500000,
+              "counters": [
+                "cpu4 4699585 854 963240 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719349 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 2231.319236,
+              "requestedKHz": 4700046,
+              "averageKHz": 4700046,
+              "counters": [
+                "cpu4 4699598 854 963240 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719361 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 2357.256774,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4699611 854 963240 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719374 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 2483.138618,
+              "requestedKHz": 4700046,
+              "averageKHz": 4700046,
+              "counters": [
+                "cpu4 4699623 854 963240 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719386 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 2607.990417,
+              "requestedKHz": 4500000,
+              "averageKHz": 4500000,
+              "counters": [
+                "cpu4 4699635 854 963240 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719399 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 2732.817543,
+              "requestedKHz": 4660684,
+              "averageKHz": 4660684,
+              "counters": [
+                "cpu4 4699648 854 963240 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719411 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 2857.62153,
+              "requestedKHz": 4500000,
+              "averageKHz": 4500000,
+              "counters": [
+                "cpu4 4699660 854 963240 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719424 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 2982.382459,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4699673 854 963240 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719436 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 3107.340977,
+              "requestedKHz": 4653076,
+              "averageKHz": 4653076,
+              "counters": [
+                "cpu4 4699685 854 963240 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719449 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 3232.704008,
+              "requestedKHz": 4674847,
+              "averageKHz": 4674847,
+              "counters": [
+                "cpu4 4699698 854 963240 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719461 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 3358.066738,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4699710 854 963240 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719474 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 3482.577262,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4699723 854 963240 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719486 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 3607.469958,
+              "requestedKHz": 4699953,
+              "averageKHz": 4699953,
+              "counters": [
+                "cpu4 4699735 854 963240 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719499 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 3732.653709,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4699747 854 963240 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719511 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 3857.960164,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4699760 854 963240 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719524 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 3983.240568,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4699773 854 963240 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719536 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 4108.301076,
+              "requestedKHz": 4499955,
+              "averageKHz": 4499955,
+              "counters": [
+                "cpu4 4699785 854 963240 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719549 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 4234.124192,
+              "requestedKHz": 4499955,
+              "averageKHz": 4499955,
+              "counters": [
+                "cpu4 4699797 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719561 4458 0 182 0 1968574 0"
+              ]
+            }
+          ],
+          "threadsBefore": {
+            "1810154": {
+              "name": "chrome",
+              "cpuNs": 63443874,
+              "schedulerWaitNs": 44259177,
+              "slices": 1457
+            },
+            "1810162": {
+              "name": "PerfettoTrace",
+              "cpuNs": 1108904,
+              "schedulerWaitNs": 4355294,
+              "slices": 32
+            },
+            "1810163": {
+              "name": "ThreadPoolServi",
+              "cpuNs": 68051,
+              "schedulerWaitNs": 5660258,
+              "slices": 4
+            },
+            "1810164": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 24903696,
+              "schedulerWaitNs": 38408692,
+              "slices": 660
+            },
+            "1810165": {
+              "name": "ThreadPoolPrese",
+              "cpuNs": 37669,
+              "schedulerWaitNs": 0,
+              "slices": 1
+            },
+            "1810166": {
+              "name": "ThreadPoolAudio",
+              "cpuNs": 22345,
+              "schedulerWaitNs": 0,
+              "slices": 1
+            },
+            "1810167": {
+              "name": "Chrome_ChildIOT",
+              "cpuNs": 6271962,
+              "schedulerWaitNs": 12736706,
+              "slices": 410
+            },
+            "1810168": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 10844379,
+              "schedulerWaitNs": 23130456,
+              "slices": 251
+            },
+            "1810172": {
+              "name": "Compositor",
+              "cpuNs": 2171555,
+              "schedulerWaitNs": 474665,
+              "slices": 65
+            },
+            "1810173": {
+              "name": "ThreadPoolSingl",
+              "cpuNs": 25178,
+              "schedulerWaitNs": 0,
+              "slices": 1
+            },
+            "1810174": {
+              "name": "HangWatcher",
+              "cpuNs": 28925,
+              "schedulerWaitNs": 0,
+              "slices": 1
+            },
+            "1810193": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 7334546,
+              "schedulerWaitNs": 19961683,
+              "slices": 97
+            },
+            "1810208": {
+              "name": "DedicatedWorker",
+              "cpuNs": 1067259111,
+              "schedulerWaitNs": 102667377,
+              "slices": 1245
+            },
+            "1810209": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 2406722,
+              "schedulerWaitNs": 14119621,
+              "slices": 36
+            },
+            "1810210": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 195276,
+              "schedulerWaitNs": 1651041,
+              "slices": 16
+            },
+            "1810211": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 108542,
+              "schedulerWaitNs": 661155,
+              "slices": 5
+            },
+            "1810212": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 51076,
+              "schedulerWaitNs": 299845,
+              "slices": 5
+            },
+            "1810213": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 48457,
+              "schedulerWaitNs": 27505,
+              "slices": 2
+            }
+          },
+          "threadsAfter": {
+            "1810154": {
+              "name": "chrome",
+              "cpuNs": 80464538,
+              "schedulerWaitNs": 55778267,
+              "slices": 3126
+            },
+            "1810162": {
+              "name": "PerfettoTrace",
+              "cpuNs": 1177030,
+              "schedulerWaitNs": 4375164,
+              "slices": 37
+            },
+            "1810163": {
+              "name": "ThreadPoolServi",
+              "cpuNs": 113693,
+              "schedulerWaitNs": 5668864,
+              "slices": 8
+            },
+            "1810164": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 32144528,
+              "schedulerWaitNs": 46568235,
+              "slices": 1359
+            },
+            "1810165": {
+              "name": "ThreadPoolPrese",
+              "cpuNs": 37669,
+              "schedulerWaitNs": 0,
+              "slices": 1
+            },
+            "1810166": {
+              "name": "ThreadPoolAudio",
+              "cpuNs": 22345,
+              "schedulerWaitNs": 0,
+              "slices": 1
+            },
+            "1810167": {
+              "name": "Chrome_ChildIOT",
+              "cpuNs": 6556645,
+              "schedulerWaitNs": 17853790,
+              "slices": 428
+            },
+            "1810168": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 11356320,
+              "schedulerWaitNs": 24331020,
+              "slices": 411
+            },
+            "1810172": {
+              "name": "Compositor",
+              "cpuNs": 2171555,
+              "schedulerWaitNs": 474665,
+              "slices": 65
+            },
+            "1810173": {
+              "name": "ThreadPoolSingl",
+              "cpuNs": 25178,
+              "schedulerWaitNs": 0,
+              "slices": 1
+            },
+            "1810174": {
+              "name": "HangWatcher",
+              "cpuNs": 28925,
+              "schedulerWaitNs": 0,
+              "slices": 1
+            },
+            "1810193": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 7550584,
+              "schedulerWaitNs": 20174656,
+              "slices": 120
+            },
+            "1810208": {
+              "name": "DedicatedWorker",
+              "cpuNs": 3322164826,
+              "schedulerWaitNs": 128712748,
+              "slices": 3489
+            },
+            "1810209": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 2438446,
+              "schedulerWaitNs": 14149422,
+              "slices": 52
+            },
+            "1810210": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 195276,
+              "schedulerWaitNs": 1651041,
+              "slices": 16
+            },
+            "1810211": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 108542,
+              "schedulerWaitNs": 661155,
+              "slices": 5
+            },
+            "1810212": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 51076,
+              "schedulerWaitNs": 299845,
+              "slices": 5
+            },
+            "1810213": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 48457,
+              "schedulerWaitNs": 27505,
+              "slices": 2
+            }
+          },
+          "rendererCpuMs": 2280.326,
+          "idleReferenceCpuMs": 35.564563,
+          "throttledMs": 0,
+          "periods": 0,
+          "competingThreads": [
+            [
+              "1808523",
+              "1808523",
+              "4",
+              "54.3",
+              "bash"
+            ],
+            [
+              "2453",
+              "2453",
+              "5",
+              "0.5",
+              "dockerd"
+            ],
+            [
+              "5124",
+              "5124",
+              "5",
+              "0.4",
+              "beam.smp"
+            ],
+            [
+              "2776",
+              "2776",
+              "5",
+              "0.0",
+              "bun"
+            ],
+            [
+              "1808280",
+              "1808280",
+              "5",
+              "0.0",
+              "chrome"
+            ],
+            [
+              "15",
+              "15",
+              "5",
+              "0.0",
+              "rcu_preempt"
+            ],
+            [
+              "1683530",
+              "1683530",
+              "4",
+              "0.0",
+              "kworker/4:3-events"
+            ],
+            [
+              "3815164",
+              "3815164",
+              "5",
+              "0.0",
+              "chrome"
+            ],
+            [
+              "1765523",
+              "1765523",
+              "4",
+              "0.0",
+              "kworker/4:1-events"
+            ],
+            [
+              "1808408",
+              "1808408",
+              "5",
+              "0.0",
+              "chrome"
+            ]
+          ]
+        },
+        "workerElapsedMaxMs": 17.69999998807907
+      },
+      {
+        "name": "fixed-1",
+        "percent": 22,
+        "repetitions": 64,
+        "elapsedMs": 10347.800000011921,
+        "warmup": {
+          "name": "fixed-1",
+          "percent": 22,
+          "blocks": [
+            {
+              "jobs": 64,
+              "elapsedMs": 296.19999998807907,
+              "cpuMs": 308.149
+            },
+            {
+              "jobs": 64,
+              "elapsedMs": 278.5,
+              "cpuMs": 282.591
+            },
+            {
+              "jobs": 64,
+              "elapsedMs": 283,
+              "cpuMs": 287.078
+            }
+          ],
+          "warmCpuRatio": 1.0158780711346078,
+          "settledJobs": 48,
+          "settledMs": 964.9000000059605
+        },
+        "cpu": {
+          "before": {
+            "pid": 1810154,
+            "cpus": "4",
+            "quota": "4400 20000",
+            "usage": "usage_usec 4528475\nuser_usec 4503394\nsystem_usec 25080\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 49\nnr_throttled 49\nthrottled_usec 732882\nnr_bursts 0\nburst_usec 0"
+          },
+          "after": {
+            "pid": 1810154,
+            "cpus": "4",
+            "quota": "4400 20000",
+            "usage": "usage_usec 6813128\nuser_usec 6780905\nsystem_usec 32222\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 568\nnr_throttled 568\nthrottled_usec 8725713\nnr_bursts 0\nburst_usec 0"
+          }
+        },
+        "telemetry": {
+          "driverMs": 10387.31324,
+          "samples": [
+            {
+              "atMs": 6242.788212,
+              "requestedKHz": 4665879,
+              "averageKHz": 4665879,
+              "counters": [
+                "cpu4 4699998 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719762 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 6367.559101,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700010 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719774 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 6492.973076,
+              "requestedKHz": 4500000,
+              "averageKHz": 4500000,
+              "counters": [
+                "cpu4 4700023 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719787 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 6618.218871,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700035 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719799 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 6744.171477,
+              "requestedKHz": 4700046,
+              "averageKHz": 4700046,
+              "counters": [
+                "cpu4 4700048 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719812 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 6868.402623,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700060 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719824 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 6994.093476,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700073 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719837 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 7118.902169,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700085 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719849 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 7243.633652,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700098 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719862 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 7368.55043,
+              "requestedKHz": 4500000,
+              "averageKHz": 4500000,
+              "counters": [
+                "cpu4 4700110 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719874 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 7493.460158,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700123 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719887 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 7619.246227,
+              "requestedKHz": 4674894,
+              "averageKHz": 4674894,
+              "counters": [
+                "cpu4 4700135 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719899 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 7745.195075,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700148 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719912 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 7870.038088,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700160 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719925 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 7995.025348,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700173 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719937 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 8119.735286,
+              "requestedKHz": 4640979,
+              "averageKHz": 4640979,
+              "counters": [
+                "cpu4 4700185 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719950 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 8244.714566,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700198 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719962 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 8369.43821,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700210 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719974 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 8494.777304,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700223 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19719987 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 8620.048571,
+              "requestedKHz": 4500000,
+              "averageKHz": 4500000,
+              "counters": [
+                "cpu4 4700235 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19720000 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 8744.75132,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700248 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19720012 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 8870.210874,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700261 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334684 570 1046403 19720025 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 8994.928624,
+              "requestedKHz": 4500044,
+              "averageKHz": 4500044,
+              "counters": [
+                "cpu4 4700273 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720037 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 9119.818778,
+              "requestedKHz": 4514018,
+              "averageKHz": 4514018,
+              "counters": [
+                "cpu4 4700285 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720049 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 9244.711687,
+              "requestedKHz": 4699953,
+              "averageKHz": 4699953,
+              "counters": [
+                "cpu4 4700298 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720062 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 9369.466744,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700310 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720074 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 9494.905837,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700323 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720087 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 9620.058199,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700335 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720099 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 9744.850667,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700348 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720112 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 9869.722243,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700360 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720124 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 9994.612383,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700373 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720137 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 10119.492078,
+              "requestedKHz": 4628903,
+              "averageKHz": 4628903,
+              "counters": [
+                "cpu4 4700385 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720149 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 10244.358247,
+              "requestedKHz": 4700046,
+              "averageKHz": 4700046,
+              "counters": [
+                "cpu4 4700398 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720162 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 10369.938374,
+              "requestedKHz": 4500044,
+              "averageKHz": 4500044,
+              "counters": [
+                "cpu4 4700410 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720174 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 10494.802782,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700423 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720187 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 10619.546666,
+              "requestedKHz": 4683657,
+              "averageKHz": 4683657,
+              "counters": [
+                "cpu4 4700435 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720199 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 10745.281326,
+              "requestedKHz": 4674320,
+              "averageKHz": 4674320,
+              "counters": [
+                "cpu4 4700448 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720212 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 10871.222291,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700461 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720224 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 10996.894485,
+              "requestedKHz": 4500000,
+              "averageKHz": 4500000,
+              "counters": [
+                "cpu4 4700473 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720237 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 11121.556692,
+              "requestedKHz": 4700046,
+              "averageKHz": 4700046,
+              "counters": [
+                "cpu4 4700486 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720249 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 11247.292039,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700498 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720262 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 11373.032576,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700511 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720275 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 11497.811971,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700523 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720287 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 11622.720658,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700536 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720300 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 11747.530208,
+              "requestedKHz": 4500000,
+              "averageKHz": 4500000,
+              "counters": [
+                "cpu4 4700548 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720312 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 11873.21531,
+              "requestedKHz": 4700046,
+              "averageKHz": 4700046,
+              "counters": [
+                "cpu4 4700561 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720324 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 11999.030524,
+              "requestedKHz": 4500044,
+              "averageKHz": 4500044,
+              "counters": [
+                "cpu4 4700573 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720337 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 12123.901508,
+              "requestedKHz": 4500000,
+              "averageKHz": 4500000,
+              "counters": [
+                "cpu4 4700586 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720349 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 12248.699727,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700598 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720362 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 12373.421645,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700611 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720374 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 12499.269188,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700623 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720387 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 12624.934486,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700636 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720400 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 12749.654709,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700648 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720412 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 12874.773172,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700661 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720424 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 12999.546392,
+              "requestedKHz": 4500000,
+              "averageKHz": 4500000,
+              "counters": [
+                "cpu4 4700673 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720437 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 13124.51459,
+              "requestedKHz": 4500000,
+              "averageKHz": 4500000,
+              "counters": [
+                "cpu4 4700686 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720449 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 13249.330702,
+              "requestedKHz": 4655825,
+              "averageKHz": 4655825,
+              "counters": [
+                "cpu4 4700698 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720462 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 13374.764194,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700711 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720474 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 13499.67122,
+              "requestedKHz": 4700046,
+              "averageKHz": 4700046,
+              "counters": [
+                "cpu4 4700723 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720487 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 13624.945367,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700736 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720499 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 13750.21307,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700748 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720512 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 13876.151561,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700761 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720525 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 14001.280648,
+              "requestedKHz": 4610107,
+              "averageKHz": 4610107,
+              "counters": [
+                "cpu4 4700773 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720537 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 14127.212284,
+              "requestedKHz": 4500000,
+              "averageKHz": 4500000,
+              "counters": [
+                "cpu4 4700786 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720550 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 14252.500658,
+              "requestedKHz": 4678491,
+              "averageKHz": 4678491,
+              "counters": [
+                "cpu4 4700798 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720562 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 14377.45307,
+              "requestedKHz": 4500000,
+              "averageKHz": 4500000,
+              "counters": [
+                "cpu4 4700811 854 963241 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720575 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 14502.776408,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700823 854 963242 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720587 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 14628.025422,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700836 854 963242 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720600 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 14753.04352,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700848 854 963242 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720612 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 14877.384742,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700861 854 963242 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720624 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 15002.446302,
+              "requestedKHz": 4700046,
+              "averageKHz": 4700046,
+              "counters": [
+                "cpu4 4700873 854 963242 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720637 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 15127.712084,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700886 854 963242 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720649 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 15252.645656,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700898 854 963242 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720662 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 15377.458157,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700911 854 963242 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720674 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 15503.239489,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700923 854 963242 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720687 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 15628.968614,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700936 854 963242 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720700 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 15753.776177,
+              "requestedKHz": 4499955,
+              "averageKHz": 4499955,
+              "counters": [
+                "cpu4 4700948 854 963242 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720712 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 15878.349001,
+              "requestedKHz": 4700046,
+              "averageKHz": 4700046,
+              "counters": [
+                "cpu4 4700961 854 963242 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720724 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 16003.956555,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700973 854 963242 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720737 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 16128.552508,
+              "requestedKHz": 4500044,
+              "averageKHz": 4500044,
+              "counters": [
+                "cpu4 4700986 854 963242 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720749 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 16253.358774,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4700998 854 963242 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720762 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 16378.985777,
+              "requestedKHz": 4700000,
+              "averageKHz": 4700000,
+              "counters": [
+                "cpu4 4701011 854 963242 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720774 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 16503.750654,
+              "requestedKHz": 4500045,
+              "averageKHz": 4500045,
+              "counters": [
+                "cpu4 4701023 854 963242 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720787 4458 0 182 0 1968574 0"
+              ]
+            },
+            {
+              "atMs": 16632.48179,
+              "requestedKHz": 4500000,
+              "averageKHz": 4500000,
+              "counters": [
+                "cpu4 4701036 854 963242 17478913 10716 0 856 0 1620692 0",
+                "cpu5 2334685 570 1046403 19720799 4458 0 182 0 1968574 0"
+              ]
+            }
+          ],
+          "threadsBefore": {
+            "1810154": {
+              "name": "chrome",
+              "cpuNs": 102312105,
+              "schedulerWaitNs": 182951215,
+              "slices": 4289
+            },
+            "1810162": {
+              "name": "PerfettoTrace",
+              "cpuNs": 1349677,
+              "schedulerWaitNs": 8128190,
+              "slices": 51
+            },
+            "1810163": {
+              "name": "ThreadPoolServi",
+              "cpuNs": 134390,
+              "schedulerWaitNs": 5680297,
+              "slices": 12
+            },
+            "1810164": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 45930262,
+              "schedulerWaitNs": 74013046,
+              "slices": 1968
+            },
+            "1810165": {
+              "name": "ThreadPoolPrese",
+              "cpuNs": 37669,
+              "schedulerWaitNs": 0,
+              "slices": 1
+            },
+            "1810166": {
+              "name": "ThreadPoolAudio",
+              "cpuNs": 22345,
+              "schedulerWaitNs": 0,
+              "slices": 1
+            },
+            "1810167": {
+              "name": "Chrome_ChildIOT",
+              "cpuNs": 7320869,
+              "schedulerWaitNs": 32812650,
+              "slices": 498
+            },
+            "1810168": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 18244114,
+              "schedulerWaitNs": 46008628,
+              "slices": 586
+            },
+            "1810172": {
+              "name": "Compositor",
+              "cpuNs": 2171555,
+              "schedulerWaitNs": 474665,
+              "slices": 65
+            },
+            "1810173": {
+              "name": "ThreadPoolSingl",
+              "cpuNs": 25178,
+              "schedulerWaitNs": 0,
+              "slices": 1
+            },
+            "1810174": {
+              "name": "HangWatcher",
+              "cpuNs": 28925,
+              "schedulerWaitNs": 0,
+              "slices": 1
+            },
+            "1810193": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 10522571,
+              "schedulerWaitNs": 33774065,
+              "slices": 189
+            },
+            "1810209": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 3456582,
+              "schedulerWaitNs": 27742472,
+              "slices": 74
+            },
+            "1810210": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 4411916,
+              "schedulerWaitNs": 11960647,
+              "slices": 31
+            },
+            "1810211": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 132796,
+              "schedulerWaitNs": 3952019,
+              "slices": 16
+            },
+            "1810212": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 59413,
+              "schedulerWaitNs": 3400107,
+              "slices": 8
+            },
+            "1810213": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 56633,
+              "schedulerWaitNs": 3119671,
+              "slices": 5
+            },
+            "1810359": {
+              "name": "DedicatedWorker",
+              "cpuNs": 1047032217,
+              "schedulerWaitNs": 781627055,
+              "slices": 1307
+            },
+            "1810360": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 1156058,
+              "schedulerWaitNs": 2851994,
+              "slices": 4
+            },
+            "1810361": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 52657,
+              "schedulerWaitNs": 905573,
+              "slices": 2
+            }
+          },
+          "threadsAfter": {
+            "1810154": {
+              "name": "chrome",
+              "cpuNs": 121775785,
+              "schedulerWaitNs": 953863955,
+              "slices": 5892
+            },
+            "1810162": {
+              "name": "PerfettoTrace",
+              "cpuNs": 1702813,
+              "schedulerWaitNs": 8373752,
+              "slices": 75
+            },
+            "1810163": {
+              "name": "ThreadPoolServi",
+              "cpuNs": 213880,
+              "schedulerWaitNs": 26370568,
+              "slices": 21
+            },
+            "1810164": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 50608358,
+              "schedulerWaitNs": 142555953,
+              "slices": 2621
+            },
+            "1810165": {
+              "name": "ThreadPoolPrese",
+              "cpuNs": 37669,
+              "schedulerWaitNs": 0,
+              "slices": 1
+            },
+            "1810166": {
+              "name": "ThreadPoolAudio",
+              "cpuNs": 22345,
+              "schedulerWaitNs": 0,
+              "slices": 1
+            },
+            "1810167": {
+              "name": "Chrome_ChildIOT",
+              "cpuNs": 8002359,
+              "schedulerWaitNs": 89365123,
+              "slices": 555
+            },
+            "1810168": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 18495475,
+              "schedulerWaitNs": 48568819,
+              "slices": 714
+            },
+            "1810172": {
+              "name": "Compositor",
+              "cpuNs": 2171555,
+              "schedulerWaitNs": 474665,
+              "slices": 65
+            },
+            "1810173": {
+              "name": "ThreadPoolSingl",
+              "cpuNs": 25178,
+              "schedulerWaitNs": 0,
+              "slices": 1
+            },
+            "1810174": {
+              "name": "HangWatcher",
+              "cpuNs": 46653,
+              "schedulerWaitNs": 16042363,
+              "slices": 3
+            },
+            "1810193": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 10532031,
+              "schedulerWaitNs": 36288901,
+              "slices": 191
+            },
+            "1810209": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 3456582,
+              "schedulerWaitNs": 27742472,
+              "slices": 74
+            },
+            "1810210": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 4411916,
+              "schedulerWaitNs": 11960647,
+              "slices": 31
+            },
+            "1810211": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 132796,
+              "schedulerWaitNs": 3952019,
+              "slices": 16
+            },
+            "1810212": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 59413,
+              "schedulerWaitNs": 3400107,
+              "slices": 8
+            },
+            "1810213": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 56633,
+              "schedulerWaitNs": 3119671,
+              "slices": 5
+            },
+            "1810359": {
+              "name": "DedicatedWorker",
+              "cpuNs": 3306151442,
+              "schedulerWaitNs": 8887615579,
+              "slices": 4133
+            },
+            "1810360": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 1156058,
+              "schedulerWaitNs": 2851994,
+              "slices": 4
+            },
+            "1810361": {
+              "name": "ThreadPoolForeg",
+              "cpuNs": 52657,
+              "schedulerWaitNs": 905573,
+              "slices": 2
+            }
+          },
+          "rendererCpuMs": 2284.653,
+          "idleReferenceCpuMs": 8093.862251,
+          "throttledMs": 7992.831,
+          "periods": 519,
+          "competingThreads": [
+            [
+              "1808523",
+              "1808523",
+              "4",
+              "58.1",
+              "bash"
+            ],
+            [
+              "1808117",
+              "1808117",
+              "5",
+              "0.6",
+              "chrome"
+            ],
+            [
+              "2453",
+              "2453",
+              "5",
+              "0.5",
+              "dockerd"
+            ],
+            [
+              "5124",
+              "5124",
+              "5",
+              "0.4",
+              "beam.smp"
+            ],
+            [
+              "2776",
+              "2776",
+              "5",
+              "0.0",
+              "bun"
+            ],
+            [
+              "4684",
+              "4684",
+              "5",
+              "0.0",
+              "containerd-shim"
+            ],
+            [
+              "1683530",
+              "1683530",
+              "4",
+              "0.0",
+              "kworker/4:3-events"
+            ],
+            [
+              "3815164",
+              "3815164",
+              "5",
+              "0.0",
+              "chrome"
+            ],
+            [
+              "1765523",
+              "1765523",
+              "4",
+              "0.0",
+              "kworker/4:1-events"
+            ],
+            [
+              "1671011",
+              "1671011",
+              "4",
+              "0.0",
+              "kworker/u64:7-events_unbound"
+            ]
+          ]
+        },
+        "workerElapsedMaxMs": 37.900000005960464
+      }
+    ],
+    "comparisons": [
+      {
+        "method": "identical-finished-search-queue",
+        "level": 3,
+        "repetitions": 64,
+        "jobs": 512,
+        "identical": true,
+        "cases": [
+          {
+            "family": "83bb50c52ab98b242eadc4fb77e41998e857fba9cd430c0c04361f676f49a89a",
+            "seed": 2191113305,
+            "moves": [
+              51,
+              77,
+              48,
+              20,
+              80,
+              66,
+              70,
+              19,
+              39,
+              15,
+              68,
+              67
+            ],
+            "move": 59,
+            "nodes": 8345,
+            "depth": 5,
+            "elapsedMs": 6.800000011920929
+          },
+          {
+            "family": "a7d0eeb0469eb69d7ba7fd5420ed98cfa6653ea3143f31232787a726bf1c4559",
+            "seed": 1742019186,
+            "moves": [
+              52,
+              61,
+              53,
+              50
+            ],
+            "move": 60,
+            "nodes": 6644,
+            "depth": 5,
+            "elapsedMs": 4.699999988079071
+          },
+          {
+            "family": "fc0b4399a90974c7f60564bf773c03b90401d4ed0d41d158b3d3bb3a522f0f3a",
+            "seed": 422962512,
+            "moves": [
+              12,
+              21,
+              13,
+              5,
+              11
+            ],
+            "move": 14,
+            "nodes": 8793,
+            "depth": 5,
+            "elapsedMs": 5.800000011920929
+          },
+          {
+            "family": "87dc13d39e26e3e4bab0f5fe88d6be2f4d1514f36e03610fb3d8bcc18425158b",
+            "seed": 1422222876,
+            "moves": [
+              36,
+              28,
+              19,
+              27,
+              11,
+              45
+            ],
+            "move": 37,
+            "nodes": 1,
+            "depth": 2,
+            "elapsedMs": 0
+          },
+          {
+            "family": "77453d0d7246b4b97601817cfaa7ddc784627b36da7dc08d2b718df8589313d6",
+            "seed": 3089010365,
+            "moves": [
+              69,
+              61,
+              68,
+              78,
+              43,
+              77,
+              58
+            ],
+            "move": 70,
+            "nodes": 8428,
+            "depth": 5,
+            "elapsedMs": 5.5999999940395355
+          },
+          {
+            "family": "e2c381a9df0b05485b614f9253a26c6609e60a3efacc934bcc66d0b51fb349d7",
+            "seed": 3765902022,
+            "moves": [
+              70,
+              78,
+              62,
+              60,
+              51,
+              49,
+              57,
+              42
+            ],
+            "move": 50,
+            "nodes": 7411,
+            "depth": 5,
+            "elapsedMs": 5.5999999940395355
+          },
+          {
+            "family": "8778251285715e7d5ea059f52a5b8e325d6f4f2012345a0bc4aa7ffd6ef17318",
+            "seed": 3279548421,
+            "moves": [
+              78,
+              68,
+              76,
+              69,
+              71,
+              53,
+              77,
+              43,
+              25
+            ],
+            "move": 70,
+            "nodes": 6446,
+            "depth": 5,
+            "elapsedMs": 4.800000011920929
+          },
+          {
+            "family": "eed40dde8e8718834e5d3d08831f74f85522368e28ed18ac775ce1c267d1bf9e",
+            "seed": 3396991084,
+            "moves": [
+              76,
+              78,
+              70,
+              52,
+              79,
+              58,
+              50,
+              66,
+              59,
+              69
+            ],
+            "move": 60,
+            "nodes": 3430,
+            "depth": 5,
+            "elapsedMs": 3.4000000059604645
+          }
+        ],
+        "sequenceSha256": [
+          "10dd129e1537ae57b8b7145e5b85daacf373fa1de6f1572a832187fe32ba53f9",
+          "10dd129e1537ae57b8b7145e5b85daacf373fa1de6f1572a832187fe32ba53f9"
+        ],
+        "nodes": 3167872,
+        "normalMs": 2281.0999999940395,
+        "slowMs": 10347.800000011921,
+        "normalNodesPerMs": 1388.7475340880617,
+        "slowNodesPerMs": 306.1396625366117,
+        "slowdown": 4.536320196413555,
+        "throttledPeriods": {
+          "normal": 0,
+          "slow": 519
+        },
+        "pass": false,
+        "percent": 22,
+        "normalRendererCpuMs": 2280.326,
+        "slowRendererCpuMs": 2284.653,
+        "normalDriverMs": 2315.625494,
+        "slowDriverMs": 10387.31324
+      }
+    ],
+    "v8": {
+      "marks": [
+        {
+          "name": "fixed-0:warm:start",
+          "traceUs": 231692580127
+        },
+        {
+          "name": "fixed-0:warm:block-1",
+          "traceUs": 231692923123
+        },
+        {
+          "name": "fixed-0:warm:block-2",
+          "traceUs": 231693255153
+        },
+        {
+          "name": "fixed-0:warm:block-3",
+          "traceUs": 231693576231
+        },
+        {
+          "name": "fixed-0:warm:end",
+          "traceUs": 231693579060
+        },
+        {
+          "name": "fixed-0:settled",
+          "traceUs": 231693859123
+        },
+        {
+          "name": "fixed-0-repetitions-64:measure:start",
+          "traceUs": 231693863063
+        },
+        {
+          "name": "fixed-0-repetitions-64:measure:end",
+          "traceUs": 231696181148
+        },
+        {
+          "name": "fixed-1:warm:start",
+          "traceUs": 231696228103
+        },
+        {
+          "name": "fixed-1:warm:block-1",
+          "traceUs": 231696546109
+        },
+        {
+          "name": "fixed-1:warm:block-2",
+          "traceUs": 231696840118
+        },
+        {
+          "name": "fixed-1:warm:block-3",
+          "traceUs": 231697137138
+        },
+        {
+          "name": "fixed-1:warm:end",
+          "traceUs": 231697139055
+        },
+        {
+          "name": "fixed-1:settled",
+          "traceUs": 231698123104
+        },
+        {
+          "name": "fixed-1-repetitions-64:measure:start",
+          "traceUs": 231698126073
+        },
+        {
+          "name": "fixed-1-repetitions-64:measure:end",
+          "traceUs": 231708515138
+        }
+      ],
+      "compilation": [
+        {
+          "name": "wasm.StartStreamingCompilation",
+          "traceUs": 231692576331,
+          "tid": 13,
+          "durationUs": 26
+        },
+        {
+          "name": "wasm.GetStreamingCompilationOwnership",
+          "traceUs": 231692576514,
+          "tid": 13,
+          "durationUs": 2
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692577607,
+          "tid": 13,
+          "durationUs": 18
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692577646,
+          "tid": 13,
+          "durationUs": 19
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692577668,
+          "tid": 13,
+          "durationUs": 8
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692577680,
+          "tid": 13,
+          "durationUs": 9
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692577812,
+          "tid": 13,
+          "durationUs": 10
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692577824,
+          "tid": 13,
+          "durationUs": 33
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692577858,
+          "tid": 13,
+          "durationUs": 6
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604254,
+          "tid": 13,
+          "durationUs": 21
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604286,
+          "tid": 13,
+          "durationUs": 11
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604298,
+          "tid": 13,
+          "durationUs": 6
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604306,
+          "tid": 13,
+          "durationUs": 16
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604324,
+          "tid": 13,
+          "durationUs": 14
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604339,
+          "tid": 13,
+          "durationUs": 3
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604343,
+          "tid": 13,
+          "durationUs": 5
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604349,
+          "tid": 13,
+          "durationUs": 5
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604356,
+          "tid": 13,
+          "durationUs": 81
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604438,
+          "tid": 13,
+          "durationUs": 11
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604460,
+          "tid": 13,
+          "durationUs": 5
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604466,
+          "tid": 13,
+          "durationUs": 18
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604485,
+          "tid": 13,
+          "durationUs": 4
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604490,
+          "tid": 13,
+          "durationUs": 6
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604503,
+          "tid": 13,
+          "durationUs": 9
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604514,
+          "tid": 13,
+          "durationUs": 4
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604545,
+          "tid": 13,
+          "durationUs": 4
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604550,
+          "tid": 13,
+          "durationUs": 6
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604557,
+          "tid": 13,
+          "durationUs": 18
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604577,
+          "tid": 13,
+          "durationUs": 7
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604593,
+          "tid": 13,
+          "durationUs": 3
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604597,
+          "tid": 13,
+          "durationUs": 138
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604743,
+          "tid": 13,
+          "durationUs": 18
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604762,
+          "tid": 13,
+          "durationUs": 26
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604792,
+          "tid": 13,
+          "durationUs": 68
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604864,
+          "tid": 13,
+          "durationUs": 4
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604869,
+          "tid": 13,
+          "durationUs": 8
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604878,
+          "tid": 13,
+          "durationUs": 10
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604889,
+          "tid": 13,
+          "durationUs": 11
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604902,
+          "tid": 13,
+          "durationUs": 12
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604915,
+          "tid": 13,
+          "durationUs": 4
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604920,
+          "tid": 13,
+          "durationUs": 25
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604948,
+          "tid": 13,
+          "durationUs": 11
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604963,
+          "tid": 13,
+          "durationUs": 14
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692604978,
+          "tid": 13,
+          "durationUs": 355
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692605336,
+          "tid": 13,
+          "durationUs": 9
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692605351,
+          "tid": 13,
+          "durationUs": 10
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692605362,
+          "tid": 13,
+          "durationUs": 27
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692605395,
+          "tid": 13,
+          "durationUs": 29
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692606205,
+          "tid": 13,
+          "durationUs": 67
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692606289,
+          "tid": 13,
+          "durationUs": 26
+        },
+        {
+          "name": "wasm.ExecuteCompilationUnits",
+          "traceUs": 231692607160,
+          "tid": 4,
+          "durationUs": 14644
+        },
+        {
+          "name": "wasm.TopTierCompilation",
+          "traceUs": 231692607164,
+          "tid": 4,
+          "durationUs": 14638
+        },
+        {
+          "name": "wasm.ExecuteCompilationUnits",
+          "traceUs": 231692609043,
+          "tid": 8,
+          "durationUs": 13146
+        },
+        {
+          "name": "wasm.TopTierCompilation",
+          "traceUs": 231692609053,
+          "tid": 8,
+          "durationUs": 13135
+        },
+        {
+          "name": "wasm.ExecuteCompilationUnits",
+          "traceUs": 231692612058,
+          "tid": 14,
+          "durationUs": 9898
+        },
+        {
+          "name": "wasm.ExecuteCompilationUnits",
+          "traceUs": 231692612071,
+          "tid": 12,
+          "durationUs": 1397
+        },
+        {
+          "name": "wasm.ExecuteCompilationUnits",
+          "traceUs": 231692612543,
+          "tid": 15,
+          "durationUs": 937
+        },
+        {
+          "name": "wasm.TopTierCompilation",
+          "traceUs": 231692612576,
+          "tid": 12,
+          "durationUs": 891
+        },
+        {
+          "name": "wasm.ExecuteCompilationUnits",
+          "traceUs": 231692613526,
+          "tid": 16,
+          "durationUs": 10
+        },
+        {
+          "name": "wasm.TopTierCompilation",
+          "traceUs": 231692615006,
+          "tid": 14,
+          "durationUs": 6950
+        },
+        {
+          "name": "wasm.ExecuteCompilationUnits",
+          "traceUs": 231692616010,
+          "tid": 12,
+          "durationUs": 5921
+        },
+        {
+          "name": "wasm.TopTierCompilation",
+          "traceUs": 231692616012,
+          "tid": 12,
+          "durationUs": 5918
+        },
+        {
+          "name": "wasm.ExecuteCompilationUnits",
+          "traceUs": 231692619139,
+          "tid": 15,
+          "durationUs": 1012
+        },
+        {
+          "name": "wasm.TopTierCompilation",
+          "traceUs": 231692620052,
+          "tid": 15,
+          "durationUs": 98
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692625938,
+          "tid": 13,
+          "durationUs": 13
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692625952,
+          "tid": 13,
+          "durationUs": 5
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692625958,
+          "tid": 13,
+          "durationUs": 23
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692625984,
+          "tid": 13,
+          "durationUs": 3
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692625988,
+          "tid": 13,
+          "durationUs": 6
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692626002,
+          "tid": 13,
+          "durationUs": 5
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692626043,
+          "tid": 13,
+          "durationUs": 4
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692626052,
+          "tid": 13,
+          "durationUs": 7
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231692626060,
+          "tid": 13,
+          "durationUs": 6
+        },
+        {
+          "name": "wasm.ExecuteCompilationUnits",
+          "traceUs": 231692632005,
+          "tid": 4,
+          "durationUs": 849
+        },
+        {
+          "name": "wasm.TopTierCompilation",
+          "traceUs": 231692632007,
+          "tid": 4,
+          "durationUs": 846
+        },
+        {
+          "name": "wasm.ExecuteCompilationUnits",
+          "traceUs": 231692650105,
+          "tid": 4,
+          "durationUs": 453
+        },
+        {
+          "name": "wasm.TopTierCompilation",
+          "traceUs": 231692650107,
+          "tid": 4,
+          "durationUs": 449
+        },
+        {
+          "name": "wasm.ExecuteCompilationUnits",
+          "traceUs": 231692658004,
+          "tid": 4,
+          "durationUs": 216
+        },
+        {
+          "name": "wasm.TopTierCompilation",
+          "traceUs": 231692658006,
+          "tid": 4,
+          "durationUs": 213
+        },
+        {
+          "name": "wasm.ExecuteCompilationUnits",
+          "traceUs": 231692669625,
+          "tid": 4,
+          "durationUs": 1025
+        },
+        {
+          "name": "wasm.TopTierCompilation",
+          "traceUs": 231692669627,
+          "tid": 4,
+          "durationUs": 1021
+        },
+        {
+          "name": "wasm.ExecuteCompilationUnits",
+          "traceUs": 231692719014,
+          "tid": 4,
+          "durationUs": 632
+        },
+        {
+          "name": "wasm.TopTierCompilation",
+          "traceUs": 231692719019,
+          "tid": 4,
+          "durationUs": 625
+        },
+        {
+          "name": "wasm.CompilationChunkFinished",
+          "traceUs": 231694720161,
+          "tid": 4,
+          "durationUs": 248
+        },
+        {
+          "name": "wasm.ExecuteCompilationUnits",
+          "traceUs": 231695141858,
+          "tid": 4,
+          "durationUs": 1149
+        },
+        {
+          "name": "wasm.TopTierCompilation",
+          "traceUs": 231695141871,
+          "tid": 4,
+          "durationUs": 1134
+        },
+        {
+          "name": "wasm.StartStreamingCompilation",
+          "traceUs": 231696224316,
+          "tid": 19,
+          "durationUs": 15
+        },
+        {
+          "name": "wasm.GetStreamingCompilationOwnership",
+          "traceUs": 231696224464,
+          "tid": 19,
+          "durationUs": 2
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696225293,
+          "tid": 19,
+          "durationUs": 16
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696225326,
+          "tid": 19,
+          "durationUs": 9
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696225338,
+          "tid": 19,
+          "durationUs": 8
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696225350,
+          "tid": 19,
+          "durationUs": 10
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696225465,
+          "tid": 19,
+          "durationUs": 7
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696225473,
+          "tid": 19,
+          "durationUs": 31
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696225505,
+          "tid": 19,
+          "durationUs": 6
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245258,
+          "tid": 19,
+          "durationUs": 21
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245292,
+          "tid": 19,
+          "durationUs": 8
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245301,
+          "tid": 19,
+          "durationUs": 7
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245309,
+          "tid": 19,
+          "durationUs": 17
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245328,
+          "tid": 19,
+          "durationUs": 12
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245341,
+          "tid": 19,
+          "durationUs": 4
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245346,
+          "tid": 19,
+          "durationUs": 5
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245352,
+          "tid": 19,
+          "durationUs": 4
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245357,
+          "tid": 19,
+          "durationUs": 84
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245443,
+          "tid": 19,
+          "durationUs": 7
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245464,
+          "tid": 19,
+          "durationUs": 3
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245468,
+          "tid": 19,
+          "durationUs": 18
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245487,
+          "tid": 19,
+          "durationUs": 5
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245493,
+          "tid": 19,
+          "durationUs": 5
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245506,
+          "tid": 19,
+          "durationUs": 9
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245516,
+          "tid": 19,
+          "durationUs": 5
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245548,
+          "tid": 19,
+          "durationUs": 3
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245552,
+          "tid": 19,
+          "durationUs": 6
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245559,
+          "tid": 19,
+          "durationUs": 17
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245577,
+          "tid": 19,
+          "durationUs": 7
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245593,
+          "tid": 19,
+          "durationUs": 3
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245597,
+          "tid": 19,
+          "durationUs": 130
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245734,
+          "tid": 19,
+          "durationUs": 16
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245751,
+          "tid": 19,
+          "durationUs": 24
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245779,
+          "tid": 19,
+          "durationUs": 62
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245843,
+          "tid": 19,
+          "durationUs": 4
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245849,
+          "tid": 19,
+          "durationUs": 6
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245856,
+          "tid": 19,
+          "durationUs": 10
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245867,
+          "tid": 19,
+          "durationUs": 12
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245880,
+          "tid": 19,
+          "durationUs": 11
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245893,
+          "tid": 19,
+          "durationUs": 3
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245898,
+          "tid": 19,
+          "durationUs": 22
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245922,
+          "tid": 19,
+          "durationUs": 10
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245938,
+          "tid": 19,
+          "durationUs": 12
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696245951,
+          "tid": 19,
+          "durationUs": 2147
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696248102,
+          "tid": 19,
+          "durationUs": 10
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696248118,
+          "tid": 19,
+          "durationUs": 10
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696248130,
+          "tid": 19,
+          "durationUs": 27
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696248165,
+          "tid": 19,
+          "durationUs": 29
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696248862,
+          "tid": 19,
+          "durationUs": 69
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696248944,
+          "tid": 19,
+          "durationUs": 26
+        },
+        {
+          "name": "wasm.ExecuteCompilationUnits",
+          "traceUs": 231696252084,
+          "tid": 12,
+          "durationUs": 12131
+        },
+        {
+          "name": "wasm.TopTierCompilation",
+          "traceUs": 231696252088,
+          "tid": 12,
+          "durationUs": 12125
+        },
+        {
+          "name": "wasm.ExecuteCompilationUnits",
+          "traceUs": 231696253009,
+          "tid": 15,
+          "durationUs": 13239
+        },
+        {
+          "name": "wasm.TopTierCompilation",
+          "traceUs": 231696253012,
+          "tid": 15,
+          "durationUs": 13234
+        },
+        {
+          "name": "wasm.ExecuteCompilationUnits",
+          "traceUs": 231696255013,
+          "tid": 14,
+          "durationUs": 612
+        },
+        {
+          "name": "wasm.TopTierCompilation",
+          "traceUs": 231696255015,
+          "tid": 14,
+          "durationUs": 609
+        },
+        {
+          "name": "wasm.ExecuteCompilationUnits",
+          "traceUs": 231696261061,
+          "tid": 4,
+          "durationUs": 3394
+        },
+        {
+          "name": "wasm.TopTierCompilation",
+          "traceUs": 231696261064,
+          "tid": 4,
+          "durationUs": 3390
+        },
+        {
+          "name": "wasm.ExecuteCompilationUnits",
+          "traceUs": 231696263114,
+          "tid": 20,
+          "durationUs": 1952
+        },
+        {
+          "name": "wasm.TopTierCompilation",
+          "traceUs": 231696263123,
+          "tid": 20,
+          "durationUs": 1941
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696270131,
+          "tid": 19,
+          "durationUs": 11
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696270143,
+          "tid": 19,
+          "durationUs": 5
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696270149,
+          "tid": 19,
+          "durationUs": 23
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696270173,
+          "tid": 19,
+          "durationUs": 4
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696270178,
+          "tid": 19,
+          "durationUs": 5
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696270189,
+          "tid": 19,
+          "durationUs": 5
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696270233,
+          "tid": 19,
+          "durationUs": 4
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696270242,
+          "tid": 19,
+          "durationUs": 7
+        },
+        {
+          "name": "wasm.CompileLazy",
+          "traceUs": 231696270250,
+          "tid": 19,
+          "durationUs": 5
+        },
+        {
+          "name": "wasm.ExecuteCompilationUnits",
+          "traceUs": 231696275715,
+          "tid": 4,
+          "durationUs": 1821
+        },
+        {
+          "name": "wasm.TopTierCompilation",
+          "traceUs": 231696275717,
+          "tid": 4,
+          "durationUs": 1817
+        },
+        {
+          "name": "wasm.ExecuteCompilationUnits",
+          "traceUs": 231696292800,
+          "tid": 4,
+          "durationUs": 425
+        },
+        {
+          "name": "wasm.TopTierCompilation",
+          "traceUs": 231696292803,
+          "tid": 4,
+          "durationUs": 420
+        },
+        {
+          "name": "wasm.ExecuteCompilationUnits",
+          "traceUs": 231696300057,
+          "tid": 4,
+          "durationUs": 207
+        },
+        {
+          "name": "wasm.TopTierCompilation",
+          "traceUs": 231696300058,
+          "tid": 4,
+          "durationUs": 205
+        },
+        {
+          "name": "wasm.ExecuteCompilationUnits",
+          "traceUs": 231696311269,
+          "tid": 4,
+          "durationUs": 1970
+        },
+        {
+          "name": "wasm.TopTierCompilation",
+          "traceUs": 231696311270,
+          "tid": 4,
+          "durationUs": 1967
+        },
+        {
+          "name": "wasm.ExecuteCompilationUnits",
+          "traceUs": 231696358089,
+          "tid": 4,
+          "durationUs": 518
+        },
+        {
+          "name": "wasm.TopTierCompilation",
+          "traceUs": 231696358092,
+          "tid": 4,
+          "durationUs": 513
+        },
+        {
+          "name": "wasm.CompilationChunkFinished",
+          "traceUs": 231698358836,
+          "tid": 4,
+          "durationUs": 179
+        },
+        {
+          "name": "wasm.ExecuteCompilationUnits",
+          "traceUs": 231702261243,
+          "tid": 4,
+          "durationUs": 136
+        },
+        {
+          "name": "wasm.TopTierCompilation",
+          "traceUs": 231702261257,
+          "tid": 4,
+          "durationUs": 121
+        },
+        {
+          "name": "wasm.ExecuteCompilationUnits",
+          "traceUs": 231703881211,
+          "tid": 4,
+          "durationUs": 1818
+        },
+        {
+          "name": "wasm.TopTierCompilation",
+          "traceUs": 231703881226,
+          "tid": 4,
+          "durationUs": 1801
+        },
+        {
+          "name": "wasm.CompilationChunkFinished",
+          "traceUs": 231705902036,
+          "tid": 4,
+          "durationUs": 182
+        }
+      ],
+      "measuring": [
+        {
+          "batch": "fixed-0-repetitions-64",
+          "compilationEvents": 3
+        },
+        {
+          "batch": "fixed-1-repetitions-64",
+          "compilationEvents": 6
+        }
+      ]
+    }
+  },
+  "error": "Error: No repeated physically calibrated 4.0–4.5× slowdown on the fixed workload\n    at calibrateFixedWork (file:///home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/scripts/atari-go-browser/calibration.mjs:220:9)\n    at async file:///home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/scripts/atari-go-browser/probe.mjs:270:22",
+  "pass": false,
+  "finishedAt": "2026-12-03T11:08:14.412Z"
+}

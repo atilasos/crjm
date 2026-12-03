@@ -21,6 +21,7 @@ import {
   isJogadaValida,
 } from '../src/games/atari-go/logic';
 import type { AtariGoState, Posicao } from '../src/games/atari-go/types';
+import { REGRAS_CRJM_2027 } from '../src/games/atari-go/types';
 import { idxToPos } from '../src/games/atari-go/ai/ai-client';
 import { packBoard } from '../src/games/atari-go/ai/types';
 import {
@@ -28,6 +29,7 @@ import {
   init as seedWasm,
   initSync as initWasmSync,
   set_position as setWasmPosition,
+  set_rules_version as setWasmRulesVersion,
 } from '../src/games/atari-go/ai/wasm/pkg/atari_go_ai.js';
 
 type Side = 'server-n6' | 'local-n5';
@@ -95,7 +97,7 @@ function mulberry32(seed: number): () => number {
 
 function createSeededOpening(seed: number, maxPlies = 4): { state: AtariGoState; plies: number } {
   const random = mulberry32(seed);
-  let state = criarEstadoInicial('vs-computador');
+  let state = criarEstadoInicial('vs-computador', REGRAS_CRJM_2027);
   let plies = 0;
   while (plies < maxPlies && state.estado === 'a-jogar') {
     const candidates = calcularJogadasValidas(state.tabuleiro, state.jogadorAtual)
@@ -118,7 +120,6 @@ function percentile(values: number[], p: number): number {
 async function requestServerMove(
   options: ArenaOptions,
   state: AtariGoState,
-  seed: number,
 ): Promise<number> {
   const board = packBoard(state.tabuleiro);
   const response = await fetch(`${options.base}/move`, {
@@ -131,7 +132,7 @@ async function requestServerMove(
         ? state.ultimaJogada.linha * 9 + state.ultimaJogada.coluna
         : null,
       timeBudgetMs: options.budgetMs,
-      seed,
+      rulesVersion: state.rulesVersion,
     }),
     signal: AbortSignal.timeout(options.budgetMs + 3000),
   });
@@ -162,6 +163,7 @@ async function main(): Promise<void> {
     import.meta.url,
   ));
   initWasmSync({ module: wasmBytes });
+  setWasmRulesVersion(1);
 
   const latencies: Record<Side, number[]> = { 'server-n6': [], 'local-n5': [] };
   const illegal: Record<Side, number> = { 'server-n6': 0, 'local-n5': 0 };
@@ -177,7 +179,7 @@ async function main(): Promise<void> {
     let plies = opening.plies;
     let illegalBy: Side | null = null;
 
-    while (state.estado === 'a-jogar' && plies < 81) {
+    while (state.estado === 'a-jogar' && plies < 80) {
       const side: Side = state.jogadorAtual === serverAs ? 'server-n6' : 'local-n5';
       const moveSeed = (options.seed ^ fnv1a32(`g${g}p${plies}`)) >>> 0;
       const started = performance.now();
@@ -185,14 +187,14 @@ async function main(): Promise<void> {
 
       try {
         if (side === 'server-n6') {
-          moveIdx = await requestServerMove(options, state, moveSeed);
+          moveIdx = await requestServerMove(options, state);
         } else {
           seedWasm(moveSeed);
           setWasmPosition(
             packBoard(state.tabuleiro),
             state.jogadorAtual === 'jogador1' ? 0 : 1,
           );
-          const best = wasmBestMove(options.budgetMs, 4);
+          const best = wasmBestMove(options.budgetMs, 5);
           moveIdx = best >= 0 ? best : null;
         }
       } catch (error) {

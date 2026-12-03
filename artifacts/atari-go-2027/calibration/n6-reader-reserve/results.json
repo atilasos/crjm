@@ -1,0 +1,844 @@
+{
+  "source": {
+    "baseline": "4133dc707ac01eca3ec9d14e9ed209a841ca56e4c82291d870034bd3f891ddbb",
+    "reserve": "fee38ccaf76c561f3a0eb583de6711c056a5153a9755e4f70c09d5b6ac208d19"
+  },
+  "corpusSha256": "f482d7de46286f600c79bf728da327c48ce50618f5eac46981efcf467638d6f3",
+  "oracleSha256": "1f3a462bcf58f15704421c9de460f96e78a05cf08a8881fea48f768da3a48c79",
+  "caps": {
+    "12000": {
+      "baseline": {
+        "motifs": {
+          "immediate-capture": {
+            "guaranteed": 40,
+            "proved1": 40
+          },
+          "immediate-defense": {
+            "guaranteed": 40
+          },
+          "quiet-safety": {
+            "guaranteed": 40,
+            "proved5": 7,
+            "proved3": 5
+          },
+          "atari-chain": {
+            "guaranteed": 40,
+            "proved5": 4,
+            "proved7": 1
+          },
+          "double-threat": {
+            "guaranteed": 33,
+            "proved5": 33,
+            "wrong": 7,
+            "proved7": 7
+          },
+          "ladder": {
+            "guaranteed": 40,
+            "proved5": 40
+          },
+          "atari-choice": {
+            "guaranteed": 32,
+            "proved7": 32,
+            "network": 8
+          }
+        },
+        "nodes": {
+          "total": 57593,
+          "p95": 966,
+          "max": 1713
+        }
+      },
+      "reserve": {
+        "motifs": {
+          "immediate-capture": {
+            "guaranteed": 40,
+            "proved1": 40
+          },
+          "immediate-defense": {
+            "guaranteed": 40
+          },
+          "quiet-safety": {
+            "guaranteed": 40,
+            "proved5": 7,
+            "proved7": 2,
+            "proved3": 5
+          },
+          "atari-chain": {
+            "guaranteed": 40,
+            "proved5": 4,
+            "proved7": 1
+          },
+          "double-threat": {
+            "guaranteed": 40,
+            "proved5": 40
+          },
+          "ladder": {
+            "guaranteed": 40,
+            "proved5": 40
+          },
+          "atari-choice": {
+            "guaranteed": 40,
+            "proved7": 40
+          }
+        },
+        "nodes": {
+          "total": 62232,
+          "p95": 748,
+          "max": 1346
+        },
+        "outcomeChanges": [
+          {
+            "id": "dev-double-threat-004",
+            "motif": "double-threat",
+            "from": "wrong",
+            "to": "guaranteed",
+            "proofBefore": [
+              46,
+              7
+            ],
+            "proofAfter": [
+              16,
+              5
+            ]
+          },
+          {
+            "id": "dev-double-threat-012",
+            "motif": "double-threat",
+            "from": "wrong",
+            "to": "guaranteed",
+            "proofBefore": [
+              26,
+              7
+            ],
+            "proofAfter": [
+              20,
+              5
+            ]
+          },
+          {
+            "id": "dev-double-threat-013",
+            "motif": "double-threat",
+            "from": "wrong",
+            "to": "guaranteed",
+            "proofBefore": [
+              32,
+              7
+            ],
+            "proofAfter": [
+              57,
+              5
+            ]
+          },
+          {
+            "id": "dev-double-threat-014",
+            "motif": "double-threat",
+            "from": "wrong",
+            "to": "guaranteed",
+            "proofBefore": [
+              11,
+              7
+            ],
+            "proofAfter": [
+              16,
+              5
+            ]
+          },
+          {
+            "id": "dev-double-threat-023",
+            "motif": "double-threat",
+            "from": "wrong",
+            "to": "guaranteed",
+            "proofBefore": [
+              14,
+              7
+            ],
+            "proofAfter": [
+              10,
+              5
+            ]
+          },
+          {
+            "id": "dev-double-threat-030",
+            "motif": "double-threat",
+            "from": "wrong",
+            "to": "guaranteed",
+            "proofBefore": [
+              62,
+              7
+            ],
+            "proofAfter": [
+              64,
+              5
+            ]
+          },
+          {
+            "id": "dev-double-threat-034",
+            "motif": "double-threat",
+            "from": "wrong",
+            "to": "guaranteed",
+            "proofBefore": [
+              32,
+              7
+            ],
+            "proofAfter": [
+              24,
+              5
+            ]
+          },
+          {
+            "id": "dev-atari-choice-007",
+            "motif": "atari-choice",
+            "from": "network",
+            "to": "guaranteed",
+            "proofBefore": null,
+            "proofAfter": [
+              33,
+              7
+            ]
+          },
+          {
+            "id": "dev-atari-choice-008",
+            "motif": "atari-choice",
+            "from": "network",
+            "to": "guaranteed",
+            "proofBefore": null,
+            "proofAfter": [
+              52,
+              7
+            ]
+          },
+          {
+            "id": "dev-atari-choice-019",
+            "motif": "atari-choice",
+            "from": "network",
+            "to": "guaranteed",
+            "proofBefore": null,
+            "proofAfter": [
+              69,
+              7
+            ]
+          },
+          {
+            "id": "dev-atari-choice-024",
+            "motif": "atari-choice",
+            "from": "network",
+            "to": "guaranteed",
+            "proofBefore": null,
+            "proofAfter": [
+              16,
+              7
+            ]
+          },
+          {
+            "id": "dev-atari-choice-029",
+            "motif": "atari-choice",
+            "from": "network",
+            "to": "guaranteed",
+            "proofBefore": null,
+            "proofAfter": [
+              32,
+              7
+            ]
+          },
+          {
+            "id": "dev-atari-choice-031",
+            "motif": "atari-choice",
+            "from": "network",
+            "to": "guaranteed",
+            "proofBefore": null,
+            "proofAfter": [
+              14,
+              7
+            ]
+          },
+          {
+            "id": "dev-atari-choice-036",
+            "motif": "atari-choice",
+            "from": "network",
+            "to": "guaranteed",
+            "proofBefore": null,
+            "proofAfter": [
+              69,
+              7
+            ]
+          },
+          {
+            "id": "dev-atari-choice-039",
+            "motif": "atari-choice",
+            "from": "network",
+            "to": "guaranteed",
+            "proofBefore": null,
+            "proofAfter": [
+              36,
+              7
+            ]
+          }
+        ]
+      }
+    },
+    "3000": {
+      "baseline": {
+        "motifs": {
+          "immediate-capture": {
+            "guaranteed": 40,
+            "proved1": 40
+          },
+          "immediate-defense": {
+            "guaranteed": 40
+          },
+          "quiet-safety": {
+            "guaranteed": 40,
+            "proved5": 7,
+            "proved3": 5
+          },
+          "atari-chain": {
+            "guaranteed": 40,
+            "proved5": 4,
+            "proved7": 1
+          },
+          "double-threat": {
+            "guaranteed": 33,
+            "proved5": 33,
+            "wrong": 7,
+            "proved7": 7
+          },
+          "ladder": {
+            "guaranteed": 40,
+            "proved5": 40
+          },
+          "atari-choice": {
+            "guaranteed": 32,
+            "proved7": 32,
+            "network": 8
+          }
+        },
+        "nodes": {
+          "total": 57593,
+          "p95": 966,
+          "max": 1713
+        }
+      },
+      "reserve": {
+        "motifs": {
+          "immediate-capture": {
+            "guaranteed": 40,
+            "proved1": 40
+          },
+          "immediate-defense": {
+            "guaranteed": 40
+          },
+          "quiet-safety": {
+            "guaranteed": 40,
+            "proved5": 7,
+            "proved7": 2,
+            "proved3": 5
+          },
+          "atari-chain": {
+            "guaranteed": 40,
+            "proved5": 4,
+            "proved7": 1
+          },
+          "double-threat": {
+            "guaranteed": 40,
+            "proved5": 40
+          },
+          "ladder": {
+            "guaranteed": 40,
+            "proved5": 40
+          },
+          "atari-choice": {
+            "guaranteed": 40,
+            "proved7": 40
+          }
+        },
+        "nodes": {
+          "total": 62232,
+          "p95": 748,
+          "max": 1346
+        },
+        "outcomeChanges": [
+          {
+            "id": "dev-double-threat-004",
+            "motif": "double-threat",
+            "from": "wrong",
+            "to": "guaranteed",
+            "proofBefore": [
+              46,
+              7
+            ],
+            "proofAfter": [
+              16,
+              5
+            ]
+          },
+          {
+            "id": "dev-double-threat-012",
+            "motif": "double-threat",
+            "from": "wrong",
+            "to": "guaranteed",
+            "proofBefore": [
+              26,
+              7
+            ],
+            "proofAfter": [
+              20,
+              5
+            ]
+          },
+          {
+            "id": "dev-double-threat-013",
+            "motif": "double-threat",
+            "from": "wrong",
+            "to": "guaranteed",
+            "proofBefore": [
+              32,
+              7
+            ],
+            "proofAfter": [
+              57,
+              5
+            ]
+          },
+          {
+            "id": "dev-double-threat-014",
+            "motif": "double-threat",
+            "from": "wrong",
+            "to": "guaranteed",
+            "proofBefore": [
+              11,
+              7
+            ],
+            "proofAfter": [
+              16,
+              5
+            ]
+          },
+          {
+            "id": "dev-double-threat-023",
+            "motif": "double-threat",
+            "from": "wrong",
+            "to": "guaranteed",
+            "proofBefore": [
+              14,
+              7
+            ],
+            "proofAfter": [
+              10,
+              5
+            ]
+          },
+          {
+            "id": "dev-double-threat-030",
+            "motif": "double-threat",
+            "from": "wrong",
+            "to": "guaranteed",
+            "proofBefore": [
+              62,
+              7
+            ],
+            "proofAfter": [
+              64,
+              5
+            ]
+          },
+          {
+            "id": "dev-double-threat-034",
+            "motif": "double-threat",
+            "from": "wrong",
+            "to": "guaranteed",
+            "proofBefore": [
+              32,
+              7
+            ],
+            "proofAfter": [
+              24,
+              5
+            ]
+          },
+          {
+            "id": "dev-atari-choice-007",
+            "motif": "atari-choice",
+            "from": "network",
+            "to": "guaranteed",
+            "proofBefore": null,
+            "proofAfter": [
+              33,
+              7
+            ]
+          },
+          {
+            "id": "dev-atari-choice-008",
+            "motif": "atari-choice",
+            "from": "network",
+            "to": "guaranteed",
+            "proofBefore": null,
+            "proofAfter": [
+              52,
+              7
+            ]
+          },
+          {
+            "id": "dev-atari-choice-019",
+            "motif": "atari-choice",
+            "from": "network",
+            "to": "guaranteed",
+            "proofBefore": null,
+            "proofAfter": [
+              69,
+              7
+            ]
+          },
+          {
+            "id": "dev-atari-choice-024",
+            "motif": "atari-choice",
+            "from": "network",
+            "to": "guaranteed",
+            "proofBefore": null,
+            "proofAfter": [
+              16,
+              7
+            ]
+          },
+          {
+            "id": "dev-atari-choice-029",
+            "motif": "atari-choice",
+            "from": "network",
+            "to": "guaranteed",
+            "proofBefore": null,
+            "proofAfter": [
+              32,
+              7
+            ]
+          },
+          {
+            "id": "dev-atari-choice-031",
+            "motif": "atari-choice",
+            "from": "network",
+            "to": "guaranteed",
+            "proofBefore": null,
+            "proofAfter": [
+              14,
+              7
+            ]
+          },
+          {
+            "id": "dev-atari-choice-036",
+            "motif": "atari-choice",
+            "from": "network",
+            "to": "guaranteed",
+            "proofBefore": null,
+            "proofAfter": [
+              69,
+              7
+            ]
+          },
+          {
+            "id": "dev-atari-choice-039",
+            "motif": "atari-choice",
+            "from": "network",
+            "to": "guaranteed",
+            "proofBefore": null,
+            "proofAfter": [
+              36,
+              7
+            ]
+          }
+        ]
+      }
+    },
+    "1500": {
+      "baseline": {
+        "motifs": {
+          "immediate-capture": {
+            "guaranteed": 40,
+            "proved1": 40
+          },
+          "immediate-defense": {
+            "guaranteed": 40
+          },
+          "quiet-safety": {
+            "guaranteed": 40,
+            "proved5": 7,
+            "proved3": 5,
+            "atNodeCap": 2
+          },
+          "atari-chain": {
+            "guaranteed": 40,
+            "proved5": 4,
+            "proved7": 1
+          },
+          "double-threat": {
+            "guaranteed": 32,
+            "proved5": 32,
+            "wrong": 7,
+            "proved7": 7,
+            "network": 1,
+            "atNodeCap": 1
+          },
+          "ladder": {
+            "guaranteed": 40,
+            "proved5": 40
+          },
+          "atari-choice": {
+            "guaranteed": 32,
+            "proved7": 32,
+            "network": 8
+          }
+        },
+        "nodes": {
+          "total": 57191,
+          "p95": 966,
+          "max": 1501
+        }
+      },
+      "reserve": {
+        "motifs": {
+          "immediate-capture": {
+            "guaranteed": 40,
+            "proved1": 40
+          },
+          "immediate-defense": {
+            "guaranteed": 40
+          },
+          "quiet-safety": {
+            "guaranteed": 40,
+            "proved5": 7,
+            "proved7": 2,
+            "proved3": 5
+          },
+          "atari-chain": {
+            "guaranteed": 40,
+            "proved5": 4,
+            "proved7": 1
+          },
+          "double-threat": {
+            "guaranteed": 40,
+            "proved5": 40
+          },
+          "ladder": {
+            "guaranteed": 40,
+            "proved5": 40
+          },
+          "atari-choice": {
+            "guaranteed": 40,
+            "proved7": 40
+          }
+        },
+        "nodes": {
+          "total": 62232,
+          "p95": 748,
+          "max": 1346
+        },
+        "outcomeChanges": [
+          {
+            "id": "dev-double-threat-004",
+            "motif": "double-threat",
+            "from": "wrong",
+            "to": "guaranteed",
+            "proofBefore": [
+              46,
+              7
+            ],
+            "proofAfter": [
+              16,
+              5
+            ]
+          },
+          {
+            "id": "dev-double-threat-012",
+            "motif": "double-threat",
+            "from": "wrong",
+            "to": "guaranteed",
+            "proofBefore": [
+              26,
+              7
+            ],
+            "proofAfter": [
+              20,
+              5
+            ]
+          },
+          {
+            "id": "dev-double-threat-013",
+            "motif": "double-threat",
+            "from": "wrong",
+            "to": "guaranteed",
+            "proofBefore": [
+              32,
+              7
+            ],
+            "proofAfter": [
+              57,
+              5
+            ]
+          },
+          {
+            "id": "dev-double-threat-014",
+            "motif": "double-threat",
+            "from": "wrong",
+            "to": "guaranteed",
+            "proofBefore": [
+              11,
+              7
+            ],
+            "proofAfter": [
+              16,
+              5
+            ]
+          },
+          {
+            "id": "dev-double-threat-023",
+            "motif": "double-threat",
+            "from": "wrong",
+            "to": "guaranteed",
+            "proofBefore": [
+              14,
+              7
+            ],
+            "proofAfter": [
+              10,
+              5
+            ]
+          },
+          {
+            "id": "dev-double-threat-029",
+            "motif": "double-threat",
+            "from": "network",
+            "to": "guaranteed",
+            "proofBefore": null,
+            "proofAfter": [
+              64,
+              5
+            ]
+          },
+          {
+            "id": "dev-double-threat-030",
+            "motif": "double-threat",
+            "from": "wrong",
+            "to": "guaranteed",
+            "proofBefore": [
+              62,
+              7
+            ],
+            "proofAfter": [
+              64,
+              5
+            ]
+          },
+          {
+            "id": "dev-double-threat-034",
+            "motif": "double-threat",
+            "from": "wrong",
+            "to": "guaranteed",
+            "proofBefore": [
+              32,
+              7
+            ],
+            "proofAfter": [
+              24,
+              5
+            ]
+          },
+          {
+            "id": "dev-atari-choice-007",
+            "motif": "atari-choice",
+            "from": "network",
+            "to": "guaranteed",
+            "proofBefore": null,
+            "proofAfter": [
+              33,
+              7
+            ]
+          },
+          {
+            "id": "dev-atari-choice-008",
+            "motif": "atari-choice",
+            "from": "network",
+            "to": "guaranteed",
+            "proofBefore": null,
+            "proofAfter": [
+              52,
+              7
+            ]
+          },
+          {
+            "id": "dev-atari-choice-019",
+            "motif": "atari-choice",
+            "from": "network",
+            "to": "guaranteed",
+            "proofBefore": null,
+            "proofAfter": [
+              69,
+              7
+            ]
+          },
+          {
+            "id": "dev-atari-choice-024",
+            "motif": "atari-choice",
+            "from": "network",
+            "to": "guaranteed",
+            "proofBefore": null,
+            "proofAfter": [
+              16,
+              7
+            ]
+          },
+          {
+            "id": "dev-atari-choice-029",
+            "motif": "atari-choice",
+            "from": "network",
+            "to": "guaranteed",
+            "proofBefore": null,
+            "proofAfter": [
+              32,
+              7
+            ]
+          },
+          {
+            "id": "dev-atari-choice-031",
+            "motif": "atari-choice",
+            "from": "network",
+            "to": "guaranteed",
+            "proofBefore": null,
+            "proofAfter": [
+              14,
+              7
+            ]
+          },
+          {
+            "id": "dev-atari-choice-036",
+            "motif": "atari-choice",
+            "from": "network",
+            "to": "guaranteed",
+            "proofBefore": null,
+            "proofAfter": [
+              69,
+              7
+            ]
+          },
+          {
+            "id": "dev-atari-choice-039",
+            "motif": "atari-choice",
+            "from": "network",
+            "to": "guaranteed",
+            "proofBefore": null,
+            "proofAfter": [
+              36,
+              7
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "oracleRechecks": 42,
+  "serviceLeaf": {
+    "fixtures": {
+      "baseline": 4,
+      "reserve": 4
+    },
+    "serviceSha256": "bb2e37f13dd1c93fd9e9d06f7e0cac8c8523d358982816b1518ba54328b7721d",
+    "testsSha256": "9e77613efe5c93075ab04f88b6022fbea9a6acef63405e3caafcf4ce51bed383"
+  },
+  "syntheticFixtures": 3
+}

@@ -1,0 +1,143 @@
+{
+  "historical": {
+    "containerId": "7cc1d103ef4c470c187a666b52ee08cbe4a3083a962eec592dae38ae10caa1d5",
+    "name": "/crjm-atari-go-n6-historical",
+    "image": "sha256:1687cc4594b6874e51bbbab4dcbec01f926af5a911d383d1530fd5e9279ef35e",
+    "cpusetCpus": "6",
+    "bindings": {
+      "8100/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "18100"
+        }
+      ]
+    },
+    "gpu": [
+      {
+        "Driver": "",
+        "Count": 0,
+        "DeviceIDs": [
+          "GPU-671215e4-a555-6bde-d885-f99d33fbc88e"
+        ],
+        "Capabilities": [
+          [
+            "gpu"
+          ]
+        ],
+        "Options": {}
+      }
+    ],
+    "readonlyRoot": false,
+    "mounts": [
+      {
+        "Type": "bind",
+        "Source": "/home/proteu/.local/share/crjm/atari-go-2027/baseline-7ec367c7/a27901ef01499da222ebe4ef5b4b4323bb5711088e8bcb6a63ac6dc3ce17d651.pt",
+        "Destination": "/models/historical.pt",
+        "Mode": "ro",
+        "RW": false,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "bind",
+        "Source": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/training/runs/n6-crjm-2027/frozen/training/atari_go",
+        "Destination": "/workspace/training/atari_go",
+        "Mode": "ro",
+        "RW": false,
+        "Propagation": "rprivate"
+      }
+    ],
+    "cmd": [
+      "python",
+      "-m",
+      "atari_go.serve"
+    ],
+    "env": [
+      "MODEL_PATH=/models/historical.pt",
+      "HOST=0.0.0.0",
+      "PORT=8100",
+      "AZ_DEVICE=cuda",
+      "OMP_NUM_THREADS=1",
+      "MKL_NUM_THREADS=1"
+    ],
+    "health": {
+      "status": "ok",
+      "model": "/models/historical.pt",
+      "device": "cuda"
+    },
+    "checkpointSha256": "a27901ef01499da222ebe4ef5b4b4323bb5711088e8bcb6a63ac6dc3ce17d651",
+    "targetSims": 400,
+    "leafTactics": false
+  },
+  "candidate": {
+    "containerId": "4fa56542ed982dc2642b58fde3f51380705cb113a3fff28d48f50d9af37939c2",
+    "name": "/crjm-atari-go-release-pilot",
+    "image": "sha256:b9d06f94a01ed6d560c5d827a8f884778797b767cc0f873163a0646a8ce45d4c",
+    "cpusetCpus": "8",
+    "bindings": {
+      "8100/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "18101"
+        }
+      ]
+    },
+    "gpu": [
+      {
+        "Driver": "",
+        "Count": 0,
+        "DeviceIDs": [
+          "GPU-671215e4-a555-6bde-d885-f99d33fbc88e"
+        ],
+        "Capabilities": [
+          [
+            "gpu"
+          ]
+        ],
+        "Options": {}
+      }
+    ],
+    "readonlyRoot": true,
+    "mounts": [
+      {
+        "Type": "bind",
+        "Source": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/training/runs/n6-crjm-2027/distill16-seed-52701/ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23.pt",
+        "Destination": "/models/ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23.pt",
+        "Mode": "",
+        "RW": false,
+        "Propagation": "rprivate"
+      }
+    ],
+    "cmd": [
+      "python",
+      "-m",
+      "atari_go.serve"
+    ],
+    "env": [
+      "MODEL_PATH=/models/ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23.pt",
+      "MODEL_SHA256=ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+      "AZ_SIMS=2000",
+      "AZ_LEAF_TACTICS=0",
+      "HOST=0.0.0.0",
+      "PORT=8100",
+      "AZ_DEVICE=cuda",
+      "OMP_NUM_THREADS=1",
+      "MKL_NUM_THREADS=1"
+    ],
+    "health": {
+      "status": "ok",
+      "model": "/models/ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23.pt",
+      "targetSims": 2000,
+      "leafTactics": false,
+      "rulesVersions": [
+        "legacy",
+        "crjm-2027"
+      ],
+      "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+      "device": "cuda",
+      "deviceName": "NVIDIA GeForce RTX 5070 Ti"
+    },
+    "checkpointSha256": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+    "targetSims": 2000,
+    "leafTactics": false
+  }
+}

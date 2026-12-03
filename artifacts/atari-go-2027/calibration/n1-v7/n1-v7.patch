@@ -1,0 +1,62 @@
+--- a/wasm/atari_go_ai/src/core/search.rs
++++ b/wasm/atari_go_ai/src/core/search.rs
+@@ -1,7 +1,7 @@
+-use super::board::{adjacent, take_point, Board, CELLS};
++use super::board::{adjacent, take_point, Board};
+ use super::eval::{evaluate, rank_moves, Candidate};
+ use super::rng::SplitMix64;
+-use super::rules::{connected, Groups, State, Turn};
++use super::rules::{connected, State, Turn};
+ 
+ #[derive(Default, Clone, Copy)]
+ pub struct SearchStats {
+@@ -257,34 +257,25 @@
+     moves.trailing_zeros() as u8
+ }
+ 
+-fn explore_move(state: State, turn: &Turn, mut safe: u128, rng: &mut SplitMix64) -> u8 {
++fn explore_move(state: State, turn: &Turn, safe: u128, rng: &mut SplitMix64) -> u8 {
+     let own = state.stones(state.to_play);
+     let empty = state.empty();
+-    let fragile = Groups::new(own, empty)
+-        .filter(|group| group.liberties.count_ones() == 2)
+-        .fold(0, |points, group| points | group.liberties);
+-    let mut weights = [0; CELLS];
+-    let mut total = 0;
+-    while safe != 0 {
+-        let point = take_point(&mut safe) as usize;
+-        let bit = 1u128 << point;
+-        let group = connected(own | bit, bit);
+-        let room = (adjacent(group) & (empty ^ bit)).count_ones() >= 3;
+-        let weight = 3
+-            + 2 * u8::from(room)
+-            + 4 * u8::from(room && fragile & bit != 0)
+-            + u8::from(room && turn.attacks & bit != 0);
+-        weights[point] = weight;
+-        total += u64::from(weight);
+-    }
+-    let mut ticket = sample_index(total, rng);
+-    for (point, weight) in weights.into_iter().enumerate() {
+-        if ticket < u64::from(weight) {
+-            return point as u8;
++    let attacks = safe & turn.attacks;
++    if attacks != 0 && sample_index(12, rng) == 0 {
++        let mut candidates = attacks;
++        let mut stable = 0;
++        while candidates != 0 {
++            let bit = 1u128 << take_point(&mut candidates);
++            let group = connected(own | bit, bit);
++            if (adjacent(group) & (empty ^ bit)).count_ones() >= 3 {
++                stable |= bit;
++            }
++        }
++        if stable != 0 {
++            return pick_move(stable, rng);
+         }
+-        ticket -= u64::from(weight);
+     }
+-    unreachable!("sampled ticket belongs to a safe move")
++    pick_move(safe, rng)
+ }
+ 
+ pub fn search_best_move(

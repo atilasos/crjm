@@ -23,6 +23,20 @@ export interface Grupo {
   liberdades: Posicao[];
 }
 
+/**
+ * Versão de regras. Ausente = regras de torneio de 7ec367c7 (empate apenas por
+ * ausência de lance legal, sem reserva de pedras). `crjm-2027` = convenção de
+ * treino do 11.º CRJM: 40 pedras por cor; quem captura com a 40.ª pedra ganha;
+ * se o jogador seguinte já gastou as 40 pedras ou não tem colocação legal, é empate.
+ * Só o portal e a arena a ativam explicitamente.
+ */
+export const REGRAS_CRJM_2027 = 'crjm-2027' as const;
+export type AtariGoRulesVersion = typeof REGRAS_CRJM_2027;
+export const PEDRAS_POR_COR = 40;
+
+/** Motivo do empate nas regras `crjm-2027` (convenção do programa). */
+export type MotivoEmpate = 'reserva-esgotada' | 'sem-lance-legal';
+
 export interface AtariGoState {
   tabuleiro: Celula[][];
   modo: GameMode;
@@ -34,6 +48,10 @@ export interface AtariGoState {
     pretas: number; // pedras pretas capturadas (pelo branco)
     brancas: number; // pedras brancas capturadas (pelo preto)
   };
+  /** Ausente = regras legadas de torneio (ver REGRAS_CRJM_2027). */
+  rulesVersion?: AtariGoRulesVersion;
+  /** Só definido em empates de partidas `crjm-2027`. */
+  motivoEmpate?: MotivoEmpate;
 }
 
 export const TAMANHO_TABULEIRO = 9;

@@ -1,0 +1,44 @@
+{
+  "productCommit": "b091431da867ff80bec9c2fe503f3797da8b765e",
+  "staging": "/tmp/crjm-atari-dec/staging-v7",
+  "cleanSource": "/tmp/crjm-atari-dec/release-b091431d-lxr_eptw/source",
+  "candidate": "/home/proteu/.local/share/crjm/atari-go-2027/candidates/portal-b091431d-bf6de7ff07fa",
+  "copiedTrees": {
+    "src": {
+      "entries": 344,
+      "sha256": "8f9a1ced6f6d29f488a8d19bdbf16a3c0fec2559e66f79b9aea7acae682acb91"
+    },
+    "scripts": {
+      "entries": 144,
+      "sha256": "7cbd9f6d2d9daa98c7b4d6a14cd60a197ad29cc05fac39e90da0f2530c250084"
+    },
+    "node_modules": {
+      "entries": 1304,
+      "sha256": "ae169e279ae87e6cffedf8afc2ccff8ac655b1e518077fce9715ae27d706d367"
+    },
+    "bunfig.toml": {
+      "entries": 1,
+      "sha256": "25cb1b85915cd9d7cc7bfd9985e09dba6e2da8733b9f5804a028285ff34ba59d"
+    },
+    "package.json": {
+      "entries": 1,
+      "sha256": "d8d9128ff3b070a434fdd5b2fbcd30558d2b391789dff865ae49ff5806c4fb7b"
+    },
+    "bun.lock": {
+      "entries": 1,
+      "sha256": "69346d42f8633aea138cc785e7dc439dd1736738073cb82c95d3ee42e0947681"
+    },
+    "dist": {
+      "entries": 58,
+      "sha256": "8ddea96ab431f3d36f55bf44b9615b31746bdf5a0e8c8bf52bee1efbcd7e354a"
+    }
+  },
+  "assets": {
+    "revision": "bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0",
+    "files": {
+      "atari-go.worker.js": "bbd3dfe808c1f7e7e0634902b50db72566cf28e8f085716ed5868fb9f91335dd",
+      "wasm/pkg/atari_go_ai.js": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+      "wasm/pkg/atari_go_ai_bg.wasm": "029b40afecd0d7dc773591c21bd8f136f968ef1fb81406a0ed98c63b342f8fc9"
+    }
+  }
+}

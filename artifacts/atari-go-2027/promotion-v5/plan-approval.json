@@ -1,0 +1,13 @@
+{
+  "decision": "approve held-out evaluation",
+  "planSha256": "e071512a1e86c833dce21bb8437cea39ff0274a8bb4fd538d48e5f8f4102becf",
+  "planReviewSha256": "7a9920320d5c92fc8aa8df68c932cb836f1cef2238e69cfdb0ae2bb3a4b63c96",
+  "pilotTacticsSha256": "953e8caeff19d050b7662e44685123d74d23420023985d4fee66856e8cb7e1fb",
+  "modelConfigSha256": "57dc82d013920bd961b5f3028ce58f793652863b940550cb77b70e2ced499015",
+  "tacticalAggregateSha256": "50e2e89119e03692237cef9d86f2c5e0c610844ad6961a4f4e2afb585d4325a7",
+  "tacticalGroupsPassed": 39,
+  "jointPowerLower": 0.8648594925410088,
+  "matchedOpeningPairs": 2720,
+  "estimatedMatchHours": 3.4464183795728363,
+  "scope": "One fixed held-out test of the six candidates, including the slow local profile, followed by council review before public release."
+}

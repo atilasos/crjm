@@ -1,0 +1,9 @@
+/home/proteu/.local/share/crjm/atari-go-2027/baseline-7ec367c7/a27901ef01499da222ebe4ef5b4b4323bb5711088e8bcb6a63ac6dc3ce17d651.pt: OK
+crjm-atari-go-n6-historical
+crjm-atari-go-n6-historical
+/home/proteu/.local/share/crjm/atari-go-2027/baseline-7ec367c7/a27901ef01499da222ebe4ef5b4b4323bb5711088e8bcb6a63ac6dc3ce17d651.pt: OK
+7cc1d103ef4c470c187a666b52ee08cbe4a3083a962eec592dae38ae10caa1d5
+[{"Type":"bind","Source":"/home/proteu/.local/share/crjm/atari-go-2027/baseline-7ec367c7/a27901ef01499da222ebe4ef5b4b4323bb5711088e8bcb6a63ac6dc3ce17d651.pt","Destination":"/models/historical.pt","Mode":"ro","RW":false,"Propagation":"rprivate"},{"Type":"bind","Source":"/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/training/runs/n6-crjm-2027/frozen/training/atari_go","Destination":"/workspace/training/atari_go","Mode":"ro","RW":false,"Propagation":"rprivate"}]
+sha256:1687cc4594b6874e51bbbab4dcbec01f926af5a911d383d1530fd5e9279ef35e CPU=6
+Cpus_allowed_list:	6
+{"status":"ok","model":"/models/historical.pt","device":"cuda"}

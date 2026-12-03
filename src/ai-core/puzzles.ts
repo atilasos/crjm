@@ -464,16 +464,16 @@ export const PUZZLES: PuzzleDefinition[] = [
   },
   {
     id: 'ag-mestre-contra-1', gameId: 'atari-go', patternId: 'atari-go:atari', title: 'Defender atacando',
-    prompt: 'Posição real do treino do Mestre: o teu grupo está a ser cercado. Uma das três casas passa ao ataque; as outras duas recuam e perdem.',
-    hint: 'Procura a casa que, além de dar ar ao teu grupo, deixa uma pedra dele com uma só liberdade.', correctOptionId: 'casa3',
+    prompt: 'Joga com as pretas. Que casa põe a pedra branca de C6 em atari e obriga as brancas a responder na Casa 2 (B6)?',
+    hint: 'Encontra as duas liberdades de C6. Qual delas tens de ocupar para que só reste B6?', correctOptionId: 'casa3',
     options: [
-      { id: 'casa1', label: 'Casa 1', explanation: 'Recuar na diagonal não ameaça nada: ele continua o cerco e a rede avalia a posição em −0,45 para ti.' },
-      { id: 'casa2', label: 'Casa 2', explanation: 'Defende de forma passiva: ele mantém a iniciativa do cerco e a avaliação cai para −0,37.' },
-      { id: 'casa3', label: 'Casa 3', explanation: 'Certo: esta casa dá liberdades ao teu grupo E deixa a pedra dele de cima em atari — ele é obrigado a responder e a iniciativa passa para ti (avaliação +0,72).' },
+      { id: 'casa1', label: 'Casa 1', explanation: 'B8 deixa as duas liberdades de C6 livres. As brancas podem jogar noutro ponto.' },
+      { id: 'casa2', label: 'Casa 2', explanation: 'B6 também põe C6 em atari. Agora a única defesa das brancas é a Casa 3 (C7).' },
+      { id: 'casa3', label: 'Casa 3', explanation: 'Ao jogar em C7, tiras uma liberdade a C6. As brancas têm de jogar em B6 para evitar a captura no lance seguinte.' },
     ],
     diagram: {
       rows: ['.........', '.1.......', '..3......', '.2OX.....', '..XOO....', '...XOO...', '..X......', '.........', '.........'],
-      caption: 'Tu jogas com X. Depois da Casa 3, a pedra O adjacente fica com uma única liberdade; do treino az-v1, verificado por MCTS a 800 simulações.',
+      caption: 'Pretas (X) jogam. A pedra branca de C6 fica entre a Casa 2 (B6) e a Casa 3 (C7).',
     },
   },
   {

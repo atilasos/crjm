@@ -2,10 +2,31 @@ import { describe, expect, test } from 'bun:test';
 import type { GameId } from './types';
 import { PUZZLES, evaluatePuzzleAnswer, getDisplayOptions, getPuzzlesForGame } from './puzzles';
 import { PATTERN_CARDS } from './gamification';
+import { encontrarGrupo } from '../games/atari-go/logic';
+import type { Celula } from '../games/atari-go/types';
 
 const GAME_IDS: GameId[] = ['gatos-caes', 'dominorio', 'quelhas', 'produto', 'atari-go', 'nex', 'faisca', 'y'];
 
 describe('catálogo de puzzles estratégicos', () => {
+  test('o contra-ataque do N4 exige que a resposta branca seja B6', () => {
+    const puzzle = PUZZLES.find(item => item.id === 'ag-mestre-contra-1')!;
+    const rows = puzzle.diagram?.rows ?? [];
+    expect(rows).toHaveLength(9);
+    const board = rows.map(row => [...row].map((cell): Celula =>
+      cell === 'X' ? 'preta' : cell === 'O' ? 'branca' : 'vazia'));
+    const target = { linha: 3, coluna: 2 }; // C6
+    const b6 = { linha: 3, coluna: 1 };
+    const c7 = { linha: 2, coluna: 2 };
+    expect(encontrarGrupo(board, target)?.liberdades).toHaveLength(2);
+    for (const [label, expected] of [['2', c7], ['3', b6]] as const) {
+      const linha = rows.findIndex(row => row.includes(label));
+      const coluna = rows[linha]!.indexOf(label);
+      const moved = board.map(row => row.slice());
+      moved[linha]![coluna] = 'preta';
+      expect(encontrarGrupo(moved, target)?.liberdades).toEqual([expected]);
+    }
+    expect(puzzle.correctOptionId).toBe('casa3');
+  });
   test('oferece o catálogo completo de puzzles válidos por jogo', () => {
     expect(PUZZLES).toHaveLength(57);
     for (const gameId of GAME_IDS) {

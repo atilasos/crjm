@@ -1,3 +1,4 @@
+import { formatMove } from '../notation';
 import { useTranslation } from '../../../i18n/LanguageProvider';
 import type { AIMoveCandidate } from '../../../ai-core';
 import type { Posicao } from '../types';
@@ -5,10 +6,6 @@ import type { Posicao } from '../types';
 interface TopMovesRailProps {
   moves: AIMoveCandidate<Posicao>[];
   isLoading?: boolean;
-}
-
-function formatMove(move: Posicao): string {
-  return `(${move.linha + 1},${move.coluna + 1})`;
 }
 
 export function TopMovesRail({ moves, isLoading = false }: TopMovesRailProps) {

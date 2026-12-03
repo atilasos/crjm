@@ -1,0 +1,8 @@
+Created symlink '/run/user/1000/systemd/user/crjm-atari-go-n6@.service' → '/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/training/crjm-atari-go-n6@.service'.
+ActiveState=active
+SubState=running
+Result=success
+true
+{"status":"ok","model":"/models/ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23.pt","targetSims":2000,"leafTactics":false,"rulesVersions":["legacy","crjm-2027"],"modelHash":"ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23","device":"cuda","deviceName":"NVIDIA GeForce RTX 5070 Ti"}
+sha256:b9d06f94a01ed6d560c5d827a8f884778797b767cc0f873163a0646a8ce45d4c CPU=8 readOnly=true
+{"move":30,"value":0.5005,"topMoves":[{"move":30,"prior":0.2443,"visits":555},{"move":50,"prior":0.221,"visits":513},{"move":32,"prior":0.2288,"visits":503},{"move":48,"prior":0.2387,"visits":429},{"move":0,"prior":0.0003,"visits":0}],"stats":{"engine":"server-nn","sims":2000,"tacticalNodes":589,"rulesVersion":"crjm-2027","modelHash":"ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23","device":"cuda","deviceName":"NVIDIA GeForce RTX 5070 Ti","tactical":null,"elapsedMs":1483.85}}

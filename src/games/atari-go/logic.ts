@@ -1,5 +1,15 @@
 import { boardRow } from '../board-row';
-import { type AtariGoState, type Celula, type Posicao, type Grupo, TAMANHO_TABULEIRO } from './types';
+import {
+  type AtariGoRulesVersion,
+  type AtariGoState,
+  type Celula,
+  type MotivoEmpate,
+  type Posicao,
+  type Grupo,
+  PEDRAS_POR_COR,
+  REGRAS_CRJM_2027,
+  TAMANHO_TABULEIRO,
+} from './types';
 import type { GameMode, GameStatus, Player } from '../../types';
 
 // Criar tabuleiro inicial vazio
@@ -101,8 +111,27 @@ export function encontrarTodosGrupos(tabuleiro: Celula[][], cor: 'preta' | 'bran
   return grupos;
 }
 
+/** Número de pedras de uma cor no tabuleiro. Antes da primeira captura é igual ao gasto. */
+export function contarPedras(tabuleiro: Celula[][], cor: 'preta' | 'branca'): number {
+  let total = 0;
+  for (const linha of tabuleiro) {
+    for (const celula of linha) if (celula === cor) total += 1;
+  }
+  return total;
+}
+
+/** `crjm-2027`: o jogador já gastou as 40 pedras e não pode colocar mais nenhuma. */
+export function reservaEsgotada(
+  tabuleiro: Celula[][],
+  jogador: Player,
+  rulesVersion?: AtariGoRulesVersion,
+): boolean {
+  return rulesVersion === REGRAS_CRJM_2027 &&
+    contarPedras(tabuleiro, getCorJogador(jogador)) >= PEDRAS_POR_COR;
+}
+
 // Verificar se colocar uma pedra resultaria em captura de grupos adversários
-function verificarCapturas(tabuleiro: Celula[][], pos: Posicao, corJogador: 'preta' | 'branca'): Posicao[] {
+export function verificarCapturas(tabuleiro: Celula[][], pos: Posicao, corJogador: 'preta' | 'branca'): Posicao[] {
   const corAdversario = corJogador === 'preta' ? 'branca' : 'preta';
   const pedrasCapturadas: Posicao[] = [];
   const verificadas = new Set<string>();
@@ -145,10 +174,15 @@ function isSuicidio(tabuleiro: Celula[][], pos: Posicao, corJogador: 'preta' | '
   return grupo !== null && grupo.liberdades.length === 0;
 }
 
-// Calcular jogadas válidas
-export function calcularJogadasValidas(tabuleiro: Celula[][], jogador: Player): Posicao[] {
+// Calcular jogadas válidas (sem `rulesVersion`: regras legadas de torneio)
+export function calcularJogadasValidas(
+  tabuleiro: Celula[][],
+  jogador: Player,
+  rulesVersion?: AtariGoRulesVersion,
+): Posicao[] {
   const jogadas: Posicao[] = [];
   const corJogador = getCorJogador(jogador);
+  if (reservaEsgotada(tabuleiro, jogador, rulesVersion)) return jogadas;
 
   for (let linha = 0; linha < TAMANHO_TABULEIRO; linha++) {
     for (let coluna = 0; coluna < TAMANHO_TABULEIRO; coluna++) {
@@ -164,12 +198,17 @@ export function calcularJogadasValidas(tabuleiro: Celula[][], jogador: Player): 
   return jogadas;
 }
 
-// Criar estado inicial do jogo
-export function criarEstadoInicial(modo: GameMode): AtariGoState {
+// Criar estado inicial do jogo. Por omissão usa as regras legadas de torneio;
+// o portal passa explicitamente `REGRAS_CRJM_2027`.
+export function criarEstadoInicial(
+  modo: GameMode,
+  rulesVersion?: AtariGoRulesVersion,
+): AtariGoState {
   const tabuleiro = criarTabuleiroInicial();
-  const jogadasValidas = calcularJogadasValidas(tabuleiro, 'jogador1');
-  
+  const jogadasValidas = calcularJogadasValidas(tabuleiro, 'jogador1', rulesVersion);
+
   return {
+    ...(rulesVersion === undefined ? {} : { rulesVersion }),
     tabuleiro,
     modo,
     jogadorAtual: 'jogador1', // Pretas começam
@@ -190,6 +229,7 @@ export function isJogadaValida(state: AtariGoState, pos: Posicao): boolean {
 // Colocar uma pedra no tabuleiro
 export function colocarPedra(state: AtariGoState, pos: Posicao): AtariGoState {
   if (!isJogadaValida(state, pos)) return state;
+  if (reservaEsgotada(state.tabuleiro, state.jogadorAtual, state.rulesVersion)) return state;
 
   const novoTabuleiro = state.tabuleiro.map(linha => [...linha]);
   const corJogador = getCorJogador(state.jogadorAtual);
@@ -226,17 +266,27 @@ export function colocarPedra(state: AtariGoState, pos: Posicao): AtariGoState {
   
   // Se o jogo não acabou, calcular jogadas válidas para o próximo jogador
   let jogadasProximoJogador: Posicao[] = [];
+  let motivoEmpate: MotivoEmpate | undefined;
   if (novoEstado === 'a-jogar') {
-    jogadasProximoJogador = calcularJogadasValidas(novoTabuleiro, proximoJogador);
-    
-    // Se não houver jogadas válidas, o jogo empata (muito raro em Atari Go)
-    if (jogadasProximoJogador.length === 0) {
+    if (reservaEsgotada(novoTabuleiro, proximoJogador, state.rulesVersion)) {
+      // crjm-2027: quem captura com a 40.ª pedra ganha (tratado acima); se o
+      // jogador seguinte já gastou as 40 pedras, a partida termina empatada.
       novoEstado = 'empate';
+      motivoEmpate = 'reserva-esgotada';
+    } else {
+      jogadasProximoJogador = calcularJogadasValidas(novoTabuleiro, proximoJogador, state.rulesVersion);
+
+      // Se não houver jogadas válidas, o jogo empata (muito raro em Atari Go)
+      if (jogadasProximoJogador.length === 0) {
+        novoEstado = 'empate';
+        if (state.rulesVersion === REGRAS_CRJM_2027) motivoEmpate = 'sem-lance-legal';
+      }
     }
   }
 
   return {
     ...state,
+    ...(motivoEmpate === undefined ? {} : { motivoEmpate }),
     tabuleiro: novoTabuleiro,
     jogadorAtual: proximoJogador,
     estado: novoEstado,

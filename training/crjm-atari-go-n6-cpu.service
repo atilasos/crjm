@@ -1,0 +1,22 @@
+[Unit]
+Description=CRJM Atari Go N6 inference (CPU)
+
+[Service]
+Type=exec
+EnvironmentFile=%h/.config/crjm-atari-go/championship-cpu.env
+TimeoutStopSec=15s
+Restart=on-failure
+RestartSec=3s
+ExecStartPre=/usr/bin/timeout 8s /bin/sh -ec 'until /usr/bin/docker info >/dev/null 2>&1; do sleep 1; done'
+ExecStart=/usr/bin/docker run --rm --restart=no --pull=never --read-only --runtime=runc \
+  --name crjm-atari-go-release-cpu --cpuset-cpus=${CPUSET_CPUS} --publish 127.0.0.1:18103:8100 \
+  --mount type=bind,source=${MODEL_FILE},target=/models/${MODEL_SHA256}.pt,readonly \
+  --env MODEL_PATH=/models/${MODEL_SHA256}.pt --env MODEL_SHA256=${MODEL_SHA256} \
+  --env AZ_DEVICE=cpu --env NVIDIA_VISIBLE_DEVICES=void --env AZ_CONCURRENT_MOVES=2 \
+  --env "OMP_NUM_THREADS=${CPU_THREADS}" --env "MKL_NUM_THREADS=${CPU_THREADS}" --env OMP_WAIT_POLICY=PASSIVE \
+  --env AZ_SIMS=${AZ_SIMS} --env AZ_LEAF_TACTICS=${AZ_LEAF_TACTICS} ${IMAGE_ID}
+ExecStop=-/usr/bin/docker stop --time 8 crjm-atari-go-release-cpu
+ExecStopPost=-/usr/bin/docker stop --time 8 crjm-atari-go-release-cpu
+
+[Install]
+WantedBy=default.target

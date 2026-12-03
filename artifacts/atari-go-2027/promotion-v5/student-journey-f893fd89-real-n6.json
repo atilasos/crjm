@@ -1,0 +1,1346 @@
+{
+  "schema": 1,
+  "createdAt": "2026-12-03T01:19:17.954Z",
+  "assets": {
+    "revision": "6b3d0512fb663cdd5be601bf06231664d0115084be5e2ce44449908e35ec25d9",
+    "files": {
+      "atari-go.worker.js": "bbd3dfe808c1f7e7e0634902b50db72566cf28e8f085716ed5868fb9f91335dd",
+      "wasm/pkg/atari_go_ai.js": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+      "wasm/pkg/atari_go_ai_bg.wasm": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+    }
+  },
+  "rulesVersion": "crjm-2027",
+  "mode": "real-n6-acceptance",
+  "releaseAcceptance": true,
+  "runnerFiles": {
+    "run.mjs": "f48ac4eff6865f8b8d00029e985a88eae4465784cbaebbf43e9043101ea58f08",
+    "portal.ts": "7bd39d4ec95386f382b086f1378f10c86c1e5ca4da3b70c9e15463e9230bd33b",
+    "acceptance.mjs": "556f613895c9480684329fbe87b2f66c0f99ce0fc692113b5b291929fb0334df"
+  },
+  "browser": {
+    "product": "Chromium",
+    "version": "158.0.8127.88",
+    "profile": "research"
+  },
+  "portal": {
+    "html": "84ce6486ea34c9abb445d5aa0e4fb68e26aec2b8bb48b78599ebd9fd2088dcca",
+    "main": "/chunk-mc4qxvvq.js",
+    "scripts": {
+      "/chunk-mc4qxvvq.js": "19fa954b3f91ab80f66aabb3f23746ca5a7ad5d2807ab874eeabf77bd03a081f"
+    }
+  },
+  "profiles": {
+    "desktop": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "page": {
+        "orientation": {
+          "axes": [
+            "ABCDEFGHI",
+            "987654321"
+          ],
+          "corners": [
+            "A9",
+            "I9",
+            "A1",
+            "I1"
+          ],
+          "intersections": 81
+        },
+        "exercises": [
+          {
+            "chosenLevel": 1,
+            "targetLevel": 2,
+            "id": "ag-mestre-defesa-1",
+            "title": "A última liberdade",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 2,
+            "targetLevel": 2,
+            "id": "ag-mestre-defesa-1",
+            "title": "A última liberdade",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 3,
+            "targetLevel": 3,
+            "id": "ag-mestre-conexao-1",
+            "title": "Ligar antes do corte",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 4,
+            "targetLevel": 4,
+            "id": "ag-mestre-contra-1",
+            "title": "Defender atacando",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 5,
+            "targetLevel": 5,
+            "id": "ag-escada-1",
+            "title": "Ler a escada",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 6,
+            "targetLevel": 6,
+            "id": "ag-duplo-1",
+            "title": "Dois ataris de uma vez",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          }
+        ]
+      },
+      "games": [
+        {
+          "level": 6,
+          "human": 1,
+          "expected": 6,
+          "hint": {
+            "rung": "H3",
+            "label": "Dica calculada no nível N5 (o nível jogado é N6) · WASM",
+            "n6Requests": 0
+          },
+          "playLog": [
+            "A9",
+            "B8",
+            "B9",
+            "C9",
+            "D9",
+            "A8"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 2,
+            "removed": [
+              0,
+              1
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 18ms\n\nModelo ae6b816e",
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 16ms\n\nModelo ae6b816e",
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 26ms\n\nModelo ae6b816e"
+          ],
+          "n6Responses": [
+            200,
+            200,
+            200
+          ],
+          "browserHttpMs": [
+            14.77,
+            12.333,
+            15.684
+          ],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador2",
+            "humanPlayer": "jogador1",
+            "creditedLevel": 6,
+            "localWorker": "./ai/atari-go/6b3d0512fb663cdd5be601bf06231664d0115084be5e2ce44449908e35ec25d9/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 10,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              },
+              {
+                "move": 2,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              },
+              {
+                "move": 9,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "6": {
+                "played": 1,
+                "wins": 0,
+                "currentWinStreak": 0,
+                "bestWinStreak": 0
+              }
+            },
+            "played": 1,
+            "won": false
+          }
+        },
+        {
+          "level": 6,
+          "human": 2,
+          "expected": 6,
+          "hint": null,
+          "playLog": [
+            "D6",
+            "A9",
+            "B8",
+            "B9",
+            "C9",
+            "D9",
+            "A8"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 1,
+            "removed": [
+              0,
+              1
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 1417ms\n\nModelo ae6b816e",
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 7ms\n\nModelo ae6b816e",
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 26ms\n\nModelo ae6b816e",
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 23ms\n\nModelo ae6b816e"
+          ],
+          "n6Responses": [
+            200,
+            200,
+            200,
+            200
+          ],
+          "browserHttpMs": [
+            1415.94,
+            6.602,
+            18.415,
+            12.552
+          ],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador1",
+            "humanPlayer": "jogador2",
+            "creditedLevel": 6,
+            "localWorker": "./ai/atari-go/6b3d0512fb663cdd5be601bf06231664d0115084be5e2ce44449908e35ec25d9/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 30,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              },
+              {
+                "move": 10,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              },
+              {
+                "move": 2,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              },
+              {
+                "move": 9,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "6": {
+                "played": 1,
+                "wins": 0,
+                "currentWinStreak": 0,
+                "bestWinStreak": 0
+              }
+            },
+            "played": 1,
+            "won": false
+          }
+        }
+      ],
+      "samples": [
+        {
+          "family": "f409e64b2b9fdfb67e43e9564772fa01810b44e03999721845eb61e9b37ace78",
+          "side": 1,
+          "status": 200,
+          "elapsedMs": 70.7999999821186,
+          "move": 53,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 1333,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 65.03
+          }
+        },
+        {
+          "family": "8505603ed721b7b8da9e22b58a6c2b386a7a0870238d27560a4de4ad509ba8f2",
+          "side": 2,
+          "status": 200,
+          "elapsedMs": 1470.5999999940395,
+          "move": 57,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 495,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 1465.06
+          }
+        },
+        {
+          "family": "73efaa910b4a709352d2303edd393640a3dc442193b2111dc1df78e2a7018b20",
+          "side": 1,
+          "status": 200,
+          "elapsedMs": 1421,
+          "move": 57,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 385,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 1415.77
+          }
+        },
+        {
+          "family": "d3d982e5bd2d4d7e559d9f6b28ae472a00ae29d12e2ce704e863da42306b6a70",
+          "side": 2,
+          "status": 200,
+          "elapsedMs": 1359.300000011921,
+          "move": 70,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 536,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": null,
+            "elapsedMs": 1354.4
+          }
+        },
+        {
+          "family": "907c529d87cbfb6a8974a5bf59600a14669f616aab795a8bb71f90cf0e9abbe5",
+          "side": 1,
+          "status": 200,
+          "elapsedMs": 5.5,
+          "move": 1,
+          "server": {
+            "engine": "server-nn",
+            "sims": 0,
+            "tacticalNodes": 22,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "capturePlies": 7,
+            "tactical": "forced-capture",
+            "elapsedMs": 1.13
+          }
+        },
+        {
+          "family": "316b641c74de33232e9dfaba83b03078ee65f8953866c3dbc76c716b3b5b21c3",
+          "side": 2,
+          "status": 200,
+          "elapsedMs": 471.30000001192093,
+          "move": 34,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 634,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 466.28
+          }
+        },
+        {
+          "family": "ad53cecaa9737a264a7cce74be593523210e9b163f6066214c92002f7e2e081e",
+          "side": 1,
+          "status": 200,
+          "elapsedMs": 1126.9000000059605,
+          "move": 56,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 240,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 1121.45
+          }
+        },
+        {
+          "family": "0e12dc396c0f5ddae8083669617259183ac9acb138f21320c9684310c81cadc3",
+          "side": 2,
+          "status": 200,
+          "elapsedMs": 902.7000000178814,
+          "move": 55,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 247,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 897.53
+          }
+        },
+        {
+          "family": "ad9dd0a54fa114db300c8172203ea2fdc7ca3c036cea05def9891a9a7d64c585",
+          "side": 1,
+          "status": 200,
+          "elapsedMs": 1465.5999999940395,
+          "move": 47,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 564,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 1460.73
+          }
+        },
+        {
+          "family": "2324e5ee61ff811ba4122070838311d22a8c848fcc259341c7a5eb09e1ddb2c7",
+          "side": 1,
+          "status": 200,
+          "elapsedMs": 85.90000000596046,
+          "move": 74,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 11,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 81.39
+          }
+        },
+        {
+          "family": "0aeaaf34d8331b1691f13d58c2a041f503b9a4cac159ec397c63aab7d5061f90",
+          "side": 2,
+          "status": 200,
+          "elapsedMs": 112.90000000596046,
+          "move": 68,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 560,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 108.86
+          }
+        },
+        {
+          "family": "a7fe8d45a380f92636ed9095d6a6eb9eaa588ffa2cab2c35ec8ab1217d1a06b9",
+          "side": 1,
+          "status": 200,
+          "elapsedMs": 473.40000000596046,
+          "move": 34,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 16,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 469.21
+          }
+        }
+      ],
+      "timing": {
+        "count": 19,
+        "p95Ms": 1470.5999999940395,
+        "maxMs": 1470.5999999940395,
+        "limitMs": 2300,
+        "pass": true
+      }
+    },
+    "mobile": {
+      "viewport": {
+        "width": 390,
+        "height": 664
+      },
+      "page": {
+        "orientation": {
+          "axes": [
+            "ABCDEFGHI",
+            "987654321"
+          ],
+          "corners": [
+            "A9",
+            "I9",
+            "A1",
+            "I1"
+          ],
+          "intersections": 81
+        },
+        "exercises": [
+          {
+            "chosenLevel": 1,
+            "targetLevel": 2,
+            "id": "ag-mestre-defesa-1",
+            "title": "A última liberdade",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 2,
+            "targetLevel": 2,
+            "id": "ag-mestre-defesa-1",
+            "title": "A última liberdade",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 3,
+            "targetLevel": 3,
+            "id": "ag-mestre-conexao-1",
+            "title": "Ligar antes do corte",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 4,
+            "targetLevel": 4,
+            "id": "ag-mestre-contra-1",
+            "title": "Defender atacando",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 5,
+            "targetLevel": 5,
+            "id": "ag-escada-1",
+            "title": "Ler a escada",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 6,
+            "targetLevel": 6,
+            "id": "ag-duplo-1",
+            "title": "Dois ataris de uma vez",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          }
+        ]
+      },
+      "games": [
+        {
+          "level": 6,
+          "human": 1,
+          "expected": 6,
+          "hint": {
+            "rung": "H3",
+            "label": "Dica calculada no nível N5 (o nível jogado é N6) · WASM",
+            "n6Requests": 0
+          },
+          "playLog": [
+            "A9",
+            "B8",
+            "B9",
+            "C9",
+            "D9",
+            "A8"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 2,
+            "removed": [
+              0,
+              1
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 24ms\n\nModelo ae6b816e",
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 18ms\n\nModelo ae6b816e",
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 14ms\n\nModelo ae6b816e"
+          ],
+          "n6Responses": [
+            200,
+            200,
+            200
+          ],
+          "browserHttpMs": [
+            20.564,
+            15.197,
+            12.281
+          ],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador2",
+            "humanPlayer": "jogador1",
+            "creditedLevel": 6,
+            "localWorker": "./ai/atari-go/6b3d0512fb663cdd5be601bf06231664d0115084be5e2ce44449908e35ec25d9/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 10,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              },
+              {
+                "move": 2,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              },
+              {
+                "move": 9,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "6": {
+                "played": 1,
+                "wins": 0,
+                "currentWinStreak": 0,
+                "bestWinStreak": 0
+              }
+            },
+            "played": 1,
+            "won": false
+          }
+        },
+        {
+          "level": 6,
+          "human": 2,
+          "expected": 6,
+          "hint": null,
+          "playLog": [
+            "D6",
+            "A9",
+            "B8",
+            "B9",
+            "C9",
+            "D9",
+            "A8"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 1,
+            "removed": [
+              0,
+              1
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 1414ms\n\nModelo ae6b816e",
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 8ms\n\nModelo ae6b816e",
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 5ms\n\nModelo ae6b816e",
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 18ms\n\nModelo ae6b816e"
+          ],
+          "n6Responses": [
+            200,
+            200,
+            200,
+            200
+          ],
+          "browserHttpMs": [
+            1413.429,
+            7.115,
+            4.034,
+            16.443
+          ],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador1",
+            "humanPlayer": "jogador2",
+            "creditedLevel": 6,
+            "localWorker": "./ai/atari-go/6b3d0512fb663cdd5be601bf06231664d0115084be5e2ce44449908e35ec25d9/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 30,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              },
+              {
+                "move": 10,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              },
+              {
+                "move": 2,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              },
+              {
+                "move": 9,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "6": {
+                "played": 1,
+                "wins": 0,
+                "currentWinStreak": 0,
+                "bestWinStreak": 0
+              }
+            },
+            "played": 1,
+            "won": false
+          }
+        }
+      ],
+      "samples": [
+        {
+          "family": "8f443d6776c47855b01613d9968ed76812596f7e524c227dc1569c8d7e613a42",
+          "side": 2,
+          "status": 200,
+          "elapsedMs": 10.699999988079071,
+          "move": 16,
+          "server": {
+            "engine": "server-nn",
+            "sims": 0,
+            "tacticalNodes": 384,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "capturePlies": 5,
+            "tactical": "forced-capture",
+            "elapsedMs": 3.32
+          }
+        },
+        {
+          "family": "7db4613afaeaea2db9e36667d2739cb8c06d78547ca6064d5bac8fcb7a71f2c7",
+          "side": 1,
+          "status": 200,
+          "elapsedMs": 1474.5,
+          "move": 51,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 533,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": null,
+            "elapsedMs": 1469.41
+          }
+        },
+        {
+          "family": "bd8cd5cb2efe9fcb5bd3ffcf8d12e0fe8a189f94c0cf90541bc25178c91fccac",
+          "side": 2,
+          "status": 200,
+          "elapsedMs": 1472,
+          "move": 24,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 516,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 1466.31
+          }
+        },
+        {
+          "family": "11c22ddcfb21c3e9eeae4a7d34287777cb38a30623e0ea629760c2f16db72e78",
+          "side": 1,
+          "status": 200,
+          "elapsedMs": 1482,
+          "move": 13,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 238,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 1475.93
+          }
+        },
+        {
+          "family": "cd587a1af28ffa94371c4cf83b9a1668168571d3f3ee3c380daceab399e59e28",
+          "side": 2,
+          "status": 200,
+          "elapsedMs": 446.2000000178814,
+          "move": 38,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 649,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 441.01
+          }
+        },
+        {
+          "family": "b1bc318bc485de0c66eebecba67888ea3683dfa99db9b679e99c0ad040f821d9",
+          "side": 1,
+          "status": 200,
+          "elapsedMs": 3.9000000059604645,
+          "move": 26,
+          "server": {
+            "engine": "server-nn",
+            "sims": 0,
+            "tacticalNodes": 18,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "capturePlies": 5,
+            "tactical": "forced-capture",
+            "elapsedMs": 0.74
+          }
+        },
+        {
+          "family": "3f1810a810241c51d8fb7a9223755a89a5ec8c2d073ea2a719c06447a0d41d72",
+          "side": 1,
+          "status": 200,
+          "elapsedMs": 634.5999999940395,
+          "move": 61,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 587,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 630.67
+          }
+        },
+        {
+          "family": "e8266326270e37d82e2138d75e1803b92a64115ccf046176c73e25a6f7815366",
+          "side": 2,
+          "status": 200,
+          "elapsedMs": 1386.699999988079,
+          "move": 14,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 580,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": null,
+            "elapsedMs": 1381.69
+          }
+        },
+        {
+          "family": "e8e1681de412b4fce2715e118aaa7cd75d06a925ac54a02d6d4f75a6d747cba1",
+          "side": 1,
+          "status": 200,
+          "elapsedMs": 1414.2000000178814,
+          "move": 48,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 558,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 1409.56
+          }
+        },
+        {
+          "family": "911c6d04535a1ef3fb63d15a1771f7ba0dbcdc16ad222da0b5d22e59b0b01773",
+          "side": 2,
+          "status": 200,
+          "elapsedMs": 4.5999999940395355,
+          "move": 71,
+          "server": {
+            "engine": "server-nn",
+            "sims": 0,
+            "tacticalNodes": 8,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "capturePlies": 5,
+            "tactical": "forced-capture",
+            "elapsedMs": 0.67
+          }
+        },
+        {
+          "family": "070b1ef35b190eaa662960ea1ebfb9a8257575e84e3f16cc2b8907a0a595213f",
+          "side": 1,
+          "status": 200,
+          "elapsedMs": 1314.2999999821186,
+          "move": 55,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 1188,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": null,
+            "elapsedMs": 1309
+          }
+        },
+        {
+          "family": "9cf3d044c7fe5237eb3ddc34b0c6c4d5c48dd1d1b4ada96a2953f4abf4b674cc",
+          "side": 2,
+          "status": 200,
+          "elapsedMs": 5.199999988079071,
+          "move": 73,
+          "server": {
+            "engine": "server-nn",
+            "sims": 0,
+            "tacticalNodes": 38,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "capturePlies": 7,
+            "tactical": "forced-capture",
+            "elapsedMs": 1.18
+          }
+        }
+      ],
+      "timing": {
+        "count": 19,
+        "p95Ms": 1482,
+        "maxMs": 1482,
+        "limitMs": 2300,
+        "pass": true
+      }
+    }
+  },
+  "pass": true,
+  "n6": {
+    "identity": {
+      "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+      "device": "cuda",
+      "deviceName": "NVIDIA GeForce RTX 5070 Ti"
+    },
+    "health": {
+      "status": 200,
+      "rulesVersions": [
+        "legacy",
+        "crjm-2027"
+      ]
+    },
+    "warmupMs": 1416.5
+  },
+  "isolatedProxy": {
+    "portal": {
+      "html": "84ce6486ea34c9abb445d5aa0e4fb68e26aec2b8bb48b78599ebd9fd2088dcca",
+      "main": "/chunk-mc4qxvvq.js",
+      "scripts": {
+        "/chunk-mc4qxvvq.js": "19fa954b3f91ab80f66aabb3f23746ca5a7ad5d2807ab874eeabf77bd03a081f"
+      }
+    },
+    "games": {
+      "desktop": {
+        "level": 6,
+        "human": 1,
+        "expected": 5,
+        "hint": null,
+        "playLog": [
+          "A9",
+          "B8",
+          "B9",
+          "C9",
+          "D9",
+          "A8"
+        ],
+        "result": {
+          "reason": "capture",
+          "winner": 2,
+          "removed": [
+            0,
+            1
+          ]
+        },
+        "engineLabels": [
+          "IA pronta • WASM · N5 • 0ms\n\nNível efetivo N5 (escolhido N6)",
+          "IA pronta • WASM · N5 • 0ms\n\nNível efetivo N5 (escolhido N6)",
+          "IA pronta • WASM · N5 • 0ms\n\nNível efetivo N5 (escolhido N6)"
+        ],
+        "n6Responses": [
+          503,
+          503,
+          503
+        ],
+        "browserHttpMs": [],
+        "diagnostics": {
+          "rulesVersion": "crjm-2027",
+          "result": "vitoria-jogador2",
+          "humanPlayer": "jogador1",
+          "creditedLevel": 5,
+          "localWorker": "./ai/atari-go/6b3d0512fb663cdd5be601bf06231664d0115084be5e2ce44449908e35ec25d9/atari-go.worker.js",
+          "aiMoves": [
+            {
+              "move": 10,
+              "path": "engine",
+              "engine": "rust-wasm",
+              "effectiveLevel": 5,
+              "assisted": false
+            },
+            {
+              "move": 2,
+              "path": "engine",
+              "engine": "rust-wasm",
+              "effectiveLevel": 5,
+              "assisted": false
+            },
+            {
+              "move": 9,
+              "path": "engine",
+              "engine": "rust-wasm",
+              "effectiveLevel": 5,
+              "assisted": false
+            }
+          ]
+        },
+        "persisted": {
+          "levels": {
+            "5": {
+              "played": 1,
+              "wins": 0,
+              "currentWinStreak": 0,
+              "bestWinStreak": 0
+            }
+          },
+          "played": 1,
+          "won": false
+        }
+      },
+      "mobile": {
+        "level": 6,
+        "human": 1,
+        "expected": 5,
+        "hint": null,
+        "playLog": [
+          "A9",
+          "B8",
+          "B9",
+          "C9",
+          "D9",
+          "A8"
+        ],
+        "result": {
+          "reason": "capture",
+          "winner": 2,
+          "removed": [
+            0,
+            1
+          ]
+        },
+        "engineLabels": [
+          "IA pronta • WASM · N5 • 0ms\n\nNível efetivo N5 (escolhido N6)",
+          "IA pronta • WASM · N5 • 0ms\n\nNível efetivo N5 (escolhido N6)",
+          "IA pronta • WASM · N5 • 0ms\n\nNível efetivo N5 (escolhido N6)"
+        ],
+        "n6Responses": [
+          503,
+          503,
+          503
+        ],
+        "browserHttpMs": [],
+        "diagnostics": {
+          "rulesVersion": "crjm-2027",
+          "result": "vitoria-jogador2",
+          "humanPlayer": "jogador1",
+          "creditedLevel": 5,
+          "localWorker": "./ai/atari-go/6b3d0512fb663cdd5be601bf06231664d0115084be5e2ce44449908e35ec25d9/atari-go.worker.js",
+          "aiMoves": [
+            {
+              "move": 10,
+              "path": "engine",
+              "engine": "rust-wasm",
+              "effectiveLevel": 5,
+              "assisted": false
+            },
+            {
+              "move": 2,
+              "path": "engine",
+              "engine": "rust-wasm",
+              "effectiveLevel": 5,
+              "assisted": false
+            },
+            {
+              "move": 9,
+              "path": "engine",
+              "engine": "rust-wasm",
+              "effectiveLevel": 5,
+              "assisted": false
+            }
+          ]
+        },
+        "persisted": {
+          "levels": {
+            "5": {
+              "played": 1,
+              "wins": 0,
+              "currentWinStreak": 0,
+              "bestWinStreak": 0
+            }
+          },
+          "played": 1,
+          "won": false
+        }
+      }
+    },
+    "rateLimit": {
+      "sameStudent": [
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 429,
+          "retryAfter": "60",
+          "error": "rate-limited"
+        }
+      ],
+      "newStudent": {
+        "status": 200,
+        "retryAfter": null
+      }
+    }
+  },
+  "isolatedStudents": 13
+}

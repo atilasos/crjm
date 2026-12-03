@@ -1,0 +1,11 @@
+{
+  "revision": "87058232bf7e0d001d4072eca237f169550e270df97e1b52882d3e9c468f68a7",
+  "candidateN6": "server",
+  "candidatePkg": "/home/proteu/.local/share/crjm/atari-go-2027/candidates/87058232bf7e0d001d4072eca237f169550e270df97e1b52882d3e9c468f68a7/wasm/pkg",
+  "candidateWorker": "/home/proteu/.local/share/crjm/atari-go-2027/candidates/87058232bf7e0d001d4072eca237f169550e270df97e1b52882d3e9c468f68a7/atari-go.worker.js",
+  "preserveHistoricalNetwork": false,
+  "slowProfile": {
+    "record": "artifacts/atari-go-2027/tactical-evaluation/smoke-cpu.txt",
+    "maxPercent": 20
+  }
+}

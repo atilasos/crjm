@@ -1,0 +1,161 @@
+{
+  "checkedAt": "2026-12-03T11:30:39.533575+00:00",
+  "productionServicesChanged": false,
+  "candidateSha": "3da12ea7de05f08a8445e5261a13cab799e5c9d7",
+  "candidateCheckoutClean": true,
+  "candidateGitTree": "867daf2b420dea1cbfe579b8826198b551ffc52f",
+  "candidateWorkerManifestSha256": "e8e00720c375edc2fe8eafee52665fa00d545ef6e4b9d9783711f7f1d0700b23",
+  "rehearsalHarnessSha256": "78846280930ec4ac19c30bdf8d0d6ece9d12863ff484ecd4c69ab72cfaac9ed6",
+  "tournamentSha": "7ec367c7314ff0eb889c6b76a92f997520d2c263",
+  "stage": {
+    "candidate": "3da12ea7de05f08a8445e5261a13cab799e5c9d7",
+    "candidateDirty": false,
+    "worker": "/ai/atari-go/bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0/atari-go.worker.js",
+    "rehearsal": true
+  },
+  "activation": {
+    "candidateBundle": {
+      "scriptsSha256": [
+        "38474f56171f3f14bebccb9651816c435b780a95a10820253cdf78e0457171fb"
+      ],
+      "sourcesSha256": "4b7f7644a5c4649c33263c0ec4f8eac50d03c4d9f77dfa0b01c063ce2f4f800a"
+    },
+    "previousBundle": {
+      "scriptsSha256": [
+        "2030a5309196fa4c7793c3d3d08e372c9796f2d7ddcdc267e5d5ce8c04b7f4eb"
+      ],
+      "sourcesSha256": "b242aecc2ffbbf136b4e52a4e95dcef364602abc29f39a840d8b3842e69d3956"
+    },
+    "learnerBackupSha256": "cae2dc6e956a348b7377b6cb6e882bdf8d8ebb3cd4cf423b9bbd3289876ce4f1",
+    "tournamentUnchanged": true
+  },
+  "rollback": {
+    "restoredBundle": {
+      "scriptsSha256": [
+        "6ae8ccbbd7453d5be804353a5613c5b72c47da5628d7a0cc861b83fdb67a72fc"
+      ],
+      "sourcesSha256": "b242aecc2ffbbf136b4e52a4e95dcef364602abc29f39a840d8b3842e69d3956"
+    },
+    "tournamentUnchanged": true
+  },
+  "legacyAndVersionedAssetHashesAcrossSwitch": {
+    "/ai/atari-go/atari-go.worker.js": "3c410c0c84ca8343279bff777fcee0ce56d1f6a660a26ec007768d328c151828",
+    "/ai/atari-go/wasm/pkg/atari_go_ai.js": "4f9ae9346116c3a7870e7fc074ebc9ab49fd8f7d08c7f2c6bc1b91e5cffb17ad",
+    "/ai/atari-go/wasm/pkg/atari_go_ai_bg.wasm": "642fb1073da444ed39320fd6f7c06f5a94e7af08a374ded5d6b1a57708a53f22",
+    "/ai/atari-go/bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0/atari-go.worker.js": "bbd3dfe808c1f7e7e0634902b50db72566cf28e8f085716ed5868fb9f91335dd",
+    "/ai/atari-go/bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0/wasm/pkg/atari_go_ai.js": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+    "/ai/atari-go/bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0/wasm/pkg/atari_go_ai_bg.wasm": "029b40afecd0d7dc773591c21bd8f136f968ef1fb81406a0ed98c63b342f8fc9"
+  },
+  "sqliteCommittedWalRowBackedUp": true,
+  "sqlitePostActivationRowRetainedAfterRollback": true,
+  "isolatedTournamentRulesCheck": "80-ply training draw; legacy 81st move captures 40, wins black",
+  "candidatePortalConnectedToLegacyTournament": true,
+  "browserTabContinuity": [
+    {
+      "phase": "before",
+      "legacyTab": true,
+      "candidateTab": false,
+      "wasm": true,
+      "connectedToLegacyTournament": false
+    },
+    {
+      "phase": "candidate",
+      "legacyTab": true,
+      "candidateTab": true,
+      "wasm": true,
+      "connectedToLegacyTournament": true
+    },
+    {
+      "phase": "rollback",
+      "legacyTab": true,
+      "candidateTab": true,
+      "wasm": true,
+      "connectedToLegacyTournament": false
+    }
+  ],
+  "browserSixLevels": {
+    "schema": 1,
+    "mode": "loopback-fixture",
+    "origin": "http://127.0.0.1:49297",
+    "revision": "bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0",
+    "startedAt": "2026-12-03T11:30:35.955Z",
+    "selectedLevels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "assets": {
+      "atari-go.worker.js": {
+        "url": "http://127.0.0.1:49297/ai/atari-go/bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0/atari-go.worker.js",
+        "sha256": "bbd3dfe808c1f7e7e0634902b50db72566cf28e8f085716ed5868fb9f91335dd",
+        "observed": "browser",
+        "bytes": "browser response"
+      },
+      "wasm/pkg/atari_go_ai_bg.wasm": {
+        "url": "http://127.0.0.1:49297/ai/atari-go/bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0/wasm/pkg/atari_go_ai_bg.wasm",
+        "sha256": "029b40afecd0d7dc773591c21bd8f136f968ef1fb81406a0ed98c63b342f8fc9",
+        "observed": "browser",
+        "bytes": "browser response"
+      },
+      "wasm/pkg/atari_go_ai.js": {
+        "url": "http://127.0.0.1:49297/ai/atari-go/bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0/wasm/pkg/atari_go_ai.js",
+        "sha256": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+        "observed": "asset GET"
+      }
+    },
+    "pass": true,
+    "chromium": "158.0.8127.88",
+    "localMoves": [
+      {
+        "effectiveLevel": 1,
+        "renderedWhite": "E9"
+      },
+      {
+        "effectiveLevel": 2,
+        "renderedWhite": "E5"
+      },
+      {
+        "effectiveLevel": 3,
+        "renderedWhite": "E5"
+      },
+      {
+        "effectiveLevel": 4,
+        "renderedWhite": "B9"
+      },
+      {
+        "effectiveLevel": 5,
+        "renderedWhite": "B8"
+      }
+    ],
+    "n1": {
+      "effectiveLevel": 1,
+      "renderedWhite": "E9"
+    },
+    "n6": {
+      "url": "http://127.0.0.1:49297/api/ai/atari-go/move",
+      "status": 200,
+      "effectiveLevel": 6,
+      "rulesVersion": "crjm-2027",
+      "renderedWhite": "E5",
+      "modelHash": "2222222222222222222222222222222222222222222222222222222222222222",
+      "device": "cpu",
+      "deviceName": "Isolated release fixture"
+    },
+    "sameAnonymousSession": true,
+    "completedGames": 0
+  },
+  "inferenceIdentity": {
+    "source": "isolated HTTP fixtures",
+    "candidateModelSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "candidateDevice": "cpu",
+    "candidateHealthResponses": 5,
+    "candidateMoveResponses": 1,
+    "previousHealthResponses": 3
+  },
+  "limitations": [
+    "GPU inference, public endpoints, and production activation were not exercised."
+  ]
+}

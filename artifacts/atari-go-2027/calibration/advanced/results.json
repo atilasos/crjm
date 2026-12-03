@@ -1,0 +1,2059 @@
+{
+  "v1-c32": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 6.944890000000001,
+        "medianDepth": 4.0,
+        "medianNodes": 874.5,
+        "moves": 310,
+        "nodeCap": 32000,
+        "p95DirectMs": 1.6654990000000112,
+        "wasmSha256": "ccab49cd56e5b1dd7df7175c65e855424e4a62d227b1e7fa72d4d65b60835a90"
+      },
+      {
+        "budgetMs": 250,
+        "level": 2,
+        "maxDirectMs": 3.661174000000017,
+        "medianDepth": 1.0,
+        "medianNodes": 1.0,
+        "moves": 296,
+        "nodeCap": 0,
+        "p95DirectMs": 0.1609390000000417,
+        "wasmSha256": "ccab49cd56e5b1dd7df7175c65e855424e4a62d227b1e7fa72d4d65b60835a90"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "e58edba6d473867a5c605207a59eaddbb05f0d64b8143d21400142b3e822235c",
+    "lost": 2,
+    "mode": "fixed",
+    "pairsComplete": 16,
+    "pairsRequested": 16,
+    "score": 0.9375,
+    "won": 30
+  },
+  "v1-c43": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 609.0937859999999,
+        "medianDepth": 5.0,
+        "medianNodes": 5277.0,
+        "moves": 390,
+        "nodeCap": 64000,
+        "p95DirectMs": 26.637633999999707,
+        "wasmSha256": "ccab49cd56e5b1dd7df7175c65e855424e4a62d227b1e7fa72d4d65b60835a90"
+      },
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 23.66242999999986,
+        "medianDepth": 4,
+        "medianNodes": 942,
+        "moves": 383,
+        "nodeCap": 32000,
+        "p95DirectMs": 10.713752999999997,
+        "wasmSha256": "ccab49cd56e5b1dd7df7175c65e855424e4a62d227b1e7fa72d4d65b60835a90"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "7c5fb8491f2592c447059a5ce021449a1e75ec92ce00322db925a266f4794bd1",
+    "lost": 9,
+    "mode": "fixed",
+    "pairsComplete": 16,
+    "pairsRequested": 16,
+    "score": 0.71875,
+    "won": 23
+  },
+  "v1-c54": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 1801.2420429999993,
+        "medianDepth": 7.0,
+        "medianNodes": 16039.0,
+        "moves": 276,
+        "nodeCap": 128000,
+        "p95DirectMs": 187.9144239999996,
+        "wasmSha256": "ccab49cd56e5b1dd7df7175c65e855424e4a62d227b1e7fa72d4d65b60835a90"
+      },
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 105.14068400000002,
+        "medianDepth": 5,
+        "medianNodes": 4061,
+        "moves": 271,
+        "nodeCap": 64000,
+        "p95DirectMs": 23.338805999999977,
+        "wasmSha256": "ccab49cd56e5b1dd7df7175c65e855424e4a62d227b1e7fa72d4d65b60835a90"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "c8ac787cdcf269e45735d8647676728110ada81be6ce561b62d5f18a17918a08",
+    "lost": 11,
+    "mode": "fixed",
+    "pairsComplete": 16,
+    "pairsRequested": 16,
+    "score": 0.65625,
+    "won": 21
+  },
+  "v1-h3-a": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 6.073652000000038,
+        "medianDepth": 4,
+        "medianNodes": 740,
+        "moves": 91,
+        "nodeCap": 32000,
+        "p95DirectMs": 4.755779999992228,
+        "wasmSha256": "ccab49cd56e5b1dd7df7175c65e855424e4a62d227b1e7fa72d4d65b60835a90"
+      },
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 3068.5226279999915,
+        "medianDepth": 5,
+        "medianNodes": 1196768,
+        "moves": 89,
+        "nodeCap": [
+          1565536,
+          1196768,
+          897088,
+          768896,
+          669568,
+          549024,
+          481408,
+          422396,
+          422396,
+          422396
+        ],
+        "p95DirectMs": 2058.256171000001,
+        "wasmSha256": "af309b31f57da42a1c815ee1b7f640138cea0537fe1d7b4e73a3404acaf7d290"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "d8be22426eb699f69010bf8a226ebc898a603ca294d7f209d3a936a338883382",
+    "lost": 4,
+    "mode": "fixed",
+    "pairsComplete": 6,
+    "pairsRequested": 6,
+    "score": 0.6666666666666666,
+    "won": 8
+  },
+  "v1-h3-b": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 9.329936,
+        "medianDepth": 4,
+        "medianNodes": 866,
+        "moves": 81,
+        "nodeCap": 32000,
+        "p95DirectMs": 4.301908000000026,
+        "wasmSha256": "ccab49cd56e5b1dd7df7175c65e855424e4a62d227b1e7fa72d4d65b60835a90"
+      },
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 2514.1076200000025,
+        "medianDepth": 5.0,
+        "medianNodes": 1046928.0,
+        "moves": 78,
+        "nodeCap": [
+          1565536,
+          1196768,
+          897088,
+          768896,
+          669568,
+          549024,
+          481408,
+          422396,
+          422396,
+          422396
+        ],
+        "p95DirectMs": 1711.3537209999995,
+        "wasmSha256": "af309b31f57da42a1c815ee1b7f640138cea0537fe1d7b4e73a3404acaf7d290"
+      }
+    ],
+    "from": 22,
+    "journalSha256": "54828eadaf27bfe91d94b728a080ee492cb014c6f79e8e37c304471028662fe6",
+    "lost": 3,
+    "mode": "fixed",
+    "pairsComplete": 6,
+    "pairsRequested": 6,
+    "score": 0.75,
+    "won": 9
+  },
+  "v1-h4": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 21.867457000000286,
+        "medianDepth": 5.0,
+        "medianNodes": 610.5,
+        "moves": 104,
+        "nodeCap": 64000,
+        "p95DirectMs": 10.638150999999198,
+        "wasmSha256": "ccab49cd56e5b1dd7df7175c65e855424e4a62d227b1e7fa72d4d65b60835a90"
+      },
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 4483.569813000002,
+        "medianDepth": 6.0,
+        "medianNodes": 1816768.0,
+        "moves": 102,
+        "nodeCap": [
+          2975104,
+          2454464,
+          1816768,
+          1579296,
+          1203584,
+          1192288,
+          1192288,
+          1192288,
+          1192288,
+          1192288
+        ],
+        "p95DirectMs": 3453.408739000006,
+        "wasmSha256": "af309b31f57da42a1c815ee1b7f640138cea0537fe1d7b4e73a3404acaf7d290"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "2c19fe98d0907b334db9f548aae27c7bcbdb0a990f6b091943e06575499662f5",
+    "lost": 4,
+    "mode": "fixed",
+    "pairsComplete": 6,
+    "pairsRequested": 6,
+    "score": 0.6666666666666666,
+    "won": 8
+  },
+  "v1-h5": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 236.1953790000116,
+        "medianDepth": 7,
+        "medianNodes": 4538,
+        "moves": 81,
+        "nodeCap": 128000,
+        "p95DirectMs": 141.10248400000273,
+        "wasmSha256": "ccab49cd56e5b1dd7df7175c65e855424e4a62d227b1e7fa72d4d65b60835a90"
+      },
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 9314.387141000014,
+        "medianDepth": 6.0,
+        "medianNodes": 4908928.0,
+        "moves": 76,
+        "nodeCap": [
+          5950208,
+          4908928,
+          3633536,
+          3158592,
+          2407168,
+          2384576,
+          2384576,
+          2384576,
+          2384576,
+          2384576
+        ],
+        "p95DirectMs": 7200.5512089999975,
+        "wasmSha256": "af309b31f57da42a1c815ee1b7f640138cea0537fe1d7b4e73a3404acaf7d290"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "ce1a1065f3c6a280585b8005efc36fcb96535fc0d78099f42563e388b18f0bf1",
+    "lost": 1,
+    "mode": "fixed",
+    "pairsComplete": 6,
+    "pairsRequested": 6,
+    "score": 0.9166666666666666,
+    "won": 11
+  },
+  "v1-v4-54": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 203.52322300000014,
+        "medianDepth": 7,
+        "medianNodes": 15592,
+        "moves": 251,
+        "nodeCap": 128000,
+        "p95DirectMs": 133.4467399999994,
+        "wasmSha256": "ccab49cd56e5b1dd7df7175c65e855424e4a62d227b1e7fa72d4d65b60835a90"
+      },
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 112.150407000001,
+        "medianDepth": 6,
+        "medianNodes": 11479,
+        "moves": 253,
+        "nodeCap": 64000,
+        "p95DirectMs": 101.88715700000103,
+        "wasmSha256": "62671a8302acd111055a605caa60c574f3b96350aa227a941dc4bea5ae1d3b4e"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "03a7f11432fa69fdf8971a094a7ceabc1d824f9a2aacadcce7b59c06a87ca37c",
+    "lost": 18,
+    "mode": "fixed",
+    "pairsComplete": 16,
+    "pairsRequested": 16,
+    "score": 0.4375,
+    "won": 14
+  },
+  "v2-c32": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 41.491991000000006,
+        "medianDepth": 5.0,
+        "medianNodes": 6188.0,
+        "moves": 298,
+        "nodeCap": 32000,
+        "p95DirectMs": 19.911217999999963,
+        "wasmSha256": "9690bec9c75012b3d8c68c17ed09ad4e4485a6347c1f434ad4d2248c6c92e656"
+      },
+      {
+        "budgetMs": 250,
+        "level": 2,
+        "maxDirectMs": 4.337289999999939,
+        "medianDepth": 1,
+        "medianNodes": 1,
+        "moves": 283,
+        "nodeCap": 0,
+        "p95DirectMs": 0.2259779999999978,
+        "wasmSha256": "9690bec9c75012b3d8c68c17ed09ad4e4485a6347c1f434ad4d2248c6c92e656"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "d7af699a5d88c73a12cb23de377c1a57db2da5a620ee2113fa544161f147b8d3",
+    "lost": 1,
+    "mode": "fixed",
+    "pairsComplete": 16,
+    "pairsRequested": 16,
+    "score": 0.96875,
+    "won": 31
+  },
+  "v2-c43": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 1494.9066539999994,
+        "medianDepth": 6,
+        "medianNodes": 23799,
+        "moves": 335,
+        "nodeCap": 64000,
+        "p95DirectMs": 213.49562500000138,
+        "wasmSha256": "9690bec9c75012b3d8c68c17ed09ad4e4485a6347c1f434ad4d2248c6c92e656"
+      },
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 915.6703720000005,
+        "medianDepth": 5.0,
+        "medianNodes": 6323.0,
+        "moves": 332,
+        "nodeCap": 32000,
+        "p95DirectMs": 28.629129000000148,
+        "wasmSha256": "9690bec9c75012b3d8c68c17ed09ad4e4485a6347c1f434ad4d2248c6c92e656"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "6faffd608a1947dad351767c2155dadc025f9b2c6e4d3ddce293e14703409db1",
+    "lost": 13,
+    "mode": "fixed",
+    "pairsComplete": 16,
+    "pairsRequested": 16,
+    "score": 0.59375,
+    "won": 19
+  },
+  "v2-c54": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 297.0290759999989,
+        "medianDepth": 6.0,
+        "medianNodes": 128001.0,
+        "moves": 400,
+        "nodeCap": 128000,
+        "p95DirectMs": 133.3165740000004,
+        "wasmSha256": "9690bec9c75012b3d8c68c17ed09ad4e4485a6347c1f434ad4d2248c6c92e656"
+      },
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 80.1011150000013,
+        "medianDepth": 6.0,
+        "medianNodes": 19656.5,
+        "moves": 396,
+        "nodeCap": 64000,
+        "p95DirectMs": 56.89613500000087,
+        "wasmSha256": "9690bec9c75012b3d8c68c17ed09ad4e4485a6347c1f434ad4d2248c6c92e656"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "6c081c967d640703eb789209c4286945ebfc12558aba3d190d7a89be29678f8f",
+    "lost": 12,
+    "mode": "fixed",
+    "pairsComplete": 16,
+    "pairsRequested": 16,
+    "score": 0.625,
+    "won": 20
+  },
+  "v2-h3": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 54.903369999999995,
+        "medianDepth": 5,
+        "medianNodes": 3942,
+        "moves": 97,
+        "nodeCap": 32000,
+        "p95DirectMs": 19.20415099999809,
+        "wasmSha256": "9690bec9c75012b3d8c68c17ed09ad4e4485a6347c1f434ad4d2248c6c92e656"
+      },
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 2192.668896999996,
+        "medianDepth": 5.0,
+        "medianNodes": 897088.0,
+        "moves": 94,
+        "nodeCap": [
+          1565536,
+          1196768,
+          897088,
+          768896,
+          669568,
+          549024,
+          481408,
+          422396,
+          422396,
+          422396
+        ],
+        "p95DirectMs": 1737.111116,
+        "wasmSha256": "af309b31f57da42a1c815ee1b7f640138cea0537fe1d7b4e73a3404acaf7d290"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "6df8437dbd9e7ad69fb71bc5dd8ba9de7cf339777bdfe3911eb7a802a2216599",
+    "lost": 3,
+    "mode": "fixed",
+    "pairsComplete": 6,
+    "pairsRequested": 6,
+    "score": 0.75,
+    "won": 9
+  },
+  "v2-h4": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 137.86901600000056,
+        "medianDepth": 5.0,
+        "medianNodes": 714.0,
+        "moves": 94,
+        "nodeCap": 64000,
+        "p95DirectMs": 85.81295500000124,
+        "wasmSha256": "9690bec9c75012b3d8c68c17ed09ad4e4485a6347c1f434ad4d2248c6c92e656"
+      },
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 5787.739965000001,
+        "medianDepth": 6,
+        "medianNodes": 2454464,
+        "moves": 91,
+        "nodeCap": [
+          2975104,
+          2454464,
+          1816768,
+          1579296,
+          1203584,
+          1192288,
+          1192288,
+          1192288,
+          1192288,
+          1192288
+        ],
+        "p95DirectMs": 3557.127862999998,
+        "wasmSha256": "af309b31f57da42a1c815ee1b7f640138cea0537fe1d7b4e73a3404acaf7d290"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "ee267c5c2176e23afef6e042da47a2b82283bc5e165f1bffb1bad3092b3aa302",
+    "lost": 3,
+    "mode": "fixed",
+    "pairsComplete": 6,
+    "pairsRequested": 6,
+    "score": 0.75,
+    "won": 9
+  },
+  "v2-h5": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 305.58086299998104,
+        "medianDepth": 5,
+        "medianNodes": 148,
+        "moves": 85,
+        "nodeCap": 128000,
+        "p95DirectMs": 190.31083400000352,
+        "wasmSha256": "9690bec9c75012b3d8c68c17ed09ad4e4485a6347c1f434ad4d2248c6c92e656"
+      },
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 8769.741368000003,
+        "medianDepth": 6,
+        "medianNodes": 4908928,
+        "moves": 81,
+        "nodeCap": [
+          5950208,
+          4908928,
+          3633536,
+          3158592,
+          2407168,
+          2384576,
+          2384576,
+          2384576,
+          2384576,
+          2384576
+        ],
+        "p95DirectMs": 7250.082917000022,
+        "wasmSha256": "af309b31f57da42a1c815ee1b7f640138cea0537fe1d7b4e73a3404acaf7d290"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "6fcf7bfbf200378a09d47ec842f8c76f1eda3308b4a6542b2fe4c9776dfb800b",
+    "lost": 2,
+    "mode": "fixed",
+    "pairsComplete": 6,
+    "pairsRequested": 6,
+    "score": 0.8333333333333334,
+    "won": 10
+  },
+  "v2-v1-3": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 70.00853499999994,
+        "medianDepth": 5.0,
+        "medianNodes": 6953.5,
+        "moves": 396,
+        "nodeCap": 32000,
+        "p95DirectMs": 29.743311000000176,
+        "wasmSha256": "9690bec9c75012b3d8c68c17ed09ad4e4485a6347c1f434ad4d2248c6c92e656"
+      },
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 25.26461900000004,
+        "medianDepth": 4,
+        "medianNodes": 931,
+        "moves": 389,
+        "nodeCap": 32000,
+        "p95DirectMs": 6.279988000000003,
+        "wasmSha256": "ccab49cd56e5b1dd7df7175c65e855424e4a62d227b1e7fa72d4d65b60835a90"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "b9b6dbf270fc88c5ec7ed7aa5a4d453e765e3aa9e5607b6768637d63f9179595",
+    "lost": 9,
+    "mode": "fixed",
+    "pairsComplete": 16,
+    "pairsRequested": 16,
+    "score": 0.71875,
+    "won": 23
+  },
+  "v2-v1-4": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 336.1636370000001,
+        "medianDepth": 6.0,
+        "medianNodes": 24240.5,
+        "moves": 338,
+        "nodeCap": 64000,
+        "p95DirectMs": 145.43340799999896,
+        "wasmSha256": "9690bec9c75012b3d8c68c17ed09ad4e4485a6347c1f434ad4d2248c6c92e656"
+      },
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 45.981955999999855,
+        "medianDepth": 5.0,
+        "medianNodes": 4925.0,
+        "moves": 334,
+        "nodeCap": 64000,
+        "p95DirectMs": 22.54178800000045,
+        "wasmSha256": "ccab49cd56e5b1dd7df7175c65e855424e4a62d227b1e7fa72d4d65b60835a90"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "e70f50eb1caf0c886064166e56fffc62798e183db51751686e8f2f33ecf950d2",
+    "lost": 12,
+    "mode": "fixed",
+    "pairsComplete": 16,
+    "pairsRequested": 16,
+    "score": 0.625,
+    "won": 20
+  },
+  "v2-v1-5": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 6911.240343999998,
+        "medianDepth": 6,
+        "medianNodes": 95774,
+        "moves": 299,
+        "nodeCap": 128000,
+        "p95DirectMs": 417.5736670000042,
+        "wasmSha256": "9690bec9c75012b3d8c68c17ed09ad4e4485a6347c1f434ad4d2248c6c92e656"
+      },
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 2970.55321,
+        "medianDepth": 7.0,
+        "medianNodes": 19003.0,
+        "moves": 298,
+        "nodeCap": 128000,
+        "p95DirectMs": 272.40317499999946,
+        "wasmSha256": "ccab49cd56e5b1dd7df7175c65e855424e4a62d227b1e7fa72d4d65b60835a90"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "65e3f20b3b1ba748bc642c16d70b113800b0c5dad761a6e3a4b4198877dc2464",
+    "lost": 15,
+    "mode": "fixed",
+    "pairsComplete": 16,
+    "pairsRequested": 16,
+    "score": 0.53125,
+    "won": 17
+  },
+  "v2-v4-54": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 198.67070500000045,
+        "medianDepth": 6.0,
+        "medianNodes": 93063.5,
+        "moves": 288,
+        "nodeCap": 128000,
+        "p95DirectMs": 190.36857500000042,
+        "wasmSha256": "9690bec9c75012b3d8c68c17ed09ad4e4485a6347c1f434ad4d2248c6c92e656"
+      },
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 118.21560999999929,
+        "medianDepth": 7,
+        "medianNodes": 15963,
+        "moves": 287,
+        "nodeCap": 64000,
+        "p95DirectMs": 99.07034600000043,
+        "wasmSha256": "62671a8302acd111055a605caa60c574f3b96350aa227a941dc4bea5ae1d3b4e"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "6dc9bb4fb4c0d329e3ae2d0b81d6287699da655a3e7d64129d99e6656bd87cea",
+    "lost": 15,
+    "mode": "fixed",
+    "pairsComplete": 16,
+    "pairsRequested": 16,
+    "score": 0.53125,
+    "won": 17
+  },
+  "v3-v1-3": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 47.585247999999865,
+        "medianDepth": 5.0,
+        "medianNodes": 6960.0,
+        "moves": 366,
+        "nodeCap": 32000,
+        "p95DirectMs": 26.194240000000264,
+        "wasmSha256": "29f67d7ee8d96c75f9489235af0d87306ae5eacf7bd40a114661e07b50ba1f03"
+      },
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 11.205611999999746,
+        "medianDepth": 4,
+        "medianNodes": 874,
+        "moves": 365,
+        "nodeCap": 32000,
+        "p95DirectMs": 5.143082999999933,
+        "wasmSha256": "ccab49cd56e5b1dd7df7175c65e855424e4a62d227b1e7fa72d4d65b60835a90"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "6fe4afc50821ebade64f7817104b3694d44eef1af1cfdcefd8bb871dab58a5aa",
+    "lost": 15,
+    "mode": "fixed",
+    "pairsComplete": 16,
+    "pairsRequested": 16,
+    "score": 0.53125,
+    "won": 17
+  },
+  "v3-v2-3": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 1057.0923200000016,
+        "medianDepth": 5,
+        "medianNodes": 4943,
+        "moves": 261,
+        "nodeCap": 32000,
+        "p95DirectMs": 359.79686199999924,
+        "wasmSha256": "29f67d7ee8d96c75f9489235af0d87306ae5eacf7bd40a114661e07b50ba1f03"
+      },
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 1293.0740209999994,
+        "medianDepth": 5,
+        "medianNodes": 4447,
+        "moves": 263,
+        "nodeCap": 32000,
+        "p95DirectMs": 344.2513220000001,
+        "wasmSha256": "9690bec9c75012b3d8c68c17ed09ad4e4485a6347c1f434ad4d2248c6c92e656"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "549054379828d56fc6aa259a3317c7de84c83fc16cf163209e82cdacdd77e44f",
+    "lost": 18,
+    "mode": "fixed",
+    "pairsComplete": 16,
+    "pairsRequested": 16,
+    "score": 0.4375,
+    "won": 14
+  },
+  "v3-v2-4": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 107.9131039999993,
+        "medianDepth": 6.0,
+        "medianNodes": 24028.0,
+        "moves": 390,
+        "nodeCap": 64000,
+        "p95DirectMs": 65.79615999999987,
+        "wasmSha256": "29f67d7ee8d96c75f9489235af0d87306ae5eacf7bd40a114661e07b50ba1f03"
+      },
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 100.98692200000005,
+        "medianDepth": 6,
+        "medianNodes": 19729,
+        "moves": 391,
+        "nodeCap": 64000,
+        "p95DirectMs": 60.65732600000047,
+        "wasmSha256": "9690bec9c75012b3d8c68c17ed09ad4e4485a6347c1f434ad4d2248c6c92e656"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "33e6340db10352c27dc9d2abe75f9c46e71c8b7da0d6e2a78e01a5bf045408a9",
+    "lost": 17,
+    "mode": "fixed",
+    "pairsComplete": 16,
+    "pairsRequested": 16,
+    "score": 0.46875,
+    "won": 15
+  },
+  "v3-v2-5": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 2004.2789359999997,
+        "medianDepth": 6.0,
+        "medianNodes": 128001.0,
+        "moves": 374,
+        "nodeCap": 128000,
+        "p95DirectMs": 416.8191150000057,
+        "wasmSha256": "29f67d7ee8d96c75f9489235af0d87306ae5eacf7bd40a114661e07b50ba1f03"
+      },
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 2157.8503659999997,
+        "medianDepth": 6,
+        "medianNodes": 128001,
+        "moves": 375,
+        "nodeCap": 128000,
+        "p95DirectMs": 412.5298699999985,
+        "wasmSha256": "9690bec9c75012b3d8c68c17ed09ad4e4485a6347c1f434ad4d2248c6c92e656"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "24ee58a3b183b4644d27332b88f0b7b77790476dd27c1bf9bd2590149c9b5b1e",
+    "lost": 17,
+    "mode": "fixed",
+    "pairsComplete": 16,
+    "pairsRequested": 16,
+    "score": 0.46875,
+    "won": 15
+  },
+  "v4-c43": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 59.122863999999936,
+        "medianDepth": 7,
+        "medianNodes": 19169,
+        "moves": 297,
+        "nodeCap": 64000,
+        "p95DirectMs": 51.04821200000015,
+        "wasmSha256": "62671a8302acd111055a605caa60c574f3b96350aa227a941dc4bea5ae1d3b4e"
+      },
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 18.531261999999998,
+        "medianDepth": 5.0,
+        "medianNodes": 5249.5,
+        "moves": 290,
+        "nodeCap": 32000,
+        "p95DirectMs": 7.737280999999712,
+        "wasmSha256": "62671a8302acd111055a605caa60c574f3b96350aa227a941dc4bea5ae1d3b4e"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "78addf271c702ee9f4787236493f92418c6d759a72dfa0b98c0f299047860ec0",
+    "lost": 9,
+    "mode": "fixed",
+    "pairsComplete": 16,
+    "pairsRequested": 16,
+    "score": 0.71875,
+    "won": 23
+  },
+  "v4-c54": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 2976.101346000003,
+        "medianDepth": 7.0,
+        "medianNodes": 56854.0,
+        "moves": 292,
+        "nodeCap": 128000,
+        "p95DirectMs": 1899.545686999998,
+        "wasmSha256": "62671a8302acd111055a605caa60c574f3b96350aa227a941dc4bea5ae1d3b4e"
+      },
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 4022.9835319999984,
+        "medianDepth": 7.0,
+        "medianNodes": 19355.0,
+        "moves": 290,
+        "nodeCap": 64000,
+        "p95DirectMs": 1597.670333999995,
+        "wasmSha256": "62671a8302acd111055a605caa60c574f3b96350aa227a941dc4bea5ae1d3b4e"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "3b894bd9a8bdf4c89fe8ff5189bcf0be58504d9894ce44668f26f9ed1b1b76b7",
+    "lost": 14,
+    "mode": "fixed",
+    "pairsComplete": 16,
+    "pairsRequested": 16,
+    "score": 0.5625,
+    "won": 18
+  },
+  "v4-full-43": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 165.92703700000015,
+        "medianDepth": 7.0,
+        "medianNodes": 24410.0,
+        "moves": 240,
+        "nodeCap": 320000,
+        "p95DirectMs": 122.56653400000141,
+        "wasmSha256": "62671a8302acd111055a605caa60c574f3b96350aa227a941dc4bea5ae1d3b4e"
+      },
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 40.042519999999996,
+        "medianDepth": 5.0,
+        "medianNodes": 5936.0,
+        "moves": 234,
+        "nodeCap": 160000,
+        "p95DirectMs": 14.811705000000075,
+        "wasmSha256": "62671a8302acd111055a605caa60c574f3b96350aa227a941dc4bea5ae1d3b4e"
+      }
+    ],
+    "from": 32,
+    "journalSha256": "2f67838ea9603b9cb943711922754e430600abe7977aea166b1f3858b03f27da",
+    "lost": 6,
+    "mode": "fixed",
+    "pairsComplete": 12,
+    "pairsRequested": 12,
+    "score": 0.75,
+    "won": 18
+  },
+  "v4-full-54": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 1711.0695350000024,
+        "medianDepth": 9,
+        "medianNodes": 107919,
+        "moves": 259,
+        "nodeCap": 640000,
+        "p95DirectMs": 995.5680750000029,
+        "wasmSha256": "62671a8302acd111055a605caa60c574f3b96350aa227a941dc4bea5ae1d3b4e"
+      },
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 559.0042949999988,
+        "medianDepth": 7.0,
+        "medianNodes": 31447.5,
+        "moves": 256,
+        "nodeCap": 320000,
+        "p95DirectMs": 155.95510200000717,
+        "wasmSha256": "62671a8302acd111055a605caa60c574f3b96350aa227a941dc4bea5ae1d3b4e"
+      }
+    ],
+    "from": 32,
+    "journalSha256": "f09c3bdf99d028ba69c9ca79a7c820ac2b4f0a13a998060ff822538ee51e5af3",
+    "lost": 9,
+    "mode": "fixed",
+    "pairsComplete": 12,
+    "pairsRequested": 12,
+    "score": 0.625,
+    "won": 15
+  },
+  "v4-h4": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 176.37292300000263,
+        "medianDepth": 7,
+        "medianNodes": 12944,
+        "moves": 81,
+        "nodeCap": 320000,
+        "p95DirectMs": 116.482888,
+        "wasmSha256": "62671a8302acd111055a605caa60c574f3b96350aa227a941dc4bea5ae1d3b4e"
+      },
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 4082.0239870000005,
+        "medianDepth": 5,
+        "medianNodes": 2454464,
+        "moves": 77,
+        "nodeCap": [
+          2975104,
+          2454464,
+          1816768,
+          1579296,
+          1203584,
+          1192288,
+          1192288,
+          1192288,
+          1192288,
+          1192288
+        ],
+        "p95DirectMs": 3152.444266000006,
+        "wasmSha256": "af309b31f57da42a1c815ee1b7f640138cea0537fe1d7b4e73a3404acaf7d290"
+      }
+    ],
+    "from": 22,
+    "journalSha256": "d512b81181a5e872caffa8e22169a2c1238476556dbaba692caa39c92e111a2d",
+    "lost": 2,
+    "mode": "fixed",
+    "pairsComplete": 6,
+    "pairsRequested": 6,
+    "score": 0.8333333333333334,
+    "won": 10
+  },
+  "v4-h5": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 1489.6189749999903,
+        "medianDepth": 9,
+        "medianNodes": 35519,
+        "moves": 93,
+        "nodeCap": 640000,
+        "p95DirectMs": 785.6946230000176,
+        "wasmSha256": "62671a8302acd111055a605caa60c574f3b96350aa227a941dc4bea5ae1d3b4e"
+      },
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 40437.455573,
+        "medianDepth": 6.0,
+        "medianNodes": 3633536.0,
+        "moves": 90,
+        "nodeCap": [
+          5950208,
+          4908928,
+          3633536,
+          3158592,
+          2407168,
+          2384576,
+          2384576,
+          2384576,
+          2384576,
+          2384576
+        ],
+        "p95DirectMs": 6985.205171999987,
+        "wasmSha256": "af309b31f57da42a1c815ee1b7f640138cea0537fe1d7b4e73a3404acaf7d290"
+      }
+    ],
+    "from": 22,
+    "journalSha256": "ec4f8018990657c7e5b0200027261518e1f996816155879379f5743528c93bdf",
+    "lost": 3,
+    "mode": "fixed",
+    "pairsComplete": 6,
+    "pairsRequested": 6,
+    "score": 0.75,
+    "won": 9
+  },
+  "v4-v2-4": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 65.35896200000025,
+        "medianDepth": 7,
+        "medianNodes": 23730,
+        "moves": 341,
+        "nodeCap": 64000,
+        "p95DirectMs": 52.15531800000008,
+        "wasmSha256": "62671a8302acd111055a605caa60c574f3b96350aa227a941dc4bea5ae1d3b4e"
+      },
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 51.51068099999975,
+        "medianDepth": 6,
+        "medianNodes": 15911,
+        "moves": 341,
+        "nodeCap": 64000,
+        "p95DirectMs": 41.87105299999985,
+        "wasmSha256": "9690bec9c75012b3d8c68c17ed09ad4e4485a6347c1f434ad4d2248c6c92e656"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "fc318eee90c7da0a5c8a533b021b29b0be4e79205915e8c5a923d0980c6a2674",
+    "lost": 16,
+    "mode": "fixed",
+    "pairsComplete": 16,
+    "pairsRequested": 16,
+    "score": 0.5,
+    "won": 16
+  },
+  "v4-v2-5": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 615.4987070000061,
+        "medianDepth": 7.0,
+        "medianNodes": 73189.0,
+        "moves": 344,
+        "nodeCap": 128000,
+        "p95DirectMs": 456.03761099999247,
+        "wasmSha256": "62671a8302acd111055a605caa60c574f3b96350aa227a941dc4bea5ae1d3b4e"
+      },
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 693.3836290000036,
+        "medianDepth": 6,
+        "medianNodes": 118953,
+        "moves": 343,
+        "nodeCap": 128000,
+        "p95DirectMs": 397.9566510000004,
+        "wasmSha256": "9690bec9c75012b3d8c68c17ed09ad4e4485a6347c1f434ad4d2248c6c92e656"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "8280b94b48fe03920e74838b693ccecea6bea3dd4ebb061d39cb9178c71ce51f",
+    "lost": 15,
+    "mode": "fixed",
+    "pairsComplete": 16,
+    "pairsRequested": 16,
+    "score": 0.53125,
+    "won": 17
+  },
+  "v5-full-32-16": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 30.744258000000173,
+        "medianDepth": 5.0,
+        "medianNodes": 6177.0,
+        "moves": 298,
+        "nodeCap": 160000,
+        "p95DirectMs": 18.853414000000157,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      },
+      {
+        "budgetMs": 250,
+        "level": 2,
+        "maxDirectMs": 3.65954099999999,
+        "medianDepth": 1,
+        "medianNodes": 1,
+        "moves": 283,
+        "nodeCap": 0,
+        "p95DirectMs": 0.22311100000001716,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "620783c5cdbe83cf3dc0e3350c194e37d2cc4435290d96bfef7c08f9fa9e6fcc",
+    "lost": 1,
+    "mode": "fixed",
+    "pairsComplete": 16,
+    "pairsRequested": 16,
+    "score": 0.96875,
+    "won": 31
+  },
+  "v5-full-43-16": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 328.40868299999966,
+        "medianDepth": 7.0,
+        "medianNodes": 15197.0,
+        "moves": 282,
+        "nodeCap": 320000,
+        "p95DirectMs": 150.2468100000001,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      },
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 52.459531000000425,
+        "medianDepth": 5.0,
+        "medianNodes": 5236.5,
+        "moves": 274,
+        "nodeCap": 160000,
+        "p95DirectMs": 28.34430599999996,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "d1f9aa90a296e1f09e8797d9c477d7678fcc82b15be85a5c9c1b52d0527e8fc2",
+    "lost": 8,
+    "mode": "fixed",
+    "pairsComplete": 16,
+    "pairsRequested": 16,
+    "score": 0.75,
+    "won": 24
+  },
+  "v5-full-43-32": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 523.2451629999996,
+        "medianDepth": 7.0,
+        "medianNodes": 24410.0,
+        "moves": 240,
+        "nodeCap": 320000,
+        "p95DirectMs": 283.3935650000003,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      },
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 82.36223600000085,
+        "medianDepth": 5.0,
+        "medianNodes": 5936.0,
+        "moves": 234,
+        "nodeCap": 160000,
+        "p95DirectMs": 41.0718719999968,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      }
+    ],
+    "from": 32,
+    "journalSha256": "5b359d894c8496f9307714e94ff668d752e22bffe0efb66ed0b3e351f4781dc5",
+    "lost": 6,
+    "mode": "fixed",
+    "pairsComplete": 12,
+    "pairsRequested": 12,
+    "score": 0.75,
+    "won": 18
+  },
+  "v5-full-54": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 6331.290141000005,
+        "medianDepth": 9,
+        "medianNodes": 93134,
+        "moves": 259,
+        "nodeCap": 640000,
+        "p95DirectMs": 3349.7334840000112,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      },
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 1888.3506169999998,
+        "medianDepth": 7.0,
+        "medianNodes": 31447.5,
+        "moves": 256,
+        "nodeCap": 320000,
+        "p95DirectMs": 961.7004260000249,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      }
+    ],
+    "from": 32,
+    "journalSha256": "b60896322ebdf4dff6ec777a4929a45d327587b5eb4f5fdc4b42f57d4643b505",
+    "lost": 9,
+    "mode": "fixed",
+    "pairsComplete": 12,
+    "pairsRequested": 12,
+    "score": 0.625,
+    "won": 15
+  },
+  "v5-full-54-44": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 3384.1404300000004,
+        "medianDepth": 8,
+        "medianNodes": 25385,
+        "moves": 469,
+        "nodeCap": 640000,
+        "p95DirectMs": 1356.0091010000033,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      },
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 665.1690689999996,
+        "medianDepth": 7,
+        "medianNodes": 10030,
+        "moves": 465,
+        "nodeCap": 320000,
+        "p95DirectMs": 173.993684999994,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      }
+    ],
+    "from": 44,
+    "journalSha256": "ca474768d45a77bd839083beff4719ba3a350b764bef1558b3c4493160808dec",
+    "lost": 28,
+    "mode": "fixed",
+    "pairsComplete": 32,
+    "pairsRequested": 32,
+    "score": 0.5625,
+    "won": 36
+  },
+  "v5-full-a54": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 1551.0065099999993,
+        "medianDepth": 8,
+        "medianNodes": 29276,
+        "moves": 271,
+        "nodeCap": 640000,
+        "p95DirectMs": 722.6302319999995,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      },
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 196.00924100000157,
+        "medianDepth": 7,
+        "medianNodes": 14317,
+        "moves": 265,
+        "nodeCap": 320000,
+        "p95DirectMs": 104.42988599999808,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "565461cbcba9e82aa2616b8867b879e95484a96bc9e6122a36093ce251c83c97",
+    "lost": 10,
+    "mode": "fixed",
+    "pairsComplete": 16,
+    "pairsRequested": 16,
+    "score": 0.6875,
+    "won": 22
+  },
+  "v5-full-v45": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 2151.1391129999993,
+        "medianDepth": 9,
+        "medianNodes": 90325,
+        "moves": 231,
+        "nodeCap": 640000,
+        "p95DirectMs": 1001.0959359999979,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      },
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 2230.629516000001,
+        "medianDepth": 9,
+        "medianNodes": 99035,
+        "moves": 231,
+        "nodeCap": 640000,
+        "p95DirectMs": 824.956057000003,
+        "wasmSha256": "62671a8302acd111055a605caa60c574f3b96350aa227a941dc4bea5ae1d3b4e"
+      }
+    ],
+    "from": 32,
+    "journalSha256": "dd82bea21d6b716ed7fbce3b780fae1514313225f22577cd7940cb9d93347239",
+    "lost": 12,
+    "mode": "fixed",
+    "pairsComplete": 12,
+    "pairsRequested": 12,
+    "score": 0.5,
+    "won": 12
+  },
+  "v5-h3": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 29.785463000000163,
+        "medianDepth": 5.0,
+        "medianNodes": 6387.5,
+        "moves": 76,
+        "nodeCap": 160000,
+        "p95DirectMs": 21.616151999998692,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      },
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 2029.088745000001,
+        "medianDepth": 5.0,
+        "medianNodes": 1196768.0,
+        "moves": 72,
+        "nodeCap": [
+          1565536,
+          1196768,
+          897088,
+          768896,
+          669568,
+          549024,
+          481408,
+          422396,
+          422396,
+          422396
+        ],
+        "p95DirectMs": 1602.6177939999998,
+        "wasmSha256": "af309b31f57da42a1c815ee1b7f640138cea0537fe1d7b4e73a3404acaf7d290"
+      }
+    ],
+    "from": 28,
+    "journalSha256": "903a30bad2e66f3beb57a8db912db4556c481e064f157b4129ee33e1559e3a5d",
+    "lost": 4,
+    "mode": "fixed",
+    "pairsComplete": 8,
+    "pairsRequested": 8,
+    "score": 0.75,
+    "won": 12
+  },
+  "v5-h4": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 180.51589699999022,
+        "medianDepth": 7,
+        "medianNodes": 12944,
+        "moves": 81,
+        "nodeCap": 320000,
+        "p95DirectMs": 87.38642799999798,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      },
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 3943.8571930000035,
+        "medianDepth": 5,
+        "medianNodes": 2454464,
+        "moves": 77,
+        "nodeCap": [
+          2975104,
+          2454464,
+          1816768,
+          1579296,
+          1203584,
+          1192288,
+          1192288,
+          1192288,
+          1192288,
+          1192288
+        ],
+        "p95DirectMs": 3125.8209209999914,
+        "wasmSha256": "af309b31f57da42a1c815ee1b7f640138cea0537fe1d7b4e73a3404acaf7d290"
+      }
+    ],
+    "from": 22,
+    "journalSha256": "eef7cf6471a7814001119b6870b73e8698ede143eea606a8035abdd141219617",
+    "lost": 2,
+    "mode": "fixed",
+    "pairsComplete": 6,
+    "pairsRequested": 6,
+    "score": 0.8333333333333334,
+    "won": 10
+  },
+  "v5-h5": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 2309.030111,
+        "medianDepth": 7.0,
+        "medianNodes": 16760.5,
+        "moves": 84,
+        "nodeCap": 640000,
+        "p95DirectMs": 1777.2257680000039,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      },
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 16938.166959000053,
+        "medianDepth": 6,
+        "medianNodes": 4908928,
+        "moves": 79,
+        "nodeCap": [
+          5950208,
+          4908928,
+          3633536,
+          3158592,
+          2407168,
+          2384576,
+          2384576,
+          2384576,
+          2384576,
+          2384576
+        ],
+        "p95DirectMs": 14976.570175,
+        "wasmSha256": "af309b31f57da42a1c815ee1b7f640138cea0537fe1d7b4e73a3404acaf7d290"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "b7bc1a5cbb1c36165f55f47ec6e4be1a4517ebd9a8ef8c1f6ddbb86574b28e17",
+    "lost": 1,
+    "mode": "fixed",
+    "pairsComplete": 6,
+    "pairsRequested": 6,
+    "score": 0.9166666666666666,
+    "won": 11
+  },
+  "v5-incoming-3": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 24.707492000000002,
+        "medianDepth": 5.0,
+        "medianNodes": 6773.5,
+        "moves": 320,
+        "nodeCap": 160000,
+        "p95DirectMs": 15.351954999999975,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      },
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 3.3244840000000124,
+        "medianDepth": 3,
+        "medianNodes": 13,
+        "moves": 311,
+        "nodeCap": 160000,
+        "p95DirectMs": 0.30412599999999657,
+        "wasmSha256": "f0a4328b9d6492061c7bcba81121f6ff02a86b3d05b3df45174df5866de8e22f"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "715ddfcf795e9c6c86f67eda25d17fac0c76485bfa545ef961f2046676e1d571",
+    "lost": 7,
+    "mode": "fixed",
+    "pairsComplete": 16,
+    "pairsRequested": 16,
+    "score": 0.78125,
+    "won": 25
+  },
+  "v5-incoming-4": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 133.87311699999987,
+        "medianDepth": 7,
+        "medianNodes": 9096,
+        "moves": 229,
+        "nodeCap": 320000,
+        "p95DirectMs": 90.67626800000016,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      },
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 5.666255000000092,
+        "medianDepth": 4,
+        "medianNodes": 156,
+        "moves": 219,
+        "nodeCap": 320000,
+        "p95DirectMs": 0.8744099999994432,
+        "wasmSha256": "f0a4328b9d6492061c7bcba81121f6ff02a86b3d05b3df45174df5866de8e22f"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "5f6664f2e382babd429170f89cb236a66e5cd2d2d8ddfa855eebaefa2cb7f1f1",
+    "lost": 6,
+    "mode": "fixed",
+    "pairsComplete": 16,
+    "pairsRequested": 16,
+    "score": 0.8125,
+    "won": 26
+  },
+  "v5-incoming-5": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 1512.1764619999994,
+        "medianDepth": 8,
+        "medianNodes": 27033,
+        "moves": 283,
+        "nodeCap": 640000,
+        "p95DirectMs": 767.477726000001,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      },
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 14.683220000000802,
+        "medianDepth": 5.0,
+        "medianNodes": 774.0,
+        "moves": 278,
+        "nodeCap": 640000,
+        "p95DirectMs": 4.9758660000006785,
+        "wasmSha256": "f0a4328b9d6492061c7bcba81121f6ff02a86b3d05b3df45174df5866de8e22f"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "694139103d3a8da9a78e5514f3f7efc8aed6691273f13086daba3b559eacf939",
+    "lost": 11,
+    "mode": "fixed",
+    "pairsComplete": 16,
+    "pairsRequested": 16,
+    "score": 0.65625,
+    "won": 21
+  },
+  "v5-small-32-44": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 60.8430470000003,
+        "medianDepth": 5.0,
+        "medianNodes": 6270.5,
+        "moves": 558,
+        "nodeCap": 32000,
+        "p95DirectMs": 36.20921599999997,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      },
+      {
+        "budgetMs": 250,
+        "level": 2,
+        "maxDirectMs": 7.461336000000301,
+        "medianDepth": 1.0,
+        "medianNodes": 1.0,
+        "moves": 532,
+        "nodeCap": 0,
+        "p95DirectMs": 0.2695050000002084,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      }
+    ],
+    "from": 44,
+    "journalSha256": "404f36f92ce9945b4a8b31488ae18276d771c4f9edc224236cfc5447162c67fb",
+    "lost": 6,
+    "mode": "fixed",
+    "pairsComplete": 32,
+    "pairsRequested": 32,
+    "score": 0.90625,
+    "won": 58
+  },
+  "v5-small-43-44": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 726.277333,
+        "medianDepth": 6.0,
+        "medianNodes": 9340.5,
+        "moves": 442,
+        "nodeCap": 64000,
+        "p95DirectMs": 384.56553000000076,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      },
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 128.0155369999993,
+        "medianDepth": 5,
+        "medianNodes": 4136,
+        "moves": 437,
+        "nodeCap": 32000,
+        "p95DirectMs": 56.6113519999999,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      }
+    ],
+    "from": 44,
+    "journalSha256": "f44c461c9dc9d9f74b5b3f1bb9b47d8fe25c83b1c431a2e6d361d07df1b939ef",
+    "lost": 27,
+    "mode": "fixed",
+    "pairsComplete": 32,
+    "pairsRequested": 32,
+    "score": 0.578125,
+    "won": 37
+  },
+  "v5-small-54-44": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 1409.3241699999926,
+        "medianDepth": 7,
+        "medianNodes": 17378,
+        "moves": 433,
+        "nodeCap": 128000,
+        "p95DirectMs": 802.6526259999955,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      },
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 739.267267999996,
+        "medianDepth": 6,
+        "medianNodes": 8181,
+        "moves": 433,
+        "nodeCap": 64000,
+        "p95DirectMs": 367.4762869999977,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      }
+    ],
+    "from": 44,
+    "journalSha256": "067432205e0a40ee01f59661f6bbc378756db8a6144adae7b24ae785b4fcd84a",
+    "lost": 32,
+    "mode": "fixed",
+    "pairsComplete": 32,
+    "pairsRequested": 32,
+    "score": 0.5,
+    "won": 32
+  },
+  "v5-t-adjacent-3": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 37.563381,
+        "medianDepth": 5.0,
+        "medianNodes": 6908.5,
+        "moves": 108,
+        "nodeCap": null,
+        "p95DirectMs": 19.46913500000005,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      },
+      {
+        "budgetMs": 250,
+        "level": 2,
+        "maxDirectMs": 1.542004999999996,
+        "medianDepth": 1.0,
+        "medianNodes": 1.0,
+        "moves": 102,
+        "nodeCap": null,
+        "p95DirectMs": 0.2520049999999969,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      }
+    ],
+    "from": 32,
+    "journalSha256": "2e0230d513e1821aa86ea08727a58f0c24fee22d9d9536a425bc37370d79d27d",
+    "lost": 0,
+    "mode": "timed",
+    "pairsComplete": 6,
+    "pairsRequested": 6,
+    "score": 1.0,
+    "won": 12
+  },
+  "v5-t-adjacent-4": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 162.18911400000002,
+        "medianDepth": 7,
+        "medianNodes": 15154,
+        "moves": 99,
+        "nodeCap": null,
+        "p95DirectMs": 126.45020199999999,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      },
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 44.530035,
+        "medianDepth": 5.0,
+        "medianNodes": 4474.5,
+        "moves": 96,
+        "nodeCap": null,
+        "p95DirectMs": 15.583860999999843,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      }
+    ],
+    "from": 32,
+    "journalSha256": "a0e659635a8b192a1306192e7e3e11fe0298b7becebf0570e40895b00ba239ca",
+    "lost": 3,
+    "mode": "timed",
+    "pairsComplete": 6,
+    "pairsRequested": 6,
+    "score": 0.75,
+    "won": 9
+  },
+  "v5-t-adjacent-5": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 1146.0256630000003,
+        "medianDepth": 9.0,
+        "medianNodes": 57968.0,
+        "moves": 114,
+        "nodeCap": null,
+        "p95DirectMs": 987.5946629999999,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      },
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 278.7177159999992,
+        "medianDepth": 7.0,
+        "medianNodes": 27138.5,
+        "moves": 112,
+        "nodeCap": null,
+        "p95DirectMs": 126.52821499999845,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      }
+    ],
+    "from": 32,
+    "journalSha256": "8e3f81309ee46b6e1e8ff9cf5b171ff9aa632d19e0ea8fdf7e712c000592f7cc",
+    "lost": 4,
+    "mode": "timed",
+    "pairsComplete": 6,
+    "pairsRequested": 6,
+    "score": 0.6666666666666666,
+    "won": 8
+  },
+  "v5-t-historical-3": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 26.675001000000066,
+        "medianDepth": 5,
+        "medianNodes": 7392,
+        "moves": 51,
+        "nodeCap": null,
+        "p95DirectMs": 23.20578100000057,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      },
+      {
+        "budgetMs": 500,
+        "level": 3,
+        "maxDirectMs": 509.3854680000004,
+        "medianDepth": 5,
+        "medianNodes": 442816,
+        "moves": 49,
+        "nodeCap": null,
+        "p95DirectMs": 504.4580920000001,
+        "wasmSha256": "642fb1073da444ed39320fd6f7c06f5a94e7af08a374ded5d6b1a57708a53f22"
+      }
+    ],
+    "from": 28,
+    "journalSha256": "8c799e3fd0151f61edb699f844b3a4be0a693583d35485f052942b1b9503ade2",
+    "lost": 2,
+    "mode": "timed",
+    "pairsComplete": 4,
+    "pairsRequested": 4,
+    "score": 0.75,
+    "won": 6
+  },
+  "v5-t-historical-4": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 128.84801200000038,
+        "medianDepth": 7.0,
+        "medianNodes": 19859.5,
+        "moves": 36,
+        "nodeCap": null,
+        "p95DirectMs": 127.99935499999992,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      },
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 1012.5166239999999,
+        "medianDepth": 5.0,
+        "medianNodes": 1116448.0,
+        "moves": 34,
+        "nodeCap": null,
+        "p95DirectMs": 1006.2285649999994,
+        "wasmSha256": "642fb1073da444ed39320fd6f7c06f5a94e7af08a374ded5d6b1a57708a53f22"
+      }
+    ],
+    "from": 28,
+    "journalSha256": "abf7dd56e6a94de5928b7f064af9407faf2bd7fc0e41d549366446ee0b4068c4",
+    "lost": 2,
+    "mode": "timed",
+    "pairsComplete": 4,
+    "pairsRequested": 4,
+    "score": 0.75,
+    "won": 6
+  },
+  "v5-t-historical-5": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 1679.6476440000006,
+        "medianDepth": 5,
+        "medianNodes": 210,
+        "moves": 43,
+        "nodeCap": null,
+        "p95DirectMs": 1072.8632429999998,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      },
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 2004.1310789999998,
+        "medianDepth": 5,
+        "medianNodes": 1986816,
+        "moves": 41,
+        "nodeCap": null,
+        "p95DirectMs": 2002.5504480000002,
+        "wasmSha256": "642fb1073da444ed39320fd6f7c06f5a94e7af08a374ded5d6b1a57708a53f22"
+      }
+    ],
+    "from": 28,
+    "journalSha256": "7cd01173e5d96ca6b5616a77f2338993c38ab813616c47b792a57929acfea7e0",
+    "lost": 2,
+    "mode": "timed",
+    "pairsComplete": 4,
+    "pairsRequested": 4,
+    "score": 0.75,
+    "won": 6
+  },
+  "v6-full-54": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 24009.980285999998,
+        "medianDepth": 10,
+        "medianNodes": 81321,
+        "moves": 257,
+        "nodeCap": 640000,
+        "p95DirectMs": 2600.354059000005,
+        "wasmSha256": "1c3284200f416fa9df788ebfbd134738489d5eddf45e79fc7e89f9a2c0dcbb15"
+      },
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 1965.3645329999854,
+        "medianDepth": 7.0,
+        "medianNodes": 27763.5,
+        "moves": 254,
+        "nodeCap": 320000,
+        "p95DirectMs": 1153.5101580000191,
+        "wasmSha256": "1c3284200f416fa9df788ebfbd134738489d5eddf45e79fc7e89f9a2c0dcbb15"
+      }
+    ],
+    "from": 32,
+    "journalSha256": "2c23fa7b66606c55aa537dcb0973260d2e00c3f4fca39a1a40f91dda0f0f68ad",
+    "lost": 9,
+    "mode": "fixed",
+    "pairsComplete": 12,
+    "pairsRequested": 12,
+    "score": 0.625,
+    "won": 15
+  },
+  "v6-full-a54": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 1711.981455000001,
+        "medianDepth": 10,
+        "medianNodes": 69345,
+        "moves": 311,
+        "nodeCap": 640000,
+        "p95DirectMs": 1171.8545190000004,
+        "wasmSha256": "1c3284200f416fa9df788ebfbd134738489d5eddf45e79fc7e89f9a2c0dcbb15"
+      },
+      {
+        "budgetMs": 1000,
+        "level": 4,
+        "maxDirectMs": 379.10259500000393,
+        "medianDepth": 7.0,
+        "medianNodes": 23359.5,
+        "moves": 306,
+        "nodeCap": 320000,
+        "p95DirectMs": 150.06862699999328,
+        "wasmSha256": "1c3284200f416fa9df788ebfbd134738489d5eddf45e79fc7e89f9a2c0dcbb15"
+      }
+    ],
+    "from": 16,
+    "journalSha256": "0c1b8c08a906867cd497077fa0634f8dd75604250ad0f908908ba7608da6e303",
+    "lost": 11,
+    "mode": "fixed",
+    "pairsComplete": 16,
+    "pairsRequested": 16,
+    "score": 0.65625,
+    "won": 21
+  },
+  "v6-full-v55": {
+    "drawn": 0,
+    "engines": [
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 2538.524753000005,
+        "medianDepth": 10,
+        "medianNodes": 99417,
+        "moves": 313,
+        "nodeCap": 640000,
+        "p95DirectMs": 1566.1614999999874,
+        "wasmSha256": "1c3284200f416fa9df788ebfbd134738489d5eddf45e79fc7e89f9a2c0dcbb15"
+      },
+      {
+        "budgetMs": 2000,
+        "level": 5,
+        "maxDirectMs": 2350.899242000014,
+        "medianDepth": 9.0,
+        "medianNodes": 92691.5,
+        "moves": 314,
+        "nodeCap": 640000,
+        "p95DirectMs": 1206.353762999992,
+        "wasmSha256": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      }
+    ],
+    "from": 32,
+    "journalSha256": "4b3547d59742cf65c8cd580999c5c6735da102ccabb4c809884cdf0fa464fd13",
+    "lost": 13,
+    "mode": "fixed",
+    "pairsComplete": 12,
+    "pairsRequested": 12,
+    "score": 0.4583333333333333,
+    "won": 11
+  }
+}

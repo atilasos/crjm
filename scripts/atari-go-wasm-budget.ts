@@ -6,6 +6,7 @@ import {
   isJogadaValida,
 } from '../src/games/atari-go/logic';
 import type { AtariGoState } from '../src/games/atari-go/types';
+import { REGRAS_CRJM_2027 } from '../src/games/atari-go/types';
 import { idxToPos } from '../src/games/atari-go/ai/ai-client';
 import { packBoard } from '../src/games/atari-go/ai/types';
 import {
@@ -13,6 +14,7 @@ import {
   init as seedWasm,
   initSync as initWasmSync,
   set_position as setWasmPosition,
+  set_rules_version as setWasmRulesVersion,
 } from '../src/games/atari-go/ai/wasm/pkg/atari_go_ai.js';
 
 function opening(seed: number, plies: number): AtariGoState {
@@ -24,7 +26,7 @@ function opening(seed: number, plies: number): AtariGoState {
     value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
     return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
   };
-  let state = criarEstadoInicial('vs-computador');
+  let state = criarEstadoInicial('vs-computador', REGRAS_CRJM_2027);
   for (let ply = 0; ply < plies; ply += 1) {
     const candidates = calcularJogadasValidas(state.tabuleiro, state.jogadorAtual)
       .map((move) => colocarPedra(state, move))
@@ -46,6 +48,7 @@ async function main(): Promise<void> {
     import.meta.url,
   ));
   initWasmSync({ module: wasmBytes });
+  setWasmRulesVersion(1);
 
   const budgetMs = 25;
   const toleranceMs = 100;
@@ -59,7 +62,7 @@ async function main(): Promise<void> {
       state.jogadorAtual === 'jogador1' ? 0 : 1,
     );
     const started = performance.now();
-    const move = wasmBestMove(budgetMs, 4);
+    const move = wasmBestMove(budgetMs, 5);
     const elapsed = performance.now() - started;
     elapsedSamples.push(elapsed);
 

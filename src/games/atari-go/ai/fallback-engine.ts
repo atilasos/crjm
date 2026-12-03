@@ -4,24 +4,47 @@ import {
   colocarPedra,
   encontrarGrupo,
   encontrarGruposEmAtari,
+  reservaEsgotada,
 } from '../logic';
-import type { AtariGoState, Celula, Posicao } from '../types';
+import {
+  REGRAS_CRJM_2027,
+  type AtariGoRulesVersion,
+  type AtariGoState,
+  type Celula,
+  type Posicao,
+} from '../types';
 import type { AtariGoPackedState } from './types';
+
+/**
+ * Cobertura de segurança (aplicada a TODAS as jogadas legais, não só às mais
+ * centrais — a ordenação por centro só serve para escolher entre candidatos):
+ *  - `capture`  (N1): captura imediata sempre que existir.
+ *  - `defend`   (N2): além disso, se há grupo próprio em atari e existe uma
+ *                     resposta que elimina todas as capturas, escolhe-a.
+ *  - `avoid`    (N3+): além disso, nunca oferece captura se houver alternativa segura.
+ */
+type SafetyCoverage = 'capture' | 'defend' | 'avoid';
 
 interface FallbackPolicy {
   evalCap: number;
   blunderRate: number;
   candidateFrontier: number;
-  replyCap: number;
+  safety: SafetyCoverage;
 }
 
 const POLICIES: Record<DifficultyLevel, FallbackPolicy> = {
-  1: { evalCap: 6, blunderRate: 0.7, candidateFrontier: 3, replyCap: 0 },
-  2: { evalCap: 12, blunderRate: 0.4, candidateFrontier: 4, replyCap: 0 },
-  3: { evalCap: 20, blunderRate: 0.15, candidateFrontier: 6, replyCap: 0 },
-  4: { evalCap: 32, blunderRate: 0.04, candidateFrontier: 8, replyCap: 6 },
-  5: { evalCap: 48, blunderRate: 0, candidateFrontier: 12, replyCap: 12 },
+  1: { evalCap: 6, blunderRate: 0.7, candidateFrontier: 3, safety: 'capture' },
+  2: { evalCap: 12, blunderRate: 0.4, candidateFrontier: 4, safety: 'defend' },
+  3: { evalCap: 20, blunderRate: 0.15, candidateFrontier: 6, safety: 'avoid' },
+  4: { evalCap: 32, blunderRate: 0.04, candidateFrontier: 8, safety: 'avoid' },
+  5: { evalCap: 48, blunderRate: 0, candidateFrontier: 12, safety: 'avoid' },
 };
+
+export interface FallbackOptions {
+  level?: DifficultyLevel;
+  seed?: number;
+  timeBudgetMs?: number;
+}
 
 function idxToPos(index: number): Posicao {
   return { linha: Math.floor(index / 9), coluna: index % 9 };
@@ -53,6 +76,39 @@ function opponent(player: AtariGoState['jogadorAtual']): AtariGoState['jogadorAt
   return player === 'jogador1' ? 'jogador2' : 'jogador1';
 }
 
+/** Interseções onde `cor` captura já (liberdade única de um grupo adversário em atari). */
+function capturePoints(tabuleiro: Celula[][], cor: 'preta' | 'branca'): Set<number> {
+  const adversaria = cor === 'preta' ? 'branca' : 'preta';
+  const points = new Set<number>();
+  for (const group of encontrarGruposEmAtari(tabuleiro, adversaria)) {
+    const liberty = group.liberdades[0];
+    if (liberty) points.add(posToIdx(liberty));
+  }
+  return points;
+}
+
+/** Tabuleiro depois de `move` (jogada não capturante: nada é removido). */
+function withStone(tabuleiro: Celula[][], move: Posicao, cor: 'preta' | 'branca'): Celula[][] {
+  const next = tabuleiro.map((row) => [...row]);
+  next[move.linha]![move.coluna] = cor;
+  return next;
+}
+
+/**
+ * Depois de `move` (não capturante), o adversário não tem captura imediata?
+ * Sob `crjm-2027`, um adversário sem pedras já não pode jogar (empate), logo
+ * a jogada também é segura.
+ */
+function leavesNoCapture(
+  state: AtariGoState,
+  move: Posicao,
+  ownColor: 'preta' | 'branca',
+): boolean {
+  const after = withStone(state.tabuleiro, move, ownColor);
+  if (encontrarGruposEmAtari(after, ownColor).length === 0) return true;
+  return reservaEsgotada(after, opponent(state.jogadorAtual), state.rulesVersion);
+}
+
 function scoreMove(state: AtariGoState, move: Posicao): { score: number; next: AtariGoState } {
   const next = colocarPedra(state, move);
   const ownColor = getColor(state.jogadorAtual);
@@ -69,61 +125,64 @@ function scoreMove(state: AtariGoState, move: Posicao): { score: number; next: A
   return { score, next };
 }
 
-function applySafetyLookahead(
-  baseScore: number,
-  next: AtariGoState,
-  policy: FallbackPolicy,
-  deadline: number,
-): number {
-  if (policy.replyCap === 0 || next.estado !== 'a-jogar') return baseScore;
-  const replies = [...next.jogadasValidas]
-    .sort((a, b) => distanceToCenter(a) - distanceToCenter(b));
-  for (const reply of replies) {
-    if (Date.now() >= deadline) break;
-    const replyResult = scoreMove(next, reply);
-    if (replyResult.score >= 100_000) return baseScore - 100_000;
-  }
-  return baseScore;
+function legalMovesOf(state: AtariGoState): Posicao[] {
+  if (state.estado !== 'a-jogar') return [];
+  return state.jogadasValidas.length > 0
+    ? state.jogadasValidas
+    : calcularJogadasValidas(state.tabuleiro, state.jogadorAtual, state.rulesVersion);
 }
 
+/**
+ * Devolve o índice 0..80 da jogada escolhida ou `null` quando não há lance
+ * (estado terminal, reserva esgotada ou sem colocação legal).
+ */
 export function chooseFallbackMoveIndex(
-  state: AtariGoState,
-  options: { level?: DifficultyLevel; seed?: number; timeBudgetMs?: number } = {},
+  input: AtariGoState,
+  options: FallbackOptions = {},
 ): number | null {
+  // Um estado terminal nunca produz coordenadas de lance.
+  if (input.estado !== 'a-jogar') return null;
   const level = options.level ?? 3;
   const policy = POLICIES[level];
-  const legalMoves = state.jogadasValidas.length > 0
-    ? state.jogadasValidas
-    : calcularJogadasValidas(state.tabuleiro, state.jogadorAtual);
+  const legalMoves = legalMovesOf(input);
   if (legalMoves.length === 0) return null;
+  const state: AtariGoState =
+    input.jogadasValidas.length > 0 ? input : { ...input, jogadasValidas: legalMoves };
 
-  const deadline = Date.now() + Math.max(1, Math.trunc(options.timeBudgetMs ?? 500));
-  const baseDeadline = policy.replyCap > 0
-    ? Date.now() + Math.max(1, Math.trunc((options.timeBudgetMs ?? 500) * 0.55))
-    : deadline;
-  const ordered = [...legalMoves].sort((a, b) => distanceToCenter(a) - distanceToCenter(b));
+  const ownColor = getColor(state.jogadorAtual);
+  const legalSorted = [...legalMoves].sort(
+    (a, b) => distanceToCenter(a) - distanceToCenter(b) || posToIdx(a) - posToIdx(b),
+  );
+
+  // 1. Capturar já (vitória imediata) — sobre TODAS as jogadas legais.
+  const captures = capturePoints(state.tabuleiro, ownColor);
+  const winning = legalSorted.filter((move) => captures.has(posToIdx(move)));
+  if (winning.length > 0) {
+    return posToIdx([...winning].sort((a, b) => posToIdx(a) - posToIdx(b))[0]!);
+  }
+
+  // 2/3. Defesa e não oferecer capturas — também sobre TODAS as jogadas legais.
+  let candidates = legalSorted;
+  if (policy.safety !== 'capture') {
+    const ownInAtari = encontrarGruposEmAtari(state.tabuleiro, ownColor).length > 0;
+    if (policy.safety === 'avoid' || ownInAtari) {
+      const safe = legalSorted.filter((move) => leavesNoCapture(state, move, ownColor));
+      if (safe.length > 0) candidates = safe;
+    }
+  }
+
+  const budgetMs = Math.max(1, Math.trunc(options.timeBudgetMs ?? 500));
+  const deadline = Date.now() + budgetMs;
   const evaluated: Array<{ move: Posicao; score: number; next: AtariGoState }> = [];
 
-  for (const move of ordered) {
-    if (evaluated.length >= policy.evalCap || (evaluated.length > 0 && Date.now() >= baseDeadline)) break;
+  for (const move of candidates) {
+    if (evaluated.length >= policy.evalCap || (evaluated.length > 0 && Date.now() >= deadline)) break;
     const result = scoreMove(state, move);
-    if (result.score >= 100_000) return posToIdx(move);
-    evaluated.push({
-      move,
-      score: result.score,
-      next: result.next,
-    });
+    evaluated.push({ move, score: result.score, next: result.next });
   }
 
-  if (evaluated.length === 0) return posToIdx(ordered[0]!);
+  if (evaluated.length === 0) return posToIdx(candidates[0]!);
   evaluated.sort((a, b) => b.score - a.score);
-  if (policy.replyCap > 0) {
-    for (const candidate of evaluated.slice(0, policy.candidateFrontier)) {
-      if (Date.now() >= deadline) break;
-      candidate.score = applySafetyLookahead(candidate.score, candidate.next, policy, deadline);
-    }
-    evaluated.sort((a, b) => b.score - a.score);
-  }
   const rng = makeRng(options.seed ?? 0xA7A71);
   let rank = 0;
   if (rng() < policy.blunderRate && evaluated.length > 1) {
@@ -142,20 +201,25 @@ export function unpackPackedState(packed: AtariGoPackedState): AtariGoState {
     tabuleiro[pos.linha]![pos.coluna] = value === 1 ? 'preta' : value === 2 ? 'branca' : 'vazia';
   }
   const jogadorAtual = packed.toPlay === 0 ? 'jogador1' : 'jogador2';
+  const rulesVersion: AtariGoRulesVersion | undefined =
+    packed.rulesVersion === REGRAS_CRJM_2027 ? REGRAS_CRJM_2027 : undefined;
+  const jogadasValidas = calcularJogadasValidas(tabuleiro, jogadorAtual, rulesVersion);
   return {
     tabuleiro,
     modo: 'vs-computador',
     jogadorAtual,
-    estado: 'a-jogar',
-    jogadasValidas: calcularJogadasValidas(tabuleiro, jogadorAtual),
+    // Sem colocação possível (ou reserva esgotada) o estado é terminal.
+    estado: jogadasValidas.length === 0 ? 'empate' : 'a-jogar',
+    jogadasValidas,
     ultimaJogada: null,
     pedrasCapturadas: { pretas: 0, brancas: 0 },
+    ...(rulesVersion === undefined ? {} : { rulesVersion }),
   };
 }
 
 export function chooseFallbackMoveIndexFromPacked(
   packed: AtariGoPackedState,
-  options: { level?: DifficultyLevel; seed?: number; timeBudgetMs?: number } = {},
+  options: FallbackOptions = {},
 ): number | null {
   return chooseFallbackMoveIndex(unpackPackedState(packed), options);
 }

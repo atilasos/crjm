@@ -1,0 +1,411 @@
+{
+  "schema": 1,
+  "phase": "smoke",
+  "configSha256": "bda37674b729d893a63bd97a2e88bbb91d1d2f01a571ea45d827d8d9745ca2f5",
+  "simulated": true,
+  "commitment": {
+    "path": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/artifacts/atari-go-2027/tactical-evaluation/fixtures/manifest.json",
+    "sha256": "2f31e32acfaa3700fff46a1706c5fd758ba620a619fc7f41a59a49d4e69e1034"
+  },
+  "corpus": {
+    "split": "dev",
+    "items": {
+      "path": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/artifacts/atari-go-2027/tactical-evaluation/fixtures/items.jsonl",
+      "sha256": "128a8ec53ab4a60a11065e356f5d31bb122cb49a07ed20e4fb8529b418b48ee7"
+    },
+    "certificates": {
+      "path": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/artifacts/atari-go-2027/tactical-evaluation/fixtures/certs.jsonl.gz",
+      "sha256": "334d34b897534b825f19a647cc9814c1f5dc61a1ccb37dce60910b767e883ce8"
+    },
+    "prior": []
+  },
+  "plan": null,
+  "raw": [
+    {
+      "profile": "normal",
+      "path": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/artifacts/atari-go-2027/tactical-evaluation/simulated/normal.jsonl",
+      "sha256": "583de72bb8f4a39db2ddae1bf4eb4018904a8deb11e255e7af63299c0fb0c54d"
+    },
+    {
+      "profile": "slow",
+      "path": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/artifacts/atari-go-2027/tactical-evaluation/simulated/slow.jsonl",
+      "sha256": "c86049701a7bc2b603cd9ffed3b93fbbeecf527071066289118e286165bca5ab"
+    }
+  ],
+  "groups": [
+    {
+      "level": 1,
+      "profile": "normal",
+      "motif": "immediate-capture",
+      "items": [
+        {
+          "family": "87e98e9160018529",
+          "id": "dev-immediate-capture-001",
+          "itemSha256": "6326848f2c6ea23ae315d98fafa5020d0fe21e2911308a3ab540cd8b2e6e7c76",
+          "candidate": 1,
+          "historical": 1
+        }
+      ],
+      "planned": 1,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "level": 2,
+      "profile": "normal",
+      "motif": "immediate-capture",
+      "items": [
+        {
+          "family": "87e98e9160018529",
+          "id": "dev-immediate-capture-001",
+          "itemSha256": "6326848f2c6ea23ae315d98fafa5020d0fe21e2911308a3ab540cd8b2e6e7c76",
+          "candidate": 1,
+          "historical": 1
+        }
+      ],
+      "planned": 1,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "level": 2,
+      "profile": "normal",
+      "motif": "immediate-defense",
+      "items": [
+        {
+          "family": "88f52ada53c2b601",
+          "id": "dev-immediate-defense-001",
+          "itemSha256": "c81049a02e3886b1daa09e0b39d43afa09a1d9f7ce74ea9806d9fa76ae943f0f",
+          "candidate": 1,
+          "historical": 1
+        }
+      ],
+      "planned": 1,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "level": 3,
+      "profile": "normal",
+      "motif": "immediate-capture",
+      "items": [
+        {
+          "family": "87e98e9160018529",
+          "id": "dev-immediate-capture-001",
+          "itemSha256": "6326848f2c6ea23ae315d98fafa5020d0fe21e2911308a3ab540cd8b2e6e7c76",
+          "candidate": 1,
+          "historical": 1
+        }
+      ],
+      "planned": 1,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "level": 3,
+      "profile": "normal",
+      "motif": "immediate-defense",
+      "items": [
+        {
+          "family": "88f52ada53c2b601",
+          "id": "dev-immediate-defense-001",
+          "itemSha256": "c81049a02e3886b1daa09e0b39d43afa09a1d9f7ce74ea9806d9fa76ae943f0f",
+          "candidate": 1,
+          "historical": 1
+        }
+      ],
+      "planned": 1,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "level": 3,
+      "profile": "normal",
+      "motif": "quiet-safety",
+      "items": [
+        {
+          "family": "604541d3054afd4b",
+          "id": "dev-quiet-safety-001",
+          "itemSha256": "faadf89eaf8ad65b3aa7ae302f3d8e048e9efd9f3b2f8162370b65101f26af10",
+          "candidate": 1,
+          "historical": 0
+        }
+      ],
+      "planned": 1,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "level": 1,
+      "profile": "slow",
+      "motif": "immediate-capture",
+      "items": [
+        {
+          "family": "87e98e9160018529",
+          "id": "dev-immediate-capture-001",
+          "itemSha256": "6326848f2c6ea23ae315d98fafa5020d0fe21e2911308a3ab540cd8b2e6e7c76",
+          "candidate": 1,
+          "historical": 1
+        }
+      ],
+      "planned": 1,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "level": 2,
+      "profile": "slow",
+      "motif": "immediate-capture",
+      "items": [
+        {
+          "family": "87e98e9160018529",
+          "id": "dev-immediate-capture-001",
+          "itemSha256": "6326848f2c6ea23ae315d98fafa5020d0fe21e2911308a3ab540cd8b2e6e7c76",
+          "candidate": 1,
+          "historical": 1
+        }
+      ],
+      "planned": 1,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "level": 2,
+      "profile": "slow",
+      "motif": "immediate-defense",
+      "items": [
+        {
+          "family": "88f52ada53c2b601",
+          "id": "dev-immediate-defense-001",
+          "itemSha256": "c81049a02e3886b1daa09e0b39d43afa09a1d9f7ce74ea9806d9fa76ae943f0f",
+          "candidate": 1,
+          "historical": 1
+        }
+      ],
+      "planned": 1,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "level": 3,
+      "profile": "slow",
+      "motif": "immediate-capture",
+      "items": [
+        {
+          "family": "87e98e9160018529",
+          "id": "dev-immediate-capture-001",
+          "itemSha256": "6326848f2c6ea23ae315d98fafa5020d0fe21e2911308a3ab540cd8b2e6e7c76",
+          "candidate": 1,
+          "historical": 1
+        }
+      ],
+      "planned": 1,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "level": 3,
+      "profile": "slow",
+      "motif": "immediate-defense",
+      "items": [
+        {
+          "family": "88f52ada53c2b601",
+          "id": "dev-immediate-defense-001",
+          "itemSha256": "c81049a02e3886b1daa09e0b39d43afa09a1d9f7ce74ea9806d9fa76ae943f0f",
+          "candidate": 1,
+          "historical": 1
+        }
+      ],
+      "planned": 1,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "level": 3,
+      "profile": "slow",
+      "motif": "quiet-safety",
+      "items": [
+        {
+          "family": "604541d3054afd4b",
+          "id": "dev-quiet-safety-001",
+          "itemSha256": "faadf89eaf8ad65b3aa7ae302f3d8e048e9efd9f3b2f8162370b65101f26af10",
+          "candidate": 1,
+          "historical": 0
+        }
+      ],
+      "planned": 1,
+      "minimum": 1,
+      "pass": true
+    }
+  ],
+  "fallback": [
+    {
+      "profile": "normal",
+      "level": 1,
+      "motif": "immediate-capture",
+      "credited": false,
+      "items": [
+        {
+          "family": "87e98e9160018529",
+          "id": "dev-immediate-capture-001",
+          "passed": 1
+        }
+      ],
+      "pass": true
+    },
+    {
+      "profile": "normal",
+      "level": 2,
+      "motif": "immediate-capture",
+      "credited": false,
+      "items": [
+        {
+          "family": "87e98e9160018529",
+          "id": "dev-immediate-capture-001",
+          "passed": 1
+        }
+      ],
+      "pass": true
+    },
+    {
+      "profile": "normal",
+      "level": 2,
+      "motif": "immediate-defense",
+      "credited": false,
+      "items": [
+        {
+          "family": "88f52ada53c2b601",
+          "id": "dev-immediate-defense-001",
+          "passed": 1
+        }
+      ],
+      "pass": true
+    },
+    {
+      "profile": "normal",
+      "level": 3,
+      "motif": "immediate-capture",
+      "credited": false,
+      "items": [
+        {
+          "family": "87e98e9160018529",
+          "id": "dev-immediate-capture-001",
+          "passed": 1
+        }
+      ],
+      "pass": true
+    },
+    {
+      "profile": "normal",
+      "level": 3,
+      "motif": "immediate-defense",
+      "credited": false,
+      "items": [
+        {
+          "family": "88f52ada53c2b601",
+          "id": "dev-immediate-defense-001",
+          "passed": 1
+        }
+      ],
+      "pass": true
+    },
+    {
+      "profile": "normal",
+      "level": 3,
+      "motif": "quiet-safety",
+      "credited": false,
+      "items": [
+        {
+          "family": "604541d3054afd4b",
+          "id": "dev-quiet-safety-001",
+          "passed": 1
+        }
+      ],
+      "pass": true
+    },
+    {
+      "profile": "slow",
+      "level": 1,
+      "motif": "immediate-capture",
+      "credited": false,
+      "items": [
+        {
+          "family": "87e98e9160018529",
+          "id": "dev-immediate-capture-001",
+          "passed": 1
+        }
+      ],
+      "pass": true
+    },
+    {
+      "profile": "slow",
+      "level": 2,
+      "motif": "immediate-capture",
+      "credited": false,
+      "items": [
+        {
+          "family": "87e98e9160018529",
+          "id": "dev-immediate-capture-001",
+          "passed": 1
+        }
+      ],
+      "pass": true
+    },
+    {
+      "profile": "slow",
+      "level": 2,
+      "motif": "immediate-defense",
+      "credited": false,
+      "items": [
+        {
+          "family": "88f52ada53c2b601",
+          "id": "dev-immediate-defense-001",
+          "passed": 1
+        }
+      ],
+      "pass": true
+    },
+    {
+      "profile": "slow",
+      "level": 3,
+      "motif": "immediate-capture",
+      "credited": false,
+      "items": [
+        {
+          "family": "87e98e9160018529",
+          "id": "dev-immediate-capture-001",
+          "passed": 1
+        }
+      ],
+      "pass": true
+    },
+    {
+      "profile": "slow",
+      "level": 3,
+      "motif": "immediate-defense",
+      "credited": false,
+      "items": [
+        {
+          "family": "88f52ada53c2b601",
+          "id": "dev-immediate-defense-001",
+          "passed": 1
+        }
+      ],
+      "pass": true
+    },
+    {
+      "profile": "slow",
+      "level": 3,
+      "motif": "quiet-safety",
+      "credited": false,
+      "items": [
+        {
+          "family": "604541d3054afd4b",
+          "id": "dev-quiet-safety-001",
+          "passed": 1
+        }
+      ],
+      "pass": true
+    }
+  ]
+}

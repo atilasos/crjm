@@ -1,0 +1,166 @@
+{
+  "fixedPositions": {
+    "count": 24,
+    "observedProvenLosses": {
+      "400-leaf-0": 3,
+      "400-leaf-1": 2,
+      "1600-leaf-0": 1,
+      "1600-leaf-1": 2
+    }
+  },
+  "warmRoundTrip": {
+    "http://127.0.0.1:18101": {
+      "n": 18,
+      "medianMs": 285.43,
+      "p95Ms": 318.32,
+      "maxMs": 318.32,
+      "emptySims": [
+        400,
+        400,
+        400,
+        400,
+        400
+      ],
+      "sevenPlyMs": 2.1926379999995333
+    },
+    "http://127.0.0.1:18104": {
+      "n": 18,
+      "medianMs": 1703.95,
+      "p95Ms": 1725.67,
+      "maxMs": 1725.67,
+      "emptySims": [
+        463,
+        234,
+        233,
+        761,
+        833
+      ],
+      "sevenPlyMs": 3.3240100000002712
+    },
+    "http://127.0.0.1:18105": {
+      "n": 18,
+      "medianMs": 624.91,
+      "p95Ms": 886.06,
+      "maxMs": 886.06,
+      "emptySims": [
+        400,
+        400,
+        400,
+        400,
+        400
+      ],
+      "sevenPlyMs": 2.927791000001889
+    },
+    "http://127.0.0.1:18103": {
+      "n": 18,
+      "medianMs": 1651.02,
+      "p95Ms": 1705.67,
+      "maxMs": 1705.67,
+      "emptySims": [
+        847,
+        801,
+        864,
+        873,
+        874
+      ],
+      "sevenPlyMs": 5.864032999998017
+    },
+    "http://127.0.0.1:18107": {
+      "n": 18,
+      "medianMs": 1650.26,
+      "p95Ms": 1709.76,
+      "maxMs": 1709.76,
+      "emptySims": [
+        1530,
+        2000,
+        1694,
+        1722,
+        2000
+      ],
+      "sevenPlyMs": 3.688215999998647
+    }
+  },
+  "paired": {
+    "h6": {
+      "scheduledPairs": 6,
+      "completedPairs": 6,
+      "wins": 7,
+      "draws": 0,
+      "losses": 5,
+      "invalid": 0,
+      "pairScores": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        2.0
+      ],
+      "bootstrap95": [
+        0.5,
+        0.75
+      ],
+      "roundTrip": {
+        "n": 135,
+        "medianMs": 1704.37,
+        "p95Ms": 1707.04,
+        "maxMs": 1719.76
+      },
+      "medianSimsExcludingRootProof": 884.0
+    },
+    "c5": {
+      "scheduledPairs": 6,
+      "completedPairs": 6,
+      "wins": 10,
+      "draws": 0,
+      "losses": 2,
+      "invalid": 0,
+      "pairScores": [
+        2.0,
+        1.0,
+        1.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "bootstrap95": [
+        0.6667,
+        1.0
+      ],
+      "roundTrip": {
+        "n": 106,
+        "medianMs": 1479.63,
+        "p95Ms": 1706.77,
+        "maxMs": 1708.59
+      },
+      "medianSimsExcludingRootProof": 930
+    },
+    "baseline": {
+      "scheduledPairs": 6,
+      "completedPairs": 6,
+      "wins": 8,
+      "draws": 0,
+      "losses": 4,
+      "invalid": 0,
+      "pairScores": [
+        2.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        2.0
+      ],
+      "bootstrap95": [
+        0.5,
+        0.8333
+      ],
+      "roundTrip": {
+        "n": 162,
+        "medianMs": 1704.61,
+        "p95Ms": 1707.91,
+        "maxMs": 1750.98
+      },
+      "medianSimsExcludingRootProof": 886
+    }
+  }
+}

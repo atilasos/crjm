@@ -1,0 +1,284 @@
+{
+  "schema": 1,
+  "phase": "smoke",
+  "profile": "slow",
+  "configSha256": "bda37674b729d893a63bd97a2e88bbb91d1d2f01a571ea45d827d8d9745ca2f5",
+  "config": {
+    "path": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/artifacts/atari-go-2027/tactical-evaluation/smoke-config.json",
+    "sha256": "bda37674b729d893a63bd97a2e88bbb91d1d2f01a571ea45d827d8d9745ca2f5"
+  },
+  "frozen": null,
+  "plan": null,
+  "evaluator": [
+    {
+      "path": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/scripts/atari-go-tactical-evaluation/evaluate.mjs",
+      "sha256": "df513c4f08b2b62da72c0655cd31aa7106851a6a822ed14b9efb1c18ca5f5de5"
+    },
+    {
+      "path": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/scripts/atari-go-tactical-evaluation/corpus.mjs",
+      "sha256": "49bd0e52144c9ee097406ef36e9a97b00e97819406caad231e91e7efcad53d63"
+    },
+    {
+      "path": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/scripts/atari-go-tactical-evaluation/decisions.mjs",
+      "sha256": "3c83cfefe6a6a0ad2a1a4f95a358309f16f97d005eb5a3180ef49db3b823a6f3"
+    },
+    {
+      "path": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/scripts/atari-go-tactical-evaluation/fallback-thread.mjs",
+      "sha256": "fc73a3c2ee2a52d1df377307117f7933e5b26bd2b29c9668b818c58250cb5d5c"
+    },
+    {
+      "path": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/scripts/atari-go-tactical-evaluation/prepare_corpus.py",
+      "sha256": "c7d5bd27a7eb957b1661dc8fcde6e3f71b6775d462dbb0699d6e567bffccb976"
+    },
+    {
+      "path": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/scripts/atari-go-tactical-evaluation/evaluate.sh",
+      "sha256": "60df2dcee1a1043d3dfde8abf2d118c342b34072d6ba1ff4ef31741b07de4608"
+    }
+  ],
+  "hardware": {
+    "hostname": "ubuntusala",
+    "arch": "x64",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12600K",
+    "logicalCpus": 16,
+    "node": "v24.22.1"
+  },
+  "refereeSha256": "8dbb56d4266d1391df66c05e21c9bfcbb42654ad20a764d26a6b935fd8528e55",
+  "simulated": true,
+  "corpus": {
+    "split": "dev",
+    "items": {
+      "path": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/artifacts/atari-go-2027/tactical-evaluation/fixtures/items.jsonl",
+      "sha256": "128a8ec53ab4a60a11065e356f5d31bb122cb49a07ed20e4fb8529b418b48ee7"
+    },
+    "certificates": {
+      "path": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/artifacts/atari-go-2027/tactical-evaluation/fixtures/certs.jsonl.gz",
+      "sha256": "334d34b897534b825f19a647cc9814c1f5dc61a1ccb37dce60910b767e883ce8"
+    },
+    "prior": []
+  },
+  "commitment": {
+    "path": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/artifacts/atari-go-2027/tactical-evaluation/fixtures/manifest.json",
+    "sha256": "2f31e32acfaa3700fff46a1706c5fd758ba620a619fc7f41a59a49d4e69e1034"
+  },
+  "certificateReport": {
+    "total": 3,
+    "failed": 0,
+    "failures": [],
+    "certNodes": 10,
+    "scope": "selected-smoke-items"
+  },
+  "certifier": [
+    {
+      "path": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/scripts/atari-go-certificates/verify_certs.py",
+      "sha256": "52ad669ef26d3d5fc389ab6194e01dad21cd0d1169c983a71e9c48e7f7acbad0"
+    },
+    {
+      "path": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/scripts/atari-go-certificates/rules_ref.py",
+      "sha256": "9b7dc3b0579b668b8116e7d7443159a040d8c66af7ef138a2c2fa4df49b3d878"
+    },
+    {
+      "path": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/scripts/atari-go-certificates/motifs.py",
+      "sha256": "fa72a75bb8a312b120f9e4ee7375c0dbab9bc7e435cce7cd01219835c324c2f0"
+    },
+    {
+      "path": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/scripts/atari-go-certificates/proposals.py",
+      "sha256": "32b4c209c79548c90d5f45fbe0fc16f58ae32610c988c064a81c1922e2a6f5e7"
+    }
+  ],
+  "raw": {
+    "path": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/artifacts/atari-go-2027/tactical-evaluation/simulated/slow.jsonl",
+    "sha256": "c86049701a7bc2b603cd9ffed3b93fbbeecf527071066289118e286165bca5ab"
+  },
+  "complete": true,
+  "valid": true,
+  "groups": [
+    {
+      "level": 1,
+      "profile": "slow",
+      "motif": "immediate-capture",
+      "items": [
+        {
+          "family": "87e98e9160018529",
+          "id": "dev-immediate-capture-001",
+          "itemSha256": "6326848f2c6ea23ae315d98fafa5020d0fe21e2911308a3ab540cd8b2e6e7c76",
+          "candidate": 1,
+          "historical": 1
+        }
+      ],
+      "planned": 1,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "level": 2,
+      "profile": "slow",
+      "motif": "immediate-capture",
+      "items": [
+        {
+          "family": "87e98e9160018529",
+          "id": "dev-immediate-capture-001",
+          "itemSha256": "6326848f2c6ea23ae315d98fafa5020d0fe21e2911308a3ab540cd8b2e6e7c76",
+          "candidate": 1,
+          "historical": 1
+        }
+      ],
+      "planned": 1,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "level": 2,
+      "profile": "slow",
+      "motif": "immediate-defense",
+      "items": [
+        {
+          "family": "88f52ada53c2b601",
+          "id": "dev-immediate-defense-001",
+          "itemSha256": "c81049a02e3886b1daa09e0b39d43afa09a1d9f7ce74ea9806d9fa76ae943f0f",
+          "candidate": 1,
+          "historical": 1
+        }
+      ],
+      "planned": 1,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "level": 3,
+      "profile": "slow",
+      "motif": "immediate-capture",
+      "items": [
+        {
+          "family": "87e98e9160018529",
+          "id": "dev-immediate-capture-001",
+          "itemSha256": "6326848f2c6ea23ae315d98fafa5020d0fe21e2911308a3ab540cd8b2e6e7c76",
+          "candidate": 1,
+          "historical": 1
+        }
+      ],
+      "planned": 1,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "level": 3,
+      "profile": "slow",
+      "motif": "immediate-defense",
+      "items": [
+        {
+          "family": "88f52ada53c2b601",
+          "id": "dev-immediate-defense-001",
+          "itemSha256": "c81049a02e3886b1daa09e0b39d43afa09a1d9f7ce74ea9806d9fa76ae943f0f",
+          "candidate": 1,
+          "historical": 1
+        }
+      ],
+      "planned": 1,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "level": 3,
+      "profile": "slow",
+      "motif": "quiet-safety",
+      "items": [
+        {
+          "family": "604541d3054afd4b",
+          "id": "dev-quiet-safety-001",
+          "itemSha256": "faadf89eaf8ad65b3aa7ae302f3d8e048e9efd9f3b2f8162370b65101f26af10",
+          "candidate": 1,
+          "historical": 0
+        }
+      ],
+      "planned": 1,
+      "minimum": 1,
+      "pass": true
+    }
+  ],
+  "fallback": [
+    {
+      "profile": "slow",
+      "level": 1,
+      "motif": "immediate-capture",
+      "credited": false,
+      "items": [
+        {
+          "family": "87e98e9160018529",
+          "id": "dev-immediate-capture-001",
+          "passed": 1
+        }
+      ],
+      "pass": true
+    },
+    {
+      "profile": "slow",
+      "level": 2,
+      "motif": "immediate-capture",
+      "credited": false,
+      "items": [
+        {
+          "family": "87e98e9160018529",
+          "id": "dev-immediate-capture-001",
+          "passed": 1
+        }
+      ],
+      "pass": true
+    },
+    {
+      "profile": "slow",
+      "level": 2,
+      "motif": "immediate-defense",
+      "credited": false,
+      "items": [
+        {
+          "family": "88f52ada53c2b601",
+          "id": "dev-immediate-defense-001",
+          "passed": 1
+        }
+      ],
+      "pass": true
+    },
+    {
+      "profile": "slow",
+      "level": 3,
+      "motif": "immediate-capture",
+      "credited": false,
+      "items": [
+        {
+          "family": "87e98e9160018529",
+          "id": "dev-immediate-capture-001",
+          "passed": 1
+        }
+      ],
+      "pass": true
+    },
+    {
+      "profile": "slow",
+      "level": 3,
+      "motif": "immediate-defense",
+      "credited": false,
+      "items": [
+        {
+          "family": "88f52ada53c2b601",
+          "id": "dev-immediate-defense-001",
+          "passed": 1
+        }
+      ],
+      "pass": true
+    },
+    {
+      "profile": "slow",
+      "level": 3,
+      "motif": "quiet-safety",
+      "credited": false,
+      "items": [
+        {
+          "family": "604541d3054afd4b",
+          "id": "dev-quiet-safety-001",
+          "passed": 1
+        }
+      ],
+      "pass": true
+    }
+  ]
+}

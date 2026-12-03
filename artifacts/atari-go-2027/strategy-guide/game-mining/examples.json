@@ -1,0 +1,631 @@
+[
+  {
+    "source": "adjacent-6.jsonl",
+    "key": "5fa7fb82805bcbf447a002e5c71538ab679812f4cacf8b844742abf05fb58972:2",
+    "movesHuman": [
+      "E9",
+      "G9",
+      "F8",
+      "D9",
+      "F9",
+      "E8",
+      "C8",
+      "F6",
+      "C6",
+      "B5",
+      "G7",
+      "F7",
+      "G8",
+      "H9",
+      "D8",
+      "E7",
+      "C9"
+    ],
+    "criticalPly": 11,
+    "position81": "000211200001021000000000100001002000020000000000000000000000000000000000000000000",
+    "sideToMove": 2,
+    "continuationHuman": [
+      "F7",
+      "G8",
+      "H9",
+      "D8",
+      "E7",
+      "C9"
+    ],
+    "patternClass": "double_atari",
+    "explanation": "No momento anterior à última resposta, há 2 grupo(s) do lado derrotado em atari; nenhuma jogada legal elimina todos os ataris nem captura. A continuação mostra a captura efetiva; não prova por si só que todas as alternativas anteriores perdem.",
+    "capturedHuman": [
+      "D9"
+    ],
+    "finalAtariGroups": [
+      [
+        "D9"
+      ],
+      [
+        "E8"
+      ]
+    ],
+    "safeResponsesBeforeLastMove": [],
+    "chainLength": 3
+  },
+  {
+    "source": "historical-6.jsonl",
+    "key": "d3ac7954deb3e7a8e2b5a7c74b3465aebef6b2797a1a4346f42af7e0e6522dd1:1",
+    "movesHuman": [
+      "E3",
+      "E2",
+      "H9",
+      "C8",
+      "I8",
+      "D3",
+      "F3",
+      "D4",
+      "F2",
+      "D2",
+      "F8",
+      "D6",
+      "F6",
+      "D7",
+      "E8",
+      "H3",
+      "H2",
+      "G4",
+      "F4",
+      "G5",
+      "G3",
+      "H4",
+      "E5",
+      "H6",
+      "I7",
+      "I6",
+      "D8",
+      "D5",
+      "G7",
+      "H7",
+      "H8",
+      "I2",
+      "G6",
+      "F1",
+      "H1",
+      "I3",
+      "F5",
+      "C7",
+      "B3",
+      "B4",
+      "I1",
+      "H5",
+      "C2",
+      "C3",
+      "B2",
+      "A3",
+      "A2",
+      "A4",
+      "C1",
+      "D1",
+      "C9",
+      "B9",
+      "D9",
+      "B8",
+      "E7",
+      "G1",
+      "G2",
+      "E1",
+      "E6",
+      "B7",
+      "E4",
+      "B5",
+      "G8",
+      "B6",
+      "G9",
+      "C6",
+      "I9",
+      "A6",
+      "F9",
+      "A8",
+      "C4",
+      "C5"
+    ],
+    "criticalPly": 66,
+    "position81": "021100110022111111022210121022211122020211220220211220212211122111221112001222211",
+    "sideToMove": 1,
+    "continuationHuman": [
+      "I9",
+      "A6",
+      "F9",
+      "A8",
+      "C4",
+      "C5"
+    ],
+    "patternClass": "zugzwang_self_atari_only",
+    "explanation": "No momento anterior à última resposta, há 0 grupo(s) do lado derrotado em atari; nenhuma jogada legal elimina todos os ataris nem captura. A continuação mostra a captura efetiva; não prova por si só que todas as alternativas anteriores perdem. Nessa posição, todas as jogadas legais criam autoatari no grupo jogado, sem captura imediata.",
+    "capturedHuman": [
+      "C4"
+    ],
+    "finalAtariGroups": [],
+    "safeResponsesBeforeLastMove": [],
+    "chainLength": 1
+  },
+  {
+    "source": "historical-6.jsonl",
+    "key": "7dcdcd4a3fbc4e2892c5186a77e259c41147b7f2e19a994d01f89ee1728137d5:2",
+    "movesHuman": [
+      "A3",
+      "B2",
+      "B4",
+      "A1",
+      "A4",
+      "C4",
+      "A5",
+      "C5",
+      "A2",
+      "B1",
+      "C3",
+      "D2",
+      "C2",
+      "C1",
+      "D3",
+      "E2",
+      "B3",
+      "D1",
+      "E3",
+      "F2",
+      "C6",
+      "D6",
+      "C7",
+      "E5",
+      "F3",
+      "G2",
+      "F6",
+      "F5",
+      "G6",
+      "G3",
+      "D7",
+      "E6",
+      "E7",
+      "G5",
+      "H6",
+      "B5",
+      "B6",
+      "D4",
+      "H5",
+      "H4",
+      "F7",
+      "E4",
+      "A6",
+      "F4",
+      "G7",
+      "I5",
+      "I6",
+      "I4",
+      "B7",
+      "H8",
+      "G8",
+      "G9",
+      "F9",
+      "H9",
+      "H7",
+      "E9",
+      "F8",
+      "I8",
+      "I7",
+      "F1",
+      "I9"
+    ],
+    "criticalPly": 55,
+    "position81": "000001220000000120011111110111221111122022212112222022111111200121222200222200000",
+    "sideToMove": 2,
+    "continuationHuman": [
+      "E9",
+      "F8",
+      "I8",
+      "I7",
+      "F1",
+      "I9"
+    ],
+    "patternClass": "single_no_direct_escape",
+    "explanation": "No momento anterior à última resposta, há 1 grupo(s) do lado derrotado em atari; nenhuma jogada legal elimina todos os ataris nem captura. A continuação mostra a captura efetiva; não prova por si só que todas as alternativas anteriores perdem.",
+    "capturedHuman": [
+      "G9",
+      "H9",
+      "H8",
+      "I8"
+    ],
+    "finalAtariGroups": [
+      [
+        "G9",
+        "H9",
+        "H8",
+        "I8"
+      ]
+    ],
+    "safeResponsesBeforeLastMove": [],
+    "chainLength": 2
+  },
+  {
+    "source": "adjacent-6.jsonl",
+    "key": "146637b7d422a7b523d48d9d4dcca55a6616267a370d8e031fe9b278d146899e:2",
+    "movesHuman": [
+      "C1",
+      "C5",
+      "C7",
+      "I9",
+      "H8",
+      "C2",
+      "H9",
+      "B1",
+      "I8"
+    ],
+    "criticalPly": 3,
+    "position81": "000000000000000000001000000000000000002000000000000000000000000000000000001000000",
+    "sideToMove": 2,
+    "continuationHuman": [
+      "I9",
+      "H8",
+      "C2",
+      "H9",
+      "B1",
+      "I8"
+    ],
+    "patternClass": "single_no_direct_escape",
+    "explanation": "No momento anterior à última resposta, há 1 grupo(s) do lado derrotado em atari; nenhuma jogada legal elimina todos os ataris nem captura. A continuação mostra a captura efetiva; não prova por si só que todas as alternativas anteriores perdem.",
+    "capturedHuman": [
+      "I9"
+    ],
+    "finalAtariGroups": [
+      [
+        "I9"
+      ]
+    ],
+    "safeResponsesBeforeLastMove": [],
+    "chainLength": 2
+  },
+  {
+    "source": "adjacent-6.jsonl",
+    "key": "52e46e1ba30ad93dafbd4d9183908b7a106cea20a0286480fc4374a7c144904f:2",
+    "movesHuman": [
+      "G8",
+      "B8",
+      "A3",
+      "G9",
+      "F9",
+      "H9",
+      "H8",
+      "I9",
+      "I8"
+    ],
+    "criticalPly": 3,
+    "position81": "000000000020000100000000000000000000000000000000000000100000000000000000000000000",
+    "sideToMove": 2,
+    "continuationHuman": [
+      "G9",
+      "F9",
+      "H9",
+      "H8",
+      "I9",
+      "I8"
+    ],
+    "patternClass": "single_no_direct_escape",
+    "explanation": "No momento anterior à última resposta, há 1 grupo(s) do lado derrotado em atari; nenhuma jogada legal elimina todos os ataris nem captura. A continuação mostra a captura efetiva; não prova por si só que todas as alternativas anteriores perdem.",
+    "capturedHuman": [
+      "G9",
+      "H9",
+      "I9"
+    ],
+    "finalAtariGroups": [
+      [
+        "G9",
+        "H9"
+      ]
+    ],
+    "safeResponsesBeforeLastMove": [],
+    "chainLength": 3
+  },
+  {
+    "source": "adjacent-6.jsonl",
+    "key": "7f74e5c4b530d8de5c2ba91fb79e62a5fa5dea419ebc176dd2aa1a097a031860:2",
+    "movesHuman": [
+      "E9",
+      "F9",
+      "F7",
+      "F5",
+      "E7",
+      "H7",
+      "G9",
+      "F8",
+      "G8",
+      "E8",
+      "D8"
+    ],
+    "criticalPly": 5,
+    "position81": "000012000000000000000011000000000000000002000000000000000000000000000000000000000",
+    "sideToMove": 2,
+    "continuationHuman": [
+      "H7",
+      "G9",
+      "F8",
+      "G8",
+      "E8",
+      "D8"
+    ],
+    "patternClass": "single_no_direct_escape",
+    "explanation": "No momento anterior à última resposta, há 1 grupo(s) do lado derrotado em atari; nenhuma jogada legal elimina todos os ataris nem captura. A continuação mostra a captura efetiva; não prova por si só que todas as alternativas anteriores perdem.",
+    "capturedHuman": [
+      "F9",
+      "E8",
+      "F8"
+    ],
+    "finalAtariGroups": [
+      [
+        "F9",
+        "F8"
+      ]
+    ],
+    "safeResponsesBeforeLastMove": [],
+    "chainLength": 3
+  },
+  {
+    "source": "adjacent-6.jsonl",
+    "key": "87b4904e5adbdc715cf2f4e11499ac1bc7ba306f21ed9d6a38f6d06f5e5d702b:2",
+    "movesHuman": [
+      "F8",
+      "F7",
+      "F9",
+      "D7",
+      "E7",
+      "H9",
+      "C8",
+      "I9",
+      "G6",
+      "E8",
+      "E5",
+      "H5",
+      "E6",
+      "D8",
+      "G7",
+      "C7",
+      "F6"
+    ],
+    "criticalPly": 11,
+    "position81": "000001022001021000000212000000000100000010000000000000000000000000000000000000000",
+    "sideToMove": 2,
+    "continuationHuman": [
+      "H5",
+      "E6",
+      "D8",
+      "G7",
+      "C7",
+      "F6"
+    ],
+    "patternClass": "single_no_direct_escape",
+    "explanation": "No momento anterior à última resposta, há 1 grupo(s) do lado derrotado em atari; nenhuma jogada legal elimina todos os ataris nem captura. A continuação mostra a captura efetiva; não prova por si só que todas as alternativas anteriores perdem.",
+    "capturedHuman": [
+      "F7"
+    ],
+    "finalAtariGroups": [
+      [
+        "F7"
+      ]
+    ],
+    "safeResponsesBeforeLastMove": [],
+    "chainLength": 2
+  },
+  {
+    "source": "adjacent-6.jsonl",
+    "key": "b7e96af947ca2f617fb330dd98bca3aa6905453d7489d2075115d6b14ed3df5a:1",
+    "movesHuman": [
+      "I9",
+      "F1",
+      "D4",
+      "I4",
+      "A2",
+      "H8",
+      "F2",
+      "H9",
+      "G1",
+      "I8"
+    ],
+    "criticalPly": 4,
+    "position81": "000000001000000000000000000000000000000000000000100002000000000000000000000002000",
+    "sideToMove": 1,
+    "continuationHuman": [
+      "A2",
+      "H8",
+      "F2",
+      "H9",
+      "G1",
+      "I8"
+    ],
+    "patternClass": "single_no_direct_escape",
+    "explanation": "No momento anterior à última resposta, há 1 grupo(s) do lado derrotado em atari; nenhuma jogada legal elimina todos os ataris nem captura. A continuação mostra a captura efetiva; não prova por si só que todas as alternativas anteriores perdem.",
+    "capturedHuman": [
+      "I9"
+    ],
+    "finalAtariGroups": [
+      [
+        "I9"
+      ]
+    ],
+    "safeResponsesBeforeLastMove": [],
+    "chainLength": 2
+  },
+  {
+    "source": "adjacent-6.jsonl",
+    "key": "b18bc9a9ad18e9ce25903692f3ca382d7c2a7ed708ed738194375a6f51d295ee:2",
+    "movesHuman": [
+      "F1",
+      "G9",
+      "A1",
+      "I1",
+      "F5",
+      "H6",
+      "I2",
+      "H1",
+      "H2",
+      "B1",
+      "G1"
+    ],
+    "criticalPly": 5,
+    "position81": "000000200000000000000000000000000000000001000000000000000000000000000000100001002",
+    "sideToMove": 2,
+    "continuationHuman": [
+      "H6",
+      "I2",
+      "H1",
+      "H2",
+      "B1",
+      "G1"
+    ],
+    "patternClass": "single_no_direct_escape",
+    "explanation": "No momento anterior à última resposta, há 1 grupo(s) do lado derrotado em atari; nenhuma jogada legal elimina todos os ataris nem captura. A continuação mostra a captura efetiva; não prova por si só que todas as alternativas anteriores perdem.",
+    "capturedHuman": [
+      "H1",
+      "I1"
+    ],
+    "finalAtariGroups": [
+      [
+        "H1",
+        "I1"
+      ]
+    ],
+    "safeResponsesBeforeLastMove": [],
+    "chainLength": 3
+  },
+  {
+    "source": "adjacent-6.jsonl",
+    "key": "30bd34568ed3b3b446ac92d808d9e653005e5c49eae3eeb98a118d3732a1d62d:2",
+    "movesHuman": [
+      "E2",
+      "A3",
+      "A4",
+      "F6",
+      "B3",
+      "C2",
+      "G9",
+      "A2",
+      "B2",
+      "B1",
+      "A1"
+    ],
+    "criticalPly": 5,
+    "position81": "000000000000000000000000000000002000000000000100000000210000000000010000000000000",
+    "sideToMove": 2,
+    "continuationHuman": [
+      "C2",
+      "G9",
+      "A2",
+      "B2",
+      "B1",
+      "A1"
+    ],
+    "patternClass": "single_no_direct_escape",
+    "explanation": "No momento anterior à última resposta, há 1 grupo(s) do lado derrotado em atari; nenhuma jogada legal elimina todos os ataris nem captura. A continuação mostra a captura efetiva; não prova por si só que todas as alternativas anteriores perdem.",
+    "capturedHuman": [
+      "A3",
+      "A2"
+    ],
+    "finalAtariGroups": [
+      [
+        "A3",
+        "A2"
+      ]
+    ],
+    "safeResponsesBeforeLastMove": [],
+    "chainLength": 4
+  },
+  {
+    "source": "adjacent-6.jsonl",
+    "key": "f7c53e7ff65e8f8b66c064de7fe77ea9a017b1398ba27482a2a6164bac2899de:2",
+    "movesHuman": [
+      "H1",
+      "I1",
+      "H2",
+      "I2",
+      "F2",
+      "I3",
+      "H4",
+      "H3",
+      "G3",
+      "I4",
+      "I5"
+    ],
+    "criticalPly": 5,
+    "position81": "000000000000000000000000000000000000000000000000000000000000000000001012000000012",
+    "sideToMove": 2,
+    "continuationHuman": [
+      "I3",
+      "H4",
+      "H3",
+      "G3",
+      "I4",
+      "I5"
+    ],
+    "patternClass": "single_no_direct_escape",
+    "explanation": "No momento anterior à última resposta, há 1 grupo(s) do lado derrotado em atari; nenhuma jogada legal elimina todos os ataris nem captura. A continuação mostra a captura efetiva; não prova por si só que todas as alternativas anteriores perdem.",
+    "capturedHuman": [
+      "I4",
+      "H3",
+      "I3",
+      "I2",
+      "I1"
+    ],
+    "finalAtariGroups": [
+      [
+        "H3",
+        "I3",
+        "I2",
+        "I1"
+      ]
+    ],
+    "safeResponsesBeforeLastMove": [],
+    "chainLength": 2
+  },
+  {
+    "source": "adjacent-6.jsonl",
+    "key": "ac9006b78aac897a20b1b9550532bd32baf8d463d27b6b7d6e87b5dadd8af9dc:2",
+    "movesHuman": [
+      "I5",
+      "E1",
+      "H2",
+      "F7",
+      "G3",
+      "H6",
+      "I4",
+      "D2",
+      "G6",
+      "G7",
+      "G5",
+      "C7",
+      "H7",
+      "H8",
+      "I7",
+      "I8",
+      "I6",
+      "H5",
+      "H4"
+    ],
+    "criticalPly": 13,
+    "position81": "000000000000000000002002210000000120000000101000000001000000100000200010000020000",
+    "sideToMove": 2,
+    "continuationHuman": [
+      "H8",
+      "I7",
+      "I8",
+      "I6",
+      "H5",
+      "H4"
+    ],
+    "patternClass": "single_no_direct_escape",
+    "explanation": "No momento anterior à última resposta, há 1 grupo(s) do lado derrotado em atari; nenhuma jogada legal elimina todos os ataris nem captura. A continuação mostra a captura efetiva; não prova por si só que todas as alternativas anteriores perdem.",
+    "capturedHuman": [
+      "H6",
+      "H5"
+    ],
+    "finalAtariGroups": [
+      [
+        "H6"
+      ]
+    ],
+    "safeResponsesBeforeLastMove": [],
+    "chainLength": 2
+  }
+]

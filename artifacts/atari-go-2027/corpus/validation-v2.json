@@ -1,0 +1,358 @@
+{
+ "generation": "v2",
+ "partitions": {
+  "dev": {
+   "items": 280,
+   "sealed": false,
+   "itemsSha256": "f482d7de46286f600c79bf728da327c48ce50618f5eac46981efcf467638d6f3",
+   "certsSha256": "ec47c14a488dccb8cff726162e10dfaf37dda4dc45a9d76aad998f9ca07bee05",
+   "perMotif": {
+    "immediate-capture": {
+     "n": 40,
+     "colour:W": 23,
+     "zone:interior": 15,
+     "phase:middle": 16,
+     "colour:B": 17,
+     "zone:edge": 10,
+     "phase:opening": 8,
+     "zone:corner": 15,
+     "phase:late": 16
+    },
+    "immediate-defense": {
+     "n": 40,
+     "colour:B": 24,
+     "zone:interior": 17,
+     "phase:middle": 16,
+     "zone:edge": 10,
+     "colour:W": 16,
+     "zone:corner": 13,
+     "phase:opening": 8,
+     "phase:late": 16
+    },
+    "quiet-safety": {
+     "n": 40,
+     "colour:B": 19,
+     "zone:corner": 34,
+     "phase:middle": 16,
+     "colour:W": 21,
+     "zone:edge": 6,
+     "phase:late": 16,
+     "phase:opening": 8
+    },
+    "atari-chain": {
+     "n": 40,
+     "colour:B": 24,
+     "zone:corner": 17,
+     "phase:middle": 16,
+     "zone:interior": 5,
+     "colour:W": 16,
+     "zone:edge": 18,
+     "phase:late": 16,
+     "phase:opening": 8
+    },
+    "double-threat": {
+     "n": 40,
+     "colour:B": 19,
+     "zone:corner": 31,
+     "phase:late": 16,
+     "zone:edge": 6,
+     "phase:middle": 16,
+     "colour:W": 21,
+     "zone:interior": 3,
+     "phase:opening": 8
+    },
+    "ladder": {
+     "n": 40,
+     "colour:W": 23,
+     "zone:interior": 14,
+     "phase:middle": 16,
+     "colour:B": 17,
+     "phase:late": 16,
+     "zone:corner": 13,
+     "phase:opening": 8,
+     "zone:edge": 13
+    },
+    "atari-choice": {
+     "n": 40,
+     "colour:B": 29,
+     "zone:interior": 17,
+     "phase:late": 16,
+     "phase:middle": 16,
+     "colour:W": 11,
+     "zone:edge": 10,
+     "phase:opening": 8,
+     "zone:corner": 13
+    }
+   }
+  },
+  "pilot": {
+   "items": 280,
+   "sealed": false,
+   "itemsSha256": "338138737b2448b8c0e836f4160c446a7fdb837e909fc3ae4b6e5b6771bb5310",
+   "certsSha256": "1783df054953df7c9c5ebb55d72732d71111bb012f4289169b300354aeecd592",
+   "perMotif": {
+    "immediate-capture": {
+     "n": 40,
+     "colour:W": 23,
+     "zone:edge": 14,
+     "phase:opening": 8,
+     "zone:interior": 10,
+     "phase:middle": 16,
+     "colour:B": 17,
+     "zone:corner": 16,
+     "phase:late": 16
+    },
+    "immediate-defense": {
+     "n": 40,
+     "colour:B": 21,
+     "zone:interior": 14,
+     "phase:middle": 16,
+     "colour:W": 19,
+     "phase:opening": 8,
+     "zone:edge": 11,
+     "zone:corner": 15,
+     "phase:late": 16
+    },
+    "quiet-safety": {
+     "n": 40,
+     "colour:W": 21,
+     "zone:corner": 37,
+     "phase:middle": 16,
+     "colour:B": 19,
+     "phase:late": 16,
+     "phase:opening": 8,
+     "zone:edge": 3
+    },
+    "atari-chain": {
+     "n": 40,
+     "colour:B": 22,
+     "zone:corner": 23,
+     "phase:middle": 16,
+     "colour:W": 18,
+     "zone:edge": 11,
+     "phase:late": 16,
+     "zone:interior": 6,
+     "phase:opening": 8
+    },
+    "double-threat": {
+     "n": 40,
+     "colour:B": 18,
+     "zone:corner": 25,
+     "phase:late": 16,
+     "colour:W": 22,
+     "zone:edge": 11,
+     "phase:middle": 16,
+     "phase:opening": 8,
+     "zone:interior": 4
+    },
+    "ladder": {
+     "n": 40,
+     "colour:W": 25,
+     "zone:corner": 14,
+     "phase:middle": 16,
+     "colour:B": 15,
+     "zone:interior": 17,
+     "zone:edge": 9,
+     "phase:late": 16,
+     "phase:opening": 8
+    },
+    "atari-choice": {
+     "n": 40,
+     "colour:W": 20,
+     "zone:edge": 13,
+     "phase:opening": 8,
+     "phase:late": 16,
+     "colour:B": 20,
+     "zone:interior": 17,
+     "phase:middle": 16,
+     "zone:corner": 10
+    }
+   }
+  },
+  "test": {
+   "items": 352,
+   "sealed": true,
+   "itemsSha256": "fc03b10985f4013f2979b166400aaadc0b9c938d33b3d24a5b31d8a771ef8f1b",
+   "certsSha256": "1c28692082968ec7e698a405a3d0228b47e4e628994c02e5a4d4f72ceddefcdc",
+   "perMotif": {
+    "immediate-capture": {
+     "n": 64,
+     "colour:B": 31,
+     "zone:corner": 30,
+     "phase:middle": 26,
+     "zone:edge": 21,
+     "colour:W": 33,
+     "phase:opening": 13,
+     "zone:interior": 13,
+     "phase:late": 25
+    },
+    "immediate-defense": {
+     "n": 48,
+     "colour:W": 23,
+     "zone:edge": 16,
+     "phase:middle": 19,
+     "zone:corner": 10,
+     "phase:opening": 10,
+     "zone:interior": 22,
+     "colour:B": 25,
+     "phase:late": 19
+    },
+    "quiet-safety": {
+     "n": 48,
+     "colour:B": 18,
+     "zone:corner": 42,
+     "phase:middle": 19,
+     "colour:W": 30,
+     "phase:late": 19,
+     "zone:edge": 6,
+     "phase:opening": 10
+    },
+    "atari-chain": {
+     "n": 48,
+     "colour:W": 27,
+     "zone:edge": 21,
+     "phase:middle": 19,
+     "colour:B": 21,
+     "zone:corner": 20,
+     "phase:late": 19,
+     "zone:interior": 7,
+     "phase:opening": 10
+    },
+    "double-threat": {
+     "n": 48,
+     "colour:W": 25,
+     "zone:corner": 19,
+     "phase:opening": 10,
+     "zone:edge": 23,
+     "phase:late": 19,
+     "colour:B": 23,
+     "phase:middle": 19,
+     "zone:interior": 6
+    },
+    "ladder": {
+     "n": 48,
+     "colour:W": 26,
+     "zone:edge": 12,
+     "phase:opening": 10,
+     "zone:corner": 18,
+     "colour:B": 22,
+     "zone:interior": 18,
+     "phase:middle": 19,
+     "phase:late": 19
+    },
+    "atari-choice": {
+     "n": 48,
+     "colour:W": 28,
+     "zone:interior": 22,
+     "phase:opening": 10,
+     "zone:edge": 13,
+     "colour:B": 20,
+     "phase:late": 19,
+     "phase:middle": 19,
+     "zone:corner": 13
+    }
+   }
+  },
+  "reserve": {
+   "items": 224,
+   "sealed": true,
+   "itemsSha256": "4582f692704ac6923953ae757527652ac9f0b75db400eebcc3642a79fbd9db53",
+   "certsSha256": "c0bfb5e71396b35b9aa71e9711de8ff965bd968802c705444773f1cf53a19897",
+   "perMotif": {
+    "immediate-capture": {
+     "n": 32,
+     "colour:B": 13,
+     "zone:corner": 17,
+     "phase:opening": 6,
+     "colour:W": 19,
+     "zone:edge": 7,
+     "phase:middle": 13,
+     "phase:late": 13,
+     "zone:interior": 8
+    },
+    "immediate-defense": {
+     "n": 32,
+     "colour:W": 17,
+     "zone:corner": 11,
+     "phase:middle": 13,
+     "colour:B": 15,
+     "zone:interior": 14,
+     "zone:edge": 7,
+     "phase:late": 13,
+     "phase:opening": 6
+    },
+    "quiet-safety": {
+     "n": 32,
+     "colour:W": 16,
+     "zone:corner": 26,
+     "phase:middle": 13,
+     "colour:B": 16,
+     "phase:late": 13,
+     "zone:edge": 6,
+     "phase:opening": 6
+    },
+    "atari-chain": {
+     "n": 32,
+     "colour:W": 11,
+     "zone:corner": 21,
+     "phase:middle": 13,
+     "colour:B": 21,
+     "phase:late": 13,
+     "zone:interior": 6,
+     "zone:edge": 5,
+     "phase:opening": 6
+    },
+    "double-threat": {
+     "n": 32,
+     "colour:W": 16,
+     "zone:corner": 15,
+     "phase:opening": 6,
+     "colour:B": 16,
+     "zone:edge": 11,
+     "phase:middle": 13,
+     "zone:interior": 6,
+     "phase:late": 13
+    },
+    "ladder": {
+     "n": 32,
+     "colour:B": 14,
+     "zone:interior": 8,
+     "phase:late": 13,
+     "colour:W": 18,
+     "phase:middle": 13,
+     "zone:edge": 13,
+     "phase:opening": 6,
+     "zone:corner": 11
+    },
+    "atari-choice": {
+     "n": 32,
+     "colour:W": 22,
+     "zone:interior": 18,
+     "phase:opening": 6,
+     "zone:edge": 10,
+     "phase:late": 13,
+     "colour:B": 10,
+     "phase:middle": 13,
+     "zone:corner": 4
+    }
+   }
+  }
+ },
+ "errors": [],
+ "differential": {
+  "ok": 1136
+ },
+ "ok": true,
+ "retiredV1FamilyOverlap": {
+  "test": {
+   "mold": 10,
+   "seq": 56,
+   "canon": 0
+  },
+  "reserve": {
+   "mold": 6,
+   "seq": 29,
+   "canon": 0
+  }
+ }
+}

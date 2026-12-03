@@ -1,0 +1,80 @@
+{
+  "checkedAt": "2026-12-03T00:20:21.685466+00:00",
+  "productionServicesChanged": false,
+  "tournamentSha": "7ec367c7314ff0eb889c6b76a92f997520d2c263",
+  "stage": {
+    "candidate": "212e629832f4e190f776b61d1322de7aa445dee7",
+    "candidateDirty": true,
+    "worker": "/ai/atari-go/6b3d0512fb663cdd5be601bf06231664d0115084be5e2ce44449908e35ec25d9/atari-go.worker.js",
+    "rehearsal": true
+  },
+  "activation": {
+    "candidateBundle": {
+      "scriptsSha256": [
+        "56139bbb02ecbac5b67ed61460a7dd0655d8c5afecdf3979fcfdf34bc443e44c"
+      ],
+      "sourcesSha256": "f5d10e777c83864294adde67b90cafb56958c931dd86789a11d7e2bbc716f49e"
+    },
+    "previousBundle": {
+      "scriptsSha256": [
+        "2030a5309196fa4c7793c3d3d08e372c9796f2d7ddcdc267e5d5ce8c04b7f4eb"
+      ],
+      "sourcesSha256": "b242aecc2ffbbf136b4e52a4e95dcef364602abc29f39a840d8b3842e69d3956"
+    },
+    "learnerBackupSha256": "52762c777cb7f1429a0e5c950d55e700afe359f92c6a968e3e2278d7a03fc978",
+    "tournamentUnchanged": true
+  },
+  "rollback": {
+    "restoredBundle": {
+      "scriptsSha256": [
+        "6ae8ccbbd7453d5be804353a5613c5b72c47da5628d7a0cc861b83fdb67a72fc"
+      ],
+      "sourcesSha256": "b242aecc2ffbbf136b4e52a4e95dcef364602abc29f39a840d8b3842e69d3956"
+    },
+    "tournamentUnchanged": true
+  },
+  "legacyAndVersionedAssetHashesAcrossSwitch": {
+    "/ai/atari-go/atari-go.worker.js": "3c410c0c84ca8343279bff777fcee0ce56d1f6a660a26ec007768d328c151828",
+    "/ai/atari-go/wasm/pkg/atari_go_ai.js": "4f9ae9346116c3a7870e7fc074ebc9ab49fd8f7d08c7f2c6bc1b91e5cffb17ad",
+    "/ai/atari-go/wasm/pkg/atari_go_ai_bg.wasm": "642fb1073da444ed39320fd6f7c06f5a94e7af08a374ded5d6b1a57708a53f22",
+    "/ai/atari-go/6b3d0512fb663cdd5be601bf06231664d0115084be5e2ce44449908e35ec25d9/atari-go.worker.js": "bbd3dfe808c1f7e7e0634902b50db72566cf28e8f085716ed5868fb9f91335dd",
+    "/ai/atari-go/6b3d0512fb663cdd5be601bf06231664d0115084be5e2ce44449908e35ec25d9/wasm/pkg/atari_go_ai.js": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+    "/ai/atari-go/6b3d0512fb663cdd5be601bf06231664d0115084be5e2ce44449908e35ec25d9/wasm/pkg/atari_go_ai_bg.wasm": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+  },
+  "sqliteCommittedWalRowBackedUp": true,
+  "sqlitePostActivationRowRetainedAfterRollback": true,
+  "isolatedTournamentRulesCheck": "80-ply training draw; legacy 81st move captures 40, wins black",
+  "candidatePortalConnectedToLegacyTournament": true,
+  "browserTabContinuity": [
+    {
+      "phase": "before",
+      "legacyTab": true,
+      "candidateTab": false,
+      "wasm": true,
+      "connectedToLegacyTournament": false
+    },
+    {
+      "phase": "candidate",
+      "legacyTab": true,
+      "candidateTab": true,
+      "wasm": true,
+      "connectedToLegacyTournament": true
+    },
+    {
+      "phase": "rollback",
+      "legacyTab": true,
+      "candidateTab": true,
+      "wasm": true,
+      "connectedToLegacyTournament": false
+    }
+  ],
+  "inferenceIdentity": {
+    "source": "isolated HTTP fixtures",
+    "candidateHealthResponses": 4,
+    "previousHealthResponses": 3
+  },
+  "limitations": [
+    "Candidate source was a worktree snapshot rather than a sealed commit.",
+    "GPU inference, public endpoints, and production activation were not exercised."
+  ]
+}

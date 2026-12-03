@@ -1,0 +1,1368 @@
+{
+  "validation": {
+    "games": 7050,
+    "mismatches": 0,
+    "details": [],
+    "scope": "all promotion JSONL, opening and logged moves; legal moves, side, pre-move positions, lastMove, final board, result capture/winner/removed, plies"
+  },
+  "matches": {
+    "access-candidate": {
+      "games": 130,
+      "wins_engine": {
+        "c1": 84,
+        "beginner": 46
+      },
+      "wins_color": {
+        "2": 57,
+        "1": 73
+      },
+      "results": {
+        "capture": 130
+      },
+      "engines": {
+        "id": "access-candidate",
+        "subject": "beginner",
+        "opponent": "c1",
+        "gate": "accessibility"
+      },
+      "length": {
+        "n": 130,
+        "min": 16,
+        "q1": 34.0,
+        "median": 43.5,
+        "q3": 51.0,
+        "max": 74,
+        "ge60": 13
+      }
+    },
+    "access-historical": {
+      "games": 130,
+      "wins_engine": {
+        "h1": 45,
+        "beginner": 85
+      },
+      "wins_color": {
+        "2": 60,
+        "1": 70
+      },
+      "results": {
+        "capture": 130
+      },
+      "engines": {
+        "id": "access-historical",
+        "subject": "beginner",
+        "opponent": "h1",
+        "gate": "reference"
+      },
+      "length": {
+        "n": 130,
+        "min": 12,
+        "q1": 30.0,
+        "median": 45.5,
+        "q3": 57.0,
+        "max": 73,
+        "ge60": 29
+      }
+    },
+    "adjacent-2": {
+      "games": 1058,
+      "wins_engine": {
+        "c2": 1033,
+        "c1": 25
+      },
+      "wins_color": {
+        "1": 532,
+        "2": 526
+      },
+      "results": {
+        "capture": 1058
+      },
+      "engines": {
+        "id": "adjacent-2",
+        "subject": "c2",
+        "opponent": "c1",
+        "gate": "superiority"
+      },
+      "length": {
+        "n": 1058,
+        "min": 8,
+        "q1": 20.0,
+        "median": 29.0,
+        "q3": 37.0,
+        "max": 62,
+        "ge60": 6
+      }
+    },
+    "adjacent-3": {
+      "games": 1058,
+      "wins_engine": {
+        "c3": 984,
+        "c2": 74
+      },
+      "wins_color": {
+        "1": 549,
+        "2": 509
+      },
+      "results": {
+        "capture": 1058
+      },
+      "engines": {
+        "id": "adjacent-3",
+        "subject": "c3",
+        "opponent": "c2",
+        "gate": "superiority"
+      },
+      "length": {
+        "n": 1058,
+        "min": 8,
+        "q1": 15.0,
+        "median": 19.0,
+        "q3": 30.0,
+        "max": 79,
+        "ge60": 35
+      }
+    },
+    "adjacent-4": {
+      "games": 498,
+      "wins_engine": {
+        "c4": 334,
+        "c3": 164
+      },
+      "wins_color": {
+        "1": 289,
+        "2": 209
+      },
+      "results": {
+        "capture": 498
+      },
+      "engines": {
+        "id": "adjacent-4",
+        "subject": "c4",
+        "opponent": "c3",
+        "gate": "superiority"
+      },
+      "length": {
+        "n": 498,
+        "min": 9,
+        "q1": 17.0,
+        "median": 23.0,
+        "q3": 31.0,
+        "max": 65,
+        "ge60": 4
+      }
+    },
+    "adjacent-5": {
+      "games": 434,
+      "wins_engine": {
+        "c5": 278,
+        "c4": 156
+      },
+      "wins_color": {
+        "1": 253,
+        "2": 181
+      },
+      "results": {
+        "capture": 434
+      },
+      "engines": {
+        "id": "adjacent-5",
+        "subject": "c5",
+        "opponent": "c4",
+        "gate": "superiority"
+      },
+      "length": {
+        "n": 434,
+        "min": 9,
+        "q1": 17.0,
+        "median": 26.0,
+        "q3": 34.0,
+        "max": 77,
+        "ge60": 7
+      }
+    },
+    "adjacent-6": {
+      "games": 386,
+      "wins_engine": {
+        "c6": 268,
+        "c5": 118
+      },
+      "wins_color": {
+        "1": 209,
+        "2": 177
+      },
+      "results": {
+        "capture": 386
+      },
+      "engines": {
+        "id": "adjacent-6",
+        "subject": "c6",
+        "opponent": "c5",
+        "gate": "superiority"
+      },
+      "length": {
+        "n": 386,
+        "min": 9,
+        "q1": 17.0,
+        "median": 26.0,
+        "q3": 37.75,
+        "max": 77,
+        "ge60": 24
+      }
+    },
+    "historical-1": {
+      "games": 642,
+      "wins_engine": {
+        "c1": 466,
+        "h1": 176
+      },
+      "wins_color": {
+        "1": 335,
+        "2": 307
+      },
+      "results": {
+        "capture": 642
+      },
+      "engines": {
+        "id": "historical-1",
+        "subject": "c1",
+        "opponent": "h1",
+        "gate": "superiority"
+      },
+      "length": {
+        "n": 642,
+        "min": 7,
+        "q1": 23.0,
+        "median": 36.0,
+        "q3": 52.75,
+        "max": 77,
+        "ge60": 100
+      }
+    },
+    "historical-2": {
+      "games": 1202,
+      "wins_engine": {
+        "c2": 1202
+      },
+      "wins_color": {
+        "1": 601,
+        "2": 601
+      },
+      "results": {
+        "capture": 1202
+      },
+      "engines": {
+        "id": "historical-2",
+        "subject": "c2",
+        "opponent": "h2",
+        "gate": "superiority"
+      },
+      "length": {
+        "n": 1202,
+        "min": 6,
+        "q1": 14.0,
+        "median": 17.0,
+        "q3": 27.0,
+        "max": 67,
+        "ge60": 9
+      }
+    },
+    "historical-3": {
+      "games": 338,
+      "wins_engine": {
+        "c3": 244,
+        "h3": 94
+      },
+      "wins_color": {
+        "1": 187,
+        "2": 151
+      },
+      "results": {
+        "capture": 338
+      },
+      "engines": {
+        "id": "historical-3",
+        "subject": "c3",
+        "opponent": "h3",
+        "gate": "superiority"
+      },
+      "length": {
+        "n": 338,
+        "min": 7,
+        "q1": 14.0,
+        "median": 18.0,
+        "q3": 23.75,
+        "max": 73,
+        "ge60": 2
+      }
+    },
+    "historical-4": {
+      "games": 338,
+      "wins_engine": {
+        "c4": 265,
+        "h4": 73
+      },
+      "wins_color": {
+        "1": 184,
+        "2": 154
+      },
+      "results": {
+        "capture": 338
+      },
+      "engines": {
+        "id": "historical-4",
+        "subject": "c4",
+        "opponent": "h4",
+        "gate": "superiority"
+      },
+      "length": {
+        "n": 338,
+        "min": 7,
+        "q1": 14.0,
+        "median": 18.0,
+        "q3": 24.0,
+        "max": 61,
+        "ge60": 1
+      }
+    },
+    "historical-5": {
+      "games": 290,
+      "wins_engine": {
+        "c5": 232,
+        "h5": 58
+      },
+      "wins_color": {
+        "1": 155,
+        "2": 135
+      },
+      "results": {
+        "capture": 290
+      },
+      "engines": {
+        "id": "historical-5",
+        "subject": "c5",
+        "opponent": "h5",
+        "gate": "superiority"
+      },
+      "length": {
+        "n": 290,
+        "min": 7,
+        "q1": 14.0,
+        "median": 18.0,
+        "q3": 24.0,
+        "max": 69,
+        "ge60": 1
+      }
+    },
+    "historical-6": {
+      "games": 258,
+      "wins_engine": {
+        "c6": 158,
+        "h6": 100
+      },
+      "wins_color": {
+        "1": 141,
+        "2": 117
+      },
+      "results": {
+        "capture": 258
+      },
+      "engines": {
+        "id": "historical-6",
+        "subject": "c6",
+        "opponent": "h6",
+        "gate": "superiority"
+      },
+      "length": {
+        "n": 258,
+        "min": 9,
+        "q1": 17.0,
+        "median": 28.0,
+        "q3": 50.75,
+        "max": 79,
+        "ge60": 48
+      }
+    },
+    "slow-2": {
+      "games": 96,
+      "wins_engine": {
+        "c2": 95,
+        "c1": 1
+      },
+      "wins_color": {
+        "1": 47,
+        "2": 49
+      },
+      "results": {
+        "capture": 96
+      },
+      "engines": {
+        "id": "slow-2",
+        "subject": "c2",
+        "opponent": "c1",
+        "gate": "slow"
+      },
+      "length": {
+        "n": 96,
+        "min": 12,
+        "q1": 18.75,
+        "median": 27.5,
+        "q3": 36.25,
+        "max": 64,
+        "ge60": 1
+      }
+    },
+    "slow-3": {
+      "games": 64,
+      "wins_engine": {
+        "c3": 59,
+        "c2": 5
+      },
+      "wins_color": {
+        "1": 31,
+        "2": 33
+      },
+      "results": {
+        "capture": 64
+      },
+      "engines": {
+        "id": "slow-3",
+        "subject": "c3",
+        "opponent": "c2",
+        "gate": "slow"
+      },
+      "length": {
+        "n": 64,
+        "min": 10,
+        "q1": 16.0,
+        "median": 19.0,
+        "q3": 39.25,
+        "max": 75,
+        "ge60": 2
+      }
+    },
+    "slow-4": {
+      "games": 64,
+      "wins_engine": {
+        "c4": 39,
+        "c3": 25
+      },
+      "wins_color": {
+        "1": 37,
+        "2": 27
+      },
+      "results": {
+        "capture": 64
+      },
+      "engines": {
+        "id": "slow-4",
+        "subject": "c4",
+        "opponent": "c3",
+        "gate": "slow"
+      },
+      "length": {
+        "n": 64,
+        "min": 10,
+        "q1": 18.75,
+        "median": 25.0,
+        "q3": 33.0,
+        "max": 74,
+        "ge60": 3
+      }
+    },
+    "slow-5": {
+      "games": 64,
+      "wins_engine": {
+        "c5": 38,
+        "c4": 26
+      },
+      "wins_color": {
+        "1": 38,
+        "2": 26
+      },
+      "results": {
+        "capture": 64
+      },
+      "engines": {
+        "id": "slow-5",
+        "subject": "c5",
+        "opponent": "c4",
+        "gate": "slow"
+      },
+      "length": {
+        "n": 64,
+        "min": 10,
+        "q1": 19.0,
+        "median": 29.0,
+        "q3": 38.25,
+        "max": 68,
+        "ge60": 1
+      }
+    }
+  },
+  "endings": {
+    "historical-6": {
+      "captures": 258,
+      "captured_stones_2": 34,
+      "captured_groups_1": 255,
+      "zone_edge_noncorner": 163,
+      "chain_2": 141,
+      "double_atari": 7,
+      "single_no_direct_escape": 224,
+      "last_move_self_atari": 128,
+      "ignored_available_safe_response": 0,
+      "no_safe_response": 258,
+      "zugzwang_self_atari_only": 34,
+      "captured_stones_6": 17,
+      "captured_stones_12": 3,
+      "captured_stones_3": 43,
+      "zone_interior": 23,
+      "zone_corner": 72,
+      "chain_3": 41,
+      "loser_color_2": 56,
+      "length_ge60": 20,
+      "captured_stones_39": 3,
+      "chain_1": 27,
+      "captured_stones_9": 12,
+      "loser_color_1": 44,
+      "captured_stones_1": 41,
+      "captured_stones_8": 12,
+      "captured_stones_4": 25,
+      "chain_4": 22,
+      "captured_stones_10": 4,
+      "captured_stones_21": 3,
+      "captured_stones_38": 5,
+      "captured_stones_7": 14,
+      "captured_stones_5": 24,
+      "captured_stones_27": 2,
+      "captured_stones_37": 2,
+      "captured_stones_13": 3,
+      "chain_11": 1,
+      "chain_5": 8,
+      "captured_stones_35": 1,
+      "captured_stones_11": 3,
+      "captured_groups_2": 3,
+      "chain_6": 6,
+      "chain_9": 5,
+      "captured_stones_18": 1,
+      "captured_stones_23": 2,
+      "captured_stones_17": 1,
+      "chain_10": 2,
+      "chain_7": 3,
+      "chain_13": 2,
+      "captured_stones_19": 1,
+      "captured_stones_28": 1,
+      "captured_stones_32": 1
+    },
+    "c6_defeats": {
+      "captures": 218,
+      "captured_stones_2": 24,
+      "captured_groups_1": 216,
+      "zone_corner": 66,
+      "chain_3": 51,
+      "double_atari": 3,
+      "single_no_direct_escape": 205,
+      "last_move_self_atari": 102,
+      "ignored_available_safe_response": 0,
+      "no_safe_response": 218,
+      "zugzwang_self_atari_only": 12,
+      "loser_color_2": 123,
+      "length_ge60": 20,
+      "captured_stones_4": 36,
+      "zone_edge_noncorner": 134,
+      "chain_5": 8,
+      "zone_interior": 18,
+      "chain_2": 111,
+      "loser_color_1": 95,
+      "captured_stones_3": 48,
+      "captured_stones_1": 33,
+      "chain_4": 19,
+      "captured_stones_9": 9,
+      "captured_stones_5": 17,
+      "captured_stones_11": 2,
+      "captured_stones_6": 10,
+      "captured_stones_10": 2,
+      "captured_stones_7": 12,
+      "chain_6": 4,
+      "chain_10": 2,
+      "chain_9": 6,
+      "captured_stones_17": 1,
+      "chain_7": 4,
+      "captured_stones_8": 11,
+      "chain_8": 1,
+      "captured_stones_39": 2,
+      "chain_1": 10,
+      "captured_stones_38": 1,
+      "captured_stones_12": 1,
+      "chain_11": 1,
+      "captured_stones_35": 1,
+      "captured_stones_18": 1,
+      "captured_stones_23": 2,
+      "captured_stones_27": 1,
+      "captured_stones_13": 1,
+      "chain_13": 1,
+      "captured_stones_21": 1,
+      "captured_groups_2": 2,
+      "captured_stones_28": 1,
+      "captured_stones_32": 1
+    },
+    "adjacent-4": {
+      "captures": 498,
+      "captured_stones_3": 136,
+      "captured_groups_1": 498,
+      "zone_interior": 68,
+      "chain_2": 283,
+      "double_atari": 2,
+      "single_no_direct_escape": 496,
+      "last_move_self_atari": 70,
+      "ignored_available_safe_response": 0,
+      "no_safe_response": 498,
+      "zugzwang_self_atari_only": 0,
+      "captured_stones_7": 24,
+      "zone_edge_noncorner": 346,
+      "captured_stones_6": 25,
+      "captured_stones_4": 107,
+      "captured_stones_2": 73,
+      "zone_corner": 84,
+      "chain_3": 88,
+      "captured_stones_14": 5,
+      "captured_stones_10": 2,
+      "captured_stones_1": 43,
+      "captured_stones_5": 50,
+      "chain_4": 70,
+      "captured_stones_8": 25,
+      "chain_5": 28,
+      "captured_stones_13": 1,
+      "captured_stones_9": 3,
+      "chain_7": 6,
+      "chain_6": 14,
+      "chain_9": 6,
+      "captured_stones_11": 2,
+      "chain_8": 3,
+      "captured_stones_12": 2
+    },
+    "c6_defeats_adjacent-6": {
+      "captures": 118,
+      "captured_stones_2": 14,
+      "captured_groups_1": 118,
+      "zone_corner": 37,
+      "chain_3": 32,
+      "double_atari": 1,
+      "single_no_direct_escape": 117,
+      "last_move_self_atari": 54,
+      "ignored_available_safe_response": 0,
+      "no_safe_response": 118,
+      "zugzwang_self_atari_only": 0,
+      "loser_color_2": 67,
+      "length_ge60": 0,
+      "captured_stones_4": 24,
+      "zone_edge_noncorner": 68,
+      "chain_5": 4,
+      "zone_interior": 13,
+      "chain_2": 63,
+      "loser_color_1": 51,
+      "captured_stones_3": 30,
+      "captured_stones_1": 22,
+      "chain_4": 11,
+      "captured_stones_9": 4,
+      "captured_stones_5": 10,
+      "captured_stones_11": 1,
+      "captured_stones_6": 2,
+      "captured_stones_10": 1,
+      "captured_stones_7": 7,
+      "chain_6": 2,
+      "chain_10": 1,
+      "chain_9": 2,
+      "captured_stones_17": 1,
+      "chain_7": 2,
+      "captured_stones_8": 2,
+      "chain_8": 1
+    },
+    "adjacent-5": {
+      "captures": 434,
+      "captured_stones_6": 29,
+      "captured_groups_1": 434,
+      "zone_edge_noncorner": 294,
+      "chain_2": 274,
+      "double_atari": 0,
+      "single_no_direct_escape": 432,
+      "last_move_self_atari": 66,
+      "ignored_available_safe_response": 0,
+      "no_safe_response": 434,
+      "zugzwang_self_atari_only": 2,
+      "captured_stones_8": 24,
+      "captured_stones_4": 66,
+      "captured_stones_2": 54,
+      "zone_corner": 71,
+      "chain_3": 64,
+      "captured_stones_7": 28,
+      "captured_stones_5": 57,
+      "zone_interior": 69,
+      "chain_6": 13,
+      "chain_5": 31,
+      "captured_stones_3": 102,
+      "captured_stones_1": 46,
+      "captured_stones_25": 1,
+      "chain_8": 6,
+      "captured_stones_11": 4,
+      "captured_stones_9": 10,
+      "chain_4": 32,
+      "captured_stones_10": 8,
+      "chain_7": 6,
+      "chain_1": 2,
+      "chain_10": 1,
+      "chain_9": 5,
+      "captured_stones_22": 1,
+      "captured_stones_13": 3,
+      "captured_stones_37": 1
+    },
+    "c6_defeats_historical-6": {
+      "captures": 100,
+      "captured_stones_2": 10,
+      "captured_groups_1": 98,
+      "zone_interior": 5,
+      "chain_2": 48,
+      "double_atari": 2,
+      "single_no_direct_escape": 88,
+      "last_move_self_atari": 48,
+      "ignored_available_safe_response": 0,
+      "no_safe_response": 100,
+      "zugzwang_self_atari_only": 12,
+      "loser_color_2": 56,
+      "length_ge60": 20,
+      "captured_stones_39": 2,
+      "zone_corner": 29,
+      "chain_1": 10,
+      "captured_stones_9": 5,
+      "zone_edge_noncorner": 66,
+      "captured_stones_3": 18,
+      "chain_3": 19,
+      "captured_stones_6": 8,
+      "loser_color_1": 44,
+      "captured_stones_4": 12,
+      "captured_stones_1": 11,
+      "chain_4": 8,
+      "captured_stones_10": 1,
+      "captured_stones_7": 5,
+      "captured_stones_5": 7,
+      "captured_stones_38": 1,
+      "captured_stones_8": 9,
+      "captured_stones_12": 1,
+      "chain_11": 1,
+      "chain_5": 4,
+      "captured_stones_35": 1,
+      "chain_6": 2,
+      "chain_9": 4,
+      "captured_stones_18": 1,
+      "captured_stones_23": 2,
+      "captured_stones_27": 1,
+      "captured_stones_11": 1,
+      "captured_stones_13": 1,
+      "chain_10": 1,
+      "chain_7": 2,
+      "chain_13": 1,
+      "captured_stones_21": 1,
+      "captured_groups_2": 2,
+      "captured_stones_28": 1,
+      "captured_stones_32": 1
+    },
+    "adjacent-6": {
+      "captures": 386,
+      "captured_stones_3": 83,
+      "captured_groups_1": 385,
+      "zone_edge_noncorner": 259,
+      "chain_2": 252,
+      "double_atari": 5,
+      "single_no_direct_escape": 380,
+      "last_move_self_atari": 112,
+      "ignored_available_safe_response": 0,
+      "no_safe_response": 386,
+      "zugzwang_self_atari_only": 3,
+      "captured_stones_1": 50,
+      "captured_stones_4": 68,
+      "captured_stones_2": 63,
+      "zone_corner": 74,
+      "chain_3": 54,
+      "loser_color_2": 67,
+      "length_ge60": 0,
+      "captured_stones_10": 4,
+      "captured_stones_5": 46,
+      "captured_stones_7": 22,
+      "zone_interior": 53,
+      "chain_5": 12,
+      "loser_color_1": 51,
+      "chain_4": 27,
+      "captured_stones_9": 7,
+      "captured_stones_11": 4,
+      "captured_stones_6": 20,
+      "captured_stones_8": 15,
+      "chain_7": 11,
+      "captured_groups_2": 1,
+      "chain_6": 11,
+      "chain_9": 8,
+      "captured_stones_36": 1,
+      "chain_10": 2,
+      "chain_1": 1,
+      "chain_8": 6,
+      "chain_13": 1,
+      "captured_stones_37": 1,
+      "chain_11": 1,
+      "captured_stones_17": 2
+    },
+    "overall": {
+      "captures": 1576,
+      "captured_stones_3": 364,
+      "captured_groups_1": 1572,
+      "zone_interior": 213,
+      "chain_2": 950,
+      "double_atari": 14,
+      "single_no_direct_escape": 1532,
+      "last_move_self_atari": 376,
+      "ignored_available_safe_response": 0,
+      "no_safe_response": 1576,
+      "zugzwang_self_atari_only": 39,
+      "captured_stones_7": 88,
+      "zone_edge_noncorner": 1062,
+      "captured_stones_6": 91,
+      "captured_stones_4": 266,
+      "captured_stones_2": 224,
+      "zone_corner": 301,
+      "chain_3": 247,
+      "captured_stones_14": 5,
+      "captured_stones_10": 18,
+      "captured_stones_1": 180,
+      "captured_stones_5": 177,
+      "chain_4": 151,
+      "captured_stones_8": 76,
+      "chain_5": 79,
+      "captured_stones_13": 7,
+      "captured_stones_9": 32,
+      "chain_7": 26,
+      "chain_6": 44,
+      "chain_9": 24,
+      "captured_stones_11": 13,
+      "chain_8": 15,
+      "captured_stones_12": 5,
+      "captured_stones_25": 1,
+      "chain_1": 30,
+      "chain_10": 5,
+      "captured_stones_22": 1,
+      "captured_stones_37": 4,
+      "loser_color_2": 123,
+      "length_ge60": 20,
+      "loser_color_1": 95,
+      "captured_groups_2": 4,
+      "captured_stones_36": 1,
+      "chain_13": 3,
+      "chain_11": 2,
+      "captured_stones_17": 3,
+      "captured_stones_39": 3,
+      "captured_stones_21": 3,
+      "captured_stones_38": 5,
+      "captured_stones_27": 2,
+      "captured_stones_35": 1,
+      "captured_stones_18": 1,
+      "captured_stones_23": 2,
+      "captured_stones_19": 1,
+      "captured_stones_28": 1,
+      "captured_stones_32": 1
+    }
+  },
+  "c6_defeat_lengths": {
+    "adjacent-6": {
+      "n": 118,
+      "min": 9,
+      "q1": 14.0,
+      "median": 18.0,
+      "q3": 25.0,
+      "max": 45,
+      "ge60": 0
+    },
+    "overall": {
+      "n": 218,
+      "min": 9,
+      "q1": 15.0,
+      "median": 21.0,
+      "q3": 34.0,
+      "max": 79,
+      "ge60": 20
+    },
+    "historical-6": {
+      "n": 100,
+      "min": 9,
+      "q1": 17.0,
+      "median": 32.5,
+      "q3": 52.25,
+      "max": 79,
+      "ge60": 20
+    }
+  },
+  "shape": {
+    "8": {
+      "weakest_liberties_more": {
+        "wins": 574,
+        "n": 874,
+        "pct": 65.68
+      },
+      "weakest_liberties_fewer": {
+        "wins": 300,
+        "n": 874,
+        "pct": 34.32
+      },
+      "groups_more": {
+        "wins": 435,
+        "n": 851,
+        "pct": 51.12
+      },
+      "groups_fewer": {
+        "wins": 416,
+        "n": 851,
+        "pct": 48.88
+      },
+      "first_line_more": {
+        "wins": 317,
+        "n": 1037,
+        "pct": 30.57
+      },
+      "first_line_fewer": {
+        "wins": 720,
+        "n": 1037,
+        "pct": 69.43
+      },
+      "second_line_equal": {
+        "wins": 472,
+        "n": 944,
+        "pct": 50.0
+      },
+      "distinct_liberties_more": {
+        "wins": 705,
+        "n": 1282,
+        "pct": 54.99
+      },
+      "distinct_liberties_fewer": {
+        "wins": 577,
+        "n": 1282,
+        "pct": 45.01
+      },
+      "first_line_equal": {
+        "wins": 539,
+        "n": 1078,
+        "pct": 50.0
+      },
+      "second_line_more": {
+        "wins": 687,
+        "n": 1104,
+        "pct": 62.23
+      },
+      "second_line_fewer": {
+        "wins": 417,
+        "n": 1104,
+        "pct": 37.77
+      },
+      "weakest_liberties_equal": {
+        "wins": 702,
+        "n": 1404,
+        "pct": 50.0
+      },
+      "groups_equal": {
+        "wins": 725,
+        "n": 1450,
+        "pct": 50.0
+      },
+      "distinct_liberties_equal": {
+        "wins": 294,
+        "n": 588,
+        "pct": 50.0
+      }
+    },
+    "12": {
+      "weakest_liberties_equal": {
+        "wins": 582,
+        "n": 1164,
+        "pct": 50.0
+      },
+      "groups_more": {
+        "wins": 518,
+        "n": 916,
+        "pct": 56.55
+      },
+      "groups_fewer": {
+        "wins": 398,
+        "n": 916,
+        "pct": 43.45
+      },
+      "first_line_more": {
+        "wins": 317,
+        "n": 1074,
+        "pct": 29.52
+      },
+      "first_line_fewer": {
+        "wins": 757,
+        "n": 1074,
+        "pct": 70.48
+      },
+      "second_line_equal": {
+        "wins": 363,
+        "n": 726,
+        "pct": 50.0
+      },
+      "distinct_liberties_more": {
+        "wins": 738,
+        "n": 1263,
+        "pct": 58.43
+      },
+      "distinct_liberties_fewer": {
+        "wins": 525,
+        "n": 1263,
+        "pct": 41.57
+      },
+      "weakest_liberties_more": {
+        "wins": 581,
+        "n": 905,
+        "pct": 64.2
+      },
+      "weakest_liberties_fewer": {
+        "wins": 324,
+        "n": 905,
+        "pct": 35.8
+      },
+      "first_line_equal": {
+        "wins": 413,
+        "n": 826,
+        "pct": 50.0
+      },
+      "distinct_liberties_equal": {
+        "wins": 224,
+        "n": 448,
+        "pct": 50.0
+      },
+      "second_line_more": {
+        "wins": 699,
+        "n": 1124,
+        "pct": 62.19
+      },
+      "second_line_fewer": {
+        "wins": 425,
+        "n": 1124,
+        "pct": 37.81
+      },
+      "groups_equal": {
+        "wins": 571,
+        "n": 1142,
+        "pct": 50.0
+      }
+    },
+    "16": {
+      "weakest_liberties_more": {
+        "wins": 475,
+        "n": 744,
+        "pct": 63.84
+      },
+      "weakest_liberties_fewer": {
+        "wins": 269,
+        "n": 744,
+        "pct": 36.16
+      },
+      "groups_equal": {
+        "wins": 359,
+        "n": 718,
+        "pct": 50.0
+      },
+      "first_line_more": {
+        "wins": 267,
+        "n": 878,
+        "pct": 30.41
+      },
+      "first_line_fewer": {
+        "wins": 611,
+        "n": 878,
+        "pct": 69.59
+      },
+      "second_line_equal": {
+        "wins": 235,
+        "n": 470,
+        "pct": 50.0
+      },
+      "distinct_liberties_more": {
+        "wins": 661,
+        "n": 1051,
+        "pct": 62.89
+      },
+      "distinct_liberties_fewer": {
+        "wins": 390,
+        "n": 1051,
+        "pct": 37.11
+      },
+      "groups_more": {
+        "wins": 521,
+        "n": 859,
+        "pct": 60.65
+      },
+      "groups_fewer": {
+        "wins": 338,
+        "n": 859,
+        "pct": 39.35
+      },
+      "weakest_liberties_equal": {
+        "wins": 474,
+        "n": 948,
+        "pct": 50.0
+      },
+      "first_line_equal": {
+        "wins": 340,
+        "n": 680,
+        "pct": 50.0
+      },
+      "second_line_more": {
+        "wins": 624,
+        "n": 983,
+        "pct": 63.48
+      },
+      "second_line_fewer": {
+        "wins": 359,
+        "n": 983,
+        "pct": 36.52
+      },
+      "distinct_liberties_equal": {
+        "wins": 167,
+        "n": 334,
+        "pct": 50.0
+      }
+    },
+    "20": {
+      "weakest_liberties_equal": {
+        "wins": 417,
+        "n": 834,
+        "pct": 50.0
+      },
+      "groups_more": {
+        "wins": 500,
+        "n": 769,
+        "pct": 65.02
+      },
+      "groups_fewer": {
+        "wins": 269,
+        "n": 769,
+        "pct": 34.98
+      },
+      "first_line_more": {
+        "wins": 251,
+        "n": 740,
+        "pct": 33.92
+      },
+      "first_line_fewer": {
+        "wins": 489,
+        "n": 740,
+        "pct": 66.08
+      },
+      "second_line_equal": {
+        "wins": 170,
+        "n": 340,
+        "pct": 50.0
+      },
+      "distinct_liberties_equal": {
+        "wins": 115,
+        "n": 230,
+        "pct": 50.0
+      },
+      "second_line_more": {
+        "wins": 496,
+        "n": 828,
+        "pct": 59.9
+      },
+      "second_line_fewer": {
+        "wins": 332,
+        "n": 828,
+        "pct": 40.1
+      },
+      "distinct_liberties_more": {
+        "wins": 568,
+        "n": 883,
+        "pct": 64.33
+      },
+      "distinct_liberties_fewer": {
+        "wins": 315,
+        "n": 883,
+        "pct": 35.67
+      },
+      "weakest_liberties_more": {
+        "wins": 358,
+        "n": 581,
+        "pct": 61.62
+      },
+      "weakest_liberties_fewer": {
+        "wins": 223,
+        "n": 581,
+        "pct": 38.38
+      },
+      "first_line_equal": {
+        "wins": 258,
+        "n": 516,
+        "pct": 50.0
+      },
+      "groups_equal": {
+        "wins": 229,
+        "n": 458,
+        "pct": 50.0
+      }
+    },
+    "30": {
+      "weakest_liberties_more": {
+        "wins": 183,
+        "n": 332,
+        "pct": 55.12
+      },
+      "weakest_liberties_fewer": {
+        "wins": 149,
+        "n": 332,
+        "pct": 44.88
+      },
+      "groups_more": {
+        "wins": 280,
+        "n": 449,
+        "pct": 62.36
+      },
+      "groups_fewer": {
+        "wins": 169,
+        "n": 449,
+        "pct": 37.64
+      },
+      "first_line_more": {
+        "wins": 184,
+        "n": 440,
+        "pct": 41.82
+      },
+      "first_line_fewer": {
+        "wins": 256,
+        "n": 440,
+        "pct": 58.18
+      },
+      "second_line_more": {
+        "wins": 271,
+        "n": 462,
+        "pct": 58.66
+      },
+      "second_line_fewer": {
+        "wins": 191,
+        "n": 462,
+        "pct": 41.34
+      },
+      "distinct_liberties_more": {
+        "wins": 313,
+        "n": 488,
+        "pct": 64.14
+      },
+      "distinct_liberties_fewer": {
+        "wins": 175,
+        "n": 488,
+        "pct": 35.86
+      },
+      "first_line_equal": {
+        "wins": 112,
+        "n": 224,
+        "pct": 50.0
+      },
+      "groups_equal": {
+        "wins": 103,
+        "n": 206,
+        "pct": 50.0
+      },
+      "weakest_liberties_equal": {
+        "wins": 220,
+        "n": 440,
+        "pct": 50.0
+      },
+      "second_line_equal": {
+        "wins": 90,
+        "n": 180,
+        "pct": 50.0
+      },
+      "distinct_liberties_equal": {
+        "wins": 64,
+        "n": 128,
+        "pct": 50.0
+      }
+    }
+  },
+  "first_atari": {
+    "games_with_atari": 1576,
+    "first_atari_player_won": 1137
+  },
+  "nonterminal_atari": {
+    "nonterminal_atari_moves": 2776,
+    "nonterminal_atari_player_lost": 1966
+  },
+  "opening_moves": {
+    "c5_all": {
+      "n": 2014,
+      "line_2": 755,
+      "contact": 1279,
+      "line_3": 486,
+      "diagonal": 585,
+      "line_4": 331,
+      "line_5": 49,
+      "farther": 100,
+      "one_point_gap": 50,
+      "line_1": 393
+    },
+    "c5_winner": {
+      "n": 968,
+      "line_2": 441,
+      "contact": 684,
+      "line_3": 225,
+      "diagonal": 242,
+      "line_1": 161,
+      "line_5": 19,
+      "line_4": 122,
+      "one_point_gap": 16,
+      "farther": 26
+    },
+    "c5_loser": {
+      "n": 1046,
+      "line_2": 314,
+      "contact": 595,
+      "line_3": 261,
+      "line_4": 209,
+      "line_5": 30,
+      "diagonal": 343,
+      "farther": 74,
+      "one_point_gap": 34,
+      "line_1": 232
+    },
+    "c6_all": {
+      "n": 1590,
+      "line_2": 666,
+      "contact": 1008,
+      "line_1": 346,
+      "diagonal": 438,
+      "line_3": 425,
+      "one_point_gap": 42,
+      "line_4": 133,
+      "farther": 102,
+      "line_5": 20
+    },
+    "c6_winner": {
+      "n": 1132,
+      "line_2": 499,
+      "contact": 765,
+      "line_1": 174,
+      "diagonal": 261,
+      "line_3": 339,
+      "one_point_gap": 29,
+      "line_4": 104,
+      "farther": 77,
+      "line_5": 16
+    },
+    "c6_loser": {
+      "n": 458,
+      "line_1": 172,
+      "diagonal": 177,
+      "contact": 243,
+      "line_5": 4,
+      "line_3": 86,
+      "one_point_gap": 13,
+      "line_2": 167,
+      "line_4": 29,
+      "farther": 25
+    }
+  }
+}
