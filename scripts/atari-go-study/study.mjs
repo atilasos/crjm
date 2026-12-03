@@ -174,6 +174,7 @@ function readingPlan(ctx, value) {
   const promotion = promotionCommitment(ctx);
   assert.deepEqual(plan.tacticalPromotion, promotion.input, 'The powered plan binds a different sealed tactical commitment');
   assertTacticalCapacity(plan, promotion.binding);
+  assert.deepEqual(plan.tacticalVerification, tacticalVerificationEvidence(ctx), 'Tactical verification evidence changed after sizing');
   if (plan.tacticalPilot) assert.deepEqual(asInput(plan.tacticalPilot.path), plan.tacticalPilot, 'Tactical pilot changed');
   return { ...plan, path, sha256: expected, promotionTactics: promotion.binding };
 }
@@ -471,6 +472,20 @@ function retryWorker(ctx, dryRun) {
   process.exitCode = evidence.pass ? 0 : 1;
 }
 
+function tacticalVerificationEvidence(ctx) {
+  const proof = join(ctx.study, 'tactical-slow-certificate-proof.json');
+  const relocation = join(ctx.study, 'tactical-slow-verifier-relocation.log');
+  if (!existsSync(proof) && !existsSync(relocation)) return null;
+  const digest = readJson(proof);
+  for (const profile of PROFILES) {
+    const report = readJson(join(ctx.study, 'tactical-pilot', `${profile}.json`));
+    const { scope, ...certificateReport } = report.certificateReport;
+    assert.equal(scope, 'partition', 'Expected verification of the full tactical pilot partition');
+    assert.deepEqual(digest, certificateReport, `Retained certificate report differs from the ${profile} tactical trace`);
+  }
+  return { proof: asInput(proof), relocation: asInput(relocation) };
+}
+
 function size(ctx, options) {
   const result = throughput(ctx);
   assert.ok(result.pass, 'Worker evidence must pass latency, diversity and fourfold throughput reduction before sizing');
@@ -479,6 +494,7 @@ function size(ctx, options) {
   const tacticalCommitment = tacticsCommitment(ctx);
   const promotion = promotionCommitment(ctx);
   assert.equal(runJob(ctx, tacticsJob(ctx, 'merge', 'pilot')), 0, 'Tactical pilot failed verification');
+  const tacticalVerification = tacticalVerificationEvidence(ctx);
   const destination = join(ctx.study, 'plan.json');
   const reserve = Boolean(options['previous-plan']);
   assert.ok(reserve === Boolean(options.improvement) && reserve === Boolean(options['previous-plan-sha256']),
@@ -494,13 +510,14 @@ function size(ctx, options) {
       const value = readJson(output);
       validatePlan(value, ctx.frozen, paths({ commitment: OPENINGS }), ctx.config);
       assertTacticalCapacity(value, promotion.binding);
-      safeWrite(destination, { ...value, tacticalPromotion: promotion.input }, true);
+      safeWrite(destination, { ...value, tacticalPromotion: promotion.input, tacticalVerification }, true);
     } finally { rmSync(scratch, { recursive: true, force: true }); }
   }
   const plan = readJson(destination);
   assert.equal(plan.partition, reserve ? 'reserve' : 'heldout', 'This study already has a plan for the other partition');
   validatePlan(plan, ctx.frozen, paths({ commitment: OPENINGS }), ctx.config);
   assert.deepEqual(plan.tacticalPromotion, promotion.input, 'This plan binds a different sealed tactical commitment');
+  assert.deepEqual(plan.tacticalVerification, tacticalVerification, 'Tactical verification differs from the sized plan');
   assert.deepEqual(plan.tacticalPilot, asInput(tacticsPilot), 'Tactical pilot differs from the sized plan');
   if (reserve) {
     assert.deepEqual(plan.previousPlan, asInput(options['previous-plan']), 'Prior plan differs from the sized plan');
@@ -508,7 +525,7 @@ function size(ctx, options) {
   }
   const review = {
     plan: asInput(destination), partition: plan.partition, throughput: result.throughputEvidence, workerInputs: result.inputs,
-    workerSelection: workerSelection(ctx), tacticalCommitment, tacticalPromotion: promotion.input,
+    workerSelection: workerSelection(ctx), tacticalCommitment, tacticalPromotion: promotion.input, tacticalVerification,
     jointPowerLower: plan.jointPowerLower, estimatedMatchHours: plan.estimatedHours,
     accessException: plan.accessException,
     matches: Object.values(plan.matches).map(({ id, gate, n, items, seconds, pilotRaw }) => ({ id, gate, pairs: n, items, seconds, pilotRaw })),
