@@ -90,18 +90,24 @@ try {
     assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
   }
   assert.equal(await page.getByRole('button', { name: /^N[1-6],/ }).count(), 6);
-  for (const level of [1, 2, 3, 4, 5, 6]) {
-    await selectLevel(level);
-    report.selectedLevels.push(level);
-  }
-
   const opening = page.getByRole('button', { name: 'A9', exact: true });
   const lastWhite = page.locator('.game-container button:has(.from-white.ring-yellow-400)');
-  await selectLevel(1);
-  await opening.click();
-  await lastWhite.waitFor();
-  await page.getByText(/^IA pronta • WASM · N1/).waitFor();
-  assert.equal(moves.length, 0, 'N1 called the N6 upstream');
+  const newGame = page.getByRole('button', { name: /Novo Jogo/ });
+  const state = play(initial(), 0);
+  report.localMoves = [];
+  for (let level = 1; level <= 5; level++) {
+    if (level > 1) await newGame.click();
+    await selectLevel(level);
+    await opening.click();
+    await lastWhite.waitFor();
+    await page.getByText(new RegExp(`^IA pronta • WASM · N${level}\\b`)).waitFor();
+    const coordinate = await lastWhite.getAttribute('aria-label');
+    assert.match(coordinate ?? '', /^[A-I][1-9]$/);
+    play(state, (9 - Number(coordinate[1])) * 9 + 'ABCDEFGHI'.indexOf(coordinate[0]));
+    report.localMoves.push({ effectiveLevel: level, renderedWhite: coordinate });
+    report.selectedLevels.push(level);
+  }
+  assert.equal(moves.length, 0, 'A local level called the N6 upstream');
   assert.deepEqual([...new Set(workerUrls)], [assetUrl(worker)]);
   for (const [name, { url, body }] of [[worker, receivedWorker], [wasm, receivedWasm]]) {
     let bytes = body;
@@ -121,7 +127,7 @@ try {
   const glueHash = sha256(await publishedGlue.body());
   assert.equal(glueHash, manifest.files[glue]);
   report.assets[glue] = { url: publishedGlue.url(), sha256: glueHash, observed: 'asset GET' };
-  report.n1 = { effectiveLevel: 1, renderedWhite: await lastWhite.getAttribute('aria-label') };
+  report.n1 = report.localMoves[0];
 
   const healthReply = await context.request.get(portal + proxy + '/health', { maxRedirects: 0 });
   assert.equal(healthReply.status(), 200);
@@ -133,13 +139,13 @@ try {
   assert.deepEqual(health.rulesVersions, ['legacy', RULES]);
   const identity = { modelHash, device: health.device, deviceName: health.deviceName };
 
-  await page.getByRole('button', { name: /Novo Jogo/ }).click();
+  await newGame.click();
   await selectLevel(6);
+  report.selectedLevels.push(6);
   const incoming = page.waitForResponse((response) => response.url() === moveUrl, { timeout: 8000 });
   incoming.catch(() => {});
   await opening.click();
   const response = await incoming;
-  const state = play(initial(), 0);
   assert.equal(response.request().method(), 'POST');
   assert.deepEqual(response.request().postDataJSON(), moveRequest(state));
   const reply = await response.json();
@@ -157,8 +163,8 @@ try {
   const dashboard = await context.request.get(dashboardUrl, { maxRedirects: 0 });
   assert.equal(dashboard.status(), 200);
   const after = await dashboard.json();
-  assert(after.profile.userId === before, 'The same anonymous learner session must cover both levels');
-  assert.equal(after.gameProgress['atari-go'].played, 0, 'The portal probe must leave both games unfinished');
+  assert(after.profile.userId === before, 'One anonymous learner session must cover all six levels');
+  assert.equal(after.gameProgress['atari-go'].played, 0, 'The portal probe must leave all games unfinished');
   assert.deepEqual(unexpectedWrites, []);
   assert.deepEqual(pageErrors, []);
   const replyMs = response.request().timing().responseEnd;
