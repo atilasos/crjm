@@ -1,0 +1,88 @@
+{
+  "productCommit": "f893fd8991d86bf75b56c201acc1910ae0bddfb4",
+  "candidate": "/home/proteu/.local/share/crjm/atari-go-2027/candidates/portal-f893fd89-6b3d0512fb66",
+  "revision": "6b3d0512fb663cdd5be601bf06231664d0115084be5e2ce44449908e35ec25d9",
+  "ai": "Only opponent play was scripted through a private local N6 fixture. Production N5 WASM evaluated each tutor position.",
+  "testedAt": "2026-12-03T01:20:02.008Z",
+  "testerSha256": "caa03dc536a37faf2dccf4c10b946f7345d1076e82305b8b2f7be81f8ae5860f",
+  "cases": [
+    {
+      "view": "desktop",
+      "human": 1,
+      "history": [
+        "I9",
+        "I8",
+        "A2",
+        "A1"
+      ],
+      "opponentCaptureIfGivenTurn": "H9",
+      "winningCapture": "B1",
+      "lesson": "Esta jogada ocupa a última liberdade de um grupo adversário. A primeira captura vence a partida.",
+      "action": "Confirma que a interseção destacada é a última liberdade do grupo adversário. Joga aí para capturar e vencer.",
+      "prompt": "Observa o exemplo e identifica o grupo que será capturado.",
+      "engine": "Dica calculada no nível N5 (o nível jogado é N6) · WASM",
+      "turningPoint": "Esta captura dá a vitória imediata."
+    },
+    {
+      "view": "desktop",
+      "human": 2,
+      "history": [
+        "I8",
+        "I9",
+        "A1",
+        "A2",
+        "E5"
+      ],
+      "opponentCaptureIfGivenTurn": "H9",
+      "winningCapture": "B1",
+      "lesson": "Esta jogada ocupa a última liberdade de um grupo adversário. A primeira captura vence a partida.",
+      "action": "Confirma que a interseção destacada é a última liberdade do grupo adversário. Joga aí para capturar e vencer.",
+      "prompt": "Observa o exemplo e identifica o grupo que será capturado.",
+      "engine": "Dica calculada no nível N5 (o nível jogado é N6) · WASM",
+      "turningPoint": "Esta captura dá a vitória imediata."
+    },
+    {
+      "view": "mobile",
+      "human": 1,
+      "history": [
+        "I9",
+        "I8",
+        "A2",
+        "A1"
+      ],
+      "opponentCaptureIfGivenTurn": "H9",
+      "winningCapture": "B1",
+      "lesson": "Esta jogada ocupa a última liberdade de um grupo adversário. A primeira captura vence a partida.",
+      "action": "Confirma que a interseção destacada é a última liberdade do grupo adversário. Joga aí para capturar e vencer.",
+      "prompt": "Observa o exemplo e identifica o grupo que será capturado.",
+      "engine": "Dica calculada no nível N5 (o nível jogado é N6) · WASM",
+      "turningPoint": "Esta captura dá a vitória imediata."
+    },
+    {
+      "view": "mobile",
+      "human": 2,
+      "history": [
+        "I8",
+        "I9",
+        "A1",
+        "A2",
+        "E5"
+      ],
+      "opponentCaptureIfGivenTurn": "H9",
+      "winningCapture": "B1",
+      "lesson": "Esta jogada ocupa a última liberdade de um grupo adversário. A primeira captura vence a partida.",
+      "action": "Confirma que a interseção destacada é a última liberdade do grupo adversário. Joga aí para capturar e vencer.",
+      "prompt": "Observa o exemplo e identifica o grupo que será capturado.",
+      "engine": "Dica calculada no nível N5 (o nível jogado é N6) · WASM",
+      "turningPoint": "Esta captura dá a vitória imediata."
+    }
+  ],
+  "pass": true,
+  "portal": {
+    "html": "84ce6486ea34c9abb445d5aa0e4fb68e26aec2b8bb48b78599ebd9fd2088dcca",
+    "main": "/chunk-mc4qxvvq.js",
+    "scripts": {
+      "/chunk-mc4qxvvq.js": "19fa954b3f91ab80f66aabb3f23746ca5a7ad5d2807ab874eeabf77bd03a081f"
+    }
+  }
+}
