@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CPU_SCOPE, cpuList } from './preflight.mjs';
-import { matchJobs, tacticsJob, withProfile } from './study.mjs';
+import { matchJobs, reserveOpenings, tacticsJob, withProfile } from './study.mjs';
+import { paths } from '../atari-go-matches/experiment.mjs';
 import { PROTOCOL, validatePair } from './bounded-work.mjs';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -78,4 +81,22 @@ test('bounded work requires every predeclared search and matches the full signat
   assert.throws(() => validatePair(normal, { ...slow, rows: slow.rows.slice(1) }, expected), /every predeclared row/);
   slow.rows[15].depth = 3;
   assert.throws(() => validatePair(normal, slow, expected), /changed its signature/);
+});
+
+test('a successor uses unused validation families and preserves both sealed commitments', (t) => {
+  const directory = mkdtempSync(join(tmpdir(), 'atari-study-reserve-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const original = paths({ commitment: join(root, 'artifacts/atari-go-2027/arena/openings-commitment.json') });
+  const first = reserveOpenings(directory);
+  assert.deepEqual(reserveOpenings(directory), first);
+  const successor = paths({ commitment: first.path, sealed: join(directory, 'missing-private-archive') });
+  for (const partition of ['development', 'heldout', 'reserve']) {
+    assert.deepEqual(successor.manifest.partitions[partition], original.manifest.partitions[partition]);
+  }
+  assert.deepEqual(successor.read('validation').openings, original.read('validation').openings.slice(48));
+  const ctx = { ...context('server'), openingCommitment: first.path, verifier: { cpus: [14, 15] } };
+  assert.equal(argument(matchJobs(ctx, 'access-candidate', 'pilot')[0].argv, '--commitment'), first.path);
+  const tactics = tacticsJob(ctx, 'slow', 'pilot').argv;
+  assert.equal(argument(tactics, '--opening-commitment'), first.path);
+  assert.equal(argument(tactics, '--verify-jobs'), '2');
 });

@@ -13,6 +13,7 @@ const HISTORICAL_IMAGE = 'sha256:1687cc4594b6874e51bbbab4dcbec01f926af5a911d383d
 const WASM = '3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628';
 const GLUE = 'a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0';
 const WORKER = 'bbd3dfe808c1f7e7e0634902b50db72566cf28e8f085716ed5868fb9f91335dd';
+const RELEASE_FILES = ['atari-go.worker.js', 'wasm/pkg/atari_go_ai.js', 'wasm/pkg/atari_go_ai_bg.wasm'];
 export const DATA = join(homedir(), '.local/share/crjm/atari-go-2027');
 export const CPU = 4;
 export const SLOW_PERCENT = 20;
@@ -28,15 +29,32 @@ const abs = (path) => typeof path === 'string' && path.startsWith('/');
 const hex = (text) => typeof text === 'string' && /^[a-f0-9]{64}$/.test(text);
 const eq = (actual, expected, message) => assert.deepEqual(actual, expected, message);
 
-export function assets(root) {
+export function assets(root, release) {
   const historicalAssets = join(root, 'baseline-7ec367c7');
-  const candidate = join(root, 'candidates', ASSET_REVISION);
+  const revision = release?.revision ?? ASSET_REVISION;
+  assert.ok(hex(revision), 'Invalid candidate asset revision');
+  const candidate = join(root, 'candidates', revision);
   const candidatePkg = join(candidate, 'wasm/pkg');
-  const candidateWorker = join(candidate, 'atari-go.worker.js');
+  const candidateWorker = join(candidate, RELEASE_FILES[0]);
   historicalIdentity(historicalAssets);
-  const { wasm, glue, workerSha256 } = wasmIdentity(candidatePkg, candidateWorker);
-  eq({ wasm, glue, workerSha256 }, { wasm: WASM, glue: GLUE, workerSha256: WORKER }, 'V5 asset hashes differ');
-  return { revision: ASSET_REVISION, historicalAssets, candidatePkg, candidateWorker };
+  if (release) {
+    const pinned = Object.fromEntries(RELEASE_FILES.map((name) => {
+      assert.ok(hex(release.files?.[name]), `Release is missing SHA-256 for ${name}`);
+      return [name, release.files[name]];
+    }));
+    eq(Object.keys(release.files).sort(), [...RELEASE_FILES].sort(), 'Unexpected release asset set');
+    eq(sha256(JSON.stringify(pinned)), revision, 'Release asset revision does not match the deployed manifest format');
+    for (const [name, digest] of Object.entries(pinned)) {
+      const path = join(candidate, name);
+      assert.ok(realpathSync(path) === path && lstatSync(path).isFile() && !(lstatSync(path).mode & 0o222),
+        `Expected a read-only regular asset at ${path}`);
+      eq(fileHash(path), digest, `Candidate asset changed at ${path}`);
+    }
+  } else {
+    const { wasm, glue, workerSha256 } = wasmIdentity(candidatePkg, candidateWorker);
+    eq({ wasm, glue, workerSha256 }, { wasm: WASM, glue: GLUE, workerSha256: WORKER }, 'V5 asset hashes differ');
+  }
+  return { revision, historicalAssets, candidatePkg, candidateWorker };
 }
 
 export function cpuList(text) {
@@ -58,6 +76,17 @@ export function cpuRecord() {
     quotaUs: PERIOD_US * SLOW_PERCENT / 100,
     periodUs: PERIOD_US,
   };
+}
+
+export function certificateCpus(text, services) {
+  const excluded = [CPU, ...services.flatMap(({ cpus }) => cpus)];
+  const reserved = new Set(excluded.flatMap((cpu) =>
+    cpuList(read(`/sys/devices/system/cpu/cpu${cpu}/topology/thread_siblings_list`))));
+  const allowed = procAffinity('self');
+  const selected = cpuList(text);
+  assert.ok(selected.every((cpu) => allowed.includes(cpu) && !reserved.has(cpu)),
+    'Certificate verification CPUs must be available and outside the benchmark and inference cores');
+  return selected;
 }
 
 function procAffinity(pid) {

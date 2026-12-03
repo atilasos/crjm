@@ -89,3 +89,59 @@ node "$runner" report --study "$study" --plan-sha256 "$approved_sha"
 The report replays the match journals, revalidates the tactical traces, and checks the worker throughput evidence from sizing. Read `arena-report.json` if the report command returns a failed gate. For an adjacent score above 85%, attach reviewed evidence for the transition. Supply `--transitions /absolute/transitions.json` with the config digest and an absolute evidence file per transition, such as `{"configSha256":"<reviewed digest>","validated":{"adjacent-6":"/absolute/exercise-report.json"}}`. The report records each evidence file's hash. A passing arena report is one release input.
 
 If the held-out result is inconclusive, preserve the journals. Use a fresh study with the improved candidate and a new pilot. Include `--previous-plan /absolute/prior/plan.json --previous-plan-sha256 "$approved_sha" --improvement /absolute/development-evidence.md` at sizing. The data directory records the first approved SHA for each partition and accepts only that plan on subsequent runs. The reserve requires the recorded held-out plan.
+
+## Prepare a second attempt using the reserve
+
+Archive the unsuccessful V5 study before preparing the successor. Retain the approved plan, its SHA-256, config, worker and WASM, raw journals, per-profile tactical traces, and any final or partial reports. Keep the private files at their original paths so the frozen runner can replay the records. The public summary can give the point estimate, paired interval, valid sample size, threshold, and journal digest. Give the completion and gate result for each other confrontation as supported by its available evidence. V5 accessibility failed on 64 pairs. The beginner scored 28/128, or 21.875%, with a paired 95% interval of 14.84% to 28.91%. The threshold was 25%. The journal digest is `6561781bfa76e4bdc2dd41898b586e92c2a51bd763d6083d931f2dc8a0f51309`.
+
+Use the reviewed successor build. Set `candidate_ai` to its `dist/ai/atari-go` directory. Archive the versioned assets and `release.json` under a new hash. The archive commands create no replacement for an existing version. Use the same reviewed inference manifests as V5 for this N1-only correction.
+
+```bash
+atari_data="$HOME/.local/share/crjm/atari-go-2027"
+prior="$atari_data/study-v5"
+second="$atari_data/study-v6"
+runner=scripts/atari-go-study/study.mjs
+previous_sha=e071512a1e86c833dce21bb8437cea39ff0274a8bb4fd538d48e5f8f4102becf
+revision=$(jq -er '.revision | select(test("^[a-f0-9]{64}$"))' "$candidate_ai/release.json")
+bundle="$atari_data/candidates/$revision"
+test ! -e "$bundle"
+staging=$(mktemp -d "$atari_data/candidates/.reserve-XXXXXXXX")
+install -d -m 700 "$staging/wasm/pkg" "$second"
+install -m 400 "$candidate_ai/release.json" "$candidate_ai/$revision/atari-go.worker.js" "$staging"
+install -m 400 "$candidate_ai/$revision/wasm/pkg/atari_go_ai.js" \
+  "$candidate_ai/$revision/wasm/pkg/atari_go_ai_bg.wasm" "$staging/wasm/pkg"
+mv -T --no-clobber "$staging" "$bundle"
+release="$bundle/release.json"
+release_sha=$(sha256sum "$release" | cut -d ' ' -f 1)
+node scripts/atari-go-study/equivalence.mjs --candidate-release "$release" \
+  --candidate-release-sha256 "$release_sha" --out "$second/n2-n5-equivalence.json"
+equivalence_sha=$(sha256sum "$second/n2-n5-equivalence.json" | cut -d ' ' -f 1)
+node "$runner" prepare --study "$second" \
+  --historical-manifest "$prior/historical-reviewed.json" --candidate-manifest "$prior/candidate-reviewed.json" \
+  --candidate-release "$release" --candidate-release-sha256 "$release_sha" \
+  --previous-plan "$prior/plan.json" --previous-plan-sha256 "$previous_sha" \
+  --equivalence "$second/n2-n5-equivalence.json" --equivalence-sha256 "$equivalence_sha" \
+  --certificate-cpus 10,11,14,15
+node "$runner" verify --study "$second" --services
+node "$runner" pilot --study "$second" --match access-candidate --dry-run
+node "$runner" tactics-pilot --study "$second" --profile slow --dry-run
+```
+
+The equivalence command compares legal choices and search signatures at a deterministic clock on public development positions. It checks the Rust arena and production WASM worker at N2–N5 and the TypeScript fallback at N2–N3. Review the source diff and repeat all formal gates on the reserve. Preparation verifies that both remote N6 manifests match the predecessor, including the checkpoints and inference settings.
+
+The new pilot starts at index 48 of the original public validation order. Normal uses indices 48–71 and slow uses 72–95. The prior study used 0–47. Public development and both sealed opening digests remain the same. Run every match from [Run the pilot](#run-the-pilot), both public tactical profiles, and both worker probes with `study="$second"`. Keep the certified public tactical pilot for the full rerun. The fresh opening pilot supplies the new strength and accessibility estimates. The untouched opening and tactical reserve supply the entire second promotion study.
+
+Choose verifier cores away from CPU4 and its SMT sibling, and away from the inference cores and their siblings. The command above uses 10, 11, 14 and 15 on the study host. It pins the Python interpreter and launcher. The evaluator still verifies every committed certificate. The Python verifier alone runs in another user scope, one process per selected CPU. The evaluator waits for that child in its original CPU4 scope. Slow decisions run at 2 ms per 10 ms throughout. This moves the expensive deterministic proof off the quota used for the timed decisions.
+
+Bind the same reviewed v2 tactical aggregate in the successor. After the new pilot and worker checks finish, size the reserve. Set `improvement_evidence` to the reviewed development report for the N1 correction.
+
+```bash
+node "$runner" bind-promotion-tactics --study "$second" \
+  --public-manifest artifacts/atari-go-2027/corpus/TACTICS-MANIFEST-v2.json \
+  --manifest-sha256 50e2e89119e03692237cef9d86f2c5e0c610844ad6961a4f4e2afb585d4325a7
+node "$runner" size --study "$second" --previous-plan "$prior/plan.json" \
+  --previous-plan-sha256 "$previous_sha" --improvement "$improvement_evidence"
+cat "$second/plan-review.json"
+```
+
+The regular accessibility route requires at least 64 paired families and a beginner score of at least 25%. The original design effect is 40% for the beginner. Sizing can increase the sample to meet the joint power target. The regular criterion is the point estimate, and the report also publishes its paired interval. The historical exception applies only when the fresh pilot scores the beginner below 25% against the historical N1. Use the approved successor SHA for every required promotion match and both tactical profiles after reviewing the new plan. The runner records use of the reserve against that single SHA.

@@ -1,7 +1,7 @@
-use super::board::{take_point, Board};
+use super::board::{adjacent, take_point, Board, CELLS};
 use super::eval::{evaluate, rank_moves, Candidate};
 use super::rng::SplitMix64;
-use super::rules::{State, Turn};
+use super::rules::{connected, Groups, State, Turn};
 
 #[derive(Default, Clone, Copy)]
 pub struct SearchStats {
@@ -257,6 +257,36 @@ fn pick_move(mut moves: u128, rng: &mut SplitMix64) -> u8 {
     moves.trailing_zeros() as u8
 }
 
+fn explore_move(state: State, turn: &Turn, mut safe: u128, rng: &mut SplitMix64) -> u8 {
+    let own = state.stones(state.to_play);
+    let empty = state.empty();
+    let fragile = Groups::new(own, empty)
+        .filter(|group| group.liberties.count_ones() == 2)
+        .fold(0, |points, group| points | group.liberties);
+    let mut weights = [0; CELLS];
+    let mut total = 0;
+    while safe != 0 {
+        let point = take_point(&mut safe) as usize;
+        let bit = 1u128 << point;
+        let group = connected(own | bit, bit);
+        let room = (adjacent(group) & (empty ^ bit)).count_ones() >= 3;
+        let weight = 3
+            + 2 * u8::from(room)
+            + 4 * u8::from(room && fragile & bit != 0)
+            + u8::from(room && turn.attacks & bit != 0);
+        weights[point] = weight;
+        total += u64::from(weight);
+    }
+    let mut ticket = sample_index(total, rng);
+    for (point, weight) in weights.into_iter().enumerate() {
+        if ticket < u64::from(weight) {
+            return point as u8;
+        }
+        ticket -= u64::from(weight);
+    }
+    unreachable!("sampled ticket belongs to a safe move")
+}
+
 pub fn search_best_move(
     state: State,
     time_ms: u32,
@@ -302,21 +332,10 @@ fn select_move(
         if safe == 0 || state.black | state.white == 0 {
             return Some(pick_move(turn.legal, rng));
         }
-        if turn.own_atari != 0 || rng.next_u64() & 3 == 0 {
+        if turn.own_atari != 0 {
             return Some(pick_move(safe, rng));
         }
-
-        // Explore moves that leave every friendly group room to breathe.
-        // Keep the full set of safe choices when that is impossible.
-        let mut candidates = safe;
-        let mut spacious = 0;
-        while candidates != 0 {
-            let point = take_point(&mut candidates);
-            if Turn::new(state.place(point)).attacks == 0 {
-                spacious |= 1u128 << point;
-            }
-        }
-        return Some(pick_move(if spacious != 0 { spacious } else { safe }, rng));
+        return Some(explore_move(state, &turn, safe, rng));
     }
 
     let allowed = if safe != 0 && (turn.own_atari != 0 || level >= 3) {

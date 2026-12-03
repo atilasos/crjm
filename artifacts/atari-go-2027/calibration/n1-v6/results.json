@@ -1,0 +1,1122 @@
+{
+  "candidate": "group-care",
+  "screened": [
+    {
+      "name": "screen-local",
+      "protocol": "Fixed clock at 0. Existing N1/N2 fixed policies and the published H1 fixed depth. Colors swapped for every seed within each distinct opening family. Percentile bootstrap resamples families.",
+      "identities": {
+        "candidate": {
+          "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/.tmp/atari-n1-v6/pkg-local",
+          "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+          "wasm": "8566926b4a12b8223f4391345306de6a2de1254159e269f9732f863f99695a5c"
+        },
+        "v5": {
+          "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/.tmp/atari-advanced/v5-pkg",
+          "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+          "wasm": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        },
+        "historical": {
+          "pkg": "/tmp/crjm-atari-dec/baseline/local/wasm/pkg",
+          "glue": "4f9ae9346116c3a7870e7fc074ebc9ab49fd8f7d08c7f2c6bc1b91e5cffb17ad",
+          "wasm": "642fb1073da444ed39320fd6f7c06f5a94e7af08a374ded5d6b1a57708a53f22",
+          "worker": "/tmp/crjm-atari-dec/baseline/public-worker.js",
+          "workerSha256": "3c410c0c84ca8343279bff777fcee0ce56d1f6a660a26ec007768d328c151828"
+        }
+      },
+      "phase": "screen",
+      "start": 0,
+      "count": 96,
+      "seedsPerFamily": 1,
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "audit": {
+        "candidateTurns": 7186,
+        "immediateCaptureOpportunities": 217,
+        "immediateCapturesTaken": 217,
+        "exposedCaptureWithSafeAlternative": 0,
+        "unavoidableExposures": 167
+      },
+      "matches": {
+        "beginner-candidate": {
+          "estimate": 0.4739583333333333,
+          "variance": 0.12299890350877202,
+          "ci95": [
+            0.40625,
+            0.5416666666666666
+          ],
+          "n": 96,
+          "games": 192,
+          "wins": 91,
+          "draws": 0,
+          "losses": 101,
+          "black": 0.5208333333333334,
+          "white": 0.4270833333333333
+        },
+        "candidate-historical": {
+          "estimate": 0.6041666666666666,
+          "variance": 0.1416666666666668,
+          "ci95": [
+            0.5260416666666666,
+            0.6822916666666666
+          ],
+          "n": 96,
+          "games": 192,
+          "wins": 116,
+          "draws": 0,
+          "losses": 76,
+          "black": 0.6458333333333334,
+          "white": 0.5625
+        }
+      }
+    },
+    {
+      "name": "screen-extend",
+      "protocol": "Fixed clock at 0. Existing N1/N2 fixed policies and the published H1 fixed depth. Colors swapped for every seed within each distinct opening family. Percentile bootstrap resamples families.",
+      "identities": {
+        "candidate": {
+          "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/.tmp/atari-n1-v6/pkg-extend",
+          "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+          "wasm": "e190024e0d7e903a2730f6de3c522d906ffa3cd6dfbb97430c5f6cb02c1ee2e6"
+        },
+        "v5": {
+          "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/.tmp/atari-advanced/v5-pkg",
+          "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+          "wasm": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        },
+        "historical": {
+          "pkg": "/tmp/crjm-atari-dec/baseline/local/wasm/pkg",
+          "glue": "4f9ae9346116c3a7870e7fc074ebc9ab49fd8f7d08c7f2c6bc1b91e5cffb17ad",
+          "wasm": "642fb1073da444ed39320fd6f7c06f5a94e7af08a374ded5d6b1a57708a53f22",
+          "worker": "/tmp/crjm-atari-dec/baseline/public-worker.js",
+          "workerSha256": "3c410c0c84ca8343279bff777fcee0ce56d1f6a660a26ec007768d328c151828"
+        }
+      },
+      "phase": "screen",
+      "start": 0,
+      "count": 96,
+      "seedsPerFamily": 1,
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "audit": {
+        "candidateTurns": 7268,
+        "immediateCaptureOpportunities": 229,
+        "immediateCapturesTaken": 229,
+        "exposedCaptureWithSafeAlternative": 0,
+        "unavoidableExposures": 155
+      },
+      "matches": {
+        "beginner-candidate": {
+          "estimate": 0.4947916666666667,
+          "variance": 0.12891995614035082,
+          "ci95": [
+            0.421875,
+            0.5677083333333334
+          ],
+          "n": 96,
+          "games": 192,
+          "wins": 95,
+          "draws": 0,
+          "losses": 97,
+          "black": 0.5729166666666666,
+          "white": 0.4166666666666667
+        },
+        "candidate-historical": {
+          "estimate": 0.6875,
+          "variance": 0.1013157894736842,
+          "ci95": [
+            0.6197916666666666,
+            0.75
+          ],
+          "n": 96,
+          "games": 192,
+          "wins": 132,
+          "draws": 0,
+          "losses": 60,
+          "black": 0.71875,
+          "white": 0.65625
+        }
+      }
+    },
+    {
+      "name": "screen-balance",
+      "protocol": "Fixed clock at 0. Existing N1/N2 fixed policies and the published H1 fixed depth. Colors swapped for every seed within each distinct opening family. Percentile bootstrap resamples families.",
+      "identities": {
+        "candidate": {
+          "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/.tmp/atari-n1-v6/pkg-balance",
+          "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+          "wasm": "b950bdfb94d5767a19140a3865d974376c3ea5198601d075f773d806750aafe6"
+        },
+        "v5": {
+          "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/.tmp/atari-advanced/v5-pkg",
+          "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+          "wasm": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        },
+        "historical": {
+          "pkg": "/tmp/crjm-atari-dec/baseline/local/wasm/pkg",
+          "glue": "4f9ae9346116c3a7870e7fc074ebc9ab49fd8f7d08c7f2c6bc1b91e5cffb17ad",
+          "wasm": "642fb1073da444ed39320fd6f7c06f5a94e7af08a374ded5d6b1a57708a53f22",
+          "worker": "/tmp/crjm-atari-dec/baseline/public-worker.js",
+          "workerSha256": "3c410c0c84ca8343279bff777fcee0ce56d1f6a660a26ec007768d328c151828"
+        }
+      },
+      "phase": "screen",
+      "start": 0,
+      "count": 96,
+      "seedsPerFamily": 1,
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "audit": {
+        "candidateTurns": 7194,
+        "immediateCaptureOpportunities": 222,
+        "immediateCapturesTaken": 222,
+        "exposedCaptureWithSafeAlternative": 0,
+        "unavoidableExposures": 162
+      },
+      "matches": {
+        "beginner-candidate": {
+          "estimate": 0.4791666666666667,
+          "variance": 0.12061403508771938,
+          "ci95": [
+            0.4114583333333333,
+            0.546875
+          ],
+          "n": 96,
+          "games": 192,
+          "wins": 92,
+          "draws": 0,
+          "losses": 100,
+          "black": 0.5,
+          "white": 0.4583333333333333
+        },
+        "candidate-historical": {
+          "estimate": 0.6354166666666666,
+          "variance": 0.10778508771929818,
+          "ci95": [
+            0.5677083333333334,
+            0.6979166666666666
+          ],
+          "n": 96,
+          "games": 192,
+          "wins": 122,
+          "draws": 0,
+          "losses": 70,
+          "black": 0.59375,
+          "white": 0.6770833333333334
+        }
+      }
+    },
+    {
+      "name": "screen-space-third",
+      "protocol": "Fixed clock at 0. Existing N1/N2 fixed policies and the published H1 fixed depth. Colors swapped for every seed within each distinct opening family. Percentile bootstrap resamples families.",
+      "identities": {
+        "candidate": {
+          "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/.tmp/atari-n1-v6/pkg-space-third",
+          "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+          "wasm": "38e8a2c5474b342d70b3ee105b0d25d7817a2e37e24950ac3030642f2ef730bd"
+        },
+        "v5": {
+          "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/.tmp/atari-advanced/v5-pkg",
+          "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+          "wasm": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        },
+        "historical": {
+          "pkg": "/tmp/crjm-atari-dec/baseline/local/wasm/pkg",
+          "glue": "4f9ae9346116c3a7870e7fc074ebc9ab49fd8f7d08c7f2c6bc1b91e5cffb17ad",
+          "wasm": "642fb1073da444ed39320fd6f7c06f5a94e7af08a374ded5d6b1a57708a53f22",
+          "worker": "/tmp/crjm-atari-dec/baseline/public-worker.js",
+          "workerSha256": "3c410c0c84ca8343279bff777fcee0ce56d1f6a660a26ec007768d328c151828"
+        }
+      },
+      "phase": "screen",
+      "start": 0,
+      "count": 96,
+      "seedsPerFamily": 1,
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "audit": {
+        "candidateTurns": 7365,
+        "immediateCaptureOpportunities": 229,
+        "immediateCapturesTaken": 229,
+        "exposedCaptureWithSafeAlternative": 0,
+        "unavoidableExposures": 155
+      },
+      "matches": {
+        "beginner-candidate": {
+          "estimate": 0.46875,
+          "variance": 0.12006578947368421,
+          "ci95": [
+            0.4010416666666667,
+            0.5364583333333334
+          ],
+          "n": 96,
+          "games": 192,
+          "wins": 90,
+          "draws": 0,
+          "losses": 102,
+          "black": 0.4166666666666667,
+          "white": 0.5208333333333334
+        },
+        "candidate-historical": {
+          "estimate": 0.6614583333333334,
+          "variance": 0.12365679824561415,
+          "ci95": [
+            0.5885416666666666,
+            0.7291666666666666
+          ],
+          "n": 96,
+          "games": 192,
+          "wins": 127,
+          "draws": 0,
+          "losses": 65,
+          "black": 0.7395833333333334,
+          "white": 0.5833333333333334
+        }
+      }
+    },
+    {
+      "name": "first-confirm-extend",
+      "protocol": "Fixed clock at 0. Existing N1/N2 fixed policies and the published H1 fixed depth. Colors swapped for every seed within each distinct opening family. Percentile bootstrap resamples families.",
+      "identities": {
+        "candidate": {
+          "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/.tmp/atari-n1-v6/pkg-v6",
+          "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+          "wasm": "e190024e0d7e903a2730f6de3c522d906ffa3cd6dfbb97430c5f6cb02c1ee2e6"
+        },
+        "v5": {
+          "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/.tmp/atari-advanced/v5-pkg",
+          "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+          "wasm": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        },
+        "historical": {
+          "pkg": "/tmp/crjm-atari-dec/baseline/local/wasm/pkg",
+          "glue": "4f9ae9346116c3a7870e7fc074ebc9ab49fd8f7d08c7f2c6bc1b91e5cffb17ad",
+          "wasm": "642fb1073da444ed39320fd6f7c06f5a94e7af08a374ded5d6b1a57708a53f22",
+          "worker": "/tmp/crjm-atari-dec/baseline/public-worker.js",
+          "workerSha256": "3c410c0c84ca8343279bff777fcee0ce56d1f6a660a26ec007768d328c151828"
+        }
+      },
+      "phase": "confirm",
+      "start": 112,
+      "count": 144,
+      "seedsPerFamily": 2,
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "audit": {
+        "candidateTurns": 27174,
+        "immediateCaptureOpportunities": 642,
+        "immediateCapturesTaken": 642,
+        "exposedCaptureWithSafeAlternative": 0,
+        "unavoidableExposures": 1086
+      },
+      "matches": {
+        "beginner-candidate": {
+          "estimate": 0.4930555555555556,
+          "variance": 0.06725912975912972,
+          "ci95": [
+            0.4496527777777778,
+            0.5364583333333334
+          ],
+          "n": 144,
+          "games": 576,
+          "wins": 284,
+          "draws": 0,
+          "losses": 292,
+          "black": 0.5277777777777778,
+          "white": 0.4583333333333333
+        },
+        "candidate-historical": {
+          "estimate": 0.5833333333333334,
+          "variance": 0.07867132867132867,
+          "ci95": [
+            0.5399305555555556,
+            0.6284722222222222
+          ],
+          "n": 144,
+          "games": 576,
+          "wins": 336,
+          "draws": 0,
+          "losses": 240,
+          "black": 0.6041666666666666,
+          "white": 0.5625
+        },
+        "n2-candidate": {
+          "estimate": 0.9756944444444444,
+          "variance": 0.007272241647241668,
+          "ci95": [
+            0.9600694444444444,
+            0.9878472222222222
+          ],
+          "n": 144,
+          "games": 576,
+          "wins": 562,
+          "draws": 0,
+          "losses": 14,
+          "black": 0.9826388888888888,
+          "white": 0.96875
+        },
+        "beginner-v5": {
+          "estimate": 0.3663194444444444,
+          "variance": 0.05674230283605272,
+          "ci95": [
+            0.328125,
+            0.40625
+          ],
+          "n": 144,
+          "games": 576,
+          "wins": 211,
+          "draws": 0,
+          "losses": 365,
+          "black": 0.3993055555555556,
+          "white": 0.3333333333333333
+        },
+        "v5-historical": {
+          "estimate": 0.7013888888888888,
+          "variance": 0.05793512043512042,
+          "ci95": [
+            0.6614583333333334,
+            0.7413194444444444
+          ],
+          "n": 144,
+          "games": 576,
+          "wins": 404,
+          "draws": 0,
+          "losses": 172,
+          "black": 0.7395833333333334,
+          "white": 0.6631944444444444
+        },
+        "beginner-historical": {
+          "estimate": 0.5972222222222222,
+          "variance": 0.06740481740481752,
+          "ci95": [
+            0.5555555555555556,
+            0.640625
+          ],
+          "n": 144,
+          "games": 576,
+          "wins": 344,
+          "draws": 0,
+          "losses": 232,
+          "black": 0.6215277777777778,
+          "white": 0.5729166666666666
+        }
+      }
+    },
+    {
+      "name": "refine-group-care",
+      "protocol": "Fixed clock at 0. Existing N1/N2 fixed policies and the published H1 fixed depth. Colors swapped for every seed within each distinct opening family. Percentile bootstrap resamples families.",
+      "identities": {
+        "candidate": {
+          "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/.tmp/atari-n1-v6/pkg-group-care",
+          "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+          "wasm": "9fc2c9632935c86ac5b24c8e08d540a60b32f7cdc3c45f3973ed64fc49b89efc"
+        },
+        "v5": {
+          "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/.tmp/atari-advanced/v5-pkg",
+          "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+          "wasm": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        },
+        "historical": {
+          "pkg": "/tmp/crjm-atari-dec/baseline/local/wasm/pkg",
+          "glue": "4f9ae9346116c3a7870e7fc074ebc9ab49fd8f7d08c7f2c6bc1b91e5cffb17ad",
+          "wasm": "642fb1073da444ed39320fd6f7c06f5a94e7af08a374ded5d6b1a57708a53f22",
+          "worker": "/tmp/crjm-atari-dec/baseline/public-worker.js",
+          "workerSha256": "3c410c0c84ca8343279bff777fcee0ce56d1f6a660a26ec007768d328c151828"
+        }
+      },
+      "phase": "screen",
+      "start": 112,
+      "count": 144,
+      "seedsPerFamily": 2,
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "audit": {
+        "candidateTurns": 21137,
+        "immediateCaptureOpportunities": 682,
+        "immediateCapturesTaken": 682,
+        "exposedCaptureWithSafeAlternative": 0,
+        "unavoidableExposures": 470
+      },
+      "matches": {
+        "beginner-candidate": {
+          "estimate": 0.4322916666666667,
+          "variance": 0.07099541083916079,
+          "ci95": [
+            0.3888888888888889,
+            0.4774305555555556
+          ],
+          "n": 144,
+          "games": 576,
+          "wins": 249,
+          "draws": 0,
+          "losses": 327,
+          "black": 0.4583333333333333,
+          "white": 0.40625
+        },
+        "candidate-historical": {
+          "estimate": 0.6163194444444444,
+          "variance": 0.07859544968919965,
+          "ci95": [
+            0.5694444444444444,
+            0.6614583333333334
+          ],
+          "n": 144,
+          "games": 576,
+          "wins": 355,
+          "draws": 0,
+          "losses": 221,
+          "black": 0.6319444444444444,
+          "white": 0.6006944444444444
+        }
+      }
+    },
+    {
+      "name": "refine-space-half",
+      "protocol": "Fixed clock at 0. Existing N1/N2 fixed policies and the published H1 fixed depth. Colors swapped for every seed within each distinct opening family. Percentile bootstrap resamples families.",
+      "identities": {
+        "candidate": {
+          "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/.tmp/atari-n1-v6/pkg-space-half",
+          "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+          "wasm": "a6650535daba89f352f505923c78c037eaf62e0676f0190736177a9cd99269f4"
+        },
+        "v5": {
+          "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/.tmp/atari-advanced/v5-pkg",
+          "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+          "wasm": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        },
+        "historical": {
+          "pkg": "/tmp/crjm-atari-dec/baseline/local/wasm/pkg",
+          "glue": "4f9ae9346116c3a7870e7fc074ebc9ab49fd8f7d08c7f2c6bc1b91e5cffb17ad",
+          "wasm": "642fb1073da444ed39320fd6f7c06f5a94e7af08a374ded5d6b1a57708a53f22",
+          "worker": "/tmp/crjm-atari-dec/baseline/public-worker.js",
+          "workerSha256": "3c410c0c84ca8343279bff777fcee0ce56d1f6a660a26ec007768d328c151828"
+        }
+      },
+      "phase": "screen",
+      "start": 112,
+      "count": 144,
+      "seedsPerFamily": 2,
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "audit": {
+        "candidateTurns": 22565,
+        "immediateCaptureOpportunities": 712,
+        "immediateCapturesTaken": 712,
+        "exposedCaptureWithSafeAlternative": 0,
+        "unavoidableExposures": 440
+      },
+      "matches": {
+        "beginner-candidate": {
+          "estimate": 0.4114583333333333,
+          "variance": 0.0642209353146853,
+          "ci95": [
+            0.3715277777777778,
+            0.453125
+          ],
+          "n": 144,
+          "games": 576,
+          "wins": 237,
+          "draws": 0,
+          "losses": 339,
+          "black": 0.4340277777777778,
+          "white": 0.3888888888888889
+        },
+        "candidate-historical": {
+          "estimate": 0.6475694444444444,
+          "variance": 0.06941712801087799,
+          "ci95": [
+            0.6024305555555556,
+            0.6892361111111112
+          ],
+          "n": 144,
+          "games": 576,
+          "wins": 373,
+          "draws": 0,
+          "losses": 203,
+          "black": 0.65625,
+          "white": 0.6388888888888888
+        }
+      }
+    },
+    {
+      "name": "refine-space-five-eighths",
+      "protocol": "Fixed clock at 0. Existing N1/N2 fixed policies and the published H1 fixed depth. Colors swapped for every seed within each distinct opening family. Percentile bootstrap resamples families.",
+      "identities": {
+        "candidate": {
+          "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/.tmp/atari-n1-v6/pkg-space-five-eighths",
+          "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+          "wasm": "77e43abab2b2ef3ad8ab659d8820190dbee1628f67b91473ec8726fad7875407"
+        },
+        "v5": {
+          "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/.tmp/atari-advanced/v5-pkg",
+          "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+          "wasm": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+        },
+        "historical": {
+          "pkg": "/tmp/crjm-atari-dec/baseline/local/wasm/pkg",
+          "glue": "4f9ae9346116c3a7870e7fc074ebc9ab49fd8f7d08c7f2c6bc1b91e5cffb17ad",
+          "wasm": "642fb1073da444ed39320fd6f7c06f5a94e7af08a374ded5d6b1a57708a53f22",
+          "worker": "/tmp/crjm-atari-dec/baseline/public-worker.js",
+          "workerSha256": "3c410c0c84ca8343279bff777fcee0ce56d1f6a660a26ec007768d328c151828"
+        }
+      },
+      "phase": "screen",
+      "start": 112,
+      "count": 144,
+      "seedsPerFamily": 2,
+      "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+      "audit": {
+        "candidateTurns": 22612,
+        "immediateCaptureOpportunities": 748,
+        "immediateCapturesTaken": 748,
+        "exposedCaptureWithSafeAlternative": 0,
+        "unavoidableExposures": 404
+      },
+      "matches": {
+        "beginner-candidate": {
+          "estimate": 0.3732638888888889,
+          "variance": 0.05768927253302261,
+          "ci95": [
+            0.3350694444444444,
+            0.4114583333333333
+          ],
+          "n": 144,
+          "games": 576,
+          "wins": 215,
+          "draws": 0,
+          "losses": 361,
+          "black": 0.3923611111111111,
+          "white": 0.3541666666666667
+        },
+        "candidate-historical": {
+          "estimate": 0.671875,
+          "variance": 0.05285729895104895,
+          "ci95": [
+            0.6336805555555556,
+            0.7083333333333334
+          ],
+          "n": 144,
+          "games": 576,
+          "wins": 387,
+          "draws": 0,
+          "losses": 189,
+          "black": 0.6701388888888888,
+          "white": 0.6736111111111112
+        }
+      }
+    }
+  ],
+  "confirmed": {
+    "protocol": "Fixed clock at 0. Existing N1/N2 fixed policies and the published H1 fixed depth. Colors swapped for every seed within each distinct opening family. Percentile bootstrap resamples families.",
+    "identities": {
+      "candidate": {
+        "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/.tmp/atari-n1-v6/pkg-v6",
+        "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+        "wasm": "9fc2c9632935c86ac5b24c8e08d540a60b32f7cdc3c45f3973ed64fc49b89efc"
+      },
+      "v5": {
+        "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/.tmp/atari-advanced/v5-pkg",
+        "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+        "wasm": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+      },
+      "historical": {
+        "pkg": "/tmp/crjm-atari-dec/baseline/local/wasm/pkg",
+        "glue": "4f9ae9346116c3a7870e7fc074ebc9ab49fd8f7d08c7f2c6bc1b91e5cffb17ad",
+        "wasm": "642fb1073da444ed39320fd6f7c06f5a94e7af08a374ded5d6b1a57708a53f22",
+        "worker": "/tmp/crjm-atari-dec/baseline/public-worker.js",
+        "workerSha256": "3c410c0c84ca8343279bff777fcee0ce56d1f6a660a26ec007768d328c151828"
+      }
+    },
+    "phase": "confirm",
+    "start": 0,
+    "count": 112,
+    "seedsPerFamily": 4,
+    "openingSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2",
+    "audit": {
+      "candidateTurns": 44495,
+      "immediateCaptureOpportunities": 1067,
+      "immediateCapturesTaken": 1067,
+      "exposedCaptureWithSafeAlternative": 0,
+      "unavoidableExposures": 1621
+    },
+    "matches": {
+      "beginner-candidate": {
+        "estimate": 0.4419642857142857,
+        "variance": 0.03686052123552124,
+        "ci95": [
+          0.40625,
+          0.47767857142857145
+        ],
+        "n": 112,
+        "games": 896,
+        "wins": 396,
+        "draws": 0,
+        "losses": 500,
+        "black": 0.44642857142857145,
+        "white": 0.4375
+      },
+      "candidate-historical": {
+        "estimate": 0.6205357142857143,
+        "variance": 0.051218629343629384,
+        "ci95": [
+          0.578125,
+          0.6618303571428571
+        ],
+        "n": 112,
+        "games": 896,
+        "wins": 556,
+        "draws": 0,
+        "losses": 340,
+        "black": 0.6428571428571429,
+        "white": 0.5982142857142857
+      },
+      "n2-candidate": {
+        "estimate": 0.9877232142857143,
+        "variance": 0.0019594091859716904,
+        "ci95": [
+          0.9787946428571429,
+          0.9955357142857143
+        ],
+        "n": 112,
+        "games": 896,
+        "wins": 885,
+        "draws": 0,
+        "losses": 11,
+        "black": 0.9866071428571429,
+        "white": 0.9888392857142857
+      },
+      "beginner-v5": {
+        "estimate": 0.32700892857142855,
+        "variance": 0.02343624316280567,
+        "ci95": [
+          0.29910714285714285,
+          0.3549107142857143
+        ],
+        "n": 112,
+        "games": 896,
+        "wins": 293,
+        "draws": 0,
+        "losses": 603,
+        "black": 0.3325892857142857,
+        "white": 0.32142857142857145
+      },
+      "v5-historical": {
+        "estimate": 0.6908482142857143,
+        "variance": 0.03433553531209784,
+        "ci95": [
+          0.65625,
+          0.7254464285714286
+        ],
+        "n": 112,
+        "games": 896,
+        "wins": 619,
+        "draws": 0,
+        "losses": 277,
+        "black": 0.7008928571428571,
+        "white": 0.6808035714285714
+      },
+      "beginner-historical": {
+        "estimate": 0.6316964285714286,
+        "variance": 0.038243042149292146,
+        "ci95": [
+          0.5948660714285714,
+          0.6685267857142857
+        ],
+        "n": 112,
+        "games": 896,
+        "wins": 566,
+        "draws": 0,
+        "losses": 330,
+        "black": 0.6138392857142857,
+        "white": 0.6495535714285714
+      }
+    }
+  },
+  "parity": {
+    "candidate": {
+      "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/.tmp/atari-n1-v6/pkg-v6",
+      "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+      "wasm": "9fc2c9632935c86ac5b24c8e08d540a60b32f7cdc3c45f3973ed64fc49b89efc"
+    },
+    "v5": {
+      "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/.tmp/atari-advanced/v5-pkg",
+      "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+      "wasm": "3d0fff851d0d5e855d0eeffdf5baf3855f67c28077efae72730bd22f3a60b628"
+    },
+    "published": {
+      "pkg": "/tmp/crjm-atari-dec/baseline/local/wasm/pkg",
+      "glue": "4f9ae9346116c3a7870e7fc074ebc9ab49fd8f7d08c7f2c6bc1b91e5cffb17ad",
+      "wasm": "642fb1073da444ed39320fd6f7c06f5a94e7af08a374ded5d6b1a57708a53f22",
+      "worker": "/tmp/crjm-atari-dec/baseline/public-worker.js",
+      "workerSha256": "3c410c0c84ca8343279bff777fcee0ce56d1f6a660a26ec007768d328c151828"
+    },
+    "comparisons": {
+      "legacy-N2": {
+        "checked": 1072,
+        "visitCap": 1000
+      },
+      "legacy-N3": {
+        "checked": 1072,
+        "visitCap": 4000
+      },
+      "legacy-N4": {
+        "checked": 1072,
+        "visitCap": 8000
+      },
+      "legacy-N5": {
+        "checked": 1072,
+        "visitCap": 16000
+      },
+      "crjm-2027-N2": {
+        "checked": 1072,
+        "visitCap": 1000
+      },
+      "crjm-2027-N3": {
+        "checked": 1072,
+        "visitCap": 4000
+      },
+      "crjm-2027-N4": {
+        "checked": 1072,
+        "visitCap": 8000
+      },
+      "crjm-2027-N5": {
+        "checked": 1072,
+        "visitCap": 16000
+      }
+    },
+    "openingDiversity": {
+      "candidate": {
+        "samples": [
+          {
+            "seed": 979474246,
+            "move": 67,
+            "symmetryClass": "13"
+          },
+          {
+            "seed": 3035340337,
+            "move": 59,
+            "symmetryClass": "21"
+          },
+          {
+            "seed": 3446335134,
+            "move": 20,
+            "symmetryClass": "20"
+          },
+          {
+            "seed": 3386547515,
+            "move": 65,
+            "symmetryClass": "11"
+          },
+          {
+            "seed": 28298240,
+            "move": 9,
+            "symmetryClass": "01"
+          },
+          {
+            "seed": 2901301507,
+            "move": 46,
+            "symmetryClass": "12"
+          },
+          {
+            "seed": 1670348696,
+            "move": 71,
+            "symmetryClass": "01"
+          },
+          {
+            "seed": 56094353,
+            "move": 6,
+            "symmetryClass": "02"
+          },
+          {
+            "seed": 2804448486,
+            "move": 5,
+            "symmetryClass": "03"
+          },
+          {
+            "seed": 873473111,
+            "move": 69,
+            "symmetryClass": "11"
+          },
+          {
+            "seed": 1280498725,
+            "move": 2,
+            "symmetryClass": "02"
+          },
+          {
+            "seed": 3108486975,
+            "move": 64,
+            "symmetryClass": "10"
+          },
+          {
+            "seed": 1958904856,
+            "move": 68,
+            "symmetryClass": "12"
+          },
+          {
+            "seed": 1889354930,
+            "move": 50,
+            "symmetryClass": "30"
+          },
+          {
+            "seed": 664348237,
+            "move": 47,
+            "symmetryClass": "21"
+          },
+          {
+            "seed": 1486028728,
+            "move": 31,
+            "symmetryClass": "31"
+          },
+          {
+            "seed": 1751706079,
+            "move": 73,
+            "symmetryClass": "01"
+          },
+          {
+            "seed": 2468700828,
+            "move": 35,
+            "symmetryClass": "03"
+          },
+          {
+            "seed": 3858653080,
+            "move": 51,
+            "symmetryClass": "21"
+          },
+          {
+            "seed": 592337921,
+            "move": 14,
+            "symmetryClass": "12"
+          }
+        ],
+        "classes": 11
+      },
+      "v5": {
+        "samples": [
+          {
+            "seed": 979474246,
+            "move": 67,
+            "symmetryClass": "13"
+          },
+          {
+            "seed": 3035340337,
+            "move": 59,
+            "symmetryClass": "21"
+          },
+          {
+            "seed": 3446335134,
+            "move": 20,
+            "symmetryClass": "20"
+          },
+          {
+            "seed": 3386547515,
+            "move": 65,
+            "symmetryClass": "11"
+          },
+          {
+            "seed": 28298240,
+            "move": 9,
+            "symmetryClass": "01"
+          },
+          {
+            "seed": 2901301507,
+            "move": 46,
+            "symmetryClass": "12"
+          },
+          {
+            "seed": 1670348696,
+            "move": 71,
+            "symmetryClass": "01"
+          },
+          {
+            "seed": 56094353,
+            "move": 6,
+            "symmetryClass": "02"
+          },
+          {
+            "seed": 2804448486,
+            "move": 5,
+            "symmetryClass": "03"
+          },
+          {
+            "seed": 873473111,
+            "move": 69,
+            "symmetryClass": "11"
+          },
+          {
+            "seed": 1280498725,
+            "move": 2,
+            "symmetryClass": "02"
+          },
+          {
+            "seed": 3108486975,
+            "move": 64,
+            "symmetryClass": "10"
+          },
+          {
+            "seed": 1958904856,
+            "move": 68,
+            "symmetryClass": "12"
+          },
+          {
+            "seed": 1889354930,
+            "move": 50,
+            "symmetryClass": "30"
+          },
+          {
+            "seed": 664348237,
+            "move": 47,
+            "symmetryClass": "21"
+          },
+          {
+            "seed": 1486028728,
+            "move": 31,
+            "symmetryClass": "31"
+          },
+          {
+            "seed": 1751706079,
+            "move": 73,
+            "symmetryClass": "01"
+          },
+          {
+            "seed": 2468700828,
+            "move": 35,
+            "symmetryClass": "03"
+          },
+          {
+            "seed": 3858653080,
+            "move": 51,
+            "symmetryClass": "21"
+          },
+          {
+            "seed": 592337921,
+            "move": 14,
+            "symmetryClass": "12"
+          }
+        ],
+        "classes": 11
+      },
+      "published": {
+        "samples": [
+          {
+            "seed": 979474246,
+            "move": 40,
+            "symmetryClass": "40"
+          },
+          {
+            "seed": 3035340337,
+            "move": 39,
+            "symmetryClass": "31"
+          },
+          {
+            "seed": 3446335134,
+            "move": 39,
+            "symmetryClass": "31"
+          },
+          {
+            "seed": 3386547515,
+            "move": 39,
+            "symmetryClass": "31"
+          },
+          {
+            "seed": 28298240,
+            "move": 31,
+            "symmetryClass": "31"
+          },
+          {
+            "seed": 2901301507,
+            "move": 31,
+            "symmetryClass": "31"
+          },
+          {
+            "seed": 1670348696,
+            "move": 31,
+            "symmetryClass": "31"
+          },
+          {
+            "seed": 56094353,
+            "move": 31,
+            "symmetryClass": "31"
+          },
+          {
+            "seed": 2804448486,
+            "move": 40,
+            "symmetryClass": "40"
+          },
+          {
+            "seed": 873473111,
+            "move": 39,
+            "symmetryClass": "31"
+          },
+          {
+            "seed": 1280498725,
+            "move": 31,
+            "symmetryClass": "31"
+          },
+          {
+            "seed": 3108486975,
+            "move": 40,
+            "symmetryClass": "40"
+          },
+          {
+            "seed": 1958904856,
+            "move": 39,
+            "symmetryClass": "31"
+          },
+          {
+            "seed": 1889354930,
+            "move": 31,
+            "symmetryClass": "31"
+          },
+          {
+            "seed": 664348237,
+            "move": 40,
+            "symmetryClass": "40"
+          },
+          {
+            "seed": 1486028728,
+            "move": 39,
+            "symmetryClass": "31"
+          },
+          {
+            "seed": 1751706079,
+            "move": 40,
+            "symmetryClass": "40"
+          },
+          {
+            "seed": 2468700828,
+            "move": 31,
+            "symmetryClass": "31"
+          },
+          {
+            "seed": 3858653080,
+            "move": 31,
+            "symmetryClass": "31"
+          },
+          {
+            "seed": 592337921,
+            "move": 40,
+            "symmetryClass": "40"
+          }
+        ],
+        "classes": 2
+      }
+    },
+    "sources": {
+      "corpusSha256": "f482d7de46286f600c79bf728da327c48ce50618f5eac46981efcf467638d6f3",
+      "openingsSha256": "1e8972e3f9290b27e2833cf0598b199827bafc58e887e732ac8d463e68b699e2"
+    },
+    "immediateCaptures": 320,
+    "positions": 536,
+    "seedCount": 2
+  },
+  "pairedImprovement": {
+    "estimate": 0.11495535714285714,
+    "variance": 0.07042184483590734,
+    "ci95": [
+      0.06473214285714286,
+      0.1640625
+    ],
+    "n": 112
+  },
+  "pairedHistorical": {
+    "estimate": -0.0703125,
+    "variance": 0.07257355011261261,
+    "ci95": [
+      -0.12053571428571429,
+      -0.020089285714285716
+    ],
+    "n": 112
+  }
+}
