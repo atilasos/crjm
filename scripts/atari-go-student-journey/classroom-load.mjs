@@ -52,7 +52,8 @@ async function startPortal() {
     env: { PATH: process.env.PATH, NODE_ENV: 'production', PORT: '0',
       CRJM_BIND_HOST: '127.0.0.1', CRJM_COOKIE_SECURE: 'false',
       CRJM_LEARNER_DB_PATH: join(temp, 'learner.sqlite'), CRJM_SESSION_SECRET: randomUUID(),
-      ATARI_GO_AI_URL: upstream, ...(tournament ? { BUN_PUBLIC_TOURNAMENT_SERVER_URL: tournament } : {}) },
+      ATARI_GO_AI_URL: upstream, ATARI_GO_MODEL_SHA256: modelHash, ATARI_GO_MODEL_DEVICE: 'cuda',
+      ...(tournament ? { BUN_PUBLIC_TOURNAMENT_SERVER_URL: tournament } : {}) },
     stdio: ['ignore', 'pipe', 'inherit'],
   });
   const reader = createInterface({ input: portal.stdout });
