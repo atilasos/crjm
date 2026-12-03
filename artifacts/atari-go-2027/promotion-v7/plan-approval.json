@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "recordedAt": "2026-12-03T11:42:49Z",
+  "partition": "reserve",
+  "approvedPlanSha256": "93a708e978c523b7d7a9034ad104daaa126d9a27a8f7801922d5020cd01c7d1b",
+  "planReviewSha256": "2954441481cb639c3db1e8ddd6d82ca8f0c2c759039c22f37bee9f80d87ce46a",
+  "portalCommit": "3da12ea7de05f08a8445e5261a13cab799e5c9d7",
+  "protocolCommit": "f775d3185b8a753e1d2c9b08ce7624c91601d02b",
+  "studyRunnerSha256": "61890853274a60494c37b2af974aed447b778353fe4cbf677a8b7d44ed2a78bc",
+  "transitionEvidenceSha256": "3825b59879b552b83feb08593bb9cd424c78b266836014f450fce7d800bb6544"
+}
