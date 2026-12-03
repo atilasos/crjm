@@ -10,9 +10,11 @@ import { chromium } from 'playwright';
 import { initial, legal, play, RULES } from '../atari-go-matches/referee.mjs';
 import { checkReply, lockTiming, moveRequest, proxy, warmN6 } from './acceptance.mjs';
 
-const [session, candidate, revision, modelHash, output] = process.argv.slice(2);
+const [session, candidate, revision, modelHash, output, scenario] = process.argv.slice(2);
 assert(session && candidate && output && [revision, modelHash].every((hash) => /^[a-f0-9]{64}$/.test(hash)),
-  'Use classroom-load.mjs HUB_SESSION FROZEN_PORTAL REVISION MODEL_SHA256 RECEIPT.json');
+  'Use classroom-load.mjs HUB_SESSION FROZEN_PORTAL REVISION MODEL_SHA256 RECEIPT.json [--empty-board]');
+assert(scenario === undefined || scenario === '--empty-board');
+const emptyBoard = scenario === '--empty-board';
 assert.equal(await realpath(candidate), candidate);
 assert.equal((await stat(candidate)).mode & 0o222, 0, 'Use the read-only prepared candidate');
 const upstream = 'http://127.0.0.1:18101';
@@ -36,6 +38,7 @@ const receipt = await open(output, 'wx');
 const temp = await mkdtemp(join(tmpdir(), 'crjm-classroom-s3-'));
 const report = { schema: 1, mode: 'classroom-s3-private', startedAt: new Date().toISOString(),
   candidate, manifest, upstream, rulesVersion: RULES, schedule: [10, 20, 10, 20, 10, 20],
+  opening: emptyBoard ? 'empty-board' : 'human-A9',
   runnerSha256: sha256(await readFile(new URL(import.meta.url))),
   bursts: [], pass: false };
 let portal;
@@ -113,30 +116,34 @@ async function openMove(student, identity) {
   incoming.catch(() => {});
   const [http, board] = await Promise.all([
     incoming,
-    page.evaluate(() => new Promise((resolve) => {
+    page.evaluate((empty) => new Promise((resolve) => {
       const arena = document.querySelector('.game-container');
       const started = performance.now();
-      const marker = () => arena.querySelector('button:has(.from-white.ring-yellow-400)');
+      const colour = empty ? 'to-black' : 'from-white';
+      const marker = () => arena.querySelector(`button:has(.${colour}.ring-yellow-400)`);
       const observer = new MutationObserver(() => {
-        const white = marker();
-        if (!white) return;
+        const stone = marker();
+        if (!stone) return;
         clearTimeout(timeout);
         observer.disconnect();
-        resolve({ move: white.getAttribute('aria-label'), elapsedMs: performance.now() - started });
+        resolve({ move: stone.getAttribute('aria-label'), elapsedMs: performance.now() - started });
       });
       const timeout = setTimeout(() => {
         observer.disconnect();
         resolve({ move: null, elapsedMs: performance.now() - started });
       }, 7500);
       observer.observe(arena, { childList: true, subtree: true, attributes: true });
-      arena.querySelector('button[aria-label="A9"]').click();
-    })),
+      const trigger = empty
+        ? Array.from(document.querySelectorAll('button')).find((button) => button.textContent.trim() === 'Brancas (2.º)')
+        : arena.querySelector('button[aria-label="A9"]');
+      trigger.click();
+    }), emptyBoard),
   ]);
   const reply = await http.json();
   const status = http.status();
   const request = http.request();
   assert.equal(request.method(), 'POST');
-  const state = play(initial(), 0);
+  const state = emptyBoard ? initial() : play(initial(), 0);
   assert.deepEqual(request.postDataJSON(), moveRequest(state));
   const timing = request.timing();
   let acceptanceError = null;
@@ -154,6 +161,8 @@ async function openMove(student, identity) {
       : visible.includes('Rede neural · ' + identity.deviceName) &&
         visible.includes('Modelo ' + identity.modelHash.slice(0, 8)) ? 6 : null;
   return { status, error: status === 200 ? acceptanceError : (reply.error ?? reply.detail ?? 'missing HTTP error'),
+    serverSims: status === 200 ? reply.stats?.sims : null,
+    serverElapsedMs: status === 200 ? reply.stats?.elapsedMs : null,
     httpMs: timing.responseEnd, startedAtMs: timing.startTime, uiMs: board.elapsedMs,
     renderedMove: board.move, legal: legal(state).some((point) => coord(point) === board.move),
     effective, writes, pageErrors: errors };

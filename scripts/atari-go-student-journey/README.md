@@ -41,7 +41,9 @@ In a separate timing window, open a dedicated Agent Browser Hub session. Use the
 
 ```bash
 node scripts/atari-go-student-journey/classroom-load.mjs \
-  "$hub_session" "$candidate" "$revision" "$approved_model_sha256" "$receipt"
+  "$hub_session" "$candidate" "$revision" "$approved_model_sha256" "$receipt" --empty-board
 ```
 
-The runner holds the shared timing lock and starts a private portal with a temporary learner database. It warms N6 once, then alternates bursts of 10 and 20 independent anonymous browser contexts, three of each size. Each browser context plays one opening move. The receipt records arrivals during the first successful response, HTTP 200 and 429 counts, upstream admission errors, browser response times and time to the rendered fallback. The browsers share one host and the inference service. Their fallback times include local contention from the other browser contexts. Close the Hub session after the run.
+The runner holds the shared timing lock and starts a private portal with a temporary learner database. It warms N6 once, then alternates bursts of 10 and 20 independent anonymous browser contexts, three of each size. With `--empty-board`, each learner selects white so N6 searches from the empty board. Without the flag, each learner opens at A9. The A9 route can finish tactically before the GPU admission limit is exercised.
+
+The receipt records arrivals during the first successful response, HTTP 200 and 429 counts, upstream admission errors, browser response times and time to the rendered fallback. The browsers share one host and the inference service. Their fallback times include local contention from the other browser contexts. Close the Hub session after the run.
