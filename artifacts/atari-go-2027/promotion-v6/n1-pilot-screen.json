@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "config": {
+    "path": "/home/proteu/.local/share/crjm/atari-go-2027/study-v6/config.json",
+    "sha256": "e8e3624c455bf1216a89a08b0393c7026c52045e0241916733571f99ec4ac548"
+  },
+  "validation": {
+    "path": "/home/proteu/.local/share/crjm/atari-go-2027/study-v6/openings/openings-commitment.json",
+    "sha256": "e14263c295b716ee327cdf49263e7d68b36618e4d71044650804551374064c0b"
+  },
+  "scope": "public N1 pilot against both prespecified promotion thresholds",
+  "matches": [
+    {
+      "id": "access-candidate",
+      "gate": "accessibility",
+      "score": {
+        "estimate": 0.3958333333333333,
+        "variance": 0.12998188405797104,
+        "ci95": [
+          0.25,
+          0.5416666666666666
+        ],
+        "n": 24
+      },
+      "pass": true,
+      "raw": {
+        "path": "/home/proteu/.local/share/crjm/atari-go-2027/study-v6/pilot/access-candidate.jsonl",
+        "sha256": "bbae050d78fc4f3406a2a78262fcc24eacfd63d84f5004dd58a768549d0476c7"
+      }
+    },
+    {
+      "id": "historical-1",
+      "gate": "superiority",
+      "score": {
+        "estimate": 0.5208333333333334,
+        "variance": 0.14085144927536228,
+        "ci95": [
+          0.375,
+          0.6666666666666666
+        ],
+        "n": 24
+      },
+      "pass": false,
+      "raw": {
+        "path": "/home/proteu/.local/share/crjm/atari-go-2027/study-v6/pilot/historical-1.jsonl",
+        "sha256": "f360a4921ff404417b896f1789068de13086864d18511fddb392bade0866a724"
+      }
+    }
+  ],
+  "pass": false
+}

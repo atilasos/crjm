@@ -1,0 +1,51 @@
+{
+  "productCommit": "de97dc33535e603d41425a8adca9b43ae32e0f7a",
+  "stage": "/tmp/crjm-atari-dec/staging-v6",
+  "candidate": "/home/proteu/.local/share/crjm/atari-go-2027/candidates/portal-de97dc33-af7cbfd126dc",
+  "copiedTrees": {
+    "src": {
+      "entries": 344,
+      "sha256": "58c98a0256db8391591984bd1bb99b569ac97c665e920fae5f71432177b2a4bf"
+    },
+    "scripts": {
+      "entries": 145,
+      "sha256": "c1bc3fc41067f83a6264c0e3de38fd23f4217a8013b0e252451fe505eb01867f"
+    },
+    "node_modules": {
+      "entries": 1304,
+      "sha256": "ae169e279ae87e6cffedf8afc2ccff8ac655b1e518077fce9715ae27d706d367"
+    },
+    "bunfig.toml": {
+      "entries": 1,
+      "sha256": "25cb1b85915cd9d7cc7bfd9985e09dba6e2da8733b9f5804a028285ff34ba59d"
+    },
+    "package.json": {
+      "entries": 1,
+      "sha256": "d8d9128ff3b070a434fdd5b2fbcd30558d2b391789dff865ae49ff5806c4fb7b"
+    },
+    "bun.lock": {
+      "entries": 1,
+      "sha256": "69346d42f8633aea138cc785e7dc439dd1736738073cb82c95d3ee42e0947681"
+    },
+    "dist": {
+      "entries": 58,
+      "sha256": "81b09a64b7229d0130d19d1048ae90376cbe4e641d08e3d0721088e3900701d9"
+    }
+  },
+  "assets": {
+    "revision": "af7cbfd126dc53c19b2636da5ebeff8ddb1df33277d99fdb8717aa8fc1d100f4",
+    "files": {
+      "atari-go.worker.js": "bbd3dfe808c1f7e7e0634902b50db72566cf28e8f085716ed5868fb9f91335dd",
+      "wasm/pkg/atari_go_ai.js": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+      "wasm/pkg/atari_go_ai_bg.wasm": "9fc2c9632935c86ac5b24c8e08d540a60b32f7cdc3c45f3973ed64fc49b89efc"
+    }
+  },
+  "comparedWith": "/home/proteu/.local/share/crjm/atari-go-2027/candidates/portal-f893fd89-6b3d0512fb66",
+  "sourceDifferences": [
+    "src/games/atari-go/ai/wasm/pkg/atari_go_ai_bg.wasm"
+  ],
+  "sameVersionedAssetContentsAsV5": [
+    "atari-go.worker.js",
+    "wasm/pkg/atari_go_ai.js"
+  ]
+}
