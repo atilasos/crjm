@@ -1,0 +1,51 @@
+{
+  "productCommit": "3da12ea7de05f08a8445e5261a13cab799e5c9d7",
+  "releaseBun": "1.3.14",
+  "worker": {
+    "revision": "bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0",
+    "files": {
+      "atari-go.worker.js": "bbd3dfe808c1f7e7e0634902b50db72566cf28e8f085716ed5868fb9f91335dd",
+      "wasm/pkg/atari_go_ai.js": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+      "wasm/pkg/atari_go_ai_bg.wasm": "029b40afecd0d7dc773591c21bd8f136f968ef1fb81406a0ed98c63b342f8fc9"
+    }
+  },
+  "build": "Clean git archive with frozen dependencies and the production tournament URL. TypeScript check passed.",
+  "bun": {
+    "passed": 823,
+    "failed": 0,
+    "files": 98,
+    "command": "bun test --timeout 180000",
+    "firstRun": "The unmodified test harness timed out after the default 5 s on the V7 sample-size integration test. The complete rerun passed, and the successor harness assigns this integration test its own timeout."
+  },
+  "rust": 14,
+  "python": 16,
+  "directWasm": {
+    "positions": 3,
+    "budgetMs": 25,
+    "p95Ms": 27.7
+  },
+  "classroomHttp": true,
+  "classroomChromium": true,
+  "learnerCoreE2E": true,
+  "i18n": {
+    "locales": [
+      "pt-PT",
+      "en",
+      "ne"
+    ],
+    "keysPerLocale": 1933
+  },
+  "logs": {
+    "3da12ea7-build.log": "e6a724035360a399a038f7780c8a4f4d42f13d4e10f7b1e585f490d0dd6eb99f",
+    "3da12ea7-tests-180s.log": "e4ff1db08e8e66d7139a41c0a085a0dfcd991efb911cb808e684c4803ec8a81f",
+    "3da12ea7-classroom-http.log": "24cc422201dbd236544338f464c80a76f4bc04a6821d478012a4f1a1636275f9",
+    "3da12ea7-classroom-ui.log": "99d4b1a8fcaa4e3e47392a6d50f3e3ad83c46f888a79a3112a177a1c67e36b45",
+    "3da12ea7-learner-core.log": "e10664b9b1b2fea14f9fc07a031de6cd2b37b5717296f5ad1aaadb36ea4a4387",
+    "3da12ea7-rust.log": "8f27cf65ea98395cfdab3f91d130179a2e74ec5d783a10f0f45ba2f2a37a87e4",
+    "3da12ea7-python.log": "9776f19adab3e778c8d3c01d6795b598f29fa5b2c92f0177c3cf3ab04017e8d3",
+    "3da12ea7-wasm-budget.log": "bb7d07f82268448744637df1c7f0f7893dce20db7b633b01713079a6ffeb5461"
+  },
+  "releaseRehearsal": "release-rehearsal-3da12ea7.json",
+  "realPortalAcceptance": "student-journey-3da12ea7-real-n6.json",
+  "ruleParity": "rules-parity.json"
+}
