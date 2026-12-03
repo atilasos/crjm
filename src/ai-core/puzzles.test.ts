@@ -10,7 +10,8 @@ const GAME_IDS: GameId[] = ['gatos-caes', 'dominorio', 'quelhas', 'produto', 'at
 describe('catálogo de puzzles estratégicos', () => {
   test('o contra-ataque do N4 exige que a resposta branca seja B6', () => {
     const puzzle = PUZZLES.find(item => item.id === 'ag-mestre-contra-1')!;
-    const rows = puzzle.diagram!.rows;
+    const rows = puzzle.diagram?.rows ?? [];
+    expect(rows).toHaveLength(9);
     const board = rows.map(row => [...row].map((cell): Celula =>
       cell === 'X' ? 'preta' : cell === 'O' ? 'branca' : 'vazia'));
     const target = { linha: 3, coluna: 2 }; // C6
