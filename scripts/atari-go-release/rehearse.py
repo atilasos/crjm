@@ -32,6 +32,8 @@ def unused_port():
 
 def mock_model(stack, model_hash):
     checks = []
+    moves = []
+    identity = {'modelHash': model_hash, 'device': 'cpu', 'deviceName': 'Isolated release fixture'}
 
     class Health(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -42,11 +44,30 @@ def mock_model(stack, model_hash):
                 self.send_error(404)
                 return
             checks.append(model_hash)
-            payload = json.dumps({'status': 'ok', 'modelHash': model_hash, 'targetSims': 400,
-                                  'leafTactics': False, 'device': 'cpu',
-                                  'rulesVersions': ['legacy', 'crjm-2027']}).encode()
-            self.send_response(200)
+            self.send_json(200, {'status': 'ok', 'targetSims': 400, 'leafTactics': False,
+                                 'rulesVersions': ['legacy', 'crjm-2027'], **identity})
+
+        def do_POST(self):
+            if self.path != '/move' or model_hash != CANDIDATE_MODEL:
+                self.send_error(404)
+                return
+            board = [0] * 81
+            board[0] = 1
+            request = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+            if request != {'board': board, 'toPlay': 2, 'lastMove': 0, 'timeBudgetMs': 2000,
+                           'rulesVersion': 'crjm-2027'}:
+                self.send_json(422, {'error': 'unexpected fixture opening'})
+                return
+            moves.append(request)
+            self.send_json(200, {'move': 40, 'stats': {**identity, 'engine': 'server-nn',
+                                                       'rulesVersion': 'crjm-2027',
+                                                       'sims': 1, 'elapsedMs': 1}})
+
+        def send_json(self, status, data):
+            payload = json.dumps(data).encode()
+            self.send_response(status)
             self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(payload)))
             self.end_headers()
             self.wfile.write(payload)
 
@@ -55,7 +76,7 @@ def mock_model(stack, model_hash):
     thread.start()
     stack.callback(thread.join)
     stack.callback(server.shutdown)
-    return f'http://127.0.0.1:{server.server_port}', checks
+    return f'http://127.0.0.1:{server.server_port}', checks, moves
 
 
 def install_unit(stack, directory, unit, working, environment, entrypoint):
@@ -83,12 +104,25 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--candidate-checkout', type=Path, default=Path.cwd())
     parser.add_argument('--candidate-dist', type=Path, help='isolated build output (defaults to candidate dist)')
+    parser.add_argument('--candidate-sha', help='require this exact clean candidate Git commit')
+    parser.add_argument('--worker-revision', help='require this candidate worker revision')
     parser.add_argument('--legacy-checkout', type=Path, default=Path('/home/proteu/crjm'))
     parser.add_argument('--report', type=Path, required=True)
     parser.add_argument('--browser-session', help='dedicated running Agent Browser Hub session (optional)')
     args = parser.parse_args()
     old = args.legacy_checkout.resolve()
     candidate = args.candidate_checkout.resolve()
+    candidate_id = release.git_identity(candidate)
+    if args.candidate_sha:
+        release.require(candidate_id['sha'] == args.candidate_sha and not candidate_id['status'],
+                        'candidate checkout SHA or cleanliness differs from expected')
+    candidate_dist = (args.candidate_dist or candidate / 'dist').resolve()
+    manifest_path = candidate_dist / 'ai/atari-go/release.json'
+    manifest_bytes = manifest_path.read_bytes()
+    manifest = json.loads(manifest_bytes)
+    harness_sha = release.sha(Path(__file__).read_bytes())
+    if args.worker_revision:
+        release.require(manifest['revision'] == args.worker_revision, 'candidate worker revision differs from expected')
     before = live_identity(old)
     tournament_sha = before['originalCheckout']['sha']
     bun = shutil.which('bun')
@@ -97,10 +131,13 @@ def main():
         stack.callback(remove_scratch, scratch)
         source_snapshot = scratch / 'candidate-snapshot'
         subprocess.run(['git', 'clone', '--quiet', '--no-local', candidate, source_snapshot], check=True)
+        subprocess.run(['git', '-C', source_snapshot, 'checkout', '--quiet', '--detach', candidate_id['sha']], check=True)
         shutil.rmtree(source_snapshot / 'src')
         shutil.copytree(candidate / 'src', source_snapshot / 'src', symlinks=True)
         shutil.copytree(candidate / 'scripts', source_snapshot / 'scripts', dirs_exist_ok=True, symlinks=True)
-        shutil.copytree(args.candidate_dist or candidate / 'dist', source_snapshot / 'dist', symlinks=True)
+        shutil.copytree(candidate_dist, source_snapshot / 'dist', symlinks=True)
+        release.require((source_snapshot / release.ASSET_ROOT / 'release.json').read_bytes() == manifest_bytes,
+                        'candidate manifest changed during snapshot')
         shutil.copytree(candidate / 'node_modules', source_snapshot / 'node_modules', symlinks=True)
         for name in ('bunfig.toml', 'package.json', 'bun.lock'):
             shutil.copy2(candidate / name, source_snapshot / name)
@@ -115,8 +152,8 @@ def main():
         portal_url = f'http://127.0.0.1:{portal_port}'
         tournament_url = f'ws://127.0.0.1:{tournament_port}'
         root = scratch / 'release'
-        old_url, old_checks = mock_model(stack, LEGACY_MODEL)
-        candidate_url, candidate_checks = mock_model(stack, CANDIDATE_MODEL)
+        old_url, old_checks, _ = mock_model(stack, LEGACY_MODEL)
+        candidate_url, candidate_checks, candidate_moves = mock_model(stack, CANDIDATE_MODEL)
         runtime_units = Path(os.environ['XDG_RUNTIME_DIR']) / 'systemd' / 'user'
         runtime_units.mkdir(parents=True, exist_ok=True)
         stack.callback(release.ctl, 'daemon-reload')
@@ -155,7 +192,8 @@ def main():
         }
         config_path = scratch / 'config.json'
         config_path.write_text(json.dumps(configuration))
-        script = Path(__file__).with_name('release.py')
+        release_scripts = source_snapshot / 'scripts/atari-go-release'
+        script = release_scripts / 'release.py'
 
         def release_command(action):
             return json.loads(release.run(sys.executable, script, action, config_path, '--rehearsal'))
@@ -164,7 +202,7 @@ def main():
         metadata = json.loads((root / 'releases' / 'receipt.json').read_text())
         browser_checks = []
         if args.browser_session:
-            browser = subprocess.Popen(['node', Path(__file__).with_name('tabs.mjs'), args.browser_session,
+            browser = subprocess.Popen(['node', release_scripts / 'tabs.mjs', args.browser_session,
                                         portal_url, metadata['worker'], tournament_url], stdin=subprocess.PIPE,
                                        stdout=subprocess.PIPE, text=True)
 
@@ -190,6 +228,16 @@ def main():
         before_bundle = release.portal_identity(portal_url, metadata['oldAssets'], expected_model=LEGACY_MODEL)
         activated = release_command('activate')
         browser_phase('candidate')
+        six_levels = None
+        if args.browser_session:
+            six_levels_path = scratch / 'six-levels.json'
+            subprocess.run(['node', release_scripts / 'verify-public.mjs', portal_url, args.browser_session,
+                            manifest['revision'], CANDIDATE_MODEL, six_levels_path, '--manifest', manifest_path,
+                            '--fixture'], check=True, timeout=60, cwd=source_snapshot)
+            six_levels = json.loads(six_levels_path.read_text())
+            release.require(six_levels['pass'] and len(candidate_moves) == 1, 'six-level browser check failed')
+            # Fixture response timings do not measure performance of the elected N6.
+            six_levels['n6'].pop('replyMs', None)
         release.require(len(candidate_checks) >= 4, 'expected three preactivation and one proxy health response')
         release.require(activated['previousBundle'] == before_bundle
                         and activated['candidateBundle']['sourcesSha256'] != before_bundle['sourcesSha256'], 'portal bundle identity did not change')
@@ -215,6 +263,9 @@ def main():
         release.require(live_identity(old) == before, 'live services or checkout changed during rehearsal')
         receipt = {
             'checkedAt': datetime.now(timezone.utc).isoformat(), 'productionServicesChanged': False,
+            'candidateSha': candidate_id['sha'], 'candidateCheckoutClean': not candidate_id['status'],
+            'candidateGitTree': release.run('git', '-C', candidate, 'rev-parse', candidate_id['sha'] + '^{tree}'),
+            'candidateWorkerManifestSha256': release.sha(manifest_bytes), 'rehearsalHarnessSha256': harness_sha,
             'tournamentSha': tournament_sha, 'stage': staged, 'activation': activated, 'rollback': restored,
             'legacyAndVersionedAssetHashesAcrossSwitch': metadata['assets'],
             'sqliteCommittedWalRowBackedUp': True, 'sqlitePostActivationRowRetainedAfterRollback': True,
@@ -222,9 +273,11 @@ def main():
             'candidatePortalConnectedToLegacyTournament': any(check['connectedToLegacyTournament']
                                                                for check in browser_checks),
             'browserTabContinuity': browser_checks,
-            'inferenceIdentity': {'source': 'isolated HTTP fixtures', 'candidateHealthResponses': len(candidate_checks),
-                                  'previousHealthResponses': len(old_checks)},
-            'limitations': ['Candidate source was a worktree snapshot rather than a sealed commit.',
+            'browserSixLevels': six_levels,
+            'inferenceIdentity': {'source': 'isolated HTTP fixtures', 'candidateModelSha256': CANDIDATE_MODEL,
+                                  'candidateDevice': 'cpu', 'candidateHealthResponses': len(candidate_checks),
+                                  'candidateMoveResponses': len(candidate_moves), 'previousHealthResponses': len(old_checks)},
+            'limitations': [*(['Candidate source included working-tree changes.'] if candidate_id['status'] else []),
                             *([] if browser_checks else ['HTTP bundle and asset retention were verified without tab interaction.']),
                             'GPU inference, public endpoints, and production activation were not exercised.'],
         }

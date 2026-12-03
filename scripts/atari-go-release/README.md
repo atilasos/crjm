@@ -6,11 +6,14 @@ Use a dedicated Agent Browser Hub session with the `research` profile. From a ca
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 scripts/atari-go-release/rehearse.py \
+  --candidate-checkout <clean-candidate-checkout> \
+  --candidate-sha <approved-candidate-sha> \
+  --worker-revision <approved-worker-revision> \
   --browser-session <hub-session> \
   --report artifacts/atari-go-2027/release-rehearsal.json
 ```
 
-The rehearsal starts scratch portal and tournament user units on separate ports, copies the installed old checkout and assets into temporary storage, and uses a disposable SQLite database and inference fixtures. It tests a browser tab opened on the old bundle and one opened after the switch. Close the dedicated Hub session after the run. `--browser-session` can be omitted for an HTTP-only run. Pass `--candidate-dist` to use an isolated build output directory.
+The rehearsal starts scratch portal and tournament user units on separate ports, copies the installed old checkout and assets into temporary storage, and uses a disposable SQLite database and loopback inference fixtures. It verifies the old and new browser tabs through activation and rollback and plays one legal reply at each of the six levels. The N6 reply comes from a CPU fixture with its own model hash. Close the dedicated Hub session after the run. `--browser-session` can be omitted for an HTTP-only run. Pass `--candidate-dist` to use an isolated build from the approved candidate commit.
 
 ## Production release
 
