@@ -1,0 +1,144 @@
+{
+  "phase": "smoke",
+  "purpose": "Validate engine adapters and referee replay",
+  "matches": [
+    {
+      "path": "/tmp/crjm-atari-dec/arena-wasm-smoke/c1-h1.jsonl",
+      "sha256": "2f896a736a8dd75277682cdd0de93f6c46f0e71d1809c036cd7d9d05fafd66c1",
+      "engines": [
+        {
+          "id": "c1",
+          "source": "candidate",
+          "level": 1,
+          "effectiveLevel": 1,
+          "budgetMs": 100,
+          "rulesVersion": "crjm-2027",
+          "kind": "wasm",
+          "identity": {
+            "pkg": "/home/proteu/.t3/worktrees/crjm/t3-f8e55032-f69edc7a2be059a9/dist/ai/atari-go/ef492fe2e1f5663e168599d5c3131a9cfe79d41204269c314e32ff488e60741b/wasm/pkg",
+            "glue": "e531e85c2e25a9b42103b3238dfd9e991319d2f3e9b8ca3c91f4e93fd14244ce",
+            "wasm": "e4568baf53ac35685ce5b11c82d6f723f501c602bae4ba5d9281ab71f33b8423"
+          }
+        },
+        {
+          "id": "h1",
+          "source": "historical",
+          "level": 1,
+          "effectiveLevel": 1,
+          "budgetMs": 100,
+          "rulesVersion": null,
+          "kind": "wasm",
+          "identity": {
+            "pkg": "/tmp/crjm-atari-dec/baseline/local/wasm/pkg",
+            "glue": "4f9ae9346116c3a7870e7fc074ebc9ab49fd8f7d08c7f2c6bc1b91e5cffb17ad",
+            "wasm": "642fb1073da444ed39320fd6f7c06f5a94e7af08a374ded5d6b1a57708a53f22",
+            "worker": "/tmp/crjm-atari-dec/baseline/public-worker.js",
+            "workerSha256": "3c410c0c84ca8343279bff777fcee0ce56d1f6a660a26ec007768d328c151828"
+          }
+        }
+      ],
+      "verifiedGames": 2,
+      "invalid": 0
+    },
+    {
+      "path": "/tmp/crjm-atari-dec/arena-http-smoke/c6-h6.jsonl",
+      "sha256": "0e8afab7b17c4399eae9084ef2a293209d43b87bd9674f36d358c19e9af6095f",
+      "engines": [
+        {
+          "id": "c6",
+          "source": "candidate",
+          "level": 6,
+          "effectiveLevel": 6,
+          "budgetMs": 2000,
+          "kind": "http",
+          "identity": {
+            "endpoint": "http://127.0.0.1:18101",
+            "checkpoint": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "files": [
+              {
+                "path": "/tmp/crjm-atari-dec/arena-smoke-candidate-container.json",
+                "sha256": "a1224aea58dfb59102e30bab2d3abe9947993f4ff01261eea82dff463fff34b2"
+              }
+            ],
+            "health": {
+              "status": "ok",
+              "model": "/models/ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23.pt",
+              "rulesVersions": [
+                "legacy",
+                "crjm-2027"
+              ],
+              "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+              "device": "cuda",
+              "deviceName": "NVIDIA GeForce RTX 5070 Ti"
+            },
+            "response": {
+              "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+              "rulesVersion": "crjm-2027"
+            },
+            "rulesVersion": "crjm-2027"
+          }
+        },
+        {
+          "id": "h6",
+          "source": "historical",
+          "level": 6,
+          "effectiveLevel": 6,
+          "budgetMs": 2000,
+          "kind": "http",
+          "identity": {
+            "endpoint": "http://127.0.0.1:18100",
+            "checkpoint": "a27901ef01499da222ebe4ef5b4b4323bb5711088e8bcb6a63ac6dc3ce17d651",
+            "files": [
+              {
+                "path": "/tmp/crjm-atari-dec/arena-smoke-historical-container.json",
+                "sha256": "b72ebf53cf51de5f2eb69db6ae6f26746c8e7d1aa6815a0668b4c890085e6d0a"
+              }
+            ],
+            "health": {
+              "status": "ok",
+              "model": "/models/historical.pt",
+              "device": "cuda"
+            },
+            "response": {},
+            "rulesVersion": null
+          }
+        }
+      ],
+      "verifiedGames": 2,
+      "invalid": 0
+    }
+  ],
+  "worker": {
+    "path": "/tmp/crjm-atari-dec/arena-worker-smoke.json",
+    "sha256": "ca02926bc8527e2de082042fbf5ae24807cabb3ced1b68e8f8d3d8363934a3af",
+    "identity": {
+      "pkg": "/home/proteu/.local/share/crjm/atari-go-2027/candidates/87058232bf7e0d001d4072eca237f169550e270df97e1b52882d3e9c468f68a7/wasm/pkg",
+      "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+      "wasm": "732f03a9d6197b833221392bbcd6cf7216ebd8a011316a5d22011b79e5dc8224",
+      "worker": "/home/proteu/.local/share/crjm/atari-go-2027/candidates/87058232bf7e0d001d4072eca237f169550e270df97e1b52882d3e9c468f68a7/atari-go.worker.js",
+      "workerSha256": "c0a206c12365be58911ddff31e235be755ded1402e743e45b95e871f5ee0a5b3"
+    },
+    "forcedCaptureLevels": [
+      {
+        "level": 1,
+        "move": 1
+      },
+      {
+        "level": 2,
+        "move": 1
+      },
+      {
+        "level": 3,
+        "move": 1
+      },
+      {
+        "level": 4,
+        "move": 1
+      },
+      {
+        "level": 5,
+        "move": 1
+      }
+    ]
+  }
+}
