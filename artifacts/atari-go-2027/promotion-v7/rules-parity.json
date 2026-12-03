@@ -1,0 +1,53 @@
+{
+  "assetRevision": "bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0",
+  "rulesSourceCommit": "1a6ef8cd78f85f9d59c2eb30664bd4daebbd5cda",
+  "cpu": 13,
+  "traceGenerator": {
+    "games": 500,
+    "seed": 20260717,
+    "runtime": "bun 1.3.14",
+    "rules": "crjm-2027"
+  },
+  "wasmAndReferee": {
+    "rulesVersion": "crjm-2027",
+    "divergences": 0,
+    "games": 501,
+    "plies": 23826,
+    "gameOutcomes": {
+      "win": 500,
+      "reserve": 1
+    },
+    "fixtures": [
+      "diagram-1-d3",
+      "diagram-2-a8",
+      "diagram-2-i8",
+      "capture-on-40th-stone",
+      "draw-no-legal-moves"
+    ],
+    "wasmCandidateChecks": 1930311,
+    "wasmTerminalChecks": 40905,
+    "sha256": {
+      "traces": "37d598b4f97f9e8f6776ae11a6ed6e001e359d71c649c7fe7dd6c47c9252120d",
+      "glue": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+      "wasm": "029b40afecd0d7dc773591c21bd8f136f968ef1fb81406a0ed98c63b342f8fc9"
+    }
+  },
+  "python": {
+    "divergences": 0,
+    "fixtures": [
+      "diagram-1-d3",
+      "diagram-2-a8",
+      "diagram-2-i8",
+      "capture-on-40th-stone",
+      "draw-no-legal-moves"
+    ],
+    "gameOutcomes": {
+      "reserve": 1,
+      "win": 500
+    },
+    "games": 501,
+    "plies": 23826
+  },
+  "pythonImage": "sha256:482e1344a9e810ddf1d7a76422977fa8bbcf3b87c53d61463e7d46cb2956a099",
+  "reproduction": "../rules-parity.json#/reproduce"
+}
