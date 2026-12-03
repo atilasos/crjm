@@ -170,6 +170,7 @@ After approval of the V7 asset revision, measure the two N1 criteria on developm
 
 ```bash
 calibration=artifacts/atari-go-2027/calibration/n1-v6/duels.mjs
+second="$atari_data/study-v7"
 v5_pkg="$atari_data/candidates/6b3d0512fb663cdd5be601bf06231664d0115084be5e2ce44449908e35ec25d9/wasm/pkg"
 test ! -e "$second/n1-development.json"
 taskset -c 2 node "$calibration" "$bundle/wasm/pkg" "$v5_pkg" 0 112 4 "$second/n1-development.json" screen
