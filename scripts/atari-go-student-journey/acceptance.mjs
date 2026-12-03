@@ -18,7 +18,7 @@ export async function acceptanceOptions(args) {
   if (!args.length) return null;
   const { values: options } = parseArgs({ args, options: {
     'real-n6': { type: 'string' }, 'model-sha256': { type: 'string' }, 'device': { type: 'string' },
-    candidate: { type: 'string' }, fixture: { type: 'boolean' },
+    candidate: { type: 'string' }, fixture: { type: 'boolean' }, reviewed: { type: 'boolean' },
   } });
   assert(options.candidate, 'Supply --candidate with the absolute path to the read-only prepared portal');
   const candidate = await realpath(options.candidate);
@@ -28,7 +28,7 @@ export async function acceptanceOptions(args) {
   }
   if (options.fixture) {
     assert(!options['real-n6'] && !options['model-sha256'] && !options.device);
-    return { candidate, fixture: true, modelHash: fixtureHash, device: fixtureDevice };
+    return { candidate, fixture: true, reviewed: options.reviewed, modelHash: fixtureHash, device: fixtureDevice };
   }
   const upstream = options['real-n6'];
   assert.match(upstream ?? '', /^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/,
@@ -37,13 +37,17 @@ export async function acceptanceOptions(args) {
     'Supply a dedicated private N6 port above 1024 and distinct from the existing 8100 listener');
   assert.match(options['model-sha256'] ?? '', /^[a-f0-9]{64}$/, 'Supply the verified checkpoint SHA-256');
   assert(options.device && options.device.trim() === options.device, 'Supply the verified --device');
-  return { candidate, fixture: false, upstream, modelHash: options['model-sha256'], device: options.device };
+  return { candidate, fixture: false, reviewed: options.reviewed, upstream, modelHash: options['model-sha256'], device: options.device };
 }
 
 export async function lockTiming() {
   const path = `/tmp/crjm-atari-go-arena-${process.getuid()}.lock`;
+  const waitSeconds = process.env.CRJM_ATARI_GO_TIMING_LOCK_WAIT_SECONDS;
+  assert(waitSeconds === undefined || /^[1-9]\d{0,2}$/.test(waitSeconds),
+    'CRJM_ATARI_GO_TIMING_LOCK_WAIT_SECONDS must be an integer from 1 to 999');
   const handle = await open(path, 'a');
-  const result = spawnSync('flock', ['-n', '-E', '73', '3'], { stdio: ['ignore', 'inherit', 'inherit', handle.fd] });
+  const timing = waitSeconds === undefined ? ['-n'] : ['-w', waitSeconds];
+  const result = spawnSync('flock', [...timing, '-E', '73', '3'], { stdio: ['ignore', 'inherit', 'inherit', handle.fd] });
   if (result.status !== 0) {
     await handle.close();
     throw result.error ?? new Error(`Atari Go timing lock unavailable (${path}, exit ${result.status})`);
@@ -51,13 +55,13 @@ export async function lockTiming() {
   return handle;
 }
 
-export async function privateUpstream({ faults = false } = {}) {
+export async function privateUpstream({ faults = false, recovering = false, scriptedMove } = {}) {
+  const identity = { modelHash: fixtureHash, device: fixtureDevice, deviceName: fixtureName };
   const fixture = createServer(async (request, response) => {
     function send(status, body) {
       response.writeHead(status, { 'Content-Type': 'application/json' });
       response.end(JSON.stringify(body));
     }
-    const identity = { modelHash: fixtureHash, device: fixtureDevice, deviceName: fixtureName };
     if (request.method === 'GET' && request.url === '/health') {
       send(200, { status: 'ok', rulesVersions: ['legacy', RULES], ...identity });
       return;
@@ -68,7 +72,8 @@ export async function privateUpstream({ faults = false } = {}) {
       const chunks = [];
       for await (const chunk of request) chunks.push(chunk);
       const body = JSON.parse(Buffer.concat(chunks).toString());
-      if (faults && body.lastMove !== null) {
+      const stones = body.board.filter(Boolean).length;
+      if ((faults && body.lastMove !== null) || (recovering && stones === 1 && body.lastMove === 0)) {
         send(503, { error: 'private-test-upstream-down' });
         return;
       }
@@ -77,9 +82,12 @@ export async function privateUpstream({ faults = false } = {}) {
       const spent = [0, ...[1, 2].map((side) => body.board.filter((stone) => stone === side).length)];
       const state = position(Uint8Array.from(body.board), body.toPlay, spent, body.lastMove);
       const available = legal(state);
-      const move = captures(state)[0] ?? (available.includes(40) ? 40 : available[0]);
-      assert.notEqual(move, undefined);
-      send(200, { move, stats: { ...identity, rulesVersion: RULES, engine: 'server-nn', sims: 1, elapsedMs: 1 } });
+      const move = scriptedMove ? scriptedMove(body) : captures(state)[0] ?? (available.includes(40) ? 40 : available[0]);
+      assert(available.includes(move));
+      const stats = { ...identity, rulesVersion: RULES, engine: 'server-nn', sims: 1, elapsedMs: 1 };
+      if (recovering && stones === 1 && body.lastMove === 1) stats.modelHash = '0'.repeat(64);
+      if (recovering && stones === 1 && body.lastMove === 2) stats.device = 'cuda';
+      send(200, { move, stats });
     } catch (error) {
       send(422, { error: error.message });
     }
@@ -87,7 +95,7 @@ export async function privateUpstream({ faults = false } = {}) {
   fixture.listen(0, '127.0.0.1');
   await once(fixture, 'listening');
   return {
-    origin: `http://127.0.0.1:${fixture.address().port}`,
+    origin: `http://127.0.0.1:${fixture.address().port}`, identity,
     close: () => new Promise((resolve) => fixture.close(resolve)),
   };
 }

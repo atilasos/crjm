@@ -1,0 +1,2426 @@
+{
+  "schema": 1,
+  "createdAt": "2026-12-03T11:38:35.874Z",
+  "assets": {
+    "revision": "bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0",
+    "files": {
+      "atari-go.worker.js": "bbd3dfe808c1f7e7e0634902b50db72566cf28e8f085716ed5868fb9f91335dd",
+      "wasm/pkg/atari_go_ai.js": "a980e0968a86f108e6095fcfbc533108b9719aa3430a70831f8367b739aabae0",
+      "wasm/pkg/atari_go_ai_bg.wasm": "029b40afecd0d7dc773591c21bd8f136f968ef1fb81406a0ed98c63b342f8fc9"
+    }
+  },
+  "rulesVersion": "crjm-2027",
+  "mode": "real-n6-acceptance",
+  "candidate": "/home/proteu/.local/share/crjm/atari-go-2027/candidates/portal-3da12ea7-bf6de7ff07fa",
+  "reviewed": true,
+  "releaseAcceptance": true,
+  "runnerFiles": {
+    "run.mjs": "e74eefd41ff70fd542d86c238e54a434c29bf6fb18b22b2fb9c600db8a70107e",
+    "portal.ts": "e68fcc4e24a9017e0197a5a43d6c72839c2152a59d4e19c78bceb84c897783f3",
+    "acceptance.mjs": "be0c977a49a129b1f1faed7d2b0e379d352858c3687352b353ff92b90e9d3b21"
+  },
+  "browser": {
+    "product": "Chromium",
+    "version": "158.0.8127.88",
+    "profile": "temporary"
+  },
+  "portal": {
+    "html": "9b4050e930a040b051479f6188708708a615b650bd02a845e5611619c98d6742",
+    "main": "/chunk-g5pw1rqv.js",
+    "scripts": {
+      "/chunk-g5pw1rqv.js": "38474f56171f3f14bebccb9651816c435b780a95a10820253cdf78e0457171fb"
+    }
+  },
+  "profiles": {
+    "desktop": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "page": {
+        "orientation": {
+          "axes": [
+            "ABCDEFGHI",
+            "987654321"
+          ],
+          "corners": [
+            "A9",
+            "I9",
+            "A1",
+            "I1"
+          ],
+          "intersections": 81
+        },
+        "exercises": [
+          {
+            "chosenLevel": 1,
+            "targetLevel": 2,
+            "id": "ag-mestre-defesa-1",
+            "title": "A última liberdade",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 2,
+            "targetLevel": 2,
+            "id": "ag-mestre-defesa-1",
+            "title": "A última liberdade",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 3,
+            "targetLevel": 3,
+            "id": "ag-mestre-conexao-1",
+            "title": "Ligar antes do corte",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 4,
+            "targetLevel": 4,
+            "id": "ag-mestre-contra-1",
+            "title": "Defender atacando",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help",
+            "counteratari": {
+              "alternate": "B6",
+              "alternateForcedReply": "C7",
+              "answer": "C7",
+              "answerForcedReply": "B6",
+              "redColor": "rgb(192, 68, 46)",
+              "greenColor": "rgb(46, 158, 116)"
+            }
+          },
+          {
+            "chosenLevel": 5,
+            "targetLevel": 5,
+            "id": "ag-escada-1",
+            "title": "Ler a escada",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 6,
+            "targetLevel": 6,
+            "id": "ag-duplo-1",
+            "title": "Dois ataris de uma vez",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          }
+        ]
+      },
+      "games": [
+        {
+          "level": 1,
+          "human": 1,
+          "expected": 1,
+          "hint": {
+            "rung": "H3",
+            "label": "Dica calculada no nível N3 (o nível jogado é N1) · WASM",
+            "n6Requests": 0
+          },
+          "playLog": [
+            "A9",
+            "D4",
+            "B9",
+            "E2",
+            "C9",
+            "G9",
+            "D9",
+            "F4",
+            "E9",
+            "A7",
+            "F9",
+            "H6",
+            "H9",
+            "G8",
+            "I9",
+            "B4",
+            "A8",
+            "D8",
+            "B8",
+            "C8",
+            "E8",
+            "D5",
+            "F8",
+            "H8",
+            "I8",
+            "I7"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 2,
+            "removed": [
+              7,
+              8,
+              17
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms"
+          ],
+          "n6Responses": [],
+          "browserHttpMs": [],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador2",
+            "humanPlayer": "jogador1",
+            "creditedLevel": 1,
+            "localWorker": "./ai/atari-go/bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 48,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 67,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 6,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 50,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 18,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 34,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 15,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 46,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 12,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 11,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 39,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 16,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 26,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "1": {
+                "played": 1,
+                "wins": 0,
+                "currentWinStreak": 0,
+                "bestWinStreak": 0
+              }
+            },
+            "played": 1,
+            "won": false
+          }
+        },
+        {
+          "level": 6,
+          "human": 1,
+          "expected": 6,
+          "hint": {
+            "rung": "H3",
+            "label": "Dica calculada no nível N5 (o nível jogado é N6) · WASM",
+            "n6Requests": 0
+          },
+          "playLog": [
+            "A9",
+            "B8",
+            "B9",
+            "C9",
+            "D9",
+            "A8"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 2,
+            "removed": [
+              0,
+              1
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 7ms\n\nModelo ae6b816e",
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 4ms\n\nModelo ae6b816e",
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 4ms\n\nModelo ae6b816e"
+          ],
+          "n6Responses": [
+            200,
+            200,
+            200
+          ],
+          "browserHttpMs": [
+            6.295,
+            3.116,
+            3.482
+          ],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador2",
+            "humanPlayer": "jogador1",
+            "creditedLevel": 6,
+            "localWorker": "./ai/atari-go/bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 10,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              },
+              {
+                "move": 2,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              },
+              {
+                "move": 9,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "6": {
+                "played": 1,
+                "wins": 0,
+                "currentWinStreak": 0,
+                "bestWinStreak": 0
+              }
+            },
+            "played": 1,
+            "won": false
+          }
+        },
+        {
+          "level": 6,
+          "human": 2,
+          "expected": 6,
+          "hint": null,
+          "playLog": [
+            "D6",
+            "A9",
+            "B8",
+            "B9",
+            "C9",
+            "D9",
+            "A8"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 1,
+            "removed": [
+              0,
+              1
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 1454ms\n\nModelo ae6b816e",
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 7ms\n\nModelo ae6b816e",
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 5ms\n\nModelo ae6b816e",
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 7ms\n\nModelo ae6b816e"
+          ],
+          "n6Responses": [
+            200,
+            200,
+            200,
+            200
+          ],
+          "browserHttpMs": [
+            1453.217,
+            6.384,
+            3.521,
+            6.335
+          ],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador1",
+            "humanPlayer": "jogador2",
+            "creditedLevel": 6,
+            "localWorker": "./ai/atari-go/bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 30,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              },
+              {
+                "move": 10,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              },
+              {
+                "move": 2,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              },
+              {
+                "move": 9,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "6": {
+                "played": 1,
+                "wins": 0,
+                "currentWinStreak": 0,
+                "bestWinStreak": 0
+              }
+            },
+            "played": 1,
+            "won": false
+          }
+        }
+      ],
+      "samples": [
+        {
+          "family": "f409e64b2b9fdfb67e43e9564772fa01810b44e03999721845eb61e9b37ace78",
+          "side": 1,
+          "status": 200,
+          "elapsedMs": 79.5,
+          "move": 53,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 1333,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 74.03
+          }
+        },
+        {
+          "family": "8505603ed721b7b8da9e22b58a6c2b386a7a0870238d27560a4de4ad509ba8f2",
+          "side": 2,
+          "status": 200,
+          "elapsedMs": 1511.0999999940395,
+          "move": 57,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 495,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 1506.17
+          }
+        },
+        {
+          "family": "73efaa910b4a709352d2303edd393640a3dc442193b2111dc1df78e2a7018b20",
+          "side": 1,
+          "status": 200,
+          "elapsedMs": 1546.5,
+          "move": 57,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 385,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 1541.58
+          }
+        },
+        {
+          "family": "d3d982e5bd2d4d7e559d9f6b28ae472a00ae29d12e2ce704e863da42306b6a70",
+          "side": 2,
+          "status": 200,
+          "elapsedMs": 1478.800000011921,
+          "move": 70,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 536,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": null,
+            "elapsedMs": 1473.71
+          }
+        },
+        {
+          "family": "907c529d87cbfb6a8974a5bf59600a14669f616aab795a8bb71f90cf0e9abbe5",
+          "side": 1,
+          "status": 200,
+          "elapsedMs": 4.5999999940395355,
+          "move": 1,
+          "server": {
+            "engine": "server-nn",
+            "sims": 0,
+            "tacticalNodes": 22,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "capturePlies": 7,
+            "tactical": "forced-capture",
+            "elapsedMs": 1.16
+          }
+        },
+        {
+          "family": "316b641c74de33232e9dfaba83b03078ee65f8953866c3dbc76c716b3b5b21c3",
+          "side": 2,
+          "status": 200,
+          "elapsedMs": 452.59999999403954,
+          "move": 34,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 634,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 448.57
+          }
+        },
+        {
+          "family": "ad53cecaa9737a264a7cce74be593523210e9b163f6066214c92002f7e2e081e",
+          "side": 1,
+          "status": 200,
+          "elapsedMs": 1162.2000000178814,
+          "move": 56,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 240,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 1157.39
+          }
+        },
+        {
+          "family": "0e12dc396c0f5ddae8083669617259183ac9acb138f21320c9684310c81cadc3",
+          "side": 2,
+          "status": 200,
+          "elapsedMs": 931.3000000119209,
+          "move": 55,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 247,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 926.67
+          }
+        },
+        {
+          "family": "ad9dd0a54fa114db300c8172203ea2fdc7ca3c036cea05def9891a9a7d64c585",
+          "side": 1,
+          "status": 200,
+          "elapsedMs": 1530.800000011921,
+          "move": 47,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 564,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 1525.83
+          }
+        },
+        {
+          "family": "2324e5ee61ff811ba4122070838311d22a8c848fcc259341c7a5eb09e1ddb2c7",
+          "side": 1,
+          "status": 200,
+          "elapsedMs": 86,
+          "move": 74,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 11,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 82.24
+          }
+        },
+        {
+          "family": "0aeaaf34d8331b1691f13d58c2a041f503b9a4cac159ec397c63aab7d5061f90",
+          "side": 2,
+          "status": 200,
+          "elapsedMs": 113.2999999821186,
+          "move": 68,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 560,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 109.61
+          }
+        },
+        {
+          "family": "a7fe8d45a380f92636ed9095d6a6eb9eaa588ffa2cab2c35ec8ab1217d1a06b9",
+          "side": 1,
+          "status": 200,
+          "elapsedMs": 517.1000000238419,
+          "move": 34,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 16,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 513.04
+          }
+        }
+      ],
+      "timing": {
+        "count": 19,
+        "p95Ms": 1546.5,
+        "maxMs": 1546.5,
+        "limitMs": 2300,
+        "pass": true
+      }
+    },
+    "mobile": {
+      "viewport": {
+        "width": 390,
+        "height": 664
+      },
+      "page": {
+        "orientation": {
+          "axes": [
+            "ABCDEFGHI",
+            "987654321"
+          ],
+          "corners": [
+            "A9",
+            "I9",
+            "A1",
+            "I1"
+          ],
+          "intersections": 81
+        },
+        "exercises": [
+          {
+            "chosenLevel": 1,
+            "targetLevel": 2,
+            "id": "ag-mestre-defesa-1",
+            "title": "A última liberdade",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 2,
+            "targetLevel": 2,
+            "id": "ag-mestre-defesa-1",
+            "title": "A última liberdade",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 3,
+            "targetLevel": 3,
+            "id": "ag-mestre-conexao-1",
+            "title": "Ligar antes do corte",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 4,
+            "targetLevel": 4,
+            "id": "ag-mestre-contra-1",
+            "title": "Defender atacando",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help",
+            "counteratari": {
+              "alternate": "B6",
+              "alternateForcedReply": "C7",
+              "answer": "C7",
+              "answerForcedReply": "B6",
+              "redColor": "rgb(192, 68, 46)",
+              "greenColor": "rgb(46, 158, 116)"
+            }
+          },
+          {
+            "chosenLevel": 5,
+            "targetLevel": 5,
+            "id": "ag-escada-1",
+            "title": "Ler a escada",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          },
+          {
+            "chosenLevel": 6,
+            "targetLevel": 6,
+            "id": "ag-duplo-1",
+            "title": "Dois ataris de uma vez",
+            "focused": true,
+            "guidedCompletions": 1,
+            "patternEvidence": "used_with_help"
+          }
+        ]
+      },
+      "games": [
+        {
+          "level": 1,
+          "human": 1,
+          "expected": 1,
+          "hint": {
+            "rung": "H3",
+            "label": "Dica calculada no nível N3 (o nível jogado é N1) · WASM",
+            "n6Requests": 0
+          },
+          "playLog": [
+            "A9",
+            "B4",
+            "B9",
+            "C1",
+            "C9",
+            "B6",
+            "D9",
+            "E7",
+            "E9",
+            "D6",
+            "F9",
+            "F2",
+            "G9",
+            "C5",
+            "C6",
+            "C7"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 2,
+            "removed": [
+              29
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms",
+            "IA pronta • WASM · N1 • 0ms"
+          ],
+          "n6Responses": [],
+          "browserHttpMs": [],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador2",
+            "humanPlayer": "jogador1",
+            "creditedLevel": 1,
+            "localWorker": "./ai/atari-go/bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 46,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 74,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 28,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 22,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 30,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 68,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 38,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              },
+              {
+                "move": 20,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 1,
+                "assisted": false
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "1": {
+                "played": 1,
+                "wins": 0,
+                "currentWinStreak": 0,
+                "bestWinStreak": 0
+              }
+            },
+            "played": 1,
+            "won": false
+          }
+        },
+        {
+          "level": 6,
+          "human": 1,
+          "expected": 6,
+          "hint": {
+            "rung": "H3",
+            "label": "Dica calculada no nível N5 (o nível jogado é N6) · WASM",
+            "n6Requests": 0
+          },
+          "playLog": [
+            "A9",
+            "B8",
+            "B9",
+            "C9",
+            "D9",
+            "A8"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 2,
+            "removed": [
+              0,
+              1
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 7ms\n\nModelo ae6b816e",
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 4ms\n\nModelo ae6b816e",
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 4ms\n\nModelo ae6b816e"
+          ],
+          "n6Responses": [
+            200,
+            200,
+            200
+          ],
+          "browserHttpMs": [
+            5.324,
+            4.033,
+            3.138
+          ],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador2",
+            "humanPlayer": "jogador1",
+            "creditedLevel": 6,
+            "localWorker": "./ai/atari-go/bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 10,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              },
+              {
+                "move": 2,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              },
+              {
+                "move": 9,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "6": {
+                "played": 1,
+                "wins": 0,
+                "currentWinStreak": 0,
+                "bestWinStreak": 0
+              }
+            },
+            "played": 1,
+            "won": false
+          }
+        },
+        {
+          "level": 6,
+          "human": 2,
+          "expected": 6,
+          "hint": null,
+          "playLog": [
+            "D6",
+            "A9",
+            "B8",
+            "B9",
+            "C9",
+            "D9",
+            "A8"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 1,
+            "removed": [
+              0,
+              1
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 1520ms\n\nModelo ae6b816e",
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 7ms\n\nModelo ae6b816e",
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 4ms\n\nModelo ae6b816e",
+            "IA pronta • Rede neural · NVIDIA GeForce RTX 5070 Ti • 5ms\n\nModelo ae6b816e"
+          ],
+          "n6Responses": [
+            200,
+            200,
+            200,
+            200
+          ],
+          "browserHttpMs": [
+            1518.76,
+            6.41,
+            3.594,
+            3.408
+          ],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador1",
+            "humanPlayer": "jogador2",
+            "creditedLevel": 6,
+            "localWorker": "./ai/atari-go/bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 30,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              },
+              {
+                "move": 10,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              },
+              {
+                "move": 2,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              },
+              {
+                "move": 9,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cuda",
+                "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+                "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23"
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "6": {
+                "played": 1,
+                "wins": 0,
+                "currentWinStreak": 0,
+                "bestWinStreak": 0
+              }
+            },
+            "played": 1,
+            "won": false
+          }
+        }
+      ],
+      "samples": [
+        {
+          "family": "8f443d6776c47855b01613d9968ed76812596f7e524c227dc1569c8d7e613a42",
+          "side": 2,
+          "status": 200,
+          "elapsedMs": 8.100000023841858,
+          "move": 16,
+          "server": {
+            "engine": "server-nn",
+            "sims": 0,
+            "tacticalNodes": 384,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "capturePlies": 5,
+            "tactical": "forced-capture",
+            "elapsedMs": 3.34
+          }
+        },
+        {
+          "family": "7db4613afaeaea2db9e36667d2739cb8c06d78547ca6064d5bac8fcb7a71f2c7",
+          "side": 1,
+          "status": 200,
+          "elapsedMs": 1515.199999988079,
+          "move": 51,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 533,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": null,
+            "elapsedMs": 1509.89
+          }
+        },
+        {
+          "family": "bd8cd5cb2efe9fcb5bd3ffcf8d12e0fe8a189f94c0cf90541bc25178c91fccac",
+          "side": 2,
+          "status": 200,
+          "elapsedMs": 1508,
+          "move": 24,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 516,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 1502.37
+          }
+        },
+        {
+          "family": "11c22ddcfb21c3e9eeae4a7d34287777cb38a30623e0ea629760c2f16db72e78",
+          "side": 1,
+          "status": 200,
+          "elapsedMs": 1621.4000000059605,
+          "move": 13,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 238,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 1615.73
+          }
+        },
+        {
+          "family": "cd587a1af28ffa94371c4cf83b9a1668168571d3f3ee3c380daceab399e59e28",
+          "side": 2,
+          "status": 200,
+          "elapsedMs": 486,
+          "move": 38,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 649,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 481.47
+          }
+        },
+        {
+          "family": "b1bc318bc485de0c66eebecba67888ea3683dfa99db9b679e99c0ad040f821d9",
+          "side": 1,
+          "status": 200,
+          "elapsedMs": 3.9000000059604645,
+          "move": 26,
+          "server": {
+            "engine": "server-nn",
+            "sims": 0,
+            "tacticalNodes": 18,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "capturePlies": 5,
+            "tactical": "forced-capture",
+            "elapsedMs": 0.73
+          }
+        },
+        {
+          "family": "3f1810a810241c51d8fb7a9223755a89a5ec8c2d073ea2a719c06447a0d41d72",
+          "side": 1,
+          "status": 200,
+          "elapsedMs": 667.0999999940395,
+          "move": 61,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 587,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 662.03
+          }
+        },
+        {
+          "family": "e8266326270e37d82e2138d75e1803b92a64115ccf046176c73e25a6f7815366",
+          "side": 2,
+          "status": 200,
+          "elapsedMs": 1452.699999988079,
+          "move": 14,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 580,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": null,
+            "elapsedMs": 1447.03
+          }
+        },
+        {
+          "family": "e8e1681de412b4fce2715e118aaa7cd75d06a925ac54a02d6d4f75a6d747cba1",
+          "side": 1,
+          "status": 200,
+          "elapsedMs": 1502.5999999940395,
+          "move": 48,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 558,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": "defense-restricted",
+            "elapsedMs": 1497.09
+          }
+        },
+        {
+          "family": "911c6d04535a1ef3fb63d15a1771f7ba0dbcdc16ad222da0b5d22e59b0b01773",
+          "side": 2,
+          "status": 200,
+          "elapsedMs": 3.7999999821186066,
+          "move": 71,
+          "server": {
+            "engine": "server-nn",
+            "sims": 0,
+            "tacticalNodes": 8,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "capturePlies": 5,
+            "tactical": "forced-capture",
+            "elapsedMs": 0.46
+          }
+        },
+        {
+          "family": "070b1ef35b190eaa662960ea1ebfb9a8257575e84e3f16cc2b8907a0a595213f",
+          "side": 1,
+          "status": 200,
+          "elapsedMs": 1367,
+          "move": 55,
+          "server": {
+            "engine": "server-nn",
+            "sims": 2000,
+            "tacticalNodes": 1188,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "tactical": null,
+            "elapsedMs": 1361.91
+          }
+        },
+        {
+          "family": "9cf3d044c7fe5237eb3ddc34b0c6c4d5c48dd1d1b4ada96a2953f4abf4b674cc",
+          "side": 2,
+          "status": 200,
+          "elapsedMs": 4.700000017881393,
+          "move": 73,
+          "server": {
+            "engine": "server-nn",
+            "sims": 0,
+            "tacticalNodes": 38,
+            "rulesVersion": "crjm-2027",
+            "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+            "device": "cuda",
+            "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+            "capturePlies": 7,
+            "tactical": "forced-capture",
+            "elapsedMs": 1.26
+          }
+        }
+      ],
+      "timing": {
+        "count": 19,
+        "p95Ms": 1621.4000000059605,
+        "maxMs": 1621.4000000059605,
+        "limitMs": 2300,
+        "pass": true
+      }
+    }
+  },
+  "pass": true,
+  "n6": {
+    "identity": {
+      "modelHash": "ae6b816ed59ff4658d2b9b7d1c0b931c052e15472dbec4bd96365e7eada91d23",
+      "device": "cuda",
+      "deviceName": "NVIDIA GeForce RTX 5070 Ti"
+    },
+    "health": {
+      "status": 200,
+      "rulesVersions": [
+        "legacy",
+        "crjm-2027"
+      ]
+    },
+    "warmupMs": 1494.1000000238419
+  },
+  "isolatedProxy": {
+    "portal": {
+      "html": "9b4050e930a040b051479f6188708708a615b650bd02a845e5611619c98d6742",
+      "main": "/chunk-g5pw1rqv.js",
+      "scripts": {
+        "/chunk-g5pw1rqv.js": "38474f56171f3f14bebccb9651816c435b780a95a10820253cdf78e0457171fb"
+      }
+    },
+    "games": {
+      "desktop": {
+        "level": 6,
+        "human": 1,
+        "expected": 5,
+        "hint": null,
+        "playLog": [
+          "A9",
+          "B8",
+          "B9",
+          "C9",
+          "D9",
+          "A8"
+        ],
+        "result": {
+          "reason": "capture",
+          "winner": 2,
+          "removed": [
+            0,
+            1
+          ]
+        },
+        "engineLabels": [
+          "IA pronta • WASM · N5 • 0ms\n\nNível efetivo N5 (escolhido N6)\n\nCrédito desta partida limitado a N5.",
+          "IA pronta • WASM · N5 • 0ms\n\nNível efetivo N5 (escolhido N6)\n\nCrédito desta partida limitado a N5.",
+          "IA pronta • WASM · N5 • 0ms\n\nNível efetivo N5 (escolhido N6)\n\nCrédito desta partida limitado a N5."
+        ],
+        "n6Responses": [
+          503,
+          503,
+          503
+        ],
+        "browserHttpMs": [],
+        "diagnostics": {
+          "rulesVersion": "crjm-2027",
+          "result": "vitoria-jogador2",
+          "humanPlayer": "jogador1",
+          "creditedLevel": 5,
+          "localWorker": "./ai/atari-go/bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0/atari-go.worker.js",
+          "aiMoves": [
+            {
+              "move": 10,
+              "path": "engine",
+              "engine": "rust-wasm",
+              "effectiveLevel": 5,
+              "assisted": false
+            },
+            {
+              "move": 2,
+              "path": "engine",
+              "engine": "rust-wasm",
+              "effectiveLevel": 5,
+              "assisted": false
+            },
+            {
+              "move": 9,
+              "path": "engine",
+              "engine": "rust-wasm",
+              "effectiveLevel": 5,
+              "assisted": false
+            }
+          ]
+        },
+        "persisted": {
+          "levels": {
+            "5": {
+              "played": 1,
+              "wins": 0,
+              "currentWinStreak": 0,
+              "bestWinStreak": 0
+            }
+          },
+          "played": 1,
+          "won": false
+        }
+      },
+      "mobile": {
+        "level": 6,
+        "human": 1,
+        "expected": 5,
+        "hint": null,
+        "playLog": [
+          "A9",
+          "B8",
+          "B9",
+          "C9",
+          "D9",
+          "A8"
+        ],
+        "result": {
+          "reason": "capture",
+          "winner": 2,
+          "removed": [
+            0,
+            1
+          ]
+        },
+        "engineLabels": [
+          "IA pronta • WASM · N5 • 0ms\n\nNível efetivo N5 (escolhido N6)\n\nCrédito desta partida limitado a N5.",
+          "IA pronta • WASM · N5 • 0ms\n\nNível efetivo N5 (escolhido N6)\n\nCrédito desta partida limitado a N5.",
+          "IA pronta • WASM · N5 • 0ms\n\nNível efetivo N5 (escolhido N6)\n\nCrédito desta partida limitado a N5."
+        ],
+        "n6Responses": [
+          503,
+          503,
+          503
+        ],
+        "browserHttpMs": [],
+        "diagnostics": {
+          "rulesVersion": "crjm-2027",
+          "result": "vitoria-jogador2",
+          "humanPlayer": "jogador1",
+          "creditedLevel": 5,
+          "localWorker": "./ai/atari-go/bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0/atari-go.worker.js",
+          "aiMoves": [
+            {
+              "move": 10,
+              "path": "engine",
+              "engine": "rust-wasm",
+              "effectiveLevel": 5,
+              "assisted": false
+            },
+            {
+              "move": 2,
+              "path": "engine",
+              "engine": "rust-wasm",
+              "effectiveLevel": 5,
+              "assisted": false
+            },
+            {
+              "move": 9,
+              "path": "engine",
+              "engine": "rust-wasm",
+              "effectiveLevel": 5,
+              "assisted": false
+            }
+          ]
+        },
+        "persisted": {
+          "levels": {
+            "5": {
+              "played": 1,
+              "wins": 0,
+              "currentWinStreak": 0,
+              "bestWinStreak": 0
+            }
+          },
+          "played": 1,
+          "won": false
+        }
+      }
+    },
+    "rateLimit": {
+      "sameStudent": [
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 429,
+          "retryAfter": "60",
+          "error": "rate-limited"
+        }
+      ],
+      "newStudent": {
+        "status": 200,
+        "retryAfter": null
+      }
+    },
+    "recovery": {
+      "desktop": [
+        {
+          "level": 6,
+          "human": 1,
+          "expected": 5,
+          "hint": null,
+          "playLog": [
+            "A9",
+            "B8",
+            "B9",
+            "E5",
+            "C9",
+            "D9",
+            "E9",
+            "F9",
+            "D8"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 1,
+            "removed": [
+              3
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • WASM · N5 • 0ms\n\nNível efetivo N5 (escolhido N6)\n\nCrédito desta partida limitado a N5.",
+            "IA pronta • Rede neural · Private acceptance fixture • 4ms\n\nModelo ffffffff\n\nCrédito desta partida limitado a N5.",
+            "IA pronta • Rede neural · Private acceptance fixture • 4ms\n\nModelo ffffffff\n\nCrédito desta partida limitado a N5.",
+            "IA pronta • Rede neural · Private acceptance fixture • 3ms\n\nModelo ffffffff\n\nCrédito desta partida limitado a N5."
+          ],
+          "n6Responses": [
+            503,
+            200,
+            200,
+            200
+          ],
+          "browserHttpMs": [
+            6.826,
+            3.2,
+            3.376,
+            2.525
+          ],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador1",
+            "humanPlayer": "jogador1",
+            "creditedLevel": 5,
+            "localWorker": "./ai/atari-go/bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 10,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 5,
+                "assisted": false
+              },
+              {
+                "move": 40,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cpu",
+                "deviceName": "Private acceptance fixture",
+                "modelHash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              },
+              {
+                "move": 3,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cpu",
+                "deviceName": "Private acceptance fixture",
+                "modelHash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              },
+              {
+                "move": 5,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cpu",
+                "deviceName": "Private acceptance fixture",
+                "modelHash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "5": {
+                "played": 1,
+                "wins": 1,
+                "currentWinStreak": 1,
+                "bestWinStreak": 1
+              }
+            },
+            "played": 1,
+            "won": true
+          },
+          "firstFailure": {
+            "cause": "upstream-503",
+            "error": "private-test-upstream-down"
+          },
+          "creditNotes": [
+            "Crédito desta partida limitado a N5.",
+            "Crédito desta partida limitado a N5.",
+            "Crédito desta partida limitado a N5.",
+            "Crédito desta partida limitado a N5."
+          ]
+        },
+        {
+          "level": 6,
+          "human": 1,
+          "expected": 5,
+          "hint": null,
+          "playLog": [
+            "B9",
+            "E6",
+            "A9",
+            "E5",
+            "C9",
+            "D9",
+            "E9",
+            "F9",
+            "D8"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 1,
+            "removed": [
+              3
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • WASM · N5 • 542ms\n\nNível efetivo N5 (escolhido N6)\n\nCrédito desta partida limitado a N5.",
+            "IA pronta • Rede neural · Private acceptance fixture • 4ms\n\nModelo ffffffff\n\nCrédito desta partida limitado a N5.",
+            "IA pronta • Rede neural · Private acceptance fixture • 3ms\n\nModelo ffffffff\n\nCrédito desta partida limitado a N5.",
+            "IA pronta • Rede neural · Private acceptance fixture • 4ms\n\nModelo ffffffff\n\nCrédito desta partida limitado a N5."
+          ],
+          "n6Responses": [
+            503,
+            200,
+            200,
+            200
+          ],
+          "browserHttpMs": [
+            3.235,
+            3.234,
+            2.46,
+            3.109
+          ],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador1",
+            "humanPlayer": "jogador1",
+            "creditedLevel": 5,
+            "localWorker": "./ai/atari-go/bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 31,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 5,
+                "assisted": false
+              },
+              {
+                "move": 40,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cpu",
+                "deviceName": "Private acceptance fixture",
+                "modelHash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              },
+              {
+                "move": 3,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cpu",
+                "deviceName": "Private acceptance fixture",
+                "modelHash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              },
+              {
+                "move": 5,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cpu",
+                "deviceName": "Private acceptance fixture",
+                "modelHash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "5": {
+                "played": 1,
+                "wins": 1,
+                "currentWinStreak": 1,
+                "bestWinStreak": 1
+              }
+            },
+            "played": 1,
+            "won": true
+          },
+          "firstFailure": {
+            "cause": "wrong-checkpoint",
+            "error": "unapproved-inference"
+          },
+          "creditNotes": [
+            "Crédito desta partida limitado a N5.",
+            "Crédito desta partida limitado a N5.",
+            "Crédito desta partida limitado a N5.",
+            "Crédito desta partida limitado a N5."
+          ]
+        },
+        {
+          "level": 6,
+          "human": 1,
+          "expected": 5,
+          "hint": null,
+          "playLog": [
+            "C9",
+            "C8",
+            "A9",
+            "E5",
+            "B9",
+            "D9",
+            "E9",
+            "F9",
+            "D8"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 1,
+            "removed": [
+              3
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • WASM · N5 • 440ms\n\nNível efetivo N5 (escolhido N6)\n\nCrédito desta partida limitado a N5.",
+            "IA pronta • Rede neural · Private acceptance fixture • 5ms\n\nModelo ffffffff\n\nCrédito desta partida limitado a N5.",
+            "IA pronta • Rede neural · Private acceptance fixture • 12ms\n\nModelo ffffffff\n\nCrédito desta partida limitado a N5.",
+            "IA pronta • Rede neural · Private acceptance fixture • 12ms\n\nModelo ffffffff\n\nCrédito desta partida limitado a N5."
+          ],
+          "n6Responses": [
+            503,
+            200,
+            200,
+            200
+          ],
+          "browserHttpMs": [
+            3.261,
+            3.945,
+            9.726,
+            10.137
+          ],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador1",
+            "humanPlayer": "jogador1",
+            "creditedLevel": 5,
+            "localWorker": "./ai/atari-go/bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 11,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 5,
+                "assisted": false
+              },
+              {
+                "move": 40,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cpu",
+                "deviceName": "Private acceptance fixture",
+                "modelHash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              },
+              {
+                "move": 3,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cpu",
+                "deviceName": "Private acceptance fixture",
+                "modelHash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              },
+              {
+                "move": 5,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cpu",
+                "deviceName": "Private acceptance fixture",
+                "modelHash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "5": {
+                "played": 1,
+                "wins": 1,
+                "currentWinStreak": 1,
+                "bestWinStreak": 1
+              }
+            },
+            "played": 1,
+            "won": true
+          },
+          "firstFailure": {
+            "cause": "wrong-device",
+            "error": "unapproved-inference"
+          },
+          "creditNotes": [
+            "Crédito desta partida limitado a N5.",
+            "Crédito desta partida limitado a N5.",
+            "Crédito desta partida limitado a N5.",
+            "Crédito desta partida limitado a N5."
+          ]
+        }
+      ],
+      "mobile": [
+        {
+          "level": 6,
+          "human": 1,
+          "expected": 5,
+          "hint": null,
+          "playLog": [
+            "A9",
+            "B8",
+            "B9",
+            "E5",
+            "C9",
+            "D9",
+            "E9",
+            "F9",
+            "D8"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 1,
+            "removed": [
+              3
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • WASM · N5 • 0ms\n\nNível efetivo N5 (escolhido N6)\n\nCrédito desta partida limitado a N5.",
+            "IA pronta • Rede neural · Private acceptance fixture • 3ms\n\nModelo ffffffff\n\nCrédito desta partida limitado a N5.",
+            "IA pronta • Rede neural · Private acceptance fixture • 11ms\n\nModelo ffffffff\n\nCrédito desta partida limitado a N5.",
+            "IA pronta • Rede neural · Private acceptance fixture • 14ms\n\nModelo ffffffff\n\nCrédito desta partida limitado a N5."
+          ],
+          "n6Responses": [
+            503,
+            200,
+            200,
+            200
+          ],
+          "browserHttpMs": [
+            2.788,
+            2.363,
+            9.381,
+            11.808
+          ],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador1",
+            "humanPlayer": "jogador1",
+            "creditedLevel": 5,
+            "localWorker": "./ai/atari-go/bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 10,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 5,
+                "assisted": false
+              },
+              {
+                "move": 40,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cpu",
+                "deviceName": "Private acceptance fixture",
+                "modelHash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              },
+              {
+                "move": 3,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cpu",
+                "deviceName": "Private acceptance fixture",
+                "modelHash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              },
+              {
+                "move": 5,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cpu",
+                "deviceName": "Private acceptance fixture",
+                "modelHash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "5": {
+                "played": 1,
+                "wins": 1,
+                "currentWinStreak": 1,
+                "bestWinStreak": 1
+              }
+            },
+            "played": 1,
+            "won": true
+          },
+          "firstFailure": {
+            "cause": "upstream-503",
+            "error": "private-test-upstream-down"
+          },
+          "creditNotes": [
+            "Crédito desta partida limitado a N5.",
+            "Crédito desta partida limitado a N5.",
+            "Crédito desta partida limitado a N5.",
+            "Crédito desta partida limitado a N5."
+          ]
+        },
+        {
+          "level": 6,
+          "human": 1,
+          "expected": 5,
+          "hint": null,
+          "playLog": [
+            "B9",
+            "E6",
+            "A9",
+            "E5",
+            "C9",
+            "D9",
+            "E9",
+            "F9",
+            "D8"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 1,
+            "removed": [
+              3
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • WASM · N5 • 513ms\n\nNível efetivo N5 (escolhido N6)\n\nCrédito desta partida limitado a N5.",
+            "IA pronta • Rede neural · Private acceptance fixture • 3ms\n\nModelo ffffffff\n\nCrédito desta partida limitado a N5.",
+            "IA pronta • Rede neural · Private acceptance fixture • 4ms\n\nModelo ffffffff\n\nCrédito desta partida limitado a N5.",
+            "IA pronta • Rede neural · Private acceptance fixture • 3ms\n\nModelo ffffffff\n\nCrédito desta partida limitado a N5."
+          ],
+          "n6Responses": [
+            503,
+            200,
+            200,
+            200
+          ],
+          "browserHttpMs": [
+            4,
+            2.457,
+            2.624,
+            2.445
+          ],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador1",
+            "humanPlayer": "jogador1",
+            "creditedLevel": 5,
+            "localWorker": "./ai/atari-go/bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 31,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 5,
+                "assisted": false
+              },
+              {
+                "move": 40,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cpu",
+                "deviceName": "Private acceptance fixture",
+                "modelHash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              },
+              {
+                "move": 3,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cpu",
+                "deviceName": "Private acceptance fixture",
+                "modelHash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              },
+              {
+                "move": 5,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cpu",
+                "deviceName": "Private acceptance fixture",
+                "modelHash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "5": {
+                "played": 1,
+                "wins": 1,
+                "currentWinStreak": 1,
+                "bestWinStreak": 1
+              }
+            },
+            "played": 1,
+            "won": true
+          },
+          "firstFailure": {
+            "cause": "wrong-checkpoint",
+            "error": "unapproved-inference"
+          },
+          "creditNotes": [
+            "Crédito desta partida limitado a N5.",
+            "Crédito desta partida limitado a N5.",
+            "Crédito desta partida limitado a N5.",
+            "Crédito desta partida limitado a N5."
+          ]
+        },
+        {
+          "level": 6,
+          "human": 1,
+          "expected": 5,
+          "hint": null,
+          "playLog": [
+            "C9",
+            "C8",
+            "A9",
+            "E5",
+            "B9",
+            "D9",
+            "E9",
+            "F9",
+            "D8"
+          ],
+          "result": {
+            "reason": "capture",
+            "winner": 1,
+            "removed": [
+              3
+            ]
+          },
+          "engineLabels": [
+            "IA pronta • WASM · N5 • 433ms\n\nNível efetivo N5 (escolhido N6)\n\nCrédito desta partida limitado a N5.",
+            "IA pronta • Rede neural · Private acceptance fixture • 8ms\n\nModelo ffffffff\n\nCrédito desta partida limitado a N5.",
+            "IA pronta • Rede neural · Private acceptance fixture • 16ms\n\nModelo ffffffff\n\nCrédito desta partida limitado a N5.",
+            "IA pronta • Rede neural · Private acceptance fixture • 6ms\n\nModelo ffffffff\n\nCrédito desta partida limitado a N5."
+          ],
+          "n6Responses": [
+            503,
+            200,
+            200,
+            200
+          ],
+          "browserHttpMs": [
+            3.754,
+            5.392,
+            12.81,
+            4.384
+          ],
+          "diagnostics": {
+            "rulesVersion": "crjm-2027",
+            "result": "vitoria-jogador1",
+            "humanPlayer": "jogador1",
+            "creditedLevel": 5,
+            "localWorker": "./ai/atari-go/bf6de7ff07faedf35d0431170d928f9425facd060d8efab9c5bb773bfa4bc7c0/atari-go.worker.js",
+            "aiMoves": [
+              {
+                "move": 11,
+                "path": "engine",
+                "engine": "rust-wasm",
+                "effectiveLevel": 5,
+                "assisted": false
+              },
+              {
+                "move": 40,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cpu",
+                "deviceName": "Private acceptance fixture",
+                "modelHash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              },
+              {
+                "move": 3,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cpu",
+                "deviceName": "Private acceptance fixture",
+                "modelHash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              },
+              {
+                "move": 5,
+                "path": "engine",
+                "engine": "server-nn",
+                "effectiveLevel": 6,
+                "assisted": false,
+                "device": "cpu",
+                "deviceName": "Private acceptance fixture",
+                "modelHash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              }
+            ]
+          },
+          "persisted": {
+            "levels": {
+              "5": {
+                "played": 1,
+                "wins": 1,
+                "currentWinStreak": 1,
+                "bestWinStreak": 1
+              }
+            },
+            "played": 1,
+            "won": true
+          },
+          "firstFailure": {
+            "cause": "wrong-device",
+            "error": "unapproved-inference"
+          },
+          "creditNotes": [
+            "Crédito desta partida limitado a N5.",
+            "Crédito desta partida limitado a N5.",
+            "Crédito desta partida limitado a N5.",
+            "Crédito desta partida limitado a N5."
+          ]
+        }
+      ]
+    },
+    "tutor": {
+      "desktop": [
+        {
+          "human": 1,
+          "history": [
+            "I9",
+            "I8",
+            "A2",
+            "A1"
+          ],
+          "opponentCaptureIfGivenTurn": "H9",
+          "winningCapture": "B1",
+          "hint": {
+            "rung": "H3",
+            "label": "Dica calculada no nível N5 (o nível jogado é N6) · WASM",
+            "n6Requests": 0
+          },
+          "lesson": [
+            "Ideia principal: Esta jogada ocupa a última liberdade de um grupo adversário. A primeira captura vence a partida.",
+            "Ação sugerida: Confirma que a interseção destacada é a última liberdade do grupo adversário. Joga aí para capturar e vencer.",
+            "Observa o exemplo e identifica o grupo que será capturado."
+          ],
+          "turningPoint": "Esta captura dá a vitória imediata."
+        },
+        {
+          "human": 2,
+          "history": [
+            "I8",
+            "I9",
+            "A1",
+            "A2",
+            "E5"
+          ],
+          "opponentCaptureIfGivenTurn": "H9",
+          "winningCapture": "B1",
+          "hint": {
+            "rung": "H3",
+            "label": "Dica calculada no nível N5 (o nível jogado é N6) · WASM",
+            "n6Requests": 0
+          },
+          "lesson": [
+            "Ideia principal: Esta jogada ocupa a última liberdade de um grupo adversário. A primeira captura vence a partida.",
+            "Ação sugerida: Confirma que a interseção destacada é a última liberdade do grupo adversário. Joga aí para capturar e vencer.",
+            "Observa o exemplo e identifica o grupo que será capturado."
+          ],
+          "turningPoint": "Esta captura dá a vitória imediata."
+        }
+      ],
+      "mobile": [
+        {
+          "human": 1,
+          "history": [
+            "I9",
+            "I8",
+            "A2",
+            "A1"
+          ],
+          "opponentCaptureIfGivenTurn": "H9",
+          "winningCapture": "B1",
+          "hint": {
+            "rung": "H3",
+            "label": "Dica calculada no nível N5 (o nível jogado é N6) · WASM",
+            "n6Requests": 0
+          },
+          "lesson": [
+            "Ideia principal: Esta jogada ocupa a última liberdade de um grupo adversário. A primeira captura vence a partida.",
+            "Ação sugerida: Confirma que a interseção destacada é a última liberdade do grupo adversário. Joga aí para capturar e vencer.",
+            "Observa o exemplo e identifica o grupo que será capturado."
+          ],
+          "turningPoint": "Esta captura dá a vitória imediata."
+        },
+        {
+          "human": 2,
+          "history": [
+            "I8",
+            "I9",
+            "A1",
+            "A2",
+            "E5"
+          ],
+          "opponentCaptureIfGivenTurn": "H9",
+          "winningCapture": "B1",
+          "hint": {
+            "rung": "H3",
+            "label": "Dica calculada no nível N5 (o nível jogado é N6) · WASM",
+            "n6Requests": 0
+          },
+          "lesson": [
+            "Ideia principal: Esta jogada ocupa a última liberdade de um grupo adversário. A primeira captura vence a partida.",
+            "Ação sugerida: Confirma que a interseção destacada é a última liberdade do grupo adversário. Joga aí para capturar e vencer.",
+            "Observa o exemplo e identifica o grupo que será capturado."
+          ],
+          "turningPoint": "Esta captura dá a vitória imediata."
+        }
+      ]
+    }
+  },
+  "isolatedStudents": 25
+}

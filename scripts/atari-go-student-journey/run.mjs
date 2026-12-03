@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { chromium, devices } from 'playwright';
-import { captures, initial, legal, play, RULES } from '../atari-go-matches/referee.mjs';
+import { captures, initial, legal, play, position, RULES } from '../atari-go-matches/referee.mjs';
 import { acceptanceOptions, checkReply, lockTiming, moveRequest, privateUpstream, proxy,
   rateLimitSequence, sampleN6, timingSummary, warmN6 } from './acceptance.mjs';
 
@@ -51,6 +51,7 @@ const exercises = [
 const report = {
   schema: 1, createdAt: new Date().toISOString(), assets, rulesVersion: RULES,
   mode: !acceptance ? 'simulated-ui' : acceptance.fixture ? 'fixture-rehearsal' : 'real-n6-acceptance',
+  ...(acceptance ? { candidate, reviewed: Boolean(acceptance.reviewed) } : {}),
   releaseAcceptance: false,
   runnerFiles: Object.fromEntries(await Promise.all(['run.mjs', 'portal.ts', 'acceptance.mjs'].map(async (name) =>
     [name, sha256(await readFile(new URL(name, import.meta.url)))]))),
@@ -60,7 +61,7 @@ const workDir = await mkdtemp(join(tmpdir(), 'crjm-atari-go-student-journey-'));
 const portals = [];
 const fixtures = [];
 let timingLock;
-async function startPortal(name, upstream) {
+async function startPortal(name, upstream, identity = acceptance) {
   const portal = spawn(process.env.CRJM_GATE_BUN || 'bun',
     [acceptance ? 'src/index.ts' : 'scripts/atari-go-student-journey/portal.ts'], {
       cwd: candidate,
@@ -69,7 +70,7 @@ async function startPortal(name, upstream) {
         PORT: '0', NODE_ENV: 'production', CRJM_BIND_HOST: '127.0.0.1', CRJM_COOKIE_SECURE: 'false',
         CRJM_SESSION_SECRET: crypto.randomUUID(), CRJM_LEARNER_DB_PATH: join(workDir, `${name}.sqlite`),
         ...(upstream ? { ATARI_GO_AI_URL: upstream } : {}),
-        ...(acceptance ? { ATARI_GO_MODEL_SHA256: acceptance.modelHash, ATARI_GO_MODEL_DEVICE: acceptance.device } : {}),
+        ...(identity ? { ATARI_GO_MODEL_SHA256: identity.modelHash, ATARI_GO_MODEL_DEVICE: identity.device } : {}),
         ...(tournamentUrl ? { BUN_PUBLIC_TOURNAMENT_SERVER_URL: tournamentUrl } : {}),
         QUELHAS_AI_URL: 'http://127.0.0.1:1',
       },
@@ -183,8 +184,22 @@ async function checkExercises(page, context) {
       assert.equal(new URL(exercise.url()).searchParams.get('exercicio'), id);
       assert.match(page.url(), /#\/atari-go$/);
       const before = await dashboard(context);
-      await exercise.locator(`[data-puzzle-option="${answer}"]`).click();
       const submit = exercise.getByRole('button', { name: 'Confirmar resposta', exact: true });
+      let counteratari;
+      if (id === 'ag-mestre-contra-1' && acceptance?.reviewed) {
+        await exercise.getByText('Joga com as pretas. Que casa põe a pedra branca de C6 em atari e obriga as brancas a responder na Casa 2 (B6)?', { exact: true }).waitFor();
+        await exercise.locator('[data-puzzle-option="casa2"]').click();
+        await submit.click();
+        const status = exercise.getByRole('status').filter({ hasText: 'Ainda não — tenta outra vez' });
+        await status.getByText('B6 também põe C6 em atari. Agora a única defesa das brancas é a Casa 3 (C7).', { exact: true }).waitFor();
+        const redColor = await status.evaluate((node) => getComputedStyle(node).borderTopColor);
+        const afterAlternate = await dashboard(context);
+        assert.deepEqual(afterAlternate.solvedPuzzleIds, before.solvedPuzzleIds);
+        assert.deepEqual(afterAlternate.recentEvents, before.recentEvents);
+        assert.deepEqual(afterAlternate.patterns, before.patterns);
+        counteratari = { alternate: 'B6', alternateForcedReply: 'C7', answer: 'C7', answerForcedReply: 'B6', redColor };
+      }
+      await exercise.locator(`[data-puzzle-option="${answer}"]`).click();
       if (before.solvedPuzzleIds.includes(id)) {
         await submit.click();
       } else {
@@ -197,6 +212,12 @@ async function checkExercises(page, context) {
         assert.deepEqual(response.request().postDataJSON(), { gameId: 'atari-go', puzzleId: id, usedHint: true });
       }
       await exercise.getByText('✓ Boa leitura — ideia praticada', { exact: true }).waitFor();
+      if (counteratari) {
+        const status = exercise.getByRole('status').filter({ hasText: 'Boa leitura' });
+        await status.getByText('Ao jogar em C7, tiras uma liberdade a C6. As brancas têm de jogar em B6 para evitar a captura no lance seguinte.', { exact: true }).waitFor();
+        counteratari.greenColor = await status.evaluate((node) => getComputedStyle(node).borderTopColor);
+        assert.notEqual(counteratari.greenColor, counteratari.redColor);
+      }
       const after = await dashboard(context);
       assert.equal(after.solvedPuzzleIds.filter((solved) => solved === id).length, 1);
       const events = after.recentEvents.filter((event) => event.type === 'puzzle_solved' && event.puzzleId === id);
@@ -206,7 +227,7 @@ async function checkExercises(page, context) {
       assert.equal(progress.state, 'used_with_help');
       assert.deepEqual(progress.soloContextIds, []);
       rows.push({ chosenLevel: level, targetLevel: target, id, title, focused: true,
-        guidedCompletions: events.length, patternEvidence: progress.state });
+        guidedCompletions: events.length, patternEvidence: progress.state, ...(counteratari ? { counteratari } : {}) });
     } finally {
       await exercise.close();
     }
@@ -214,16 +235,16 @@ async function checkExercises(page, context) {
   return rows;
 }
 
-async function checkN6Hint(page, remote) {
+async function checkHint(page, remote, playedLevel, hintLevel) {
   const hint = page.locator('[data-thinking-tutor]');
   const calls = remote.length;
   for (const label of ['Pedir uma pista', 'Ajudar a comparar', 'Ver um exemplo de jogada']) {
     await hint.getByRole('button', { name: label, exact: true }).click();
   }
-  const engineNote = 'Dica calculada no nível N5 (o nível jogado é N6) · WASM';
+  const engineNote = `Dica calculada no nível N${hintLevel} (o nível jogado é N${playedLevel}) · WASM`;
   await hint.getByText(engineNote, { exact: true }).waitFor();
   assert.equal(await hint.getAttribute('data-hint-level'), '3');
-  assert.equal(remote.length, calls, 'Opening a local N5 hint called the N6 upstream');
+  assert.equal(remote.length, calls, 'Opening a local hint called the N6 upstream');
   return { rung: 'H3', label: engineNote, n6Requests: remote.length - calls };
 }
 
@@ -240,11 +261,63 @@ function studentMove(state) {
   return options.find((move) => captures(play(state, move)).length) ?? options[0];
 }
 
-async function completeGame(page, context, { level, expected, openingMove = 0, secondMove, hint = false, human = 1, identity, forcedDown = false }, remote) {
+const captureLesson = [
+  'Ideia principal: Esta jogada ocupa a última liberdade de um grupo adversário. A primeira captura vence a partida.',
+  'Ação sugerida: Confirma que a interseção destacada é a última liberdade do grupo adversário. Joga aí para capturar e vencer.',
+  'Observa o exemplo e identifica o grupo que será capturado.',
+];
+const captureHistories = { 1: [8, 17, 63, 72], 2: [17, 8, 72, 63, 40] };
+
+function tutorFixtureMove({ toPlay, lastMove, board }) {
+  const history = captureHistories[3 - toPlay];
+  const ply = board.filter(Boolean).length;
+  assert.equal(lastMove, history[ply - 1] ?? null);
+  return history[ply];
+}
+
+async function checkCaptureTutor(page, remote, human) {
+  await chooseLevel(page, 6);
+  if (human === 2) await page.getByRole('button', { name: 'Brancas (2.º)', exact: true }).click();
+  const history = captureHistories[human];
+  let state = initial();
+  for (const move of history) {
+    if (state.side === human) await square(page, move).click();
+    else {
+      const colourClass = state.side === 1 ? 'to-black' : 'from-white';
+      await square(page, move).locator(`.${colourClass}.ring-yellow-400`).waitFor();
+    }
+    state = play(state, move);
+  }
+  assert.deepEqual(await stones(page), [...state.board]);
+  assert.equal(state.side, human);
+  const [capture] = captures(state);
+  assert.deepEqual(captures(state), [73]);
+  assert.deepEqual(captures(position(state.board, 3 - human, state.spent, state.lastMove)), [7]);
+  const hint = await checkHint(page, remote, 6, 5);
+  const tutor = page.locator('[data-thinking-tutor]');
+  for (const text of captureLesson) await tutor.getByText(text, { exact: true }).waitFor();
+  await square(page, capture).locator('.border-amber-400').waitFor();
+  assert.equal(await tutor.getByText(/^Ameaça crítica:/).count(), 0);
+  const recorded = page.waitForResponse((response) => response.url().endsWith('/game-completed'));
+  recorded.catch(() => {});
+  await square(page, capture).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByText('Ganhaste!').waitFor();
+  assert((await recorded).ok());
+  await dialog.getByRole('button', { name: 'Fechar' }).click();
+  const turningPoint = 'Esta captura dá a vitória imediata.';
+  await page.getByText(turningPoint, { exact: true }).waitFor();
+  return { human, history: history.map(coord), opponentCaptureIfGivenTurn: coord(7), winningCapture: coord(capture),
+    hint, lesson: captureLesson, turningPoint };
+}
+
+async function completeGame(page, context, { level, expected, openingMove = 0, secondMove, hint = false, human = 1,
+  identity, forcedDown = false, firstFailure }, remote) {
   await chooseLevel(page, level);
-  const hintResult = hint ? await checkN6Hint(page, remote) : null;
+  const hintResult = hint ? await checkHint(page, remote, level, level === 1 ? 3 : 5) : null;
   const playLog = [];
   const engineLabels = [];
+  const creditNotes = [];
   const moveEndpointStart = remote.length;
   if (human === 2) await page.getByRole('button', { name: 'Brancas (2.º)', exact: true }).click();
   const expectedRequests = [];
@@ -280,6 +353,12 @@ async function completeGame(page, context, { level, expected, openingMove = 0, s
     state = play(state, aiMove);
     assert.deepEqual(await stones(page), [...state.board]);
     engineLabels.push(await page.getByText(/^IA pronta • /).innerText());
+    if (firstFailure) {
+      const cap = page.getByText('Crédito desta partida limitado a N5.', { exact: true });
+      await cap.waitFor();
+      assert.equal(await page.getByRole('button', { name: /^N6,/ }).getAttribute('aria-pressed'), 'true');
+      creditNotes.push(await cap.innerText());
+    }
   }
   assert(state.terminal, 'The rendered game must reach a terminal position');
   await dialog.waitFor();
@@ -304,7 +383,25 @@ async function completeGame(page, context, { level, expected, openingMove = 0, s
   const effective = diagnostics.aiMoves.map(({ effectiveLevel }) => effectiveLevel);
   const assisted = diagnostics.aiMoves.map((move) => move.assisted);
   const n6Requests = remote.slice(moveEndpointStart);
-  if (identity) {
+  if (firstFailure) {
+    assert.equal(n6Requests.length, expectedRequests.length);
+    assert(n6Requests.length >= 2, 'The same game must show a failure followed by recovery');
+    assert.deepEqual(n6Requests.map(({ status }) => status), [503, ...Array(n6Requests.length - 1).fill(200)]);
+    assert.equal((await n6Requests[0].received).reply.error, firstFailure);
+    assert.deepEqual(engines, ['rust-wasm', ...Array(n6Requests.length - 1).fill('server-nn')]);
+    assert.deepEqual(effective, [5, ...Array(n6Requests.length - 1).fill(6)]);
+    assert(assisted.every((flag) => !flag));
+    assert(engineLabels[0].includes('WASM · N5') && engineLabels[0].includes('Nível efetivo N5 (escolhido N6)'));
+    for (const [index, response] of n6Requests.entries()) {
+      assert.deepEqual(response.body, moveRequest(expectedRequests[index]));
+      if (index === 0) continue;
+      const { reply } = await response.received;
+      checkReply(response.status, reply, expectedRequests[index], identity);
+      assert.equal(reply.move, diagnostics.aiMoves[index].move);
+      assert(engineLabels[index].includes(`Rede neural · ${identity.deviceName}`));
+      assert(engineLabels[index].includes(`Modelo ${identity.modelHash.slice(0, 8)}`));
+    }
+  } else if (identity) {
     assert.equal(n6Requests.length, expectedRequests.length);
     assert(engines.length && engines.every((engine) => engine === 'server-nn'));
     assert(effective.every((n) => n === 6) && assisted.every((flag) => !flag));
@@ -370,7 +467,10 @@ async function completeGame(page, context, { level, expected, openingMove = 0, s
   const browserHttpMs = identity ? await Promise.all(n6Requests.map(async ({ received }) => (await received).elapsedMs)) : [];
   return { level, human, expected, hint: hintResult, playLog: playLog.map(coord), result: state.terminal,
     engineLabels, n6Responses: n6Requests.map(({ status }) => status), browserHttpMs,
-    diagnostics, persisted: { levels, played: 1, won } };
+    diagnostics, persisted: { levels, played: 1, won },
+    ...(firstFailure ? { firstFailure: {
+      cause: ['upstream-503', 'wrong-checkpoint', 'wrong-device'][openingMove], error: firstFailure,
+    }, creditNotes } : {}) };
 }
 
 async function withStudent(options, blockWasm, exercise) {
@@ -434,6 +534,11 @@ try {
       orientation: await checkOrientation(page), exercises: await checkExercises(page, context),
     }));
     if (startup) {
+      if (acceptance.reviewed) {
+        console.log(`Checking ${name} N1 game and N3 tutor`);
+        profile.games.push(await withStudent(options, false, (page, context, remote) =>
+          completeGame(page, context, { level: 1, expected: 1, hint: true }, remote)));
+      }
       console.log(`Checking ${name} warmed N6 and both colours`);
       profile.samples = await withStudent(options, false, (page) => sampleN6(page, startup.identity, root, profileIndex));
       for (const human of [1, 2]) {
@@ -464,7 +569,7 @@ try {
     console.log('Checking 30-request rate limit and forced-down fallback on an isolated proxy');
     const fixture = await privateUpstream({ faults: true });
     fixtures.push(fixture);
-    origin = await startPortal('proxy-checks', fixture.origin);
+    origin = await startPortal('proxy-checks', fixture.origin, fixture.identity);
     report.isolatedProxy = { portal: await portalAssets(), games: {} };
     assert.deepEqual(report.isolatedProxy.portal, report.portal);
     const limited = await withStudent(desktop, false, (page) => rateLimitSequence(page, 31));
@@ -476,6 +581,37 @@ try {
     for (const [name, options] of profiles) {
       report.isolatedProxy.games[name] = await withStudent(options, false, (page, context, remote) =>
         completeGame(page, context, { level: 6, expected: 5, forcedDown: true }, remote));
+    }
+    if (acceptance.reviewed) {
+      console.log('Checking recovery and retained level credit after isolated failures');
+      const recovering = await privateUpstream({ recovering: true });
+      fixtures.push(recovering);
+      origin = await startPortal('recovery-checks', recovering.origin, recovering.identity);
+      assert.deepEqual(await portalAssets(), report.portal);
+      report.isolatedProxy.recovery = {};
+      for (const [name, options] of profiles) {
+        const cases = ['private-test-upstream-down', 'unapproved-inference', 'unapproved-inference'];
+        const results = [];
+        report.isolatedProxy.recovery[name] = results;
+        for (const [openingMove, firstFailure] of cases.entries()) {
+          results.push(await withStudent(options, false, (page, context, remote) =>
+            completeGame(page, context, { level: 6, expected: 5, identity: recovering.identity, openingMove,
+              firstFailure }, remote)));
+        }
+      }
+      console.log('Checking the winning-capture tutor for both colours');
+      const tactical = await privateUpstream({ scriptedMove: tutorFixtureMove });
+      fixtures.push(tactical);
+      origin = await startPortal('tutor-checks', tactical.origin, tactical.identity);
+      assert.deepEqual(await portalAssets(), report.portal);
+      report.isolatedProxy.tutor = {};
+      for (const [name, options] of profiles) {
+        const results = [];
+        report.isolatedProxy.tutor[name] = results;
+        for (const human of [1, 2]) {
+          results.push(await withStudent(options, false, (page, _context, remote) => checkCaptureTutor(page, remote, human)));
+        }
+      }
     }
     report.releaseAcceptance = !acceptance.fixture;
   }

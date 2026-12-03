@@ -27,11 +27,13 @@ node scripts/atari-go-student-journey/run.mjs session-name "$revision" \
   --model-sha256 "$approved_model_sha256" --device cuda
 ```
 
-The runner takes the shared Atari Go timing lock before it starts a private portal from the prepared directory. If the lock is held, wait for the other gate to finish and retry. The runner uses a fresh SQLite database and the prepared tournament bundle setting, when present. It checks the served asset hashes and records the actual portal bundle hash. The running portal and tournament are untouched.
+The runner takes the shared Atari Go timing lock before it starts a private portal from the prepared directory. Set `CRJM_ATARI_GO_TIMING_LOCK_WAIT_SECONDS` to queue for that many seconds, or leave it unset to fail immediately when the lock is held. The runner uses a fresh SQLite database and the prepared tournament bundle setting, when present. It checks the served asset hashes and records the actual portal bundle hash. The running portal and tournament are untouched.
 
 The runner checks the model hash, rules, device and device name on the browser health and move responses. A warmup must complete neural search. Each viewport plays a full game as each colour and probes 12 distinct committed validation openings through the portal with Chromium. The p95 from the start of the browser request to the complete response must be at most 2,300 ms in each viewport. The receipt includes response statuses and timings, full-game credits and the opening families used.
 
 A second private portal points at a local fixture for the rate-limit and outage checks. It must return HTTP 429 with `Retry-After: 60` on the 31st request in one browser session while a new student still receives HTTP 200. Desktop and mobile both play a separate forced-down game that must persist N5 credit. Neither check sends requests to the candidate inference server. Close the dedicated Hub session after the run.
+
+For the reviewed portal with per-reply identity validation, add `--reviewed`. Each viewport also plays N1 to completion and verifies its H3 tutor uses WASM N3 without making an N6 request. The N4 exercise checks the feedback and recorded progress for both valid counterataris. Three further games per viewport use an isolated fixture to make the first inference fail through HTTP 503, a wrong checkpoint, or a wrong device. In each game the subsequent replies recover to N6, while the visible credit cap and the persisted completion stay at N5. A scripted opponent also sets up mutual atari for each colour so the WASM tutor can demonstrate the winning capture.
 
 For a rehearsal, replace `--real-n6 ... --model-sha256 ... --device ...` with `--fixture`, and write to a separate receipt. The rehearsal starts its own loopback inference fixture. It records `releaseAcceptance: false` even when every assertion passes.
 
