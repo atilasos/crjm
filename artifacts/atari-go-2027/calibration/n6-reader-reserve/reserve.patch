@@ -1,0 +1,114 @@
+--- a/training/atari_go/tactics.py
++++ b/training/atari_go/tactics.py
+@@ -86,6 +86,18 @@
+                 legal &= liberties
+         return legal
+ 
++    def defense_replies(self, legal: int) -> tuple[int, int]:
++        """Return saving replies and extensions of groups one move from atari."""
++        empty = BOARD_MASK ^ (self.own | self.enemy)
++        extensions = 0
++        for _, liberties in groups(self.own, empty):
++            count = liberties.bit_count()
++            if count == 1:
++                legal &= liberties
++            elif count == 2:
++                extensions |= liberties
++        return legal, extensions
++
+     def after(self, move: int):
+         # Only non-capturing moves reach this method.
+         return Position(self.enemy, self.own | move, self.reserve)
+@@ -101,25 +113,25 @@
+         self.node_limit = node_limit
+         self.nodes = 0
+         self._moves: dict[Position, tuple[int, int, int]] = {}
+-        self._proofs: dict[tuple[Position, int, bool], bool] = {}
++        self._proofs: dict[tuple[Position, int, bool, bool], bool] = {}
+ 
+     def moves(self, position: Position) -> tuple[int, int, int]:
+         if position not in self._moves:
+             self._moves[position] = position.moves()
+         return self._moves[position]
+ 
+-    def proves(self, position: Position, depth: int, attacker: bool) -> bool:
+-        self.nodes += 1
+-        if self.nodes > self.node_limit or monotonic() >= self.deadline:
++    def proves(self, position: Position, depth: int, attacker: bool, setup: bool = False) -> bool:
++        if self.nodes >= self.node_limit or monotonic() >= self.deadline:
+             raise LimitReached
+-        key = position, depth, attacker
++        self.nodes += 1
++        key = position, depth, attacker, setup
+         if key in self._proofs:
+             return self._proofs[key]
+-        result = self._proves(position, depth, attacker)
++        result = self._proves(position, depth, attacker, setup)
+         self._proofs[key] = result
+         return result
+ 
+-    def _proves(self, position: Position, depth: int, attacker: bool) -> bool:
++    def _proves(self, position: Position, depth: int, attacker: bool, setup: bool) -> bool:
+         legal, captures, threats = self.moves(position)
+         if not legal or not depth:
+             return False
+@@ -128,13 +140,26 @@
+         if depth <= (2 if attacker else 1):
+             return False
+         if attacker:
+-            return any(self.proves(position.after(move), depth - 1, False) for move in bits(threats))
++            if any(self.proves(position.after(move), depth - 1, False) for move in bits(threats)):
++                return True
++            return setup and any(
++                self.proves(position.after(move), depth - 1, False) for move in bits(legal & ~threats)
++            )
+ 
+         if position.reserve and position.enemy.bit_count() >= rules.STONE_RESERVE:
+             return False
+         # A defender capture was already checked above.
+-        saving_replies = position.atari_replies(legal)
+-        return all(self.proves(position.after(move), depth - 1, True) for move in bits(saving_replies))
++        saving_replies, extensions = position.defense_replies(legal)
++        # Check counter-ataris and defenses of fragile groups before other replies.
++        reply_groups = (
++            saving_replies & threats,
++            saving_replies & extensions & ~threats,
++            saving_replies & ~(threats | extensions),
++        )
++        for replies in reply_groups:
++            if not all(self.proves(position.after(move), depth - 1, True, setup) for move in bits(replies)):
++                return False
++        return True
+ 
+ 
+ def choose(
+@@ -146,18 +171,27 @@
+     candidates = [move for move in safe if threats & (1 << move)]
+     remaining = list(safe)
+     try:
+-        for depth in (3, 5, 7):
++        for depth in (3, 5):
+             for move in candidates:
+                 if reader.proves(position.after(1 << move), depth - 1, False):
+                     return move, depth, remaining, reader.nodes
++        # A proven three-ply counterattack rules out a root move at either
++        # longer horizon and supplies the defense filter even if time runs out.
+         remaining = [
+             move for move in safe
+             if not reader.proves(position.after(1 << move), 3, True)
+         ]
+-        # A quiet first move can set up a fork on the third ply.
++        candidates = [move for move in remaining if threats & (1 << move)]
+         for move in remaining:
+             if not threats & (1 << move) and reader.proves(position.after(1 << move), 4, False):
+                 return move, 5, remaining, reader.nodes
++        for move in candidates:
++            if reader.proves(position.after(1 << move), 6, False):
++                return move, 7, remaining, reader.nodes
++        # Check a quiet setup at the next attacking turn after a root atari.
++        for move in candidates:
++            if reader.proves(position.after(1 << move), 6, False, setup=True):
++                return move, 7, remaining, reader.nodes
+     except LimitReached:
+         pass
+     return None, None, remaining or safe, reader.nodes
