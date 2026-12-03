@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { AIRequestV1 } from '../../../ai-core';
-import { getSuggestedAction } from '../AtariGoGame';
+import { getAtariGoHintEngineLabel, getSuggestedAction } from '../AtariGoGame';
 import { calcularJogadasValidas, colocarPedra, criarEstadoInicial } from '../logic';
 import type { AtariGoState, Posicao } from '../types';
 import {
@@ -126,7 +126,8 @@ describe('AtariGoV1Adapter', () => {
       ultimaJogada: null,
       pedrasCapturadas: { pretas: 0, brancas: 0 },
     };
-    const adapter = new AtariGoV1Adapter({ client: new FakeClient(null) });
+    const client = new FakeClient(null, { assisted: true });
+    const adapter = new AtariGoV1Adapter({ client });
 
     const response = await adapter.compute(buildRequest(noMovesState));
 
@@ -135,8 +136,46 @@ describe('AtariGoV1Adapter', () => {
     expect(response.criticalThreats).toEqual([]);
     expect(response.turningPoints).toEqual([]);
     expect(response.explainText).toContain('Sem jogadas válidas');
+    expect(response.warnings).toBeUndefined();
+    expect(response.hintEngine.assisted).toBe(false);
+    expect(client.lastOverrides).toBeUndefined();
   });
 
+  test('A8 leaves a capture at I8 after A9, B9, I9, H9; no defence is taught', async () => {
+    const state = [
+      { linha: 0, coluna: 0 }, { linha: 0, coluna: 1 },
+      { linha: 0, coluna: 8 }, { linha: 0, coluna: 7 },
+    ].reduce(colocarPedra, criarEstadoInicial('vs-computador', 'crjm-2027'));
+    const a8 = { linha: 1, coluna: 0 };
+    const i8 = { linha: 1, coluna: 8 };
+    expect(colocarPedra(colocarPedra(state, a8), i8).estado).toBe('vitoria-jogador2');
+    for (const move of state.jogadasValidas) {
+      const next = colocarPedra(state, move);
+      expect([a8, i8].some((reply) => colocarPedra(next, reply).estado === 'vitoria-jogador2')).toBe(true);
+    }
+
+    const adapter = new AtariGoV1Adapter({ client: new FakeClient(9) });
+    const response = await adapter.compute(buildRequest(state));
+    expect(response.forcedLoss).toBe(true);
+    expect(response.bestMove).toBeNull();
+    expect(response.topMoves).toEqual([]);
+    expect(response.criticalThreats?.[0]?.counterMove).toBeUndefined();
+    expect(response.turningPoints).toEqual([]);
+    expect(response.explainText).toBe('Nenhuma jogada impede a captura adversária no próximo turno.');
+    expect(getSuggestedAction(response, 'H3')).toBe('Identifica as liberdades dos grupos ameaçados e revê como chegaste a esta posição.');
+  });
+
+  test('uses a verified defence when the engine recommendation leaves a capture', async () => {
+    const state = [
+      { linha: 0, coluna: 0 }, { linha: 0, coluna: 1 },
+    ].reduce(colocarPedra, criarEstadoInicial('vs-computador', 'crjm-2027'));
+    const adapter = new AtariGoV1Adapter({ client: new FakeClient(40) });
+    const response = await adapter.compute(buildRequest(state));
+    const a8 = { linha: 1, coluna: 0 };
+    expect(response.forcedLoss).toBe(false);
+    expect(response.bestMove).toEqual(a8);
+    expect(response.criticalThreats?.[0]?.counterMove).toEqual(a8);
+  });
   test('emits critical threat and turning point when opponent has immediate capture', async () => {
     const state = criarEstadoInicial('vs-computador');
     state.tabuleiro[0]![0] = 'preta';
@@ -204,15 +243,15 @@ describe('AtariGoV1Adapter', () => {
     expect(mapLevelToLegacyDifficulty(5)).toBe('very-hard');
   });
 
-  test('forwards separated difficulty buckets for N2 and N3', async () => {
+  test('forwards separated difficulty buckets for competitive N2 and N3', async () => {
     const state = criarEstadoInicial('vs-computador');
     const client = new CapturingClient();
     const adapter = new AtariGoV1Adapter({ client });
 
-    await adapter.compute(buildRequest(state, 2));
+    await adapter.compute({ ...buildRequest(state, 2), mode: 'competitive' });
     expect(client.lastDifficulty).toBe('medium');
 
-    await adapter.compute(buildRequest(state, 3));
+    await adapter.compute({ ...buildRequest(state, 3), mode: 'competitive' });
     expect(client.lastDifficulty).toBe('hard');
   });
 
@@ -245,19 +284,49 @@ describe('AtariGoV1Adapter', () => {
 });
 
 describe('AtariGoV1Adapter — identificação do motor e nível efetivo da dica', () => {
+  test.each([1, 2] as const)('no N%i a dica aguarda o worker e usa o nível e orçamento N3', async (level) => {
+    const client = new FakeClient(40, { usedWasm: true });
+    const readiness = Promise.withResolvers<void>();
+    const adapter = new AtariGoV1Adapter({
+      client: Object.assign(client, { waitForLocalReady: () => readiness.promise }),
+    });
+    const pending = adapter.compute(buildRequest(criarEstadoInicial('vs-computador'), level));
+    expect(client.lastOverrides).toBeUndefined();
+    readiness.resolve();
+    const hint = await pending;
+
+    expect(client.lastOverrides).toMatchObject({ level: 3, timeBudgetMs: 500 });
+    expect(hint.hintEngine).toMatchObject({ requestedLevel: level, effectiveLevel: 3, engine: 'rust-wasm' });
+  });
+
   test('dica WASM no nível efetivo 5 (tutor limitado a N5 num jogo N6) identifica o nível', async () => {
     const client = new FakeClient(40, {
       usedWasm: true, lastEngine: 'rust-wasm', effectiveLevel: 5, assisted: false,
     });
     const adapter = new AtariGoV1Adapter({ client });
-    const response = await adapter.compute(buildRequest(criarEstadoInicial('vs-computador'), 5));
+    const response = await adapter.compute({
+      ...buildRequest(criarEstadoInicial('vs-computador')), mode: 'tutor', level: 6,
+    });
 
     expect(response.hintEngine).toEqual({
-      engine: 'rust-wasm', requestedLevel: 5, effectiveLevel: 5, assisted: false,
+      engine: 'rust-wasm', requestedLevel: 6, effectiveLevel: 5, assisted: false,
     });
     expect(response.stats.engine).toBe('rust-wasm');
     expect(response.warnings).toBeUndefined();
     expect(client.lastOverrides?.level).toBe(5);
+  });
+
+  test('cancelar durante o arranque impede o envio da dica obsoleta', async () => {
+    const client = new FakeClient(40, { usedWasm: true });
+    const readiness = Promise.withResolvers<void>();
+    const adapter = new AtariGoV1Adapter({
+      client: Object.assign(client, { waitForLocalReady: () => readiness.promise }),
+    });
+    const pending = adapter.compute(buildRequest(criarEstadoInicial('vs-computador')));
+    adapter.cancel();
+    readiness.resolve();
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+    expect(client.lastOverrides).toBeUndefined();
   });
 
   test('dica TS sem prova é identificada como assistida (sem crédito de nível)', async () => {
@@ -269,6 +338,13 @@ describe('AtariGoV1Adapter — identificação do motor e nível efetivo da dica
     expect(response.hintEngine.engine).toBe('ts-fallback');
     expect(response.hintEngine.effectiveLevel).toBe(3);
     expect(response.warnings).toHaveLength(1);
+    expect(getAtariGoHintEngineLabel(response.hintEngine)).toBe('Treino assistido (sem crédito de nível)');
+  });
+
+  test('uma dica TS com prova mantém a identificação do motor TS', async () => {
+    const client = new FakeClient(40, { lastEngine: 'ts-fallback', effectiveLevel: 3, assisted: false });
+    const hint = await new AtariGoV1Adapter({ client }).compute(buildRequest(criarEstadoInicial('vs-computador'), 3));
+    expect(getAtariGoHintEngineLabel(hint.hintEngine)).toBe('TS fallback');
   });
 
   test('sem métricas de nível, assume o nível pedido; a versão de regras chega ao cliente', async () => {

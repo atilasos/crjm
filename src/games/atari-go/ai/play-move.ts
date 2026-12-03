@@ -29,6 +29,7 @@ export interface AiMoveDecision {
 }
 
 export interface AiMoveClient {
+  waitForLocalReady?(): Promise<void>;
   getMove(
     state: AtariGoState,
     difficulty: AIDifficulty,
@@ -65,16 +66,19 @@ function legalIndexSet(state: AtariGoState): Set<number> {
 export async function decideAiMove(input: DecideAiMoveInput): Promise<AiMoveDecision | null> {
   const { client, state, difficulty, level, timeBudgetMs, maxWaitMs, isCancelled } = input;
   const legal = legalIndexSet(state);
-  if (legal.size === 0) return null;
+  if (legal.size === 0 || isCancelled?.()) return null;
 
   let failure: Exclude<AiMovePath, 'engine'> = 'fallback-null';
   if (client) {
     try {
+      if (level !== 6) await client.waitForLocalReady?.();
+      if (isCancelled?.()) return null;
       const outcome = await withTimeout(
         client.getMove(state, difficulty, { timeBudgetMs, level }),
         maxWaitMs,
         () => client.cancel(),
       );
+      if (isCancelled?.()) return null;
       if (outcome !== null) {
         if (legal.has(outcome.move)) {
           return {
@@ -91,6 +95,7 @@ export async function decideAiMove(input: DecideAiMoveInput): Promise<AiMoveDeci
         failure = 'fallback-illegal';
       }
     } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return null;
       failure = error instanceof Error && error.name === 'TimeoutError'
         ? 'fallback-timeout'
         : 'fallback-error';

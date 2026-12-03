@@ -8,6 +8,7 @@ interface WinnerAnnouncementProps {
   nomeJogador1?: string;
   nomeJogador2?: string;
   humanoEhJogador1?: boolean; // Em modo vs-computador, indica qual jogador o humano controla
+  detalhe?: string;
   onFechar: () => void;
   onNovoJogo: () => void;
 }
@@ -18,6 +19,7 @@ export function WinnerAnnouncement({
   nomeJogador1 = 'Jogador 1',
   nomeJogador2 = 'Jogador 2',
   humanoEhJogador1 = true,
+  detalhe,
   onFechar,
   onNovoJogo,
 }: WinnerAnnouncementProps) {
@@ -99,7 +101,7 @@ export function WinnerAnnouncement({
         role="dialog"
         aria-modal="true"
         aria-labelledby="winner-titulo"
-        aria-describedby="winner-mensagem"
+        aria-describedby={detalhe ? 'winner-mensagem winner-detalhe' : 'winner-mensagem'}
         className="winner-card"
         onClick={(e) => e.stopPropagation()}
       >
@@ -114,6 +116,9 @@ export function WinnerAnnouncement({
         <p id="winner-mensagem" className="mb-6 text-xl [color:var(--tinta-suave)]">
           {t(conteudo.mensagem)}
         </p>
+        {detalhe && (
+          <p id="winner-detalhe" className="mb-6 [color:var(--tinta-suave)]">{detalhe}</p>
+        )}
 
         <div className="flex justify-center gap-3">
           <button

@@ -3,6 +3,7 @@ import { afterEach } from 'bun:test';
 import { criarEstadoInicial, isJogadaValida } from '../logic';
 import { REGRAS_CRJM_2027 } from '../types';
 import type { AIRequest, AIResponse } from './types';
+import { decideAiMove } from './play-move';
 import {
   AtariGoAIClient,
   SERVER_AI_TOTAL_TIMEOUT_MS,
@@ -312,12 +313,14 @@ class FakeWorker {
   onmessage: ((event: MessageEvent<AIResponse>) => void) | null = null;
   onerror: (() => void) | null = null;
   posted: AIRequest[] = [];
+  onPost?: (message: AIRequest) => void;
   terminated = false;
   constructor(readonly url: URL | string, readonly options?: unknown) {
     FakeWorker.instances.push(this);
   }
   postMessage(message: AIRequest): void {
     this.posted.push(message);
+    this.onPost?.(message);
   }
   terminate(): void {
     this.terminated = true;
@@ -338,6 +341,99 @@ describe('AtariGoAIClient — worker (níveis reais, cancelamento, reinício)', 
     globalThis.Worker = FakeWorker as unknown as typeof Worker;
   }
   const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+  const game = criarEstadoInicial('vs-computador');
+
+  test('o arranque a frio fica fora do watchdog de uma jogada local', async () => {
+    install();
+    const client = new AtariGoAIClient();
+    const worker = FakeWorker.instances[0]!;
+    worker.onPost = (request) => {
+      if (request.type === 'choose') {
+        worker.emit({ type: 'result', id: request.id, move: 40, elapsedMs: 1, usedWasm: true, level: 1 });
+      }
+    };
+
+    try {
+      const pending = decideAiMove({ client, state: game, difficulty: 'easy', level: 1, timeBudgetMs: 100, maxWaitMs: 10 });
+      await Bun.sleep(40);
+      expect(worker.posted).toHaveLength(0);
+      worker.emit({ type: 'ready', usedWasm: true });
+
+      expect(await pending).toMatchObject({ move: 40, path: 'engine', engine: 'rust-wasm' });
+      expect(worker.posted[0]).toMatchObject({ timeBudgetMs: 100, coreLevel: 1 });
+    } finally {
+      client.terminate();
+    }
+  });
+
+  test('o arranque sem resposta acaba em recuo TS sem lançar pesquisa no worker', async () => {
+    install();
+    const client = new AtariGoAIClient();
+    const worker = FakeWorker.instances[0]!;
+    try {
+      const decision = await decideAiMove({
+        client, state: game, difficulty: 'easy', level: 1, timeBudgetMs: 100, maxWaitMs: 500,
+      });
+      expect(decision).toMatchObject({ path: 'engine', engine: 'ts-fallback', assisted: true });
+      expect(worker.posted).toHaveLength(0);
+      expect(worker.terminated).toBe(true);
+    } finally {
+      client.terminate();
+    }
+  });
+
+  test('cancelar quando chega a prontidão não envia a jogada obsoleta', async () => {
+    install();
+    const client = new AtariGoAIClient();
+    const worker = FakeWorker.instances[0]!;
+    try {
+      const pending = decideAiMove({ client, state: game, difficulty: 'easy', level: 1, timeBudgetMs: 100, maxWaitMs: 350 });
+      worker.emit({ type: 'ready', usedWasm: true });
+      client.cancel();
+      expect(await pending).toBeNull();
+      expect(worker.posted).toHaveLength(0);
+      expect(client.metrics.lastEngine).toBeUndefined();
+    } finally {
+      client.terminate();
+    }
+  });
+
+  test('N6 inicia o pedido remoto sem aguardar um worker frio', async () => {
+    install();
+    const { fetchFn, calls } = serverOkFetch(40);
+    const client = new AtariGoAIClient({ serverFetch: fetchFn });
+    const worker = FakeWorker.instances[0]!;
+    try {
+      const pending = decideAiMove({
+        client, state: game, difficulty: 'very-hard', level: 6, timeBudgetMs: 2000, maxWaitMs: 5000,
+      });
+      expect(calls).toEqual(['/api/ai/atari-go/move']);
+      expect(await pending).toMatchObject({ engine: 'server-nn' });
+      expect(worker.posted).toHaveLength(0);
+      expect(client.ready).toBe(false);
+    } finally {
+      client.terminate();
+    }
+  });
+
+  test('cancelar a jogada N6 em curso não produz um recuo TS obsoleto', async () => {
+    install();
+    const { fetchFn } = makeFetchMock((_url, init) => new Promise((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => reject(new DOMException('cancelled', 'AbortError')), { once: true });
+    }));
+    const client = new AtariGoAIClient({ serverFetch: fetchFn });
+    try {
+      const pending = decideAiMove({
+        client, state: game, difficulty: 'very-hard', level: 6, timeBudgetMs: 2000, maxWaitMs: 5000,
+      });
+      client.cancel();
+      expect(await pending).toBeNull();
+      expect(client.metrics.lastEngine).toBeUndefined();
+      expect(FakeWorker.instances[0]?.posted).toHaveLength(0);
+    } finally {
+      client.terminate();
+    }
+  });
 
   test('URL de produção versionada e níveis 1..5 reais no pedido (nunca o preset legado)', async () => {
     install();

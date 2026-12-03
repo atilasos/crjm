@@ -19,6 +19,7 @@ export const SERVER_AI_BASE_URL = '/api/ai/atari-go';
 export const SERVER_AI_TOTAL_TIMEOUT_MS = 2500;
 /** Servidor (2,5 s) + fallback local N5 (2 s) + margem de UI. */
 export const SERVER_AI_WITH_FALLBACK_TIMEOUT_MS = 5000;
+const LOCAL_WORKER_READY_TIMEOUT_MS = 1000;
 /** Nível que ativa o caminho servidor (rede neuronal, N6 «Mestre»). */
 const SERVER_AI_LEVEL = 6;
 /** Perfil usado no recuo local quando o servidor falha. */
@@ -108,12 +109,13 @@ interface PendingRequest {
 export class AtariGoAIClient {
   private worker: Worker | null = null;
   private isReady = false;
+  private readonly readinessWaiters = new Set<() => void>();
   private nextId = 1;
   private pending = new Map<number, PendingRequest>();
   private currentMetrics: AIMetrics = { ...INITIAL_METRICS };
   private options: AIClientOptions;
   private serverAbortController: AbortController | null = null;
-  private serverGeneration = 0;
+  private operationGeneration = 0;
 
   constructor(options: AIClientOptions = {}) {
     this.options = options;
@@ -167,6 +169,7 @@ export class AtariGoAIClient {
     this.pending.clear();
     const wasReady = this.isReady;
     this.isReady = true;
+    this.finishReadinessWaits();
     if (!wasReady) this.options.onReady?.();
     if (pending.length === 0) this.publish({ ...INITIAL_METRICS });
     for (const request of pending) request.resolve(request.runFallback());
@@ -190,6 +193,7 @@ export class AtariGoAIClient {
   private onMessage(msg: AIResponse): void {
     if (msg.type === 'ready') {
       this.isReady = true;
+      this.finishReadinessWaits();
       this.options.onReady?.();
       return;
     }
@@ -210,7 +214,7 @@ export class AtariGoAIClient {
         request.resolve(request.runFallback());
         return;
       }
-      const level = (msg.level ?? request.level) as DifficultyLevel;
+      const level = msg.level ?? request.level;
       const outcome: AIMoveOutcome = msg.usedWasm
         ? { move: msg.move, engine: 'rust-wasm', effectiveLevel: level, assisted: false }
         : this.tsOutcome(msg.move, level);
@@ -278,10 +282,10 @@ export class AtariGoAIClient {
         }),
         signal: AbortSignal.any([signal, AbortSignal.timeout(totalTimeoutMs)]),
       });
-      if (signal.aborted || generation !== this.serverGeneration || !response.ok) return null;
+      if (signal.aborted || generation !== this.operationGeneration || !response.ok) return null;
 
       const data = (await response.json()) as ServerMoveResponse;
-      if (signal.aborted || generation !== this.serverGeneration) return null;
+      if (signal.aborted || generation !== this.operationGeneration) return null;
       const move = data?.move;
       if (typeof move !== 'number' || !Number.isInteger(move) || move < 0 || move > 80) {
         return null;
@@ -297,7 +301,7 @@ export class AtariGoAIClient {
         return null;
       }
       if (!isLegalIndex(state, move)) return null;
-      if (signal.aborted || generation !== this.serverGeneration) return null;
+      if (signal.aborted || generation !== this.operationGeneration) return null;
 
       return {
         move,
@@ -321,22 +325,21 @@ export class AtariGoAIClient {
   ): Promise<AIMoveOutcome | null> {
     // Estado terminal / sem colocação legal: nunca produz coordenadas nem toca no servidor.
     if (legalMovesOf(state).length === 0) {
-      this.serverGeneration += 1;
-      this.serverAbortController?.abort();
-      this.serverAbortController = null;
-      this.publish({ ...INITIAL_METRICS });
+      this.cancel();
       return null;
     }
 
+    const requested = resolveRequestedLevel(difficulty, overrides.level);
+    const generation = ++this.operationGeneration;
+    this.finishReadinessWaits();
+    this.serverAbortController?.abort();
+    this.serverAbortController = null;
     this.publish({ ...this.currentMetrics, isThinking: true });
 
-    const requested = resolveRequestedLevel(difficulty, overrides.level);
     let localLevel: DifficultyLevel;
     let localOverrides: AIComputeOverrides = overrides;
 
     if (requested === SERVER_AI_LEVEL) {
-      const generation = ++this.serverGeneration;
-      this.serverAbortController?.abort();
       const controller = new AbortController();
       this.serverAbortController = controller;
       const server = await this.tryServerMove(state, overrides, controller.signal, generation);
@@ -364,7 +367,9 @@ export class AtariGoAIClient {
           modelHash: server.modelHash,
         };
       }
-      if (controller.signal.aborted || generation !== this.serverGeneration) return null;
+      if (controller.signal.aborted || generation !== this.operationGeneration) {
+        throw new DOMException('cancelled', 'AbortError');
+      }
       // Recuo identificado: perfil N5 local (o nível efetivo passa a 5).
       localLevel = SERVER_FALLBACK_LEVEL;
       localOverrides = {
@@ -373,10 +378,7 @@ export class AtariGoAIClient {
         timeBudgetMs: getDifficultyProfile(SERVER_FALLBACK_LEVEL).timeBudgetMs,
       };
     } else {
-      this.serverGeneration += 1;
-      this.serverAbortController?.abort();
-      this.serverAbortController = null;
-      localLevel = requested as DifficultyLevel;
+      localLevel = requested;
     }
 
     return this.computeLocal(state, localLevel, localOverrides);
@@ -441,18 +443,52 @@ export class AtariGoAIClient {
     difficulty: AIDifficulty = 'hard',
     overrides: AIComputeOverrides = {},
   ): Promise<number | null> {
-    const outcome = await this.getMove(state, difficulty, overrides);
-    return outcome === null ? null : outcome.move;
+    try {
+      const outcome = await this.getMove(state, difficulty, overrides);
+      return outcome === null ? null : outcome.move;
+    } catch (error) {
+      if (overrides.level === SERVER_AI_LEVEL && error instanceof DOMException && error.name === 'AbortError') {
+        return null;
+      }
+      throw error;
+    }
+  }
+
+  /** O relógio de pesquisa local só começa depois da prontidão ou do recuo para TS. */
+  async waitForLocalReady(): Promise<void> {
+    const worker = this.worker;
+    if (!worker || this.isReady) return;
+    const generation = this.operationGeneration;
+    await new Promise<void>((resolve) => {
+      const finish = () => {
+        clearTimeout(timer);
+        this.readinessWaiters.delete(finish);
+        resolve();
+      };
+      const timer = setTimeout(() => {
+        if (generation === this.operationGeneration && this.worker === worker && !this.isReady) {
+          this.fallbackToNoWorker('worker-startup-timeout');
+        }
+        finish();
+      }, LOCAL_WORKER_READY_TIMEOUT_MS);
+      this.readinessWaiters.add(finish);
+    });
+    if (generation !== this.operationGeneration) throw new DOMException('cancelled', 'AbortError');
+  }
+
+  private finishReadinessWaits(): void {
+    for (const finish of this.readinessWaiters) finish();
   }
 
   private cancelAll(respawnWorker: boolean): void {
-    this.serverGeneration += 1;
+    this.operationGeneration += 1;
+    this.finishReadinessWaits();
     this.serverAbortController?.abort();
     this.serverAbortController = null;
     const hadPending = this.pending.size > 0;
     for (const [id, p] of this.pending) {
       this.pending.delete(id);
-      p.reject(new Error('cancelled'));
+      p.reject(new DOMException('cancelled', 'AbortError'));
     }
     this.currentMetrics = { ...INITIAL_METRICS };
     this.options.onMetricsUpdate?.(this.currentMetrics);
