@@ -1,0 +1,54 @@
+{
+  "base": "7ec367c7314ff0eb889c6b76a92f997520d2c263",
+  "official": {
+    "regulamento": {
+      "url": "https://projetosdre.madeira.gov.pt/crjmram/wp-content/uploads/sites/5/2026/09/Regulamento_11CRJM.pdf",
+      "sha256": "347c905da51803003e157c4485f577201002d8b5a267a7f4acbf795d0fe50621"
+    },
+    "ficha": {
+      "url": "https://projetosdre.madeira.gov.pt/crjmram/wp-content/uploads/sites/5/2026/09/Tabuleiro_Regras_Atari_Go1.docx",
+      "sha256": "516f382d796b4690fba89ea109fbd372a94f8e891fee3ada7af1a0ab26829eec"
+    }
+  },
+  "plan": {
+    "path": "docs/research/atari-go-11crjm.md",
+    "sha256": "a676f8064abb5f3d4ccfe62dd1922be6b751d1d995534dcefb625e3da4dd069d",
+    "round": 8,
+    "reviews": [
+      {
+        "model": "Claude Opus 5.5",
+        "score": 9,
+        "verdict": "APPROVE",
+        "receipt": "node:delegated-task:command%3Amcp%3Af797718b-4cb0-42b7-936d-1bc6ba406265%3Adelegate-task%3Aatari-plan-r8-opus"
+      },
+      {
+        "model": "GPT-6.2 Sol",
+        "score": 9,
+        "verdict": "APPROVE",
+        "receipt": "node:delegated-task:command%3Amcp%3Af797718b-4cb0-42b7-936d-1bc6ba406265%3Adelegate-task%3Aatari-plan-r8-sol"
+      },
+      {
+        "model": "Gemini 4 Neon High",
+        "score": 9,
+        "verdict": "APPROVE",
+        "receipt": "node:delegated-task:command%3Amcp%3Af797718b-4cb0-42b7-936d-1bc6ba406265%3Adelegate-task%3Aatari-plan-r8-gemini"
+      },
+      {
+        "model": "Grok 4.7",
+        "score": 9,
+        "verdict": "APPROVE",
+        "receipt": "node:delegated-task:command%3Amcp%3Af797718b-4cb0-42b7-936d-1bc6ba406265%3Adelegate-task%3Aatari-plan-r8-grok"
+      }
+    ]
+  },
+  "historical": {
+    "files": {
+      "atari-go.worker.js": "3c410c0c84ca8343279bff777fcee0ce56d1f6a660a26ec007768d328c151828",
+      "wasm/pkg/atari_go_ai.js": "4f9ae9346116c3a7870e7fc074ebc9ab49fd8f7d08c7f2c6bc1b91e5cffb17ad",
+      "wasm/pkg/atari_go_ai_bg.wasm": "642fb1073da444ed39320fd6f7c06f5a94e7af08a374ded5d6b1a57708a53f22"
+    },
+    "checkpoint": "a27901ef01499da222ebe4ef5b4b4323bb5711088e8bcb6a63ac6dc3ce17d651",
+    "publicInferenceHTTP": 503,
+    "date": "2026-12-02"
+  }
+}
