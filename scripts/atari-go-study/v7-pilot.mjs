@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { describeEngine } from '../atari-go-matches/engines.mjs';
@@ -19,6 +19,23 @@ const powerTrials = 600;
 
 export function v7Inputs() {
   return { protocol: asInput(protocolPath), runner: asInput(V7_PILOT) };
+}
+
+export function assertV7Inputs(frozen, configPath) {
+  const current = v7Inputs();
+  assert.deepEqual(frozen.protocol, current.protocol, 'V7 pilot protocol changed');
+  if (frozen.runner.sha256 === current.runner.sha256) {
+    assert.deepEqual(frozen.runner, current.runner, 'V7 pilot runner changed');
+    return;
+  }
+  const operations = join(dirname(configPath), 'operations');
+  const receipt = readJson(join(operations, 'v7-pilot-replay-correction.json'));
+  assert.deepEqual(receipt, {
+    frozen: frozen.runner, current: current.runner,
+    archived: asInput(join(operations, 'v7-pilot-original.mjs')),
+  }, 'V7 replay correction provenance differs');
+  assert.equal(receipt.archived.sha256, frozen.runner.sha256, 'Original V7 runner archive differs');
+  assert.equal(frozen.runner.path, current.runner.path, 'V7 pilot runner path changed');
 }
 
 export function v7Cohort(spec, protocol = readJson(protocolPath)) {
@@ -59,7 +76,7 @@ function collect(ctx, spec, files) {
     engines: [spec.subject, spec.opponent].map(id => describeEngine(id, ctx.config)),
     families: openings.map(({ family }) => family),
   };
-  assert.deepEqual(rows[0], expected, `V7 pilot journal provenance differs for ${spec.id}`);
+  assert.deepEqual(rows[0], JSON.parse(JSON.stringify(expected)), `V7 pilot journal provenance differs for ${spec.id}`);
   const byFamily = new Map(openings.map(opening => [opening.family, opening]));
   const games = new Set();
   for (const game of rows.slice(1)) {
@@ -82,7 +99,7 @@ export function v7Screen(ctx, files) {
     const score = bootstrap([...read.scores.values()], id);
     return { id, minimum, score, pass: score.estimate >= minimum, raw: read.raw };
   });
-  return { schema: 1, protocol: ctx.config.pilotV7.protocol, config: ctx.frozen.config,
+  return { schema: 1, protocol: ctx.config.pilotV7.protocol, config: ctx.frozen.config, replayRunner: asInput(V7_PILOT),
     validation: asInput(files.commitment), matches, pass: matches.every(({ pass }) => pass) };
 }
 
@@ -155,7 +172,7 @@ async function run() {
   const { config: configPath, commitment, match, profile, out } = values;
   assert.ok(configPath && commitment && match && ['normal', 'slow'].includes(profile) && out, 'V7 pilot arguments are incomplete');
   const config = readJson(configPath);
-  assert.deepEqual(config.pilotV7, v7Inputs(), 'V7 pilot protocol or runner changed');
+  assertV7Inputs(config.pilotV7, configPath);
   assert.deepEqual(config.pilotCommitment, asInput(commitment), 'V7 pilot commitment changed');
   freeze(config, configPath);
   const spec = schedule(config).find(row => row.id === match);

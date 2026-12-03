@@ -12,7 +12,7 @@ import { wasmIdentity } from '../atari-go-matches/engines.mjs';
 import { workerEvidence } from '../atari-go-matches/worker-probe.mjs';
 import { progression } from '../atari-go-tactical-evaluation/corpus.mjs';
 import { PROTOCOL, SOURCE as BOUNDED, validatePair, workload } from './bounded-work.mjs';
-import { V7_PILOT, sizeV7, v7Inputs, v7Screen, v7Validation } from './v7-pilot.mjs';
+import { V7_PILOT, assertV7Inputs, sizeV7, v7Inputs, v7Screen, v7Validation } from './v7-pilot.mjs';
 import { ASSET_REVISION, CPU, DATA, HISTORICAL_CHECKPOINT, SLOW_PERCENT, assets, assertPrivate, certificateCpus, checkCpu,
   cpuRecord, serverConfig, serverManifest } from './preflight.mjs';
 
@@ -264,7 +264,7 @@ function context(study) {
   const { reserve, verifier } = receipt;
   const v7 = config.pilotV7;
   if (v7) {
-    assert.deepEqual(v7, v7Inputs(), 'V7 pilot protocol or runner changed');
+    assertV7Inputs(v7, configPath);
     assert.deepEqual(config.pilotCommitment, reserve?.openingCommitment, 'V7 opening commitment differs');
   }
   if (reserve) {
@@ -311,7 +311,10 @@ function readingPlan(ctx, value) {
   }
   const review = readJson(join(ctx.study, 'plan-review.json'));
   assert.deepEqual(review.plan, actual, 'Plan has no completed sizing receipt');
-  if (ctx.v7) assert.deepEqual(plan.pilotScreen, asInput(join(ctx.study, 'n1-pilot-screen.json')), 'V7 screening evidence changed');
+  if (ctx.v7) {
+    assert.deepEqual(plan.pilotScreen, asInput(join(ctx.study, 'n1-pilot-screen.json')), 'V7 screening evidence changed');
+    assert.deepEqual(readJson(plan.pilotScreen.path).replayRunner, asInput(V7_PILOT), 'V7 pilot replay runner changed');
+  }
   assert.deepEqual(review.workerInputs, workerInputs(ctx),
     'Worker evidence has changed since plan review');
   assert.deepEqual(review.workerSelection, workerSelection(ctx), 'Worker selection changed since plan review');
@@ -542,10 +545,13 @@ function workerInputs(ctx) {
   const selection = workerSelection(ctx);
   if (!selection) return workerPaths(ctx.study).map(asInput);
   const receipt = readJson(selection.path);
-  assert.deepEqual(workerPaths(ctx.study).map(asInput), receipt.original, 'Original worker evidence changed');
-  assert.deepEqual(asInput(receipt.protocol.path), receipt.protocol, 'Worker retry protocol changed');
-  const attempt = workerPaths(join(ctx.study, 'worker-attempt-2')).map(asInput);
-  assert.deepEqual(attempt, receipt.retry, 'Worker retry evidence changed');
+  const original = workerPaths(ctx.study).map(asInput);
+  assert.deepEqual(original, receipt.original, 'Original worker evidence changed');
+  assert.deepEqual(asInput(receipt.protocol.path), receipt.protocol, 'Worker throughput protocol changed');
+  const boundedFirst = receipt.strategy === 'bounded-first';
+  const attempt = boundedFirst ? original : workerPaths(join(ctx.study, 'worker-attempt-2')).map(asInput);
+  if (boundedFirst) assert.ok(ctx.v7 && receipt.supplement, 'V7 bounded work evidence is required');
+  else assert.deepEqual(attempt, receipt.retry, 'Worker retry evidence changed');
   if (receipt.supplement) {
     const protocol = readJson(receipt.protocol.path);
     const expected = workload(ctx.config, ctx.configPath, ctx.openingCommitment);
@@ -574,6 +580,52 @@ function boundedJob(ctx, profile, out) {
     argv: [P, BOUNDED, '--config', ctx.configPath, '--profile', profile, '--commitment', ctx.openingCommitment, '--out', out] };
 }
 
+function measureBounded(ctx, expected, latencyInputs) {
+  const supplementDir = join(ctx.study, 'worker-supplement-v1');
+  mkdirSync(supplementDir, { mode: 0o700, recursive: true });
+  const raw = PROFILES.map((profile) => join(supplementDir, `bounded-${profile}.json`));
+  for (const [i, profile] of PROFILES.entries()) {
+    if (!existsSync(raw[i])) assert.equal(runJob(ctx, boundedJob(ctx, profile, raw[i])), 0, 'Bounded work failed');
+  }
+  const bounded = raw.map(readJson);
+  const result = validatePair(...bounded, expected);
+  for (const [i, path] of workerPaths(supplementDir).entries()) {
+    safeWrite(path, { ...readJson(latencyInputs[i].path), workload: { complete: true, rows: bounded[i].rows } }, true);
+  }
+  return {
+    selected: workerPaths(supplementDir).map(asInput),
+    supplement: { raw: raw.map(asInput), result, protocol: PROTOCOL },
+  };
+}
+
+function boundedWorker(ctx, dryRun) {
+  assert.ok(ctx.v7, 'The independently preregistered throughput method is for V7');
+  assert.ok(!existsSync(join(ctx.study, 'plan.json')), 'Worker evidence must precede plan sizing');
+  const protocolPath = join(ctx.study, 'worker-bounded-protocol.json');
+  const protocol = {
+    schema: 1, phase: 'pilot', strategy: 'bounded-first', pilot: ctx.v7.protocol,
+    policy: 'Use only the dedicated N3 workload for throughput, and every worker sample for latency and diversity.',
+    fallback: workload(ctx.config, ctx.configPath, ctx.openingCommitment),
+  };
+  const paths = workerPaths(ctx.study);
+  if (dryRun) return print(protocol);
+  if (!existsSync(protocolPath)) {
+    assert.ok(paths.every((path) => !existsSync(path)), 'Register the V7 workload before collecting worker evidence');
+  }
+  safeWrite(protocolPath, protocol, true);
+  for (const [i, profile] of PROFILES.entries()) {
+    if (!existsSync(paths[i])) assert.equal(runJob(ctx, workerJob(ctx, profile)), 0, 'Worker profile failed');
+  }
+  const original = paths.map(asInput);
+  const { selected, supplement } = measureBounded(ctx, protocol.fallback, original);
+  safeWrite(join(ctx.study, 'worker-selection.json'), {
+    strategy: protocol.strategy, original, protocol: asInput(protocolPath), selected, supplement,
+  }, true);
+  const evidence = throughput(ctx);
+  print({ ...evidence, selection: workerSelection(ctx), supplement });
+  process.exitCode = evidence.pass ? 0 : 1;
+}
+
 function retryWorker(ctx, dryRun) {
   const original = workerPaths(ctx.study).map(asInput);
   const [normal, slow] = original.map(({ path }) => path);
@@ -599,19 +651,7 @@ function retryWorker(ctx, dryRun) {
   let selected = retry;
   let supplement = null;
   if (second.throughputEvidence?.method !== 'identical-search-work') {
-    const supplementDir = join(ctx.study, 'worker-supplement-v1');
-    mkdirSync(supplementDir, { mode: 0o700, recursive: true });
-    const raw = PROFILES.map((profile) => join(supplementDir, `bounded-${profile}.json`));
-    for (const [i, profile] of PROFILES.entries()) {
-      if (!existsSync(raw[i])) assert.equal(runJob(ctx, boundedJob(ctx, profile, raw[i])), 0, 'Bounded work failed');
-    }
-    const bounded = raw.map(readJson);
-    const result = validatePair(...bounded, protocol.fallback);
-    supplement = { raw: raw.map(asInput), result, protocol: PROTOCOL };
-    for (const [i, path] of workerPaths(supplementDir).entries()) {
-      safeWrite(path, { ...readJson(retry[i].path), workload: { complete: true, rows: bounded[i].rows } }, true);
-    }
-    selected = workerPaths(supplementDir).map(asInput);
+    ({ selected, supplement } = measureBounded(ctx, protocol.fallback, retry));
   }
   safeWrite(join(ctx.study, 'worker-selection.json'), { original, protocol: asInput(protocolPath), retry, selected, supplement }, true);
   const evidence = throughput(ctx);
@@ -838,6 +878,7 @@ async function main(args) {
     return await runJobs(ctx, [job], options['dry-run']);
   }
   if (verb === 'worker') {
+    if (options.profile === 'bounded') return boundedWorker(ctx, options['dry-run']);
     if (options.profile === 'retry') return retryWorker(ctx, options['dry-run']);
     if (options.profile === 'verify') {
       const result = throughput(ctx);
