@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "phase": "original-public-pilot-replay",
+  "productCommit": "b091431da867ff80bec9c2fe503f3797da8b765e",
+  "configSha256": "3803568eb31eec79dc98dc45877226e15c5d751e2224f34f222af336f812260a",
+  "mergedSha256": "71d912cbb44395a8a47219f5ebbe94881738279c2c689f78b1c98a156062bd9a",
+  "traceSha256": {
+    "normal": "7cf5f450c8ceed309726499a735bcd98ae73e8b5facb5819db9bad1c1d2b3c49",
+    "slow": "a65edfd1dfdef77c0ff0b814f76e058e232c7a2db9187ff4bcbf4ae33b5229b0"
+  },
+  "fallbackVerifierSha256": "9e3c6a13d17920e40a820897a865afbc2eb6c45afd95cd4133912ec9e31ac638",
+  "groups": [
+    {
+      "profile": "normal",
+      "level": 1,
+      "motif": "immediate-capture",
+      "decisions": 24,
+      "correct": 24,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "profile": "normal",
+      "level": 2,
+      "motif": "immediate-capture",
+      "decisions": 24,
+      "correct": 24,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "profile": "normal",
+      "level": 2,
+      "motif": "immediate-defense",
+      "decisions": 24,
+      "correct": 24,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "profile": "normal",
+      "level": 3,
+      "motif": "immediate-capture",
+      "decisions": 24,
+      "correct": 24,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "profile": "normal",
+      "level": 3,
+      "motif": "immediate-defense",
+      "decisions": 24,
+      "correct": 24,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "profile": "normal",
+      "level": 3,
+      "motif": "quiet-safety",
+      "decisions": 24,
+      "correct": 24,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "profile": "slow",
+      "level": 1,
+      "motif": "immediate-capture",
+      "decisions": 24,
+      "correct": 24,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "profile": "slow",
+      "level": 2,
+      "motif": "immediate-capture",
+      "decisions": 24,
+      "correct": 24,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "profile": "slow",
+      "level": 2,
+      "motif": "immediate-defense",
+      "decisions": 24,
+      "correct": 24,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "profile": "slow",
+      "level": 3,
+      "motif": "immediate-capture",
+      "decisions": 24,
+      "correct": 24,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "profile": "slow",
+      "level": 3,
+      "motif": "immediate-defense",
+      "decisions": 24,
+      "correct": 24,
+      "minimum": 1,
+      "pass": true
+    },
+    {
+      "profile": "slow",
+      "level": 3,
+      "motif": "quiet-safety",
+      "decisions": 24,
+      "correct": 24,
+      "minimum": 1,
+      "pass": true
+    }
+  ],
+  "passed": true
+}
