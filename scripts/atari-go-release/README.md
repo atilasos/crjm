@@ -47,3 +47,18 @@ python3 scripts/atari-go-release/release.py rollback /absolute/path/to/release.j
 `stage` prepares read-only copies of both releases. `activate` verifies the running tournament and portal, checks three consecutive remote health responses when applicable, backs up the learner SQLite database with `sqlite3_backup`, and installs a portal-only drop-in referencing `current` for both `WorkingDirectory` and the Atari Go environment file. A single symlink rename selects the code, assets, and inference URL for the next portal process. The script restarts the portal and checks its portal health, bundle, proxy identity, and asset hashes. Keep the private backup available for incident recovery.
 
 `rollback` changes the same symlink back and restarts the portal. The old bundle, older legacy URLs and the candidate's versioned worker/WASM remain available. Keeping the portal drop-in after rollback is necessary for open candidate tabs. The original checkout, original systemd configuration, learner database, and tournament process remain available throughout. The public browser checks and the elected N6 performance check are separate release steps.
+
+## Verify the published portal in Chromium
+
+After activation, open a dedicated Agent Browser Hub session. Set the origin to the published HTTPS portal and supply the manifest from the approved local release. Use a new path for the receipt.
+
+```bash
+manifest=/absolute/path/to/approved/dist/ai/atari-go/release.json
+revision="$(jq -er .revision "$manifest")"
+node scripts/atari-go-release/verify-public.mjs "$portal_origin" "$hub_session" \
+  "$revision" "$approved_model_sha256" "$receipt" --manifest "$manifest"
+```
+
+The command selects N1–N6 in one anonymous learner session. It plays an opening at N1 and observes Chromium's requests for the versioned worker and WASM. It hashes the browser response bodies when available, or downloads the same URLs if Chromium has already released those bodies. It also checks the separately published WASM glue. It starts a fresh game at N6 and checks one same-origin reply, the rendered stone, the effective level and the approved model identity. Both games stop after the computer's first reply. The browser request filter permits the N6 move request and blocks other writes. Close the Hub session after the command exits.
+
+To rehearse, point the same command at an isolated portal serving the approved assets with a private CPU inference fixture. Pass the fixture's model SHA-256 and append `--fixture`. This mode accepts only an explicit `http://127.0.0.1:PORT` origin and labels the receipt `loopback-fixture`.
