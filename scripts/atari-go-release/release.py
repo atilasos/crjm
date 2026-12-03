@@ -208,8 +208,12 @@ def build_candidate(repository, revision, target, tournament_url):
         subprocess.run(['tar', '-xf', '-', '-C', target], stdin=archive, check=True)
     env = {**os.environ, 'VITE_TOURNAMENT_SERVER_URL': tournament_url,
            'BUN_PUBLIC_TOURNAMENT_SERVER_URL': tournament_url}
-    subprocess.run(['bun', 'install', '--frozen-lockfile'], cwd=target, env=env, check=True)
-    subprocess.run(['bun', 'run', 'build'], cwd=target, env=env, check=True)
+    bun = shutil.which('bun')
+    require(bun is not None, 'release build requires Bun on PATH')
+    subprocess.run([bun, 'install', '--frozen-lockfile'], cwd=target, env=env, check=True)
+    # A package script also puts node_modules/.bin on PATH. The Tailwind plugin
+    # installs a different Bun there, which emits different worker bytes.
+    subprocess.run([bun, 'run', './build.ts'], cwd=target, env=env, check=True)
 
 
 def input_path(config, key):

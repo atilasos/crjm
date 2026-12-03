@@ -14,7 +14,7 @@ The rehearsal starts scratch portal and tournament user units on separate ports,
 
 ## Production release
 
-Run this after the candidate has passed the release gates. Keep both checkouts clean and supply the expected SHAs. The script builds a fresh export of the exact candidate commit with `VITE_TOURNAMENT_SERVER_URL=wss://crjmai-torneio.infantinho.xyz` and a frozen Bun lockfile. On the first use, the portal must still use the same old checkout as `crjm-tournament`. Existing systemd unit files and drop-ins remain in place. The script records the original portal drop-in paths and requires its own `90-atari-go-release.conf` path to be unused.
+Run this after the candidate has passed the release gates. Keep both checkouts clean and supply the expected SHAs. The script builds a fresh export of the exact candidate commit with `VITE_TOURNAMENT_SERVER_URL=wss://crjmai-torneio.infantinho.xyz` and a frozen Bun lockfile. Put the Bun executable used to freeze the worker on PATH (1.3.14 for the December V5 candidate). Staging checks the content hash of the rebuilt worker, glue and WASM before activation. On the first use, the portal must still use the same old checkout as `crjm-tournament`. Existing systemd unit files and drop-ins remain in place. The script records the original portal drop-in paths and requires its own `90-atari-go-release.conf` path to be unused.
 
 Create a private JSON file with the following keys. The loopback ports and database path are examples. Use the existing absolute learner database path and the actual origin of the running portal. Use the model hash for remote inference or set `candidate_local` to `true` for a local N6.
 
