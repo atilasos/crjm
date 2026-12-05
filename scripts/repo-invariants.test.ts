@@ -4,7 +4,7 @@
  * ou atualiza a exceção aqui com o motivo — não acrescentes prosa.
  */
 import { describe, expect, test } from 'bun:test';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const root = join(import.meta.dir, '..');
@@ -17,6 +17,7 @@ const pkg = JSON.parse(read('package.json')) as {
 
 function walk(dir: string, accept: (path: string) => boolean): string[] {
   const out: string[] = [];
+  if (!existsSync(join(root, dir))) return out; // docs may be pruned; the invariant still holds
   for (const entry of readdirSync(join(root, dir))) {
     if (entry === 'node_modules' || entry === 'target' || entry.startsWith('.')) continue;
     const rel = join(dir, entry);
