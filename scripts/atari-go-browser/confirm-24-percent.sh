@@ -6,7 +6,8 @@ if [[ $# != 4 ]]; then
   exit 2
 fi
 cd "$(dirname "$0")/../.."
-exec flock --close /tmp/crjm-atari-go-arena-1000.lock bash -s -- "$@" <<'LOCKED'
+# Keep this path in sync with scripts/benchmark-gate.ts.
+exec flock --close "/tmp/crjm-benchmark-$(id -u).lock" bash -s -- "$@" <<'LOCKED'
 set -euo pipefail
 session=$1
 revision=$2

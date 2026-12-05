@@ -1,4 +1,4 @@
-import { mkdir, readFile, readdir, readlink, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { aplicarJogada, criarEstadoInicial } from '../src/games/y/logic';
@@ -9,6 +9,7 @@ import { actionCode, adjacent, automorphisms, canonical, decodeAction, emptyPair
 import { categories, tacticsPerCategory, validateTactic, type TacticalCase } from './y-arena-oracle';
 import { arenaHash, decide, engineHash, host, latencySummary, levels, normalWorkLimits, pairedIntervals, parseConfig, profiles,
   publicationPhase, readManifest, readReserved, workerHash, writeFreeze, type Config, type Decision } from './y-arena-runtime';
+import { assertVerdictSample, runUnderBenchmarkLock } from './benchmark-gate';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -29,12 +30,13 @@ const { values, positionals } = parseArgs({
     profile: { type: 'string' },
     input: { type: 'string' },
     out: { type: 'string' },
+    smoke: { type: 'boolean' },
     help: { type: 'boolean' },
   },
 });
 
 const command = positionals[0] ?? 'play';
-const help = `Development: bun scripts/y-arena.ts --higher 3 --lower 2 --pairs 10 --seed dev --config /tmp/config.json
+const help = `Development: bun scripts/y-arena.ts --smoke --higher 3 --lower 2 --pairs 10 --seed dev --config /tmp/config.json
 Empty board: add --mode empty (default is stratified).
 First-piece responses: add --mode swap.
 Freeze: bun scripts/y-arena.ts freeze --attempt n5-a1 --private-dir DIRECTORY --mobile-evidence N4_REPORT --mobile-evidence N5_REPORT --reduced-config FILE --out FREEZE
@@ -311,7 +313,7 @@ function verifyReplayReport(value: unknown) {
     const threshold = strengthThreshold(higher);
     const criteria = { strength: strengthPassed(empty, seats, starts.length, winRate, threshold, intervals), time };
     for (const [label, expected] of Object.entries({ games, pairs: starts.length, winRate, seats, intervals,
-      threshold: empty ? null : threshold, criteria, passed: criteria.strength && criteria.time })) {
+      threshold: empty ? null : threshold, criteria, passed: report.verdictEligible !== false && criteria.strength && criteria.time })) {
       compareRecorded(report[label], expected, label);
     }
   }
@@ -388,6 +390,7 @@ async function runLocked() {
     reservation: reservation ? { id: lotId, profile: values.profile ?? (mode === 'reduced' ? 'reduced' : 'normal'),
       freezeSha256: reservation.freezeSha256, lotSha256: reservation.lotSha256 } : null,
     developmentMaster: reservation ? undefined : master };
+  const positionSample = { games: 0, seed: bootstrapSeed, verdictEligible: false };
   const save = async (result: object) => {
     if (await engineHash() !== fingerprint || await arenaHash() !== evaluatorFingerprint) throw new Error('Engine or evaluator changed during the timed run');
     const report = { ...base, ...result };
@@ -412,10 +415,10 @@ async function runLocked() {
       coverage: !reservation || Object.values(covered).every(n => n === tacticsPerCategory),
       time: Object.values(latency).every(stats => stats.withinBudgetPlus100 && !stats.timeouts) };
     const passed = Object.values(criteria).every(Boolean);
-    const report = { mode, level, covered, results, passed, criteria, latency, inputSha256: input ? sha256(input) : undefined };
+    const report = { mode, ...positionSample, level, covered, results, passed, criteria, latency, inputSha256: input ? sha256(input) : undefined };
     verifyReplayReport({ ...base, ...report });
     await save(report);
-    console.log(json({ mode, level, covered, passed, latency, output }));
+    console.log(json({ mode, ...positionSample, level, covered, passed, latency, output }));
     if (!passed) process.exitCode = 1;
     return;
   }
@@ -435,8 +438,8 @@ async function runLocked() {
       const subset = results.filter(result => result.kind === kind);
       return [kind, { swaps: subset.filter(result => result.decision.action === 'swap').length, total: subset.length }];
     }));
-    await save({ mode, higher, summaries, results });
-    console.log(json({ mode, higher, summaries, output }));
+    await save({ mode, ...positionSample, higher, summaries, results });
+    console.log(json({ mode, ...positionSample, higher, summaries, output }));
     return;
   }
 
@@ -453,6 +456,7 @@ async function runLocked() {
     starts.filter(pair => openingClass(pair.prefix[0]!) === kind).length !== strata[kind]))) {
     throw new Error('Reserved pair count or strata do not match the published design');
   }
+  const { verdictEligible } = assertVerdictSample({ games: starts.length * 2, seed: bootstrapSeed, argv: values.smoke ? ['--smoke'] : [] });
   const results = starts.map(pair => play(pair, higher, lower, config));
   const games = results.flat();
   const winsPerPair = results.map(pair => pair.filter(game => game.winnerLevel === higher).length);
@@ -473,9 +477,9 @@ async function runLocked() {
     strength: strengthPassed(empty, seats, starts.length, winRate, threshold, intervals),
     time: Object.values(latency).every(stats => stats.withinBudgetPlus100 && !stats.timeouts),
   };
-  const summary = { higher, lower, pairs: starts.length, games: games.length, seats, winRate,
+  const summary = { higher, lower, pairs: starts.length, games: games.length, seed: bootstrapSeed, verdictEligible, seats, winRate,
     intervals, threshold: empty ? null : threshold, openingCoverage, uniqueCanonicalPrefixes, swaps,
-    observedSwapDecisions: swapDecisions.length, latency, criteria, passed: criteria.strength && criteria.time };
+    observedSwapDecisions: swapDecisions.length, latency, criteria, passed: verdictEligible && criteria.strength && criteria.time };
   const report = { mode, ...summary, starts, results };
   verifyReplayReport({ ...base, ...report });
   await save(report);
@@ -519,14 +523,5 @@ else if (command === 'freeze') {
   console.log(json({ proved: compiled.length, categories: Object.fromEntries(categories.map(category =>
     [category, compiled.filter(item => item.category === category).length])) }));
 } else if (command === 'play') {
-  const lock = '/tmp/crjm-y-benchmark.lock';
-  const descriptors = await readdir('/proc/self/fd');
-  const paths = await Promise.all(descriptors.map(fd => readlink(`/proc/self/fd/${fd}`).catch(() => '')));
-  if (paths.includes(lock)) await runLocked();
-  else {
-    const child = Bun.spawn(['flock', lock, process.execPath, ...process.argv.slice(1)], {
-      stdin: 'inherit', stdout: 'inherit', stderr: 'inherit',
-    });
-    process.exitCode = await child.exited;
-  }
+  if (!(await runUnderBenchmarkLock())) await runLocked();
 } else throw new Error(help);

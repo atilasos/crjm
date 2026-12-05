@@ -30,7 +30,8 @@ const CORPUS_MANIFEST = join(CORPUS, 'TACTICS-MANIFEST.json');
 const OPENINGS = join(ROOT, 'artifacts/atari-go-2027/arena/openings-commitment.json');
 const CERTIFIER = join(ROOT, 'scripts/atari-go-certificates/verify_certs.py');
 const VERIFIER_BIN = join(dirname(SELF), 'verifier-bin');
-const LOCK = `/tmp/crjm-atari-go-arena-${process.getuid()}.lock`;
+// Keep this path in sync with scripts/benchmark-gate.ts.
+const LOCK = `/tmp/crjm-benchmark-${process.getuid?.() ?? 'user'}.lock`;
 const P = process.execPath;
 
 function print(value) {
@@ -905,7 +906,7 @@ async function main(args) {
       checkpointSha256: sha(options['checkpoint-sha256'], 'checkpoint-sha256') }));
   }
   const study = resolve(need(options.study, 'study'));
-  // Queue through the original lock, then invoke the Node CLIs directly. The .sh wrappers also take the lock.
+  // Take the benchmark lock, then invoke the Node CLIs directly. The .sh wrappers also take the lock.
   if (!locked && !options['dry-run'] && !['verify', 'bind-promotion-tactics'].includes(verb)) {
     process.exitCode = invoke(['flock', '--close', LOCK, P, SELF, '_locked', verb, ...optionsArgs], { accept: [0, 1] });
     return;

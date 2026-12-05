@@ -18,6 +18,7 @@ import {
 import type { Domino, DominorioState } from '../src/games/dominorio/types';
 import { DIFFICULTY_PRESETS, type AIDifficulty } from '../src/games/dominorio/ai/types';
 import { anchorToDomino } from '../src/games/dominorio/ai/bitboard';
+import { assertPairedGameCount, assertVerdictSample, runUnderBenchmarkLock } from './benchmark-gate';
 
 type SideLabel = 'n5' | 'n4';
 
@@ -106,9 +107,12 @@ function parseFlag(name: string, fallback: string): string {
 }
 
 async function main(): Promise<void> {
+  if (await runUnderBenchmarkLock()) return;
   const games = Number(parseFlag('games', '60'));
-  const seed = Number(parseFlag('seed', '20260719')) >>> 0;
-  if (games % 2 !== 0) throw new Error('--games tem de ser par');
+  const requestedSeed = Number(parseFlag('seed', '20260719'));
+  const { verdictEligible } = assertVerdictSample({ games, seed: requestedSeed });
+  assertPairedGameCount(games);
+  const seed = requestedSeed >>> 0;
 
   await initWasm();
   console.log('motor: rust-wasm (N5=hardPlus vs N4=hard, budget cap 2000ms)');
@@ -158,6 +162,9 @@ async function main(): Promise<void> {
   const summary = {
     generatedAt: new Date().toISOString(),
     options: { games, seed, budgetCapMs: 2000 },
+    games,
+    seed,
+    verdictEligible,
     wins,
     n5Winrate: Number((wins.n5 / games).toFixed(3)),
     illegalMoves: illegal,

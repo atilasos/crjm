@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util';
-import { readFile, readdir, readlink, realpath, stat, writeFile } from 'node:fs/promises';
+import { readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
 import { aplicarJogada, criarEstadoInicial, getJogadasValidas } from '../src/games/y/logic';
 import type { YState } from '../src/games/y/types';
@@ -9,8 +9,8 @@ import { decide, engineHash, host, pairedIntervals, quantile, verifyExternalFree
 import { isDigest, isRecord, qualificationPath, readExternalManifest, readReferenceFreeze, type ExternalReceipt } from './y-external-binding';
 import { inspectReferencePosition, referenceMove } from './y-external-reference';
 import { originalGames, replayArchive } from './y-external-archive';
+import { runUnderBenchmarkLock } from './benchmark-gate';
 
-const lock = '/tmp/crjm-y-benchmark.lock';
 const { positionals, values } = parseArgs({
   allowPositionals: true, options: {
     'private-dir': { type: 'string' }, attempt: { type: 'string' }, freeze: { type: 'string' }, lot: { type: 'string' },
@@ -275,14 +275,7 @@ async function measureReserved() {
 if (positionals.length !== 1 || (mode !== 'qualify' && mode !== 'held-out')) {
   throw new Error('Usage: y-external-play.ts qualify --private-dir DIR | held-out --private-dir DIR --attempt n5-a1 --freeze FILE --lot reference|archive');
 }
-const descriptors = await Promise.all((await readdir('/proc/self/fd')).map(fd =>
-  readlink(`/proc/self/fd/${fd}`).catch(() => '')));
-if (descriptors.includes(lock)) {
+if (!(await runUnderBenchmarkLock())) {
   if (mode === 'qualify') await qualify();
   else await measureReserved();
-} else {
-  const child = Bun.spawn(['flock', lock, process.execPath, ...process.argv.slice(1)], {
-    stdin: 'inherit', stdout: 'inherit', stderr: 'inherit',
-  });
-  process.exitCode = await child.exited;
 }

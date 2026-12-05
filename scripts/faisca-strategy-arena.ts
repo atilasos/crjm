@@ -3,15 +3,17 @@ import { computeFaisca } from '../src/games/faisca/ai/engine';
 import { computeFaisca as computeBaseline } from './baselines/faisca-mobility';
 import { criarEstadoInicial, colocarPeca, getJogadasValidas, isJogadaValida } from '../src/games/faisca/logic';
 import type { Jogada } from '../src/games/faisca/types';
+import { assertPairedGameCount, assertVerdictSample, MIN_VERDICT_GAMES, runUnderBenchmarkLock } from './benchmark-gate';
 
-// Run alone: engines receive equal wall-clock budgets, on paired openings and
-// alternating colours. Seed controls positions/ties, not scheduling or timing.
-const seed = Number(process.env.SEED ?? 18092026);
-const games = Number(process.env.GAMES ?? 50);
+if (await runUnderBenchmarkLock()) process.exit();
+// Engines receive equal budgets on paired openings with alternating colours.
+const requestedSeed = Number(process.env.SEED ?? 18092026);
+const games = Number(process.env.GAMES ?? MIN_VERDICT_GAMES);
 const budget = Number(process.env.BUDGET_MS ?? 120);
-if (!Number.isInteger(games) || games < 2 || games % 2) throw new Error('GAMES must be positive and even.');
+const { verdictEligible } = assertVerdictSample({ games, seed: requestedSeed });
+assertPairedGameCount(games);
 if (!Number.isFinite(budget) || budget < 1 || budget > 1000) throw new Error('BUDGET_MS must be 1–1000.');
-if (!Number.isInteger(seed)) throw new Error('SEED must be an integer.');
+const seed = Number.isInteger(requestedSeed) ? requestedSeed : 0;
 let rng = seed >>> 0;
 const random = () => { rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0; return rng / 4294967296; };
 type Engine = 'strategy' | 'baseline';
@@ -50,7 +52,7 @@ function summary(samples: number[]) {
     p95: sorted[Math.floor(sorted.length * .95)], max: sorted.at(-1) };
 }
 const wins = { strategy: results.filter(r => r.winner === 'strategy').length, baseline: results.filter(r => r.winner === 'baseline').length };
-const report = { date: new Date().toISOString(), seed, games, budgetMs: budget,
+const report = { date: new Date().toISOString(), seed, games, verdictEligible, budgetMs: budget,
   baselineCommit: 'f49975c07fe5d1a1d9f0ba054da618a5e01872df', pairedOpenings: true, alternatingSides: true,
   runtime: `Bun ${Bun.version}`, illegalMoves: 0, wins,
   stats: Object.fromEntries(Object.entries(stats).map(([engine, values]) => [engine, {
