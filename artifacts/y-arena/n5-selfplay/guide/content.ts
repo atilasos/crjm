@@ -161,7 +161,7 @@ function openingVerdict(predicted: Test, best: Test, pooled: { n: number; wins: 
 }
 /** Valor previsto para quem abre contra o N5: ganha se o N5 trocar uma peça fraca ou deixar ficar uma forte. */
 const openerValue = (k: OpeningClass) => { const p = k.blueWins / k.n, s = k.swapYes / k.swapN; return 100 * (s * (1 - p) + (1 - s) * p); };
-interface Experiment { prefix: string[]; n: number; blueWins: number; firstSeatWins: number; swaps: number; ci: number[]; seatCI: number[] }
+interface Experiment { prefix: string[]; n: number; blueWins: number; keptBlueWins: number; firstSeatWins: number; swaps: number; ci: number[]; seatCI: number[] }
 /** Aberturas testadas contra o N5 em partidas novas, da melhor previsão para a pior. */
 const x1 = () => [...classes].filter(k => S.experiments['x1-' + k.rep]).sort((a, b) => openerValue(b) - openerValue(a))
   .map(k => ({ k, e: S.experiments['x1-' + k.rep] as Experiment }));
@@ -705,7 +705,7 @@ function metodo(): Section {
   const xCount = (prefix: string) => Object.entries(S.experiments as Record<string, { n: number }>).filter(([label]) => label.startsWith(prefix)).reduce((sum, [, e]) => sum + e.n, 0);
   const xTotal = xCount('x');
   const kv = S.keptVersusMap.kept as { n: number; blueWins: number };
-  const span = S.shape.junctionRange as { ambiguous: number; min: Record<string, number>; max: Record<string, number> };
+  const span = S.shape.junctionRange as { ambiguous: number; min: { corner: number; interior: number; side: number }; max: { corner: number; interior: number; side: number } };
   // Partidas em que a penúltima jogada do vencedor tapou a única casa vencedora do adversário e criou a dupla ameaça final.
   const blockAndDouble = games.filter(g => {
     const moves = placementsOf(g), n = moves.length, winner = g.winnerColor === 'azul' ? 1 : 2;

@@ -610,8 +610,11 @@ function summarize(results: GameRun[], options: HarnessOptions): AtariGoBaseline
 
 async function saveArtifacts(result: AtariGoBaselineResult): Promise<void> {
   const stamp = result.generatedAt.replace(/[:]/g, '-').replace(/\..+$/, '');
-  const outputDir = join(import.meta.dir, '..', 'artifacts', 'atari-go-baseline', stamp);
-  const latestDir = join(import.meta.dir, '..', 'artifacts', 'atari-go-baseline', 'latest');
+  // ATARIGO_BASELINE_OUT_DIR lets tests write outside the tracked artifacts tree.
+  const baseDir =
+    process.env.ATARIGO_BASELINE_OUT_DIR ?? join(import.meta.dir, '..', 'artifacts', 'atari-go-baseline');
+  const outputDir = join(baseDir, stamp);
+  const latestDir = join(baseDir, 'latest');
   await mkdir(outputDir, { recursive: true });
   await mkdir(latestDir, { recursive: true });
 
