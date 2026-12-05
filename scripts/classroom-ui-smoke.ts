@@ -1,4 +1,4 @@
-import { browserGatePort, gateBunExecutable } from './gate-runtime';
+import { browserGatePort, gateBunExecutable, smokeScreenshotPath } from './gate-runtime';
 import { checkYTournament, checkMixedTournamentSpectator } from './y-tournament-flow';
 import { checkWinnerAnnouncement } from './winner-browser-check';
 import { checkFaiscaTournament } from './faisca-tournament-flow';
@@ -610,7 +610,7 @@ async function checkFaiscaLaboratoryPresentation(page: Page): Promise<void> {
       await page.locator('[data-percurso]').getByText(t('Vence o N2 uma vez.'), { exact: false }).waitFor();
       await assertViewport(page, `Laboratório Faísca ${locale} ${theme}`, '[data-puzzle-lab]');
       if (locale === 'ne' && theme === 'escuro' && page.viewportSize()?.width === 390) {
-        await page.screenshot({ path: 'artifacts/faisca-laboratory/mobile-ne.png', fullPage: true });
+        await page.screenshot({ path: smokeScreenshotPath('artifacts/faisca-laboratory/mobile-ne.png'), fullPage: true });
       }
     }
   }
@@ -642,7 +642,7 @@ async function checkYLaboratoryPresentation(page: Page): Promise<void> {
       await page.locator('[data-orientacao-avancada]').getByText(translatedGuidance, { exact: true }).waitFor();
       await assertViewport(page, `Laboratório Y ${locale} ${theme}`, '[data-puzzle-lab]');
       if (locale === 'ne' && theme === 'escuro' && page.viewportSize()?.width === 390) {
-        await page.screenshot({ path: 'artifacts/y-laboratory/mobile-ne.png', fullPage: true });
+        await page.screenshot({ path: smokeScreenshotPath('artifacts/y-laboratory/mobile-ne.png'), fullPage: true });
       }
     }
   }

@@ -7,7 +7,7 @@
  * comprimentos de segmento por lado — a pergunta central: a rede descobre
  * comprimentos melhores do que o «quase sempre 2» do motor clássico?
  *
- * Uso: bun scripts/quelhas-arena.ts [--games 40] [--base http://127.0.0.1:8101]
+ * Uso: bun scripts/quelhas-arena.ts [--games 50] [--base http://127.0.0.1:8101]
  *        [--seed 20260719] [--budget 2000]
  */
 
@@ -17,13 +17,14 @@ import { join } from 'node:path';
 import {
   calcularJogadasValidas,
   colocarSegmento,
-  criarEstadoInicial,
   getOrientacaoJogador,
 } from '../src/games/quelhas/logic';
 import type { QuelhasState, Segmento } from '../src/games/quelhas/types';
 import { searchBestMove, trySolveEndgameMove, applyDifficultySelection } from '../src/games/quelhas/ai/engine';
 import { DIFFICULTY_PRESETS } from '../src/games/quelhas/ai/types';
 import { readFile as readFileNode } from 'node:fs/promises';
+import { assertPairedGameCount, assertVerdictSample, MIN_VERDICT_GAMES, runUnderBenchmarkLock } from './benchmark-gate';
+import { seededOpening } from './quelhas-openings';
 
 interface WasmEngineInstance {
   search(
@@ -75,17 +76,6 @@ const SIZE = 10;
 
 type Side = 'server-nn' | 'local-n5';
 
-function mulberry32(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let value = state;
-    value = Math.imul(value ^ (value >>> 15), value | 1);
-    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
-    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 function fnv1a32(text: string): number {
   let hash = 0x811c9dc5;
   for (let i = 0; i < text.length; i += 1) {
@@ -112,21 +102,6 @@ function parseFlag(name: string, fallback: string): string {
   const args = process.argv.slice(2);
   const index = args.indexOf(`--${name}`);
   return index >= 0 && index + 1 < args.length ? args[index + 1]! : fallback;
-}
-
-function seededOpening(seed: number, maxPlies = 4): { state: QuelhasState; plies: number } {
-  const random = mulberry32(seed);
-  let state = criarEstadoInicial('vs-computador');
-  let plies = 0;
-  while (plies < maxPlies && state.estado === 'a-jogar') {
-    const legal = calcularJogadasValidas(state.tabuleiro, getOrientacaoJogador(state, state.jogadorAtual));
-    if (legal.length === 0) break;
-    const next = colocarSegmento(state, legal[Math.floor(random() * legal.length)]!);
-    if (next.estado !== 'a-jogar') break;
-    state = next;
-    plies += 1;
-  }
-  return { state, plies };
 }
 
 async function serverMove(base: string, state: QuelhasState, budgetMs: number, seed: number): Promise<Segmento> {
@@ -171,11 +146,14 @@ function localMove(state: QuelhasState, budgetMs: number): Segmento | null {
 }
 
 async function main(): Promise<void> {
-  const games = Number(parseFlag('games', '40'));
+  if (await runUnderBenchmarkLock()) return;
+  const games = Number(parseFlag('games', String(MIN_VERDICT_GAMES)));
   const base = parseFlag('base', 'http://127.0.0.1:8101').replace(/\/$/, '');
-  const seed = Number(parseFlag('seed', '20260719')) >>> 0;
+  const requestedSeed = Number(parseFlag('seed', '20260719'));
   const budgetMs = Number(parseFlag('budget', '2000'));
-  if (games % 2 !== 0) throw new Error('--games tem de ser par para emparelhar aberturas');
+  const { verdictEligible } = assertVerdictSample({ games, seed: requestedSeed });
+  assertPairedGameCount(games);
+  const seed = requestedSeed >>> 0;
 
   try {
     await initWasm();
@@ -252,6 +230,9 @@ async function main(): Promise<void> {
   const summary = {
     generatedAt: new Date().toISOString(),
     options: { games, base, seed, budgetMs },
+    games,
+    seed,
+    verdictEligible,
     service: healthInfo,
     wins,
     winrateServer: Number((wins['server-nn'] / games).toFixed(3)),

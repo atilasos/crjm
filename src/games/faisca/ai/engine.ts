@@ -1,4 +1,5 @@
 import type { AIRequestV1, AIResponseV1 } from '../../../ai-core/types';
+import { normalizeAIResponseV1 } from '../../../ai-core/v1-contract';
 import { getJogadasValidas } from '../logic';
 import type { Direcao, Distancia, FaiscaState, Jogada } from '../types';
 
@@ -168,10 +169,10 @@ export function computeFaisca(request: AIRequestV1<FaiscaState, Jogada>): AIResp
       }
     }
   }
-  return {
+  return normalizeAIResponseV1({
     version: '1.0', requestId: request.requestId, gameId: 'faisca', mode: request.mode,
     bestMove, topMoves: bestMove ? [{ move: bestMove, rank: 1, ...(bestScore === undefined ? {} : { score: bestScore }) }] : [],
     explainText: '', criticalThreats: [],
     stats: { elapsedMs: performance.now() - start, depth, nodes, usedWasm: false, engine: 'ts-fallback' },
-  };
+  });
 }

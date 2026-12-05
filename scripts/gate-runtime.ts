@@ -1,4 +1,12 @@
-import { isAbsolute } from 'node:path';
+import { tmpdir } from 'node:os';
+import { isAbsolute, join } from 'node:path';
+
+/** Smokes must not rewrite tracked evidence: screenshots go to a temp dir unless
+ * SMOKE_SCREENSHOTS_TO_ARTIFACTS=1 (deliberate refresh of the versioned images). */
+export function smokeScreenshotPath(artifactPath: string): string {
+  if (process.env.SMOKE_SCREENSHOTS_TO_ARTIFACTS === '1') return artifactPath;
+  return join(tmpdir(), 'crjm-smoke-screenshots', artifactPath);
+}
 
 export function browserGatePort({ gate, pid = process.pid }: {
   gate: 'classroom' | 'learner'; pid?: number;

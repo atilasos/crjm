@@ -1,0 +1,45 @@
+diff --git a/src/server/tournament-engine.test.ts b/src/server/tournament-engine.test.ts
+index 1070571..ee703ea 100644
+--- a/src/server/tournament-engine.test.ts
++++ b/src/server/tournament-engine.test.ts
+@@ -506,3 +506,16 @@ describe('Tournament Engine - Spectator Functions', () => {
+     expect(active.length).toBe(0);
+   });
+ });
++
++describe('Tournament Engine - privacidade dos códigos de reconexão', () => {
++  test('o estado difundido não expõe reconnectionCode de nenhum jogador', () => {
++    const tournament = createTournament('gatos-caes');
++    for (let i = 1; i <= 4; i++) addPlayer(tournament, `Player ${i}`);
++    startTournament(tournament);
++
++    const state = toTournamentState(tournament);
++    expect(state.players.length).toBe(4);
++    for (const p of state.players) expect('reconnectionCode' in p).toBe(false);
++    for (const p of tournament.players) expect(JSON.stringify(state)).not.toContain(p.reconnectionCode);
++  });
++});
+diff --git a/src/server/tournament-engine.ts b/src/server/tournament-engine.ts
+index 82ba478..7529b93 100644
+--- a/src/server/tournament-engine.ts
++++ b/src/server/tournament-engine.ts
+@@ -727,7 +727,6 @@ export function toTournamentState(tournament: Tournament): TournamentState {
+       classId: p.classId,
+       isOnline: p.isConnected,
+       status: p.status,
+-      reconnectionCode: p.reconnectionCode,
+     })),
+     winnersMatches: tournament.winnersMatches.map(toProtocolMatch),
+     losersMatches: tournament.losersMatches.map(toProtocolMatch),
+diff --git a/src/tournament/protocol.ts b/src/tournament/protocol.ts
+index 2bc6002..0550b81 100644
+--- a/src/tournament/protocol.ts
++++ b/src/tournament/protocol.ts
+@@ -29,6 +29,7 @@ export interface Player {
+   isOnline: boolean;
+   isBot?: boolean;
+   status?: PlayerStatus;
++  /** Nunca incluído no estado difundido: o código só sai pelo welcome/rejoin (próprio) e pela API de admin. */
+   reconnectionCode?: string;
+ }
+ 

@@ -1,4 +1,5 @@
 import { selectReviewPattern } from '../../../ai-core/review-patterns';
+import { normalizeAIResponseV1 } from '../../../ai-core/v1-contract';
 import type {
   AIRequestV1,
   AIResponseV1,
@@ -116,7 +117,7 @@ export class AtariGoV1Adapter {
       performance.now() - startedAt,
     );
 
-    return {
+    return normalizeAIResponseV1({
       hintEngine: { engine, requestedLevel: request.level, effectiveLevel, assisted },
       version: '1.0',
       requestId: request.requestId,
@@ -144,7 +145,7 @@ export class AtariGoV1Adapter {
       warnings: assisted
         ? ['A análise desta dica usou o fallback atual do Atari Go.']
         : undefined,
-    };
+    });
   }
 
   cancel(): void {

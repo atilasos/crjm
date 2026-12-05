@@ -31,6 +31,7 @@ import {
   set_position as setWasmPosition,
   set_rules_version as setWasmRulesVersion,
 } from '../src/games/atari-go/ai/wasm/pkg/atari_go_ai.js';
+import { assertPairedGameCount, assertVerdictSample, MIN_VERDICT_GAMES, runUnderBenchmarkLock } from './benchmark-gate';
 
 type Side = 'server-n6' | 'local-n5';
 type PlayerId = 'jogador1' | 'jogador2';
@@ -59,18 +60,14 @@ function parseFlag(name: string): string | null {
 }
 
 function parseOptions(): ArenaOptions {
-  const games = Number(parseFlag('games') ?? 50);
+  const games = Number(parseFlag('games') ?? MIN_VERDICT_GAMES);
   const base = parseFlag('base') ?? 'http://127.0.0.1:8100';
   const seed = Number(parseFlag('seed') ?? 20260717);
   const budgetMs = Number(parseFlag('budget') ?? 2000);
-  const normalizedGames = Number.isFinite(games) && games > 0 ? Math.trunc(games) : 50;
-  if (normalizedGames % 2 !== 0) {
-    throw new Error('--games tem de ser par para emparelhar cada abertura com as duas cores');
-  }
   return {
-    games: normalizedGames,
+    games,
     base: base.replace(/\/$/, ''),
-    seed: Number.isFinite(seed) ? Math.trunc(seed) >>> 0 : 20260717,
+    seed,
     budgetMs: Number.isFinite(budgetMs) && budgetMs > 0 ? Math.trunc(budgetMs) : 2000,
   };
 }
@@ -147,7 +144,11 @@ async function requestServerMove(
 }
 
 async function main(): Promise<void> {
+  if (await runUnderBenchmarkLock()) return;
   const options = parseOptions();
+  const { verdictEligible } = assertVerdictSample(options);
+  assertPairedGameCount(options.games);
+  options.seed = options.seed >>> 0;
 
   const health = await fetch(`${options.base}/health`, {
     signal: AbortSignal.timeout(2000),
@@ -246,6 +247,8 @@ async function main(): Promise<void> {
     options,
     service: healthInfo,
     games: options.games,
+    seed: options.seed,
+    verdictEligible,
     wins,
     draws,
     serverWinrate: decided > 0 ? Number((wins['server-n6'] / decided).toFixed(3)) : null,

@@ -1,4 +1,5 @@
 import { selectReviewPattern } from '../../../ai-core/review-patterns';
+import { normalizeAIResponseV1 } from '../../../ai-core/v1-contract';
 import type {
   AIRequestV1,
   AIResponseV1,
@@ -67,7 +68,7 @@ export class QuelhasV1Adapter {
     const criticalThreats = buildCriticalThreats(request.state, topMoves);
     const pedagogy = buildPedagogy(request.state, topMoves);
 
-    return {
+    return normalizeAIResponseV1({
       version: '1.0',
       requestId: request.requestId,
       gameId: 'quelhas',
@@ -90,7 +91,7 @@ export class QuelhasV1Adapter {
         metrics.lastEngine === 'ts-fallback'
           ? ['A análise desta dica usou o fallback TypeScript.']
           : undefined,
-    };
+    });
   }
 
   cancel(): void {

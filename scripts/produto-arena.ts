@@ -17,6 +17,7 @@ import {
   init_ai as seedWasm,
   initSync as initWasmSync,
 } from '../src/games/produto/ai/wasm/pkg/produto_ai.js';
+import { assertPairedGameCount, assertVerdictSample, MIN_VERDICT_GAMES, runUnderBenchmarkLock } from './benchmark-gate';
 
 type Side = 'wasm-n5' | 'ts-n5';
 type PlayerId = 'jogador1' | 'jogador2';
@@ -56,11 +57,9 @@ function positiveInt(value: string | null, fallback: number): number {
 }
 
 function parseOptions(): Options {
-  const games = positiveInt(parseFlag('games'), 20);
-  if (games % 2 !== 0) throw new Error('--games tem de ser par');
   return {
-    games,
-    seed: positiveInt(parseFlag('seed'), 20260718) >>> 0,
+    games: Number(parseFlag('games') ?? MIN_VERDICT_GAMES),
+    seed: Number(parseFlag('seed') ?? 20260718),
     budgetMs: positiveInt(parseFlag('budget'), 100),
     endgameEmptyN: Math.max(0, Math.min(8, Math.trunc(Number(parseFlag('endgame') ?? 8)))),
   };
@@ -118,7 +117,11 @@ function wasmMove(state: ProdutoState, seed: number, options: Options): JogadaDu
 }
 
 async function main(): Promise<void> {
+  if (await runUnderBenchmarkLock()) return;
   const options = parseOptions();
+  const { verdictEligible } = assertVerdictSample(options);
+  assertPairedGameCount(options.games);
+  options.seed = options.seed >>> 0;
   const wasmBytes = await readFile(new URL(
     '../src/games/produto/ai/wasm/pkg/produto_ai_bg.wasm',
     import.meta.url,
@@ -199,6 +202,8 @@ async function main(): Promise<void> {
     generatedAt: new Date().toISOString(),
     options,
     games: options.games,
+    seed: options.seed,
+    verdictEligible,
     wins,
     draws,
     wasmScore: Number(((wins['wasm-n5'] + draws * 0.5) / options.games).toFixed(3)),

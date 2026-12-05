@@ -8,7 +8,7 @@
  * - ótima: preserva o resultado teórico.
  * Regista também o histograma de comprimentos de segmento escolhidos.
  *
- * Uso: bun scripts/quelhas-referee.ts [--games 30] [--levels 3,5]
+ * Uso: bun scripts/quelhas-referee.ts [--games 50] [--levels 3,5]
  *        [--engine wasm|ts] [--solve-moves 14] [--seed 20260718]
  */
 
@@ -21,6 +21,8 @@ import { searchBestMove, applyDifficultySelection, trySolveEndgameMove } from '.
 import { DIFFICULTY_PRESETS } from '../src/games/quelhas/ai/types';
 import { mapLevelToQuelhasDifficulty } from '../src/games/quelhas/ai/v1-adapter';
 import type { DifficultyLevel } from '../src/ai-core/types';
+import { assertPairedGameCount, assertVerdictSample, MIN_VERDICT_GAMES, runUnderBenchmarkLock } from './benchmark-gate';
+import { seededOpening } from './quelhas-openings';
 
 // ---------- solver exato (mesma lógica de scripts/extract-lessons.ts) ----------
 
@@ -198,7 +200,12 @@ interface LevelStats {
 }
 
 async function main(): Promise<void> {
-  const games = Number(parseFlag('games', '30'));
+  if (await runUnderBenchmarkLock()) return;
+  const games = Number(parseFlag('games', String(MIN_VERDICT_GAMES)));
+  const requestedSeed = Number(parseFlag('seed', '20260718'));
+  const { verdictEligible } = assertVerdictSample({ games, seed: requestedSeed });
+  assertPairedGameCount(games);
+  const seed = requestedSeed >>> 0;
   const [levelA, levelB] = parseFlag('levels', '3,5').split(',').map(Number) as [DifficultyLevel, DifficultyLevel];
   const engineKind = parseFlag('engine', 'wasm') as 'wasm' | 'ts';
   const solveThreshold = Number(parseFlag('solve-moves', '14'));
@@ -226,10 +233,13 @@ async function main(): Promise<void> {
   const stats: [LevelStats, LevelStats] = [mkStats(levelA), mkStats(levelB)];
 
   for (let g = 0; g < games; g += 1) {
-    // alternar quem começa
+    // Repetir a abertura com os níveis em lados opostos.
     const first = g % 2;
-    let state = quelhas.criarEstadoInicial('vs-computador');
-    let ply = 0;
+    // Cada jogo começa com a TT vazia: o jogo emparelhado não herda a pesquisa do anterior.
+    wasmEngine?.clear_tt();
+    const opening = seededOpening(seed ^ Math.floor(g / 2));
+    let state = opening.state;
+    let ply = opening.plies;
 
     while (state.estado === 'a-jogar' && ply < 120) {
       const legal = moves(state);
@@ -301,7 +311,7 @@ async function main(): Promise<void> {
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const outDir = join(process.cwd(), 'artifacts', 'quelhas-referee', stamp);
   await mkdir(outDir, { recursive: true });
-  await writeFile(join(outDir, 'results.json'), `${JSON.stringify({ games, levels: [levelA, levelB], engineKind, summary }, null, 2)}\n`);
+  await writeFile(join(outDir, 'results.json'), `${JSON.stringify({ games, seed, verdictEligible, levels: [levelA, levelB], engineKind, summary }, null, 2)}\n`);
 
   console.log('\n=== Árbitro Quelhas ===');
   for (const s of summary) {

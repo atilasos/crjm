@@ -13,7 +13,7 @@ A seleção por defeito é o **11.º CRJM — 2026/27**, com seis jogos atuais e
 - **Cobertura pedagógica nos oito jogos:** hints H1/H2/H3, contexto visual de turno, top jogadas e alertas de ameaça
 - **Revisão e progresso:** quick review/turning point pós-jogo com XP, missões, conquistas e perfil persistido via bootstrap técnico de sessão no learner-core V1
 - **Competição escolar:** modo campeonato com dupla eliminação e cliente/servidor dedicados
-- **Estado técnico atual:** Dominório e Atari Go estão em nível de **piloto maduro**; Quelhas, Gatos & Cães, Produto e Nex estão **consolidados** segundo a matriz em [`docs/agents/ALL-GAMES-MATURITY-MATRIX.md`](docs/agents/ALL-GAMES-MATURITY-MATRIX.md)
+- **Estado técnico atual:** Dominório e Atari Go estão em nível de **piloto maduro**; Quelhas, Gatos & Cães, Produto e Nex estão **consolidados**
 
 ### Jogos da edição atual — 11.º CRJM (2026/27)
 
@@ -33,7 +33,7 @@ A seleção por defeito é o **11.º CRJM — 2026/27**, com seis jogos atuais e
 
 O perfil conserva os dados dos oito jogos, sem dividir ou reiniciar o progresso por edição. Faísca e Y têm dois níveis locais avaliados (N1 Explorar e N2 Antecipar), sem dependência de um serviço remoto de IA.
 
-Evidência da atualização local: [verificação da issue #38](docs/agents/reviews/issue38-edition.md), [arena de Faísca](artifacts/faisca-arena/seed-3002026.json), [arena de Y](artifacts/y-arena/seed-3002026.json) e [conferência do tabuleiro de Y](docs/design/y-board-validation.md).
+Evidência da atualização local: [arena de Faísca](artifacts/faisca-arena/seed-3002026.json), [arena de Y](artifacts/y-arena/seed-3002026.json) e [conferência do tabuleiro de Y](docs/design/y-board-validation.md).
 
 ## Screenshots do produto
 
@@ -205,7 +205,7 @@ bun run screenshots:local
 
 ## Known Limitations
 
-Resumo operacional atualizado a partir de [`docs/agents/ALL-GAMES-MATURITY-MATRIX.md`](docs/agents/ALL-GAMES-MATURITY-MATRIX.md):
+Resumo operacional:
 
 - **Dominório N5>N4** e **Atari Go N4/N5**: o fallback TypeScript não garante ordering monotónico de topo; para esses níveis, a referência é build com WASM ativo no adapter V1.
 - **T4 estabilidade (Dominório)**: repetição TS sem seed ainda diverge acima do alvo; é um artefacto conhecido da ausência de WASM na stack de topo.

@@ -1,12 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 describe('atari-go-ladder-baseline script', () => {
   test('generates JSON summary with N-C2/N-C3 consistency fields', async () => {
     const repoRoot = join(import.meta.dir, '..');
+    // Write to a temp dir: the tracked artifacts/atari-go-baseline tree must not churn on `bun test`.
+    const outDir = await mkdtemp(join(tmpdir(), 'atari-go-baseline-'));
     const run = spawnSync('bun', ['run', 'baseline:atari-go'], {
       cwd: repoRoot,
       env: {
@@ -15,14 +18,16 @@ describe('atari-go-ladder-baseline script', () => {
         ATARIGO_MAX_PLIES: '48',
         ATARIGO_BUDGET_SCALE: '0.05',
         ATARIGO_SEED: '20260321',
+        ATARIGO_BASELINE_OUT_DIR: outDir,
       },
       encoding: 'utf8',
     });
 
     expect(run.status).toBe(0);
 
-    const latestPath = join(repoRoot, 'artifacts', 'atari-go-baseline', 'latest', 'baseline.json');
+    const latestPath = join(outDir, 'latest', 'baseline.json');
     const raw = await readFile(latestPath, 'utf8');
+    await rm(outDir, { recursive: true, force: true });
     const baseline = JSON.parse(raw) as {
       ladder: Array<{
         strongerLevel: number;

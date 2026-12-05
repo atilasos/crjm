@@ -1,0 +1,73 @@
+diff --git a/src/server/tournament-engine.test.ts b/src/server/tournament-engine.test.ts
+index 1070571..93ba0aa 100644
+--- a/src/server/tournament-engine.test.ts
++++ b/src/server/tournament-engine.test.ts
+@@ -506,3 +506,16 @@ describe('Tournament Engine - Spectator Functions', () => {
+     expect(active.length).toBe(0);
+   });
+ });
++
++describe('toTournamentState - códigos de reconexão', () => {
++  test('não expõe códigos por defeito, só com includeCodes (admin)', () => {
++    const t = createTournament('y' as Parameters<typeof createTournament>[0]);
++    const p = addPlayer(t, 'Ana');
++    assert(p);
++    for (const pl of toTournamentState(t).players) {
++      expect('reconnectionCode' in pl).toBe(false);
++    }
++    expect(JSON.stringify(toTournamentState(t))).not.toContain(p.reconnectionCode);
++    expect(toTournamentState(t, { includeCodes: true }).players[0]?.reconnectionCode).toBe(p.reconnectionCode);
++  });
++});
+diff --git a/src/server/tournament-engine.ts b/src/server/tournament-engine.ts
+index 82ba478..57c6666 100644
+--- a/src/server/tournament-engine.ts
++++ b/src/server/tournament-engine.ts
+@@ -715,7 +715,15 @@ export function toProtocolMatch(match: TournamentMatch): Match {
+   };
+ }
+ 
+-export function toTournamentState(tournament: Tournament): TournamentState {
++/**
++ * Estado público do torneio. Os códigos de reconexão são credenciais: só são
++ * incluídos com `includeCodes` (respostas de admin autenticado), nunca nas
++ * mensagens enviadas aos jogadores.
++ */
++export function toTournamentState(
++  tournament: Tournament,
++  options: { includeCodes?: boolean } = {},
++): TournamentState {
+   const champion = tournament.championId ? tournament.playerById.get(tournament.championId) : null;
+   return {
+     tournamentId: tournament.id,
+@@ -727,7 +735,7 @@ export function toTournamentState(tournament: Tournament): TournamentState {
+       classId: p.classId,
+       isOnline: p.isConnected,
+       status: p.status,
+-      reconnectionCode: p.reconnectionCode,
++      ...(options.includeCodes ? { reconnectionCode: p.reconnectionCode } : {}),
+     })),
+     winnersMatches: tournament.winnersMatches.map(toProtocolMatch),
+     losersMatches: tournament.losersMatches.map(toProtocolMatch),
+diff --git a/src/server/tournament-server.ts b/src/server/tournament-server.ts
+index c92f8c3..547c487 100644
+--- a/src/server/tournament-server.ts
++++ b/src/server/tournament-server.ts
+@@ -1411,7 +1411,7 @@ async function handleHttpRequest(req: Request): Promise<Response> {
+           status: p.status,
+           reconnectionCode: p.reconnectionCode,
+         })),
+-        state: toTournamentState(t),
++        state: toTournamentState(t, { includeCodes: true }),
+         standings: computeStandings(t),
+       })),
+       { headers: corsHeaders }
+@@ -1456,7 +1456,7 @@ async function handleHttpRequest(req: Request): Promise<Response> {
+     // Enviar os primeiros confrontos (os emparelhamentos seguintes são dinâmicos)
+     dispatchMatches([...tournament.winnersMatches, ...tournament.losersMatches]);
+ 
+-    return Response.json({ success: true, state: toTournamentState(tournament) }, { headers: corsHeaders });
++    return Response.json({ success: true, state: toTournamentState(tournament, { includeCodes: true }) }, { headers: corsHeaders });
+   }
+ 
+   // Reset torneio (requer admin key)

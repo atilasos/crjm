@@ -8,7 +8,7 @@ import {
 } from './difficulty';
 import { Y_DIFFICULTIES } from '../games/y/ai/engine';
 
-describe('dificuldade — nível 6 (Mestre) apenas no Atari Go', () => {
+describe('dificuldade — nível 6 (Mestre) só nos jogos com IA no servidor', () => {
   test('perfil 6 existe com budget de 2000 ms', () => {
     expect(DIFFICULTY_PROFILES[6]).toMatchObject({
       level: 6,

@@ -1,4 +1,4 @@
-/** Reproducible N5 before/after gate. Run alone: timed engines share the CPU.
+/** Reproducible N5 before/after gate.
  * Baseline directory: engine.ts plus quelhas_wasm.js and quelhas_wasm_bg.wasm
  * saved before the change. Each opening is played twice with roles exchanged.
  * bun scripts/quelhas-tempo-arena.ts --baseline /tmp/crjm-quelhas-before --games 60 --budget 200 --seed 20260915
@@ -11,6 +11,9 @@ import { calcularJogadasValidas, criarEstadoInicial, colocarSegmento, getOrienta
 import type { QuelhasState, Segmento } from '../src/games/quelhas/types';
 import { trySolveEndgameMove, analyzeTurnCounts } from '../src/games/quelhas/ai/engine';
 import * as candidateWasm from '../src/games/quelhas/ai/wasm/pkg/quelhas_wasm.js';
+import { assertPairedGameCount, assertVerdictSample, runUnderBenchmarkLock } from './benchmark-gate';
+
+if (await runUnderBenchmarkLock()) process.exit();
 
 function flag(name: string, fallback: string) {
   const i = process.argv.indexOf(`--${name}`);
@@ -21,12 +24,14 @@ function integer(name: string, fallback: number) {
   if (!Number.isSafeInteger(value) || value <= 0) throw new Error(`Invalid --${name}`);
   return value;
 }
-const games = integer('games', 60);
+const games = Number(flag('games', '60'));
 const budgetMs = integer('budget', 200);
-const seed = integer('seed', 20260915);
+const requestedSeed = Number(flag('seed', '20260915'));
+const { verdictEligible } = assertVerdictSample({ games, seed: requestedSeed });
+assertPairedGameCount(games);
+const seed = Number.isInteger(requestedSeed) ? requestedSeed : 0;
 const baselineDir = resolve(flag('baseline', '/tmp/crjm-quelhas-before'));
 const output = resolve(flag('out', 'artifacts/quelhas-tempo/arena.json'));
-if (games < 50 || games % 2 !== 0) throw new Error('At least 50 games, an even number, required for a strength gate.');
 const baselineWasm: typeof candidateWasm = await import(pathToFileURL(join(baselineDir, 'quelhas_wasm.js')).href);
 const baselineEngine: { trySolveEndgameMove: typeof trySolveEndgameMove } = await import(pathToFileURL(join(baselineDir, 'engine.ts')).href);
 const oldBytes = await readFile(join(baselineDir, 'quelhas_wasm_bg.wasm'));
@@ -102,16 +107,16 @@ for (let game = 0; game < games; game++) {
     : (state.estado === 'vitoria-jogador1' ? 'jogador1' : 'jogador2') === afterAs ? 'after' : 'before';
   totals[winner].wins++;
   records.push({ game, pair: Math.floor(game / 2), afterAs, initialBoard, winner, illegalBy, moves });
-  console.log(JSON.stringify({ game: game + 1, games, winner, plies: moves.length, wins: { before: totals.before.wins, after: totals.after.wins } }));
+  console.log(JSON.stringify({ game: game + 1, games, seed, verdictEligible, winner, plies: moves.length, wins: { before: totals.before.wins, after: totals.after.wins } }));
 }
 function summary(contender: Contender) {
   const t = totals[contender]; const ordered = [...t.latencies].sort((a,b) => a-b);
   return { wins: t.wins, illegal: t.illegal, lengths: t.lengths, overBudget: t.overBudget,
     latencyMs: { p50: ordered[Math.floor(ordered.length * .5)], p95: ordered[Math.floor(ordered.length * .95)], max: ordered.at(-1) } };
 }
-const report = { generatedAt: new Date().toISOString(), games, budgetMs, seed, openingPlies: 4, baselineDir,
+const report = { generatedAt: new Date().toISOString(), games, budgetMs, seed, verdictEligible, openingPlies: 4, baselineDir,
   wasmSha256: { before: createHash('sha256').update(oldBytes).digest('hex'), after: createHash('sha256').update(newBytes).digest('hex') },
   summary: { before: summary('before'), after: summary('after') }, records };
 await mkdir(resolve(output, '..'), { recursive: true });
 await writeFile(output, `${JSON.stringify(report, null, 2)}\n`);
-console.log(JSON.stringify({ summary: report.summary, output }, null, 2));
+console.log(JSON.stringify({ games, seed, verdictEligible, summary: report.summary, output }, null, 2));

@@ -1,4 +1,5 @@
 import { selectReviewPattern } from '../../../ai-core/review-patterns';
+import { normalizeAIResponseV1 } from '../../../ai-core/v1-contract';
 import type {
   AIRequestV1,
   AIResponseV1,
@@ -71,7 +72,7 @@ export class ProdutoV1Adapter {
     const pedagogy = buildPedagogy(request.state, topMoves);
     const metrics = this.client.metrics;
 
-    return {
+    return normalizeAIResponseV1({
       version: '1.0',
       requestId: request.requestId,
       gameId: 'produto',
@@ -89,7 +90,7 @@ export class ProdutoV1Adapter {
         engine: metrics.usedWasm ? 'rust-wasm' : 'ts-fallback',
       },
       warnings: metrics.usedWasm ? undefined : ['A análise desta dica usou o fallback atual do Produto.'],
-    };
+    });
   }
 
   cancel(): void {

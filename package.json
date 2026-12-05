@@ -9,6 +9,8 @@
     "start": "bun run build && NODE_ENV=production bun src/index.ts",
     "build": "bun run build.ts",
     "test": "bun test",
+    "typecheck": "tsc --noEmit -p .",
+    "verify": "bun test && bun run classroom:smoke && bun run e2e:learner-core && bun run build && bun run typecheck",
     "test:cdp": "bun build scripts/debug/cdp-runtime/smoke.ts --target=node --packages=external --outfile=.cache/cdp-smoke.mjs && node .cache/cdp-smoke.mjs",
     "e2e:learner-core": "bun run scripts/run-browser-gate.ts scripts/e2e-learner-core-v1.ts",
     "baseline:dominorio": "bun run scripts/dominorio-baseline.ts",
