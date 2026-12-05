@@ -107,8 +107,10 @@ jobs:
       # The learner-core browser flow is the only gate that catches UI regressions such as a
       # missing or reworded winner announcement; it serves the dist/ built above.
       - name: Browser gate (learner-core e2e)
+        # Playwright's bundled chromium does not support ubuntu 26.04; the gate scripts fall
+        # back to channel 'chrome', so use the runner's Google Chrome (install only if absent).
         run: |
-          bunx playwright install --with-deps chromium
+          command -v google-chrome || command -v google-chrome-stable || bunx playwright install chrome
           bun run e2e:learner-core
 
       - name: Gates must not modify tracked files
