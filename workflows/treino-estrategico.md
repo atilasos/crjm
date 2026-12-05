@@ -1,6 +1,6 @@
 # Treinar, prever e voltar a conseguir
 
-Estado: piloto integrado em `main` e publicado em 2026-09-15. Ver [registo da publicação](../docs/deployment/2026-09-15-strategy-learning.md).
+Estado: piloto integrado em `main` e publicado em 2026-09-15.
 
 ## Objetivo e utilizadores
 

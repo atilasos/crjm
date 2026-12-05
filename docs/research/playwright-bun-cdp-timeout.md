@@ -166,7 +166,7 @@ não foi lançado pelos scripts. As capturas regeneradas pelo smoke foram
 repostas para não alterar artefactos de outras funcionalidades.
 
 Revisão independente dos eixos Standards e Spec: zero findings em ambos.
-[Relatório](../agents/reviews/cdp-runtime.md).
+Relatório da revisão: histórico git (`docs/agents/reviews/cdp-runtime.md`, removido em 2026-12-05).
 
 ## Isolamento
 
