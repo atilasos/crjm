@@ -1,0 +1,70 @@
+diff --git a/src/games/faisca/FaiscaGame.tsx b/src/games/faisca/FaiscaGame.tsx
+index aad985f..52c3d3f 100644
+--- a/src/games/faisca/FaiscaGame.tsx
++++ b/src/games/faisca/FaiscaGame.tsx
+@@ -1,5 +1,6 @@
+ import { useCallback, useEffect, useRef, useState } from 'react';
+ import { GameLayout } from '../../components/GameLayout';
++import { WinnerAnnouncement } from '../../components/WinnerAnnouncement';
+ import { DifficultySelector } from '../../components/DifficultySelector';
+ import { useGamification } from '../../components/gamification/GamificationProvider';
+ import { useTranslation } from '../../i18n/LanguageProvider';
+@@ -32,6 +33,7 @@ export function FaiscaGame({ onVoltar }: { onVoltar: () => void }) {
+   const [level, setLevel] = useState<FaiscaLevel>(1);
+   const [aiError, setAiError] = useState(false);
+   const [retry, setRetry] = useState(0);
++  const [anuncioFechado, setAnuncioFechado] = useState<string | null>(null);
+   const computation = useRef<AbortController | null>(null);
+   const terminou = state.estado !== 'a-jogar';
+   const aiTurn = !terminou && mode === 'ai' && state.jogadorAtual !== human;
+@@ -109,5 +111,14 @@ export function FaiscaGame({ onVoltar }: { onVoltar: () => void }) {
+         <button type="button" className="btn btn-secondary" onClick={novaPartida}>{t('Nova partida')}</button>
+       </div>
+     </div>
++    {terminou && anuncioFechado !== matchId && <WinnerAnnouncement
++      estado={state.estado}
++      modo={mode === 'ai' ? 'vs-computador' : 'dois-jogadores'}
++      nomeJogador1="Azul"
++      nomeJogador2="Vermelho"
++      humanoEhJogador1={human === 'jogador1'}
++      onFechar={() => setAnuncioFechado(matchId)}
++      onNovoJogo={novaPartida}
++    />}
+   </GameLayout>;
+ }
+diff --git a/src/games/y/YGame.tsx b/src/games/y/YGame.tsx
+index 93e9bc6..de3372f 100644
+--- a/src/games/y/YGame.tsx
++++ b/src/games/y/YGame.tsx
+@@ -9,6 +9,7 @@ import { YTutor, YReview, type YDecision } from './YLearning';
+ import { criarEstadoInicial, aplicarJogada, getJogadasValidas } from './logic';
+ import { requestYMove } from './ai/ai-client';
+ import { Y_DIFFICULTIES, type YLevel } from './ai/engine';
++import { WinnerAnnouncement } from '../../components/WinnerAnnouncement';
+ import { DifficultySelector } from '../../components/DifficultySelector';
+ import { getMaxDifficultyLevel } from '../../ai-core/difficulty';
+ import type { YState, YMove } from './types';
+@@ -43,6 +44,7 @@ export function YGame({ onVoltar }: { onVoltar: () => void }) {
+   const [level, setLevel] = useState<YLevel>(1);
+   const [aiError, setAiError] = useState(false);
+   const [retry, setRetry] = useState(0);
++  const [anuncioFechado, setAnuncioFechado] = useState<string | null>(null);
+   const computation = useRef<AbortController | null>(null);
+   const turnNumber = state.colocacoes + (state.cores.jogador1 === 'vermelho' ? 1 : 0) + 1;
+   const turn = `${matchId}:${turnNumber}`;
+@@ -146,5 +148,15 @@ export function YGame({ onVoltar }: { onVoltar: () => void }) {
+       {!terminou && isReady && state.jogadorAtual === participante && <YTutor key={turn} state={state} turn={turn} />}
+       {terminou && decision && <YReview key={matchId} decision={decision} matchId={matchId} />}
+     </div>
++    {terminou && anuncioFechado !== matchId && <WinnerAnnouncement
++      estado={state.estado}
++      modo={mode === 'ai' ? 'vs-computador' : 'dois-jogadores'}
++      nomeJogador1="Jogador 1"
++      nomeJogador2="Jogador 2"
++      humanoEhJogador1={participante === 'jogador1'}
++      detalhe={msg('Venceu {0} com {1}!', [nome(vencedor), cor(vencedor)])}
++      onFechar={() => setAnuncioFechado(matchId)}
++      onNovoJogo={novaPartida}
++    />}
+   </GameLayout>;
+ }

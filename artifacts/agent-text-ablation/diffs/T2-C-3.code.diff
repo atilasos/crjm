@@ -1,0 +1,70 @@
+diff --git a/src/games/faisca/FaiscaGame.tsx b/src/games/faisca/FaiscaGame.tsx
+index aad985f..943998a 100644
+--- a/src/games/faisca/FaiscaGame.tsx
++++ b/src/games/faisca/FaiscaGame.tsx
+@@ -6,6 +6,7 @@ import { useTranslation } from '../../i18n/LanguageProvider';
+ import { criarEstadoInicial, colocarPeca, getJogadasValidas, isJogadaValida } from './logic';
+ import type { Player } from '../../types';
+ import type { FaiscaState, Jogada } from './types';
++import { WinnerAnnouncement } from '../../components/WinnerAnnouncement';
+ import { FaiscaBoard } from './FaiscaBoard';
+ import { requestFaiscaMove } from './ai/ai-client';
+ import { FAISCA_DIFFICULTIES, type FaiscaLevel } from './ai/engine';
+@@ -30,6 +31,7 @@ export function FaiscaGame({ onVoltar }: { onVoltar: () => void }) {
+   const [mode, setMode] = useState<'local' | 'ai'>('local');
+   const [human, setHuman] = useState<Player>('jogador1');
+   const [level, setLevel] = useState<FaiscaLevel>(1);
++  const [anuncioFechado, setAnuncioFechado] = useState<string | null>(null);
+   const [aiError, setAiError] = useState(false);
+   const [retry, setRetry] = useState(0);
+   const computation = useRef<AbortController | null>(null);
+@@ -109,5 +111,14 @@ export function FaiscaGame({ onVoltar }: { onVoltar: () => void }) {
+         <button type="button" className="btn btn-secondary" onClick={novaPartida}>{t('Nova partida')}</button>
+       </div>
+     </div>
++    {terminou && anuncioFechado !== matchId && <WinnerAnnouncement
++      estado={state.estado}
++      modo={mode === 'ai' ? 'vs-computador' : 'dois-jogadores'}
++      nomeJogador1="Azul"
++      nomeJogador2="Vermelho"
++      humanoEhJogador1={human === 'jogador1'}
++      onFechar={() => setAnuncioFechado(matchId)}
++      onNovoJogo={novaPartida}
++    />}
+   </GameLayout>;
+ }
+diff --git a/src/games/y/YGame.tsx b/src/games/y/YGame.tsx
+index 93e9bc6..30fcbb0 100644
+--- a/src/games/y/YGame.tsx
++++ b/src/games/y/YGame.tsx
+@@ -4,6 +4,7 @@ import { useGamification } from '../../components/gamification/GamificationProvi
+ import { useTranslation } from '../../i18n/LanguageProvider';
+ import type { MessageKey } from '../../i18n/catalogs';
+ import type { Player } from '../../types';
++import { WinnerAnnouncement } from '../../components/WinnerAnnouncement';
+ import { YBoard } from './YBoard';
+ import { YTutor, YReview, type YDecision } from './YLearning';
+ import { criarEstadoInicial, aplicarJogada, getJogadasValidas } from './logic';
+@@ -41,6 +42,7 @@ export function YGame({ onVoltar }: { onVoltar: () => void }) {
+   const [participante, setParticipante] = useState<Player>('jogador1');
+   const [mode, setMode] = useState<'local' | 'ai'>('local');
+   const [level, setLevel] = useState<YLevel>(1);
++  const [anuncioFechado, setAnuncioFechado] = useState<string | null>(null);
+   const [aiError, setAiError] = useState(false);
+   const [retry, setRetry] = useState(0);
+   const computation = useRef<AbortController | null>(null);
+@@ -146,5 +148,14 @@ export function YGame({ onVoltar }: { onVoltar: () => void }) {
+       {!terminou && isReady && state.jogadorAtual === participante && <YTutor key={turn} state={state} turn={turn} />}
+       {terminou && decision && <YReview key={matchId} decision={decision} matchId={matchId} />}
+     </div>
++    {terminou && anuncioFechado !== matchId && <WinnerAnnouncement
++      estado={state.estado}
++      modo={mode === 'ai' ? 'vs-computador' : 'dois-jogadores'}
++      nomeJogador1={`${nome('jogador1')} (${cor('jogador1')})`}
++      nomeJogador2={`${nome('jogador2')} (${cor('jogador2')})`}
++      humanoEhJogador1={participante === 'jogador1'}
++      onFechar={() => setAnuncioFechado(matchId)}
++      onNovoJogo={novaPartida}
++    />}
+   </GameLayout>;
+ }

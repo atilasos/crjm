@@ -1,0 +1,43 @@
+diff --git a/src/server/tournament-engine.test.ts b/src/server/tournament-engine.test.ts
+index 1070571..e91d227 100644
+--- a/src/server/tournament-engine.test.ts
++++ b/src/server/tournament-engine.test.ts
+@@ -506,3 +506,14 @@ describe('Tournament Engine - Spectator Functions', () => {
+     expect(active.length).toBe(0);
+   });
+ });
++
++describe('Tournament Engine - privacidade do estado público', () => {
++  test('toTournamentState não expõe códigos de reconexão', () => {
++    const tournament = createTournament('atari-go');
++    const a = addPlayer(tournament, 'Ana');
++    addPlayer(tournament, 'Rui');
++    const state = toTournamentState(tournament);
++    expect(JSON.stringify(state)).not.toContain(a!.reconnectionCode);
++    for (const p of state.players) expect('reconnectionCode' in p).toBe(false);
++  });
++});
+diff --git a/src/server/tournament-engine.ts b/src/server/tournament-engine.ts
+index 82ba478..7529b93 100644
+--- a/src/server/tournament-engine.ts
++++ b/src/server/tournament-engine.ts
+@@ -727,7 +727,6 @@ export function toTournamentState(tournament: Tournament): TournamentState {
+       classId: p.classId,
+       isOnline: p.isConnected,
+       status: p.status,
+-      reconnectionCode: p.reconnectionCode,
+     })),
+     winnersMatches: tournament.winnersMatches.map(toProtocolMatch),
+     losersMatches: tournament.losersMatches.map(toProtocolMatch),
+diff --git a/src/tournament/protocol.ts b/src/tournament/protocol.ts
+index 2bc6002..24c08d2 100644
+--- a/src/tournament/protocol.ts
++++ b/src/tournament/protocol.ts
+@@ -29,7 +29,6 @@ export interface Player {
+   isOnline: boolean;
+   isBot?: boolean;
+   status?: PlayerStatus;
+-  reconnectionCode?: string;
+ }
+ 
+ export type BracketType = 'winners' | 'losers';

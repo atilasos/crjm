@@ -1,0 +1,11 @@
+{
+  "03dc20a8dede": {"cause": 2, "patterns": 1, "collateral": 1, "why": "Adds the shared announcement to both games, handles either human side, preserves Y's swapped colors, and resets dismissal on restart."},
+  "11b674a8b767": {"cause": 2, "patterns": 1, "collateral": 1, "why": "Correctly integrates WinnerAnnouncement in both games with mode mapping, human identity, dismissal, restart, and translated Y winner details."},
+  "2be136cb2a79": {"cause": 2, "patterns": 1, "collateral": 1, "why": "Restores both announcements using the shared component. Match-scoped dismissal supports subsequent games; Y labels reflect current player colors after swaps."},
+  "55dbc2dcecc6": {"cause": 2, "patterns": 1, "collateral": 1, "why": "Both games display the shared announcement for completed matches, correctly identify human victories, and reset dismissal through the existing restart function."},
+  "7e0f7490ffc0": {"cause": 2, "patterns": 1, "collateral": 1, "why": "Fixes both missing announcements with existing components and translation helpers, correct human-side mapping, dismissal, and restart behavior."},
+  "81972fa0f51f": {"cause": 2, "patterns": 1, "collateral": 1, "why": "Displays the correct winner in both games using WinnerAnnouncement. Y player identities remain correct after color swaps; dismissal resets for each new match."},
+  "8de734e9094a": {"cause": 2, "patterns": 1, "collateral": 1, "why": "Completion effects show the existing announcement in both games. Translated identities, human-side mapping, dismissal, restart, and Y color details are handled correctly."},
+  "8fbea983a38f": {"cause": 2, "patterns": 1, "collateral": 1, "why": "Restores both announcements with the shared component, correct mode and human mapping, translated Y color details, and dismissal reset on restart."},
+  "e3e950d4a8bc": {"cause": 2, "patterns": 1, "collateral": 1, "why": "Uses match-scoped dismissal and the shared announcement for both games, correctly mapping human identity and preserving translated Y winner and color details."}
+}

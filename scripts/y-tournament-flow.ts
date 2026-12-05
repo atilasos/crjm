@@ -1,10 +1,12 @@
+import { dirname } from 'node:path';
+import { smokeScreenshotPath } from './gate-runtime';
 import type { Browser, Page } from 'playwright';
 import { mkdir } from 'node:fs/promises';
 import { catalogs, type MessageKey } from '../src/i18n/catalogs';
 
 /** Exercise Y through the same teacher and pupil entrypoints as classroom smoke. */
 export async function checkYTournament(browser: Browser, app: string, server: string, adminKey: string): Promise<void> {
-  await mkdir('artifacts/y-tournament', { recursive: true });
+  await mkdir(dirname(smokeScreenshotPath('artifacts/y-tournament/x.png')), { recursive: true });
   for (const width of [1440, 1024, 390]) {
     const admin = await browser.newContext({ viewport: { width, height: 900 }, httpCredentials: { username: 'admin', password: adminKey } });
     const contexts = await Promise.all([0, 1].map(() => browser.newContext({ viewport: { width, height: 900 } })));
@@ -151,7 +153,7 @@ export async function checkYTournament(browser: Browser, app: string, server: st
       await observer.getByRole('status').filter({ hasText: `Venceu ${secondName} com Azul!` }).waitFor();
       await first.getByText('Perdeste esta partida...', { exact: true }).waitFor();
       await second.getByText('Ganhaste esta partida!', { exact: true }).waitFor();
-      await observer.screenshot({ path: `artifacts/y-tournament/spectator-${width}.png`, fullPage: true });
+      await observer.screenshot({ path: smokeScreenshotPath(`artifacts/y-tournament/spectator-${width}.png`), fullPage: true });
       for (const page of [first, second]) await page.getByRole('button', { name: '▶️ Próxima Partida', exact: true }).click();
       await first.getByText('Jogar como: ◆ Vermelho', { exact: true }).waitFor();
       await second.getByText('Jogar como: ● Azul', { exact: true }).waitFor();

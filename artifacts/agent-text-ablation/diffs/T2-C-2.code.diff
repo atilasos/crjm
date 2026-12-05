@@ -1,0 +1,87 @@
+diff --git a/src/games/faisca/FaiscaGame.tsx b/src/games/faisca/FaiscaGame.tsx
+index aad985f..cf2ff21 100644
+--- a/src/games/faisca/FaiscaGame.tsx
++++ b/src/games/faisca/FaiscaGame.tsx
+@@ -1,6 +1,7 @@
+ import { useCallback, useEffect, useRef, useState } from 'react';
+ import { GameLayout } from '../../components/GameLayout';
+ import { DifficultySelector } from '../../components/DifficultySelector';
++import { WinnerAnnouncement } from '../../components/WinnerAnnouncement';
+ import { useGamification } from '../../components/gamification/GamificationProvider';
+ import { useTranslation } from '../../i18n/LanguageProvider';
+ import { criarEstadoInicial, colocarPeca, getJogadasValidas, isJogadaValida } from './logic';
+@@ -32,6 +33,7 @@ export function FaiscaGame({ onVoltar }: { onVoltar: () => void }) {
+   const [level, setLevel] = useState<FaiscaLevel>(1);
+   const [aiError, setAiError] = useState(false);
+   const [retry, setRetry] = useState(0);
++  const [anuncioFechado, setAnuncioFechado] = useState(false);
+   const computation = useRef<AbortController | null>(null);
+   const terminou = state.estado !== 'a-jogar';
+   const aiTurn = !terminou && mode === 'ai' && state.jogadorAtual !== human;
+@@ -75,6 +77,7 @@ export function FaiscaGame({ onVoltar }: { onVoltar: () => void }) {
+     setMatchId(crypto.randomUUID());
+     setDecision(null);
+     setAiError(false);
++    setAnuncioFechado(false);
+   }
+ 
+   return <GameLayout titulo="Faísca" gameId="faisca" regras={REGRAS} onVoltar={() => { computation.current?.abort(); onVoltar(); }}>
+@@ -109,5 +112,14 @@ export function FaiscaGame({ onVoltar }: { onVoltar: () => void }) {
+         <button type="button" className="btn btn-secondary" onClick={novaPartida}>{t('Nova partida')}</button>
+       </div>
+     </div>
++    {terminou && !anuncioFechado && <WinnerAnnouncement
++      estado={state.estado}
++      modo={mode === 'ai' ? 'vs-computador' : 'dois-jogadores'}
++      nomeJogador1="Azul"
++      nomeJogador2="Vermelho"
++      humanoEhJogador1={human === 'jogador1'}
++      onFechar={() => setAnuncioFechado(true)}
++      onNovoJogo={novaPartida}
++    />}
+   </GameLayout>;
+ }
+diff --git a/src/games/y/YGame.tsx b/src/games/y/YGame.tsx
+index 93e9bc6..037175f 100644
+--- a/src/games/y/YGame.tsx
++++ b/src/games/y/YGame.tsx
+@@ -10,6 +10,7 @@ import { criarEstadoInicial, aplicarJogada, getJogadasValidas } from './logic';
+ import { requestYMove } from './ai/ai-client';
+ import { Y_DIFFICULTIES, type YLevel } from './ai/engine';
+ import { DifficultySelector } from '../../components/DifficultySelector';
++import { WinnerAnnouncement } from '../../components/WinnerAnnouncement';
+ import { getMaxDifficultyLevel } from '../../ai-core/difficulty';
+ import type { YState, YMove } from './types';
+ import './y.css';
+@@ -43,6 +44,7 @@ export function YGame({ onVoltar }: { onVoltar: () => void }) {
+   const [level, setLevel] = useState<YLevel>(1);
+   const [aiError, setAiError] = useState(false);
+   const [retry, setRetry] = useState(0);
++  const [anuncioFechado, setAnuncioFechado] = useState(false);
+   const computation = useRef<AbortController | null>(null);
+   const turnNumber = state.colocacoes + (state.cores.jogador1 === 'vermelho' ? 1 : 0) + 1;
+   const turn = `${matchId}:${turnNumber}`;
+@@ -90,6 +92,7 @@ export function YGame({ onVoltar }: { onVoltar: () => void }) {
+     setState(criarEstadoInicial());
+     setMatchId(crypto.randomUUID());
+     setDecision(null);
++    setAnuncioFechado(false);
+   }
+ 
+   return <GameLayout titulo="Y" gameId="y" regras={REGRAS} onVoltar={() => { computation.current?.abort(); onVoltar(); }}>
+@@ -146,5 +149,15 @@ export function YGame({ onVoltar }: { onVoltar: () => void }) {
+       {!terminou && isReady && state.jogadorAtual === participante && <YTutor key={turn} state={state} turn={turn} />}
+       {terminou && decision && <YReview key={matchId} decision={decision} matchId={matchId} />}
+     </div>
++    {terminou && !anuncioFechado && <WinnerAnnouncement
++      estado={state.estado}
++      modo={mode === 'ai' ? 'vs-computador' : 'dois-jogadores'}
++      nomeJogador1="Jogador 1"
++      nomeJogador2="Jogador 2"
++      humanoEhJogador1={participante === 'jogador1'}
++      detalhe={msg('Venceu {0} com {1}!', [nome(vencedor), cor(vencedor)])}
++      onFechar={() => setAnuncioFechado(true)}
++      onNovoJogo={novaPartida}
++    />}
+   </GameLayout>;
+ }

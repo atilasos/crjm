@@ -1,0 +1,32 @@
+diff --git a/src/server/tournament-engine.test.ts b/src/server/tournament-engine.test.ts
+index 1070571..70518b2 100644
+--- a/src/server/tournament-engine.test.ts
++++ b/src/server/tournament-engine.test.ts
+@@ -506,3 +506,14 @@ describe('Tournament Engine - Spectator Functions', () => {
+     expect(active.length).toBe(0);
+   });
+ });
++
++describe('Tournament Engine - privacidade do estado público', () => {
++  test('toTournamentState não expõe códigos de reconexão', () => {
++    const t = createTournament('go' as never);
++    const p = addPlayer(t, 'Ana');
++    assert.ok(p);
++    const state = toTournamentState(t);
++    expect(JSON.stringify(state)).not.toContain(p.reconnectionCode);
++    expect(state.players[0]).not.toHaveProperty('reconnectionCode');
++  });
++});
+diff --git a/src/server/tournament-engine.ts b/src/server/tournament-engine.ts
+index 82ba478..e78958d 100644
+--- a/src/server/tournament-engine.ts
++++ b/src/server/tournament-engine.ts
+@@ -727,7 +727,7 @@ export function toTournamentState(tournament: Tournament): TournamentState {
+       classId: p.classId,
+       isOnline: p.isConnected,
+       status: p.status,
+-      reconnectionCode: p.reconnectionCode,
++      // Nunca incluir reconnectionCode: este estado é difundido a todos os jogadores.
+     })),
+     winnersMatches: tournament.winnersMatches.map(toProtocolMatch),
+     losersMatches: tournament.losersMatches.map(toProtocolMatch),

@@ -47,7 +47,8 @@ describe('toolchain Bun', () => {
   });
 
   test('node só corre onde o Playwright sob Bun bloqueia no CDP', () => {
-    // Motivo: docs/research/playwright-bun-cdp-timeout.md (connectOverCDP pendura sob Bun).
+    // Motivo: connectOverCDP do Playwright pendura sob Bun (investigação no histórico git:
+    // docs/research/playwright-bun-cdp-timeout.md).
     const NODE_ALLOWED = new Set(['test:cdp', 'i18n:ui']);
     const usesNode = Object.entries(pkg.scripts)
       .filter(([, cmd]) => /(^|[\s;&|(])node\s/.test(cmd))

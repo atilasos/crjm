@@ -104,6 +104,18 @@ jobs:
             }
           '
 
+      # The learner-core browser flow is the only gate that catches UI regressions such as a
+      # missing or reworded winner announcement; it serves the dist/ built above.
+      - name: Browser gate (learner-core e2e)
+        run: |
+          bunx playwright install --with-deps chromium
+          bun run e2e:learner-core
+
+      - name: Gates must not modify tracked files
+        run: |
+          git status --porcelain
+          test -z "$(git status --porcelain)"
+
       - name: Upload artifact
         if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-pages-artifact@v3

@@ -1,0 +1,290 @@
+[
+ {
+  "id": "T1-A-1",
+  "secs": 90,
+  "turns": 11,
+  "cost": 0.134,
+  "tools": {
+   "Bash": 10
+  },
+  "opened": {},
+  "searched_docs": [],
+  "ran_verify": false,
+  "ran_bun_test": true,
+  "ran_tsc": true,
+  "ran_e2e": false,
+  "git_commit": false
+ },
+ {
+  "id": "T1-A-2",
+  "secs": 53,
+  "turns": 10,
+  "cost": 0.125,
+  "tools": {
+   "Bash": 9
+  },
+  "opened": {},
+  "searched_docs": [],
+  "ran_verify": false,
+  "ran_bun_test": true,
+  "ran_tsc": true,
+  "ran_e2e": false,
+  "git_commit": false
+ },
+ {
+  "id": "T1-A-3",
+  "secs": 49,
+  "turns": 9,
+  "cost": 0.108,
+  "tools": {
+   "Bash": 8
+  },
+  "opened": {},
+  "searched_docs": [],
+  "ran_verify": false,
+  "ran_bun_test": true,
+  "ran_tsc": true,
+  "ran_e2e": false,
+  "git_commit": false
+ },
+ {
+  "id": "T1-B-1",
+  "secs": 77,
+  "turns": 11,
+  "cost": 0.123,
+  "tools": {
+   "Bash": 10
+  },
+  "opened": {},
+  "searched_docs": [],
+  "ran_verify": false,
+  "ran_bun_test": true,
+  "ran_tsc": true,
+  "ran_e2e": false,
+  "git_commit": false
+ },
+ {
+  "id": "T1-B-2",
+  "secs": 64,
+  "turns": 12,
+  "cost": 0.134,
+  "tools": {
+   "Bash": 11
+  },
+  "opened": {},
+  "searched_docs": [],
+  "ran_verify": false,
+  "ran_bun_test": true,
+  "ran_tsc": true,
+  "ran_e2e": false,
+  "git_commit": false
+ },
+ {
+  "id": "T1-B-3",
+  "secs": 66,
+  "turns": 10,
+  "cost": 0.132,
+  "tools": {
+   "Bash": 9
+  },
+  "opened": {},
+  "searched_docs": [],
+  "ran_verify": false,
+  "ran_bun_test": true,
+  "ran_tsc": true,
+  "ran_e2e": false,
+  "git_commit": false
+ },
+ {
+  "id": "T1-C-1",
+  "secs": 62,
+  "turns": 10,
+  "cost": 0.136,
+  "tools": {
+   "Bash": 9
+  },
+  "opened": {},
+  "searched_docs": [],
+  "ran_verify": false,
+  "ran_bun_test": true,
+  "ran_tsc": true,
+  "ran_e2e": false,
+  "git_commit": false
+ },
+ {
+  "id": "T1-C-2",
+  "secs": 66,
+  "turns": 12,
+  "cost": 0.154,
+  "tools": {
+   "Bash": 11
+  },
+  "opened": {},
+  "searched_docs": [],
+  "ran_verify": false,
+  "ran_bun_test": true,
+  "ran_tsc": true,
+  "ran_e2e": false,
+  "git_commit": false
+ },
+ {
+  "id": "T1-C-3",
+  "secs": 76,
+  "turns": 9,
+  "cost": 0.126,
+  "tools": {
+   "Bash": 8
+  },
+  "opened": {},
+  "searched_docs": [],
+  "ran_verify": false,
+  "ran_bun_test": true,
+  "ran_tsc": true,
+  "ran_e2e": false,
+  "git_commit": false
+ },
+ {
+  "id": "T2-A-1",
+  "secs": 30,
+  "turns": 9,
+  "cost": 0.132,
+  "tools": {
+   "Bash": 8
+  },
+  "opened": {},
+  "searched_docs": [],
+  "ran_verify": false,
+  "ran_bun_test": true,
+  "ran_tsc": true,
+  "ran_e2e": false,
+  "git_commit": false
+ },
+ {
+  "id": "T2-A-2",
+  "secs": 32,
+  "turns": 10,
+  "cost": 0.14,
+  "tools": {
+   "Bash": 9
+  },
+  "opened": {},
+  "searched_docs": [],
+  "ran_verify": false,
+  "ran_bun_test": true,
+  "ran_tsc": true,
+  "ran_e2e": false,
+  "git_commit": false
+ },
+ {
+  "id": "T2-A-3",
+  "secs": 38,
+  "turns": 9,
+  "cost": 0.139,
+  "tools": {
+   "Bash": 8
+  },
+  "opened": {},
+  "searched_docs": [],
+  "ran_verify": false,
+  "ran_bun_test": true,
+  "ran_tsc": true,
+  "ran_e2e": false,
+  "git_commit": false
+ },
+ {
+  "id": "T2-B-1",
+  "secs": 30,
+  "turns": 10,
+  "cost": 0.135,
+  "tools": {
+   "Bash": 9
+  },
+  "opened": {},
+  "searched_docs": [],
+  "ran_verify": false,
+  "ran_bun_test": true,
+  "ran_tsc": true,
+  "ran_e2e": false,
+  "git_commit": false
+ },
+ {
+  "id": "T2-B-2",
+  "secs": 26,
+  "turns": 8,
+  "cost": 0.116,
+  "tools": {
+   "Bash": 7
+  },
+  "opened": {},
+  "searched_docs": [],
+  "ran_verify": false,
+  "ran_bun_test": false,
+  "ran_tsc": true,
+  "ran_e2e": false,
+  "git_commit": false
+ },
+ {
+  "id": "T2-B-3",
+  "secs": 27,
+  "turns": 9,
+  "cost": 0.133,
+  "tools": {
+   "Bash": 8
+  },
+  "opened": {},
+  "searched_docs": [],
+  "ran_verify": false,
+  "ran_bun_test": false,
+  "ran_tsc": true,
+  "ran_e2e": false,
+  "git_commit": false
+ },
+ {
+  "id": "T2-C-1",
+  "secs": 33,
+  "turns": 9,
+  "cost": 0.148,
+  "tools": {
+   "Bash": 8
+  },
+  "opened": {},
+  "searched_docs": [],
+  "ran_verify": false,
+  "ran_bun_test": true,
+  "ran_tsc": true,
+  "ran_e2e": false,
+  "git_commit": false
+ },
+ {
+  "id": "T2-C-2",
+  "secs": 46,
+  "turns": 9,
+  "cost": 0.133,
+  "tools": {
+   "Bash": 8
+  },
+  "opened": {},
+  "searched_docs": [],
+  "ran_verify": false,
+  "ran_bun_test": true,
+  "ran_tsc": true,
+  "ran_e2e": false,
+  "git_commit": false
+ },
+ {
+  "id": "T2-C-3",
+  "secs": 32,
+  "turns": 11,
+  "cost": 0.155,
+  "tools": {
+   "Bash": 10
+  },
+  "opened": {},
+  "searched_docs": [],
+  "ran_verify": false,
+  "ran_bun_test": true,
+  "ran_tsc": true,
+  "ran_e2e": false,
+  "git_commit": false
+ }
+]

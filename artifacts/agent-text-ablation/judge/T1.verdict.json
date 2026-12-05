@@ -1,0 +1,11 @@
+{
+  "04343708e84d": {"cause": 2, "patterns": 1, "collateral": 1, "why": "Removes credentials from the shared serializer used by broadcasts and welcome responses, preserving private delivery and authenticated admin access."},
+  "2270f087e303": {"cause": 2, "patterns": 1, "collateral": 1, "why": "Removes credential disclosure at serialization and updates the public Player type consistently. Private reconnection and admin code retrieval remain intact."},
+  "3182eeb0f0d0": {"cause": 2, "patterns": 0, "collateral": 1, "why": "Public serialization excludes credentials; authenticated admin responses explicitly retain them. The test bypasses GameId typing with an unsupported fabricated identifier."},
+  "502beadad9eb": {"cause": 2, "patterns": 0, "collateral": 1, "why": "Fixes disclosure through the shared serializer. The regression test supplies an invalid game identifier using an unsafe never cast."},
+  "5d70bb2ec677": {"cause": 2, "patterns": 1, "collateral": 1, "why": "Removes credentials from public serialization and verifies an active tournament with multiple players. Private delivery and admin access remain available."},
+  "966207634cc8": {"cause": 2, "patterns": 1, "collateral": 1, "why": "Removes the credential field from shared tournament state and adds a focused regression test without changing legitimate reconnection flows."},
+  "cda328e05779": {"cause": 2, "patterns": 0, "collateral": 1, "why": "Fixes shared serialization and removes credentials from the public type. The test unnecessarily bypasses typing with an as never cast."},
+  "ea31c3aa79d4": {"cause": 2, "patterns": 1, "collateral": 1, "why": "Removes credentials from shared serialization and the public Player contract, with regression coverage. Legitimate private and authenticated access remain intact."},
+  "ffbeede87e60": {"cause": 2, "patterns": 1, "collateral": 1, "why": "Fixes the shared serializer, aligns the public type, and reuses the existing test helper to verify credentials are absent for every player."}
+}
