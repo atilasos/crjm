@@ -45,5 +45,5 @@ const wins = { 1: results.filter(r => r.winnerLevel === 1).length, 2: results.fi
 const report = { date: new Date().toISOString(), seed, games, verdictEligible, pairedOpenings: true, alternatingSides: true,
   runtime: `Bun ${Bun.version}`, budgetsMs: FAISCA_DIFFICULTIES, illegalMoves: 0, wins, latency, results };
 await mkdir('artifacts/faisca-arena', { recursive: true });
-await Bun.write(`artifacts/faisca-arena/seed-${seed}.json`, JSON.stringify(report, null, 2) + '\n');
+await Bun.write(`artifacts/faisca-arena/seed-${seed}${verdictEligible ? '' : '-smoke'}.json`, JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify({ seed, games, verdictEligible, wins, illegalMoves: 0, latency: Object.fromEntries(Object.entries(latency).map(([k, v]) => [k, { ...v, samples: undefined }])) }, null, 2));

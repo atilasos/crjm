@@ -250,7 +250,7 @@ export async function workerHash() {
 
 export async function arenaHash() {
   const externalScripts = (await readdir('scripts')).filter(file => /^y-external.*\.ts$/.test(file)).sort();
-  const files = ['scripts/y-arena.ts', 'scripts/y-arena-runtime.ts', 'scripts/y-arena-data.ts', 'scripts/y-arena-oracle.ts', 'scripts/benchmark-gate.ts',
+  const files = ['scripts/y-arena.ts', 'scripts/y-arena-runtime.ts', 'scripts/y-arena-data.ts', 'scripts/y-arena-oracle.ts',
     'scripts/y-mobile-budget.ts', 'scripts/y-mobile-scope.py', 'scripts/run-browser-gate.ts',
     ...externalScripts.map(file => `scripts/${file}`)];
   return sha256(json(await Promise.all(files.map(async file => [file, sha256(await readFile(file))]))));

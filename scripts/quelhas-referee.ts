@@ -235,6 +235,8 @@ async function main(): Promise<void> {
   for (let g = 0; g < games; g += 1) {
     // Repetir a abertura com os níveis em lados opostos.
     const first = g % 2;
+    // Cada jogo começa com a TT vazia: o jogo emparelhado não herda a pesquisa do anterior.
+    wasmEngine?.clear_tt();
     const opening = seededOpening(seed ^ Math.floor(g / 2));
     let state = opening.state;
     let ply = opening.plies;

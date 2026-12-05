@@ -41,8 +41,7 @@ export async function acceptanceOptions(args) {
 }
 
 export async function lockTiming() {
-  // Keep this path in sync with scripts/benchmark-gate.ts.
-  const path = `/tmp/crjm-benchmark-${process.getuid?.() ?? 'user'}.lock`;
+  const path = `/tmp/crjm-atari-go-arena-${process.getuid()}.lock`;
   const waitSeconds = process.env.CRJM_ATARI_GO_TIMING_LOCK_WAIT_SECONDS;
   assert(waitSeconds === undefined || /^[1-9]\d{0,2}$/.test(waitSeconds),
     'CRJM_ATARI_GO_TIMING_LOCK_WAIT_SECONDS must be an integer from 1 to 999');

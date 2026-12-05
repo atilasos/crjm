@@ -59,5 +59,5 @@ const report = { date: new Date().toISOString(), seed, games, verdictEligible, b
     elapsedMs: summary(values.elapsed), depth: summary(values.depth), nodes: summary(values.nodes),
   }])), results };
 await mkdir('artifacts/faisca-strategy-arena', { recursive: true });
-await Bun.write(`artifacts/faisca-strategy-arena/seed-${seed}-${budget}ms.json`, JSON.stringify(report, null, 2) + '\n');
+await Bun.write(`artifacts/faisca-strategy-arena/seed-${seed}-${budget}ms${verdictEligible ? '' : '-smoke'}.json`, JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify({ ...report, results: undefined }, null, 2));

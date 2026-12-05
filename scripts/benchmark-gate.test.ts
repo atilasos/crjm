@@ -35,7 +35,19 @@ const arenaExemptions = {
   'y-arena-data.ts': 'Fornece funções de dados e geração de aberturas.',
   'y-arena-oracle.ts': 'Define e valida posições táticas.',
   'y-arena-runtime.ts': 'Fornece funções de execução e verificação chamadas pelas CLIs.',
+  // y-arena.ts entra no hash dos congelamentos reservados do Y: não pode mudar. Toma ele
+  // próprio o lock legado do Y, que o benchmark-gate também toma (BENCHMARK_LOCK_PATHS).
+  'y-arena.ts': 'Hash congelado; serializa com o lock legado do Y.',
 };
+
+test('o gate toma os locks legados que os wrappers com hash congelado já usam', async () => {
+  const { BENCHMARK_LOCK_PATHS } = await import('./benchmark-gate');
+  const atariWrapper = await readFile(new URL('atari-go-matches/arena.sh', import.meta.url), 'utf8');
+  const yArena = await readFile(new URL('y-arena.ts', import.meta.url), 'utf8');
+  expect(atariWrapper).toContain('/tmp/crjm-atari-go-arena-$(id -u).lock');
+  expect(BENCHMARK_LOCK_PATHS[0] as string).toBe(`/tmp/crjm-atari-go-arena-${process.getuid?.()}.lock`);
+  expect(yArena).toContain(`'${BENCHMARK_LOCK_PATHS[1]}'`);
+});
 
 test('as arenas e o árbitro passam pelo bloqueio partilhado', async () => {
   const directory = new URL('.', import.meta.url);

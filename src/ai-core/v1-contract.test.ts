@@ -115,9 +115,10 @@ test('game AI files with a v1 version literal reference the response normalizer'
   for await (const path of files) {
     if (/\.(test|spec)\.ts$/.test(path)) continue;
     const source = await Bun.file(new URL(path, gamesDir)).text();
-    if (/\bversion\s*:\s*['"]1\.0['"]/.test(source) && !source.includes('normalizeAIResponseV1')) {
-      missingNormalizer.push(path);
-    }
+    // Every response literal needs its own normalizer call, not just one per file.
+    const literals = source.match(/\bversion\s*:\s*['"]1\.0['"]/g)?.length ?? 0;
+    const calls = source.match(/\bnormalizeAIResponseV1\(/g)?.length ?? 0;
+    if (literals > calls) missingNormalizer.push(`${path} (${literals} literals, ${calls} calls)`);
   }
 
   expect(missingNormalizer.sort()).toEqual([]);

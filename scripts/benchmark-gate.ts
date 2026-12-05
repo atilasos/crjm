@@ -1,16 +1,27 @@
 import { readdir, readlink } from 'node:fs/promises';
 
-export const BENCHMARK_LOCK_PATH = `/tmp/crjm-benchmark-${process.getuid?.() ?? 'user'}.lock`;
+// Reuses the two pre-existing machine locks instead of a new path: the Atari Go
+// wrappers (arena.sh, evaluate.sh, study.mjs…) and the Y arena/self-play take these
+// files themselves, and those scripts are part of frozen study hashes, so they must
+// not change. Every gated benchmark takes both, which excludes it from all of them.
+const uid = process.getuid?.() ?? 'user';
+export const BENCHMARK_LOCK_PATHS = [`/tmp/crjm-atari-go-arena-${uid}.lock`, '/tmp/crjm-y-benchmark.lock'] as const;
 export const MIN_VERDICT_GAMES = 50;
 
 export async function runUnderBenchmarkLock(): Promise<boolean> {
-  // flock passes its lock descriptor to the re-executed benchmark.
+  // flock passes its lock descriptor to the re-executed benchmark. Only take the locks
+  // this process does not already inherit: re-locking an inherited one would deadlock.
+  // Bun.spawn does not pass descriptors above 2 to the child, so the re-executed
+  // process learns about locks held by its ancestors from CRJM_BENCHMARK_LOCKS_HELD.
   const descriptors = await readdir('/proc/self/fd');
-  const paths = await Promise.all(descriptors.map(fd => readlink(`/proc/self/fd/${fd}`).catch(() => '')));
-  if (paths.includes(BENCHMARK_LOCK_PATH)) return false;
+  const held = await Promise.all(descriptors.map(fd => readlink(`/proc/self/fd/${fd}`).catch(() => '')));
+  held.push(...(process.env.CRJM_BENCHMARK_LOCKS_HELD ?? '').split(':'));
+  const missing = BENCHMARK_LOCK_PATHS.filter(path => !held.includes(path));
+  if (missing.length === 0) return false;
 
-  const child = Bun.spawn(['flock', BENCHMARK_LOCK_PATH, process.execPath, ...process.argv.slice(1)], {
+  const child = Bun.spawn([...missing.flatMap(path => ['flock', path]), process.execPath, ...process.argv.slice(1)], {
     stdin: 'inherit', stdout: 'inherit', stderr: 'inherit',
+    env: { ...process.env, CRJM_BENCHMARK_LOCKS_HELD: BENCHMARK_LOCK_PATHS.join(':') },
   });
   process.exitCode = await child.exited;
   return true;

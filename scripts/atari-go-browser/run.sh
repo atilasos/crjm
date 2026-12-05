@@ -6,5 +6,4 @@ if [[ $# != 3 ]]; then
   exit 2
 fi
 cd "$(dirname "$0")/../.."
-# Keep this path in sync with scripts/benchmark-gate.ts.
-exec flock "/tmp/crjm-benchmark-$(id -u).lock" node scripts/atari-go-browser/probe.mjs "$@"
+exec flock /tmp/crjm-atari-go-arena-1000.lock node scripts/atari-go-browser/probe.mjs "$@"
