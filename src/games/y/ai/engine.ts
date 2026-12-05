@@ -1,4 +1,5 @@
 import type { AIRequestV1, AIResponseV1, AIStatsV1 } from '../../../ai-core/types';
+import { normalizeAIResponseV1 } from '../../../ai-core/v1-contract';
 import { aplicarJogada, getJogadasValidas } from '../logic';
 import { LIGACOES, NOS } from '../board';
 import type { Cor, YMove, YState } from '../types';
@@ -64,11 +65,11 @@ export function computeY(request: AIRequestV1<YState, YMove>, options: YSearchOp
     const deadline = start + (request.level >= 4 ? Math.min(duration, profile.timeBudgetMs) : duration);
     const search = request.level === 5 ? searchLevelFive : request.level === 4 ? searchLevelFour : searchLevelThree;
     const { move, stats } = search({ state: request.state, seed: request.seed ?? 1, deadline, options });
-    return {
+    return normalizeAIResponseV1({
       version: '1.0', requestId: request.requestId, gameId: 'y', mode: request.mode,
       bestMove: move, topMoves: move ? [{ move, rank: 1 }] : [], explainText: '', criticalThreats: [],
       stats: { ...stats, elapsedMs: performance.now() - start, usedWasm: false, engine: 'ts-fallback' },
-    };
+    });
   }
   let seed = (request.seed ?? 1) >>> 0;
   const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
@@ -96,9 +97,9 @@ export function computeY(request: AIRequestV1<YState, YMove>, options: YSearchOp
       if (score > bestScore) { bestScore = score; bestMove = move; }
     }
   }
-  return {
+  return normalizeAIResponseV1({
     version: '1.0', requestId: request.requestId, gameId: 'y', mode: request.mode,
     bestMove, topMoves: bestMove ? [{ move: bestMove, rank: 1 }] : [], explainText: '', criticalThreats: [],
     stats: { elapsedMs: performance.now() - start, nodes, usedWasm: false, engine: 'ts-fallback' },
-  };
+  });
 }

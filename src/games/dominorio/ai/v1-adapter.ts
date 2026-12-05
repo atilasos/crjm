@@ -1,4 +1,5 @@
 import { selectReviewPattern } from '../../../ai-core/review-patterns';
+import { normalizeAIResponseV1 } from '../../../ai-core/v1-contract';
 import type {
   AIRequestV1,
   AIResponseV1,
@@ -59,7 +60,7 @@ export class DominorioV1Adapter {
     );
     const runtimeInfo = this.client.runtimeInfo;
 
-    return {
+    return normalizeAIResponseV1({
       version: '1.0',
       requestId: request.requestId,
       gameId: 'dominorio',
@@ -80,7 +81,7 @@ export class DominorioV1Adapter {
         engine: runtimeInfo.engine,
       },
       warnings: buildWarnings(runtimeInfo),
-    };
+    });
   }
 
   cancel(): void {

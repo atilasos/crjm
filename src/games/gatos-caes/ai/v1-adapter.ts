@@ -1,4 +1,5 @@
 import { selectReviewPattern } from '../../../ai-core/review-patterns';
+import { normalizeAIResponseV1 } from '../../../ai-core/v1-contract';
 import type {
   AIRequestV1,
   AIResponseV1,
@@ -19,7 +20,7 @@ export class GatosCaesV1Adapter {
     const legalMoves = resolveLegalMoves(request.state);
 
     if (legalMoves.length === 0) {
-      return {
+      return normalizeAIResponseV1({
         version: '1.0',
         requestId: request.requestId,
         gameId: 'gatos-caes',
@@ -38,7 +39,7 @@ export class GatosCaesV1Adapter {
         },
         stats: emptyStats(),
         warnings: ['engine:inline-ts'],
-      };
+      });
     }
 
     const timeLimitMs = resolveGatosCaesTimeLimitMs(request.level, request.timeBudgetMs);
@@ -46,7 +47,7 @@ export class GatosCaesV1Adapter {
     const topMoves = buildTopMoves(request.state, bestMove, legalMoves);
     const criticalThreats = buildCriticalThreats(request.state, topMoves);
 
-    return {
+    return normalizeAIResponseV1({
       version: '1.0',
       requestId: request.requestId,
       gameId: 'gatos-caes',
@@ -66,7 +67,7 @@ export class GatosCaesV1Adapter {
         engine: 'ts-fallback',
       },
       warnings: [stats.runtime === 'worker' ? 'engine:worker-ts' : 'engine:inline-ts'],
-    };
+    });
   }
 
   cancel(): void {}
