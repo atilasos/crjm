@@ -3,7 +3,6 @@ import {
   criarEstadoInicial,
   getCorJogador,
   jogadaComputador,
-  podeColocar,
   podeSubstituir,
   verificarVitoria,
 } from '../logic';
@@ -123,7 +122,14 @@ export function chooseFallbackActionFromState(
   }
 
   const directions = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]] as const;
+  const ownPotential = new Float64Array(121);
+  const opponentPotential = new Float64Array(121);
+  ownPotential.fill(NaN);
+  opponentPotential.fill(NaN);
   const potential = (pos: Posicao, target: 'own' | 'opponent'): number => {
+    const cache = target === 'own' ? ownPotential : opponentPotential;
+    const index = pos.x * 11 + pos.y;
+    if (!Number.isNaN(cache[index]!)) return cache[index]!;
     const targetColor = target === 'own' ? cor : corAdversaria;
     let score = 8 - (Math.abs(pos.x - 5) + Math.abs(pos.y - 5)) * 0.35;
     if (targetColor === 'preta' && (pos.y === 0 || pos.y === 10)) score += 3;
@@ -133,6 +139,7 @@ export function chooseFallbackActionFromState(
       if (cell === targetColor) score += 5;
       else if (cell === 'neutra') score += 1.5;
     }
+    cache[index] = score;
     return score;
   };
 
@@ -152,14 +159,16 @@ export function chooseFallbackActionFromState(
     .slice(0, Math.max(tuning.candidates + 1, 2));
   const scored: Array<{ action: NexAiAction; score: number }> = [];
 
-  if (podeColocar(state.tabuleiro)) {
+  const board = state.tabuleiro.map((row) => [...row]);
+  if (vazias.length >= 2) {
     // Tactical safety comes before heuristic pruning: a forced connection can
     // sit outside the positional shortlist.
     for (const own of vazias) {
       if (Date.now() >= deadline) break;
-      const winBoard = state.tabuleiro.map((row) => [...row]);
-      winBoard[own.x]![own.y] = cor;
-      if (!verificarVitoria(winBoard, cor)) continue;
+      board[own.x]![own.y] = cor;
+      const wins = verificarVitoria(board, cor);
+      board[own.x]![own.y] = 'vazia';
+      if (!wins) continue;
       const neutral = neutralCandidates.find((candidate) => !samePos(candidate, own))
         ?? vazias.find((candidate) => !samePos(candidate, own));
       if (neutral) return { type: 'colocar', own, neutral };
@@ -167,21 +176,19 @@ export function chooseFallbackActionFromState(
 
     for (const own of ownCandidates) {
       if (Date.now() >= deadline) break;
-      const winBoard = state.tabuleiro.map((row) => [...row]);
-      winBoard[own.x]![own.y] = cor;
-      if (verificarVitoria(winBoard, cor)) {
+      board[own.x]![own.y] = cor;
+      if (verificarVitoria(board, cor)) {
         const neutral = neutralCandidates.find((candidate) => !samePos(candidate, own))
           ?? vazias.find((candidate) => !samePos(candidate, own));
         if (neutral) return { type: 'colocar', own, neutral };
       }
 
+      // Placing a neutral stone preserves both distance fields.
+      const myDistance = calcularDistanciaMinima(board, cor);
+      const opponentDistance = calcularDistanciaMinima(board, corAdversaria);
+      board[own.x]![own.y] = 'vazia';
       for (const neutral of neutralCandidates) {
         if (samePos(own, neutral) || Date.now() >= deadline) continue;
-        const board = state.tabuleiro.map((row) => [...row]);
-        board[own.x]![own.y] = cor;
-        board[neutral.x]![neutral.y] = 'neutra';
-        const myDistance = calcularDistanciaMinima(board, cor);
-        const opponentDistance = calcularDistanciaMinima(board, corAdversaria);
         scored.push({
           action: { type: 'colocar', own, neutral },
           score: (opponentDistance - myDistance) * 12 + potential(own, 'own') + potential(neutral, 'opponent'),
@@ -207,7 +214,6 @@ export function chooseFallbackActionFromState(
           if (Date.now() >= deadline) break;
           const n1 = conversionCandidates[i]!;
           const n2 = conversionCandidates[j]!;
-          const board = state.tabuleiro.map((row) => [...row]);
           board[n1.x]![n1.y] = cor;
           board[n2.x]![n2.y] = cor;
           board[sacrifice.x]![sacrifice.y] = 'neutra';
@@ -219,6 +225,9 @@ export function chooseFallbackActionFromState(
               (calcularDistanciaMinima(board, corAdversaria) - calcularDistanciaMinima(board, cor)) * 12 +
               potential(n1, 'own') + potential(n2, 'own') - potential(sacrifice, 'own'),
           });
+          board[n1.x]![n1.y] = 'neutra';
+          board[n2.x]![n2.y] = 'neutra';
+          board[sacrifice.x]![sacrifice.y] = cor;
         }
       }
     }

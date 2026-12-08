@@ -5,6 +5,7 @@
  * Stores search results to avoid re-computing the same positions.
  */
 
+import { ctz64 } from './eval';
 import { type TTEntry, TTFlag } from './types';
 
 // Zobrist hash keys (pre-generated random 64-bit values)
@@ -66,17 +67,8 @@ export function computeHash(gatos: bigint, caes: bigint, isGatosMove: boolean): 
   return hash;
 }
 
-/**
- * Count trailing zeros in 64-bit integer
- */
-function ctz64(n: bigint): number {
-  if (n === 0n) return 64;
-  let count = 0;
-  while ((n & 1n) === 0n) {
-    n >>= 1n;
-    count++;
-  }
-  return count;
+export function hashAfterMove(hash: bigint, move: number, isGatosMove: boolean): bigint {
+  return hash ^ (isGatosMove ? ZOBRIST_GATO[move]! : ZOBRIST_CAO[move]!) ^ ZOBRIST_SIDE;
 }
 
 /**
@@ -85,7 +77,7 @@ function ctz64(n: bigint): number {
 export class TranspositionTable {
   private entries: (TTEntry | null)[];
   private size: number;
-  private mask: number;
+  private mask: bigint;
   private hits: number = 0;
   private probes: number = 0;
 
@@ -93,7 +85,7 @@ export class TranspositionTable {
     // Round up to power of 2
     this.size = 1;
     while (this.size < size) this.size <<= 1;
-    this.mask = this.size - 1;
+    this.mask = BigInt(this.size - 1);
     this.entries = new Array(this.size).fill(null);
   }
 
@@ -101,7 +93,7 @@ export class TranspositionTable {
    * Get index for a hash
    */
   private index(hash: bigint): number {
-    return Number(hash & BigInt(this.mask));
+    return Number(hash & this.mask);
   }
 
   /**

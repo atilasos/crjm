@@ -76,8 +76,9 @@ export function extrairBlocos(tabuleiro: Celula[][], orientacao: Orientacao): Bl
     // Varrer linhas
     for (let linha = 0; linha < TAMANHO_TABULEIRO; linha++) {
       let inicio = -1;
+      const row = boardRow(tabuleiro, linha);
       for (let coluna = 0; coluna <= TAMANHO_TABULEIRO; coluna++) {
-        const vazia = coluna < TAMANHO_TABULEIRO && boardRow(tabuleiro, linha)[coluna] === 'vazia';
+        const vazia = coluna < TAMANHO_TABULEIRO && row[coluna] === 'vazia';
         if (vazia && inicio === -1) {
           inicio = coluna;
         } else if (!vazia && inicio !== -1) {
@@ -273,9 +274,9 @@ export function calcularJogadasValidas(tabuleiro: Celula[][], orientacao: Orient
     // Segmentos horizontais: varrer linhas
     for (let linha = 0; linha < TAMANHO_TABULEIRO; linha++) {
       let inicioSegmento = -1;
-      
+      const row = boardRow(tabuleiro, linha);
       for (let coluna = 0; coluna <= TAMANHO_TABULEIRO; coluna++) {
-        const celulaVazia = coluna < TAMANHO_TABULEIRO && boardRow(tabuleiro, linha)[coluna] === 'vazia';
+        const celulaVazia = coluna < TAMANHO_TABULEIRO && row[coluna] === 'vazia';
         
         if (celulaVazia && inicioSegmento === -1) {
           inicioSegmento = coluna;

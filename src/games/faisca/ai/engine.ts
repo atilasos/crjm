@@ -82,6 +82,8 @@ export function computeFaisca(request: AIRequestV1<FaiscaState, Jogada>): AIResp
     // within JS's 53-bit integer range. Inventories are relative to the mover.
     const table = new Map<number, Entry>();
     const timeout = Symbol('deadline');
+    const moveBuffers: Arrow[][] = Array.from({ length: 30 }, () => []);
+    const priorities: Int16Array[] = Array.from({ length: 30 }, () => new Int16Array(12));
     function checkTime() { if (performance.now() >= deadline) throw timeout; }
     function rank(arrow: Arrow, board: number, own: number, opponent: number): RankedArrow {
       const nextBoard = board | (1 << arrow.from);
@@ -90,8 +92,7 @@ export function computeFaisca(request: AIRequestV1<FaiscaState, Jogada>): AIResp
     }
     function search(board: number, cell: number, own: number, opponent: number,
       remaining: number, alpha: number, beta: number, ply: number): number {
-      checkTime();
-      nodes++;
+      if ((nodes++ & 15) === 0) checkTime();
       if (!(destinations(cell, own) & ~board)) return -WIN + ply;
       const key = board * 8388608 + cell * 262144 + own * 512 + opponent;
       const cached = table.get(key);
@@ -102,21 +103,36 @@ export function computeFaisca(request: AIRequestV1<FaiscaState, Jogada>): AIResp
         else beta = Math.min(beta, cached.value);
         if (alpha >= beta) return cached.value;
       }
-      const legal = arrows[cell]!.filter(a => !(board & a.bit) && ((own >>> a.shift) & 7) > 0)
-        .map(a => rank(a, board, own, opponent));
-      // Even at the horizon, an opponent with no legal reply is a proven win.
-      if (legal.some(a => a.replies === 0)) return WIN - ply - 1;
-      if (remaining === 0 && legal.length > 1) {
-        // Mobility is a heuristic, never a proof. Preserve distance choices and
-        // prefer targets with fewer replies; forcing lines continue below.
-        return 4 * legal.length + 8 * (variety(own) - variety(opponent))
-          + Math.max(...legal.map(a => a.priority)) / 4;
+      const legal = moveBuffers[ply]!;
+      const ordered = priorities[ply]!;
+      let count = 0;
+      let bestPriority = -Infinity;
+      const nextBoard = board | (1 << cell);
+      for (const arrow of arrows[cell]!) {
+        if ((board & arrow.bit) || !(own & (7 << arrow.shift))) continue;
+        const replies = mobility(nextBoard, arrow.to, opponent);
+        // Even at the horizon, an opponent with no reply gives a proven win.
+        if (replies === 0) return WIN - ply - 1;
+        const priority = -32 * replies + 3 * variety(own - arrow.cost);
+        if (priority > bestPriority) bestPriority = priority;
+        const order = priority + (arrow.to === cached?.best ? 1000 : 0);
+        let index = count++;
+        while (index > 0 && ordered[index - 1]! < order) {
+          ordered[index] = ordered[index - 1]!;
+          legal[index] = legal[index - 1]!;
+          index--;
+        }
+        ordered[index] = order;
+        legal[index] = arrow;
       }
-      legal.sort((a, b) => Number(b.arrow.to === cached?.best) - Number(a.arrow.to === cached?.best)
-        || b.priority - a.priority);
-      let value = -Infinity, best = legal[0]!.arrow.to;
-      for (const { arrow } of legal) {
-        const score = -search(board | (1 << cell), arrow.to, opponent, own - arrow.cost,
+      if (remaining === 0 && count > 1) {
+        return 4 * count + 8 * (variety(own) - variety(opponent)) + bestPriority / 4;
+      }
+
+      let value = -Infinity, best = legal[0]!.to;
+      for (let index = 0; index < count; index++) {
+        const arrow = legal[index]!;
+        const score = -search(nextBoard, arrow.to, opponent, own - arrow.cost,
           Math.max(0, remaining - 1), -beta, -alpha, ply + 1);
         if (score > value) { value = score; best = arrow.to; }
         alpha = Math.max(alpha, value);
@@ -151,6 +167,7 @@ export function computeFaisca(request: AIRequestV1<FaiscaState, Jogada>): AIResp
         let candidate = roots[0]!, score = -Infinity;
         try {
           for (const entry of roots) {
+            checkTime();
             const { arrow } = entry;
             const value = -search(occupied | (1 << arrow.from), arrow.to, theirs, mine - arrow.cost,
               limit - 1, -Infinity, -score, 1);

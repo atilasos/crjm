@@ -167,6 +167,22 @@ function allMatches(tournament: Tournament): TournamentMatch[] {
   ];
 }
 
+const activeMatchesByPlayer = new WeakMap<Tournament, Map<string, TournamentMatch>>();
+
+function activeMatches(tournament: Tournament): Map<string, TournamentMatch> {
+  let index = activeMatchesByPlayer.get(tournament);
+  if (!index) {
+    index = new Map();
+    for (const match of allMatches(tournament)) {
+      if (match.phase === 'finished') continue;
+      if (match.player1 && !index.has(match.player1.id)) index.set(match.player1.id, match);
+      if (match.player2 && !index.has(match.player2.id)) index.set(match.player2.id, match);
+    }
+    activeMatchesByPlayer.set(tournament, index);
+  }
+  return index;
+}
+
 function playerInfo(player: TournamentPlayer) {
   return { id: player.id, name: player.name, classId: player.classId };
 }
@@ -306,6 +322,9 @@ function createMatch(
     result: null,
   };
 
+  const active = activeMatches(tournament);
+  active.set(first.id, match);
+  active.set(second.id, match);
   tournament.matchById.set(match.id, match);
   if (bracket === 'grandFinal') tournament.grandFinal = match;
   else if (bracket === 'grandFinalReset') tournament.grandFinalReset = match;
@@ -334,16 +353,6 @@ function createPairing(
 // Escalonador dinâmico
 // ============================================================================
 
-function busyPlayerIds(tournament: Tournament): Set<string> {
-  const busy = new Set<string>();
-  for (const match of allMatches(tournament)) {
-    if (match.phase === 'finished') continue;
-    if (match.player1) busy.add(match.player1.id);
-    if (match.player2) busy.add(match.player2.id);
-  }
-  return busy;
-}
-
 /** Pode ser emparelhado agora (ligado e não suspenso). */
 function isPairable(player: TournamentPlayer): boolean {
   return player.status === 'active' && player.isConnected;
@@ -355,13 +364,21 @@ function byWaitingTime(a: TournamentPlayer, b: TournamentPlayer): number {
   return ta - tb || a.drawOrder - b.drawOrder;
 }
 
-function timesPlayed(tournament: Tournament, a: string, b: string): number {
-  let count = 0;
+function countPairings(tournament: Tournament): Map<string, Map<string, number>> {
+  const counts = new Map<string, Map<string, number>>();
   for (const match of allMatches(tournament)) {
-    const ids = [match.player1?.id, match.player2?.id];
-    if (ids.includes(a) && ids.includes(b)) count++;
+    if (!match.player1 || !match.player2) continue;
+    const a = match.player1.id, b = match.player2.id;
+    const first = a < b ? a : b;
+    const second = a < b ? b : a;
+    let opponents = counts.get(first);
+    if (!opponents) {
+      opponents = new Map();
+      counts.set(first, opponents);
+    }
+    opponents.set(second, (opponents.get(second) ?? 0) + 1);
   }
-  return count;
+  return counts;
 }
 
 function finishTournament(tournament: Tournament, championId: string | null): void {
@@ -395,8 +412,8 @@ export function scheduleMatches(tournament: Tournament): TournamentMatch[] {
     return created;
   }
 
+  const busy = activeMatches(tournament);
   for (let guard = 0; guard < 10_000; guard++) {
-    const busy = busyPlayerIds(tournament);
     const active = tournament.players.filter(p => p.status !== 'eliminated');
     const winners = active.filter(p => p.losses === 0);
     const losers = active.filter(p => p.losses === 1);
@@ -425,21 +442,24 @@ export function scheduleMatches(tournament: Tournament): TournamentMatch[] {
     let changed = false;
 
     // --- Winners: emparelhar por nível ---
-    const freeWinners = winners.filter(isFree);
-    const levels = [...new Set(freeWinners.map(p => p.winnersLevel))].sort((a, b) => a - b);
+    const freeByLevel = new Map<number, TournamentPlayer[]>();
+    for (const player of winners) {
+      if (!isFree(player)) continue;
+      const group = freeByLevel.get(player.winnersLevel);
+      if (group) group.push(player);
+      else freeByLevel.set(player.winnersLevel, [player]);
+    }
+    const levels = [...freeByLevel.keys()].sort((a, b) => a - b);
     for (const level of levels) {
-      const atLevel = freeWinners.filter(p => p.winnersLevel === level).sort(byWaitingTime);
+      const atLevel = freeByLevel.get(level)!.sort(byWaitingTime);
       const pairable = atLevel.filter(isPairable);
-      while (pairable.length >= 2) {
-        const a = pairable.shift()!;
-        const b = pairable.shift()!;
-        created.push(createPairing(tournament, 'winners', level, a, b));
+      for (let i = 1; i < pairable.length; i += 2) {
+        created.push(createPairing(tournament, 'winners', level, pairable[i - 1]!, pairable[i]!));
         changed = true;
       }
       // Isenção: único livre neste nível e ninguém mais o pode alcançar.
-      // Quem está desligado não sobe sem jogar: fica no nível até voltar
-      // (ou até o professor o eliminar), como no torneio de 2026-11-23.
-      const stillFree = atLevel.filter(p => !created.some(m => m.player1?.id === p.id || m.player2?.id === p.id));
+      // Quem está desligado não sobe sem jogar: fica no nível até voltar.
+      const stillFree = atLevel.filter(isFree);
       if (stillFree.length === 1 && isPairable(stillFree[0]!) && winners.length > 1) {
         const lone = stillFree[0]!;
         const canBeReached = winners.some(p => p.id !== lone.id && p.winnersLevel < level);
@@ -455,6 +475,7 @@ export function scheduleMatches(tournament: Tournament): TournamentMatch[] {
 
     // --- Losers: emparelhar quem estiver livre ---
     const freeLosers = losers.filter(p => isFree(p) && isPairable(p)).sort(byWaitingTime);
+    const pairings = freeLosers.length >= 2 ? countPairings(tournament) : undefined;
     while (freeLosers.length >= 2) {
       const a = freeLosers.shift()!;
       // Preferir quem ainda não defrontou; depois nível parecido; depois quem espera há mais tempo.
@@ -463,7 +484,9 @@ export function scheduleMatches(tournament: Tournament): TournamentMatch[] {
       let bestGap = Number.POSITIVE_INFINITY;
       for (let index = 0; index < freeLosers.length; index++) {
         const candidate = freeLosers[index]!;
-        const rematches = timesPlayed(tournament, a.id, candidate.id);
+        const rematches = (a.id < candidate.id
+          ? pairings?.get(a.id)?.get(candidate.id)
+          : pairings?.get(candidate.id)?.get(a.id)) ?? 0;
         const gap = Math.abs(a.losersWins - candidate.losersWins);
         if (rematches < bestRematches || (rematches === bestRematches && gap < bestGap)) {
           bestRematches = rematches;
@@ -483,7 +506,7 @@ export function scheduleMatches(tournament: Tournament): TournamentMatch[] {
 }
 
 function refreshWaitingLists(tournament: Tournament): void {
-  const busy = busyPlayerIds(tournament);
+  const busy = activeMatches(tournament);
   const free = tournament.players.filter(p => p.status !== 'eliminated' && !busy.has(p.id));
   tournament.winnersWaiting = free.filter(p => p.losses === 0).map(p => p.id);
   tournament.losersWaiting = free.filter(p => p.losses === 1).map(p => p.id);
@@ -539,6 +562,9 @@ export function processMatchResult(
   const loser = tournament.playerById.get(loserId)!;
   const now = new Date();
 
+  const active = activeMatches(tournament);
+  active.delete(winnerId);
+  active.delete(loserId);
   match.winnerId = winnerId;
   match.phase = 'finished';
   match.result = options.forfeit ? 'forfeit' : 'normal';
@@ -745,14 +771,25 @@ export function toTournamentState(tournament: Tournament): TournamentState {
  * à frente dos eliminados.
  */
 export function computeStandings(tournament: Tournament): Array<{ rank: number; playerId: string; playerName: string }> {
-  const ordered = [...tournament.players].sort((a, b) => {
-    if (a.id === tournament.championId) return -1;
-    if (b.id === tournament.championId) return 1;
-    const ea = a.eliminationOrder ?? Number.MAX_SAFE_INTEGER;
-    const eb = b.eliminationOrder ?? Number.MAX_SAFE_INTEGER;
-    return eb - ea || a.losses - b.losses || a.drawOrder - b.drawOrder;
-  });
-  return ordered.map((player, index) => ({ rank: index + 1, playerId: player.id, playerName: player.name }));
+  const active: TournamentPlayer[] = [];
+  const eliminated: TournamentPlayer[] = [];
+  let champion: TournamentPlayer | undefined;
+  for (const player of tournament.players) {
+    if (player.id === tournament.championId) champion = player;
+    else if (player.eliminationOrder == null) active.push(player);
+    else eliminated.push(player);
+  }
+
+  active.sort((a, b) => a.losses - b.losses || a.drawOrder - b.drawOrder);
+  eliminated.sort((a, b) => b.eliminationOrder! - a.eliminationOrder! || a.losses - b.losses || a.drawOrder - b.drawOrder);
+  const standings: Array<{ rank: number; playerId: string; playerName: string }> = [];
+  if (champion) standings.push({ rank: 1, playerId: champion.id, playerName: champion.name });
+  for (const group of [active, eliminated]) {
+    for (const player of group) {
+      standings.push({ rank: standings.length + 1, playerId: player.id, playerName: player.name });
+    }
+  }
+  return standings;
 }
 
 // ============================================================================
@@ -764,9 +801,8 @@ export function findPlayerByCode(tournament: Tournament, code: string): Tourname
 }
 
 export function findActiveMatchForPlayer(tournament: Tournament, playerId: string): TournamentMatch | null {
-  return allMatches(tournament).find(m =>
-    m.phase !== 'finished' && (m.player1?.id === playerId || m.player2?.id === playerId)
-  ) ?? null;
+  const match = activeMatches(tournament).get(playerId);
+  return match && match.phase !== 'finished' ? match : null;
 }
 
 export function pauseMatch(tournament: Tournament, matchId: string, byPlayerId: string): void {

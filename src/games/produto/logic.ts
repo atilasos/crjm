@@ -28,30 +28,78 @@ function dentroDoTabuleiro(pos: Posicao): boolean {
   return Math.abs(pos.q) <= n && Math.abs(pos.r) <= n && Math.abs(pos.q + pos.r) <= n;
 }
 
+const POSITIONS = gerarPosicoesValidas();
+const KEYS = POSITIONS.map(posToKey);
+const INDEX = new Map(KEYS.map((key, index) => [key, index]));
+const NEIGHBORS = POSITIONS.map(pos => getVizinhos(pos).flatMap(neighbor => {
+  const index = INDEX.get(posToKey(neighbor));
+  return index === undefined ? [] : [index];
+}));
+const visited = new Uint32Array(KEYS.length);
+const queue = new Uint8Array(KEYS.length);
+let stamp = 0;
+
+function startScan(): number {
+  stamp = (stamp + 1) >>> 0;
+  if (stamp === 0) {
+    visited.fill(0);
+    stamp = 1;
+  }
+  return stamp;
+}
+
+function scanGroup(board: Record<string, Celula>, color: Grupo['cor'], index: number, mark: number): number {
+  visited[index] = mark;
+  queue[0] = index;
+  let length = 1;
+  for (let i = 0; i < length; i++) {
+    for (const neighbor of NEIGHBORS[queue[i]!]!) {
+      if (visited[neighbor] === mark || board[KEYS[neighbor]!] !== color) continue;
+      visited[neighbor] = mark;
+      queue[length++] = neighbor;
+    }
+  }
+  return length;
+}
+
 // Criar tabuleiro inicial vazio
 export function criarTabuleiroInicial(): Record<string, Celula> {
   const tabuleiro: Record<string, Celula> = {};
-  const posicoes = gerarPosicoesValidas();
-
-  for (const pos of posicoes) {
-    tabuleiro[posToKey(pos)] = 'vazia';
-  }
+  for (const key of KEYS) tabuleiro[key] = 'vazia';
 
   return tabuleiro;
 }
 
 // Encontrar todos os grupos de uma cor usando flood fill
 export function encontrarGrupos(tabuleiro: Record<string, Celula>, cor: 'preta' | 'branca'): Grupo[] {
+  const groups: Grupo[] = [];
+  const mark = startScan();
+  for (const key of Object.keys(tabuleiro)) {
+    if (tabuleiro[key] !== cor) continue;
+    const index = INDEX.get(key);
+    if (index === undefined) return encontrarGruposEmTabuleiroIrregular(tabuleiro, cor);
+    if (visited[index] === mark) continue;
+    const length = scanGroup(tabuleiro, cor, index, mark);
+    const celulas: Posicao[] = new Array(length);
+    for (let i = 0; i < length; i++) celulas[i] = { ...POSITIONS[queue[i]!]! };
+    groups.push({ cor, celulas });
+  }
+  return groups;
+}
+
+// Accept records containing coordinate keys outside the standard 61 cells.
+function encontrarGruposEmTabuleiroIrregular(tabuleiro: Record<string, Celula>, cor: Grupo['cor']): Grupo[] {
   const grupos: Grupo[] = [];
   const visitadas = new Set<string>();
 
-  for (const [key, celula] of Object.entries(tabuleiro)) {
+  for (const key of Object.keys(tabuleiro)) {
+    const celula = tabuleiro[key];
     if (celula === cor && !visitadas.has(key)) {
       const grupo: Grupo = { cor, celulas: [] };
       const fila: string[] = [key];
 
-      while (fila.length > 0) {
-        const atualKey = fila.shift()!;
+      for (let i = 0; i < fila.length; i++) {
+        const atualKey = fila[i]!;
         if (visitadas.has(atualKey)) continue;
 
         const atualCelula = tabuleiro[atualKey];
@@ -82,45 +130,41 @@ export function encontrarGrupos(tabuleiro: Record<string, Celula>, cor: 'preta' 
 }
 
 // Calcular pontuação de um jogador
-export function calcularPontuacao(tabuleiro: Record<string, Celula>, cor: 'preta' | 'branca'): Pontuacao {
-  const grupos = encontrarGrupos(tabuleiro, cor);
-
-  // Contar total de peças
+export function calcularPontuacao(tabuleiro: Record<string, Celula>, cor: Grupo['cor']): Pontuacao {
+  let maiorGrupo = 0;
+  let segundoMaiorGrupo = 0;
   let totalPecas = 0;
-  for (const [, celula] of Object.entries(tabuleiro)) {
-    if (celula === cor) totalPecas++;
+  const mark = startScan();
+  for (const key of Object.keys(tabuleiro)) {
+    if (tabuleiro[key] !== cor) continue;
+    totalPecas++;
+    const index = INDEX.get(key);
+    if (index === undefined) {
+      const groups = encontrarGruposEmTabuleiroIrregular(tabuleiro, cor);
+      const sizes = groups.map(group => group.celulas.length).sort((a, b) => b - a);
+      const [maiorGrupo = 0, segundoMaiorGrupo = 0] = sizes;
+      totalPecas = Object.keys(tabuleiro).filter(pos => tabuleiro[pos] === cor).length;
+      return { maiorGrupo, segundoMaiorGrupo, produto: maiorGrupo * segundoMaiorGrupo, totalPecas };
+    }
+    if (visited[index] === mark) continue;
+    const length = scanGroup(tabuleiro, cor, index, mark);
+    if (length > maiorGrupo) {
+      segundoMaiorGrupo = maiorGrupo;
+      maiorGrupo = length;
+    } else if (length > segundoMaiorGrupo) {
+      segundoMaiorGrupo = length;
+    }
   }
-
-  if (grupos.length < 2) {
-    // Menos de 2 grupos = pontuação 0
-    return {
-      maiorGrupo: grupos[0]?.celulas.length ?? 0,
-      segundoMaiorGrupo: 0,
-      produto: 0,
-      totalPecas,
-    };
-  }
-
-  // Ordenar grupos por tamanho (decrescente)
-  const tamanhos = grupos.map(g => g.celulas.length).sort((a, b) => b - a);
-
-  const [maiorGrupo = 0, segundoMaiorGrupo = 0] = tamanhos;
-
-  return {
-    maiorGrupo,
-    segundoMaiorGrupo,
-    produto: maiorGrupo * segundoMaiorGrupo,
-    totalPecas,
-  };
+  return { maiorGrupo, segundoMaiorGrupo, produto: maiorGrupo * segundoMaiorGrupo, totalPecas };
 }
 
 // Obter casas vazias
 export function getCasasVazias(tabuleiro: Record<string, Celula>): Posicao[] {
   const vazias: Posicao[] = [];
-  for (const [key, celula] of Object.entries(tabuleiro)) {
-    if (celula === 'vazia') {
-      vazias.push(keyToPos(key));
-    }
+  for (const key of Object.keys(tabuleiro)) {
+    if (tabuleiro[key] !== 'vazia') continue;
+    const index = INDEX.get(key);
+    vazias.push(index === undefined ? keyToPos(key) : { ...POSITIONS[index]! });
   }
   return vazias;
 }

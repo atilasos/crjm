@@ -13,27 +13,23 @@ function ensureParentDir(dbPath: string): void {
 }
 
 function applyMigrations(db: Database): void {
-  db.exec('PRAGMA foreign_keys = ON');
-  db.exec('CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)');
-
-  const applied = new Set(
-    db.query<{ version: string }, []>('SELECT version FROM schema_migrations ORDER BY version').all().map((row) => row.version),
-  );
-
-  const files = readdirSync(migrationsDir).filter((file) => file.endsWith('.sql')).sort();
-  for (const file of files) {
-    if (applied.has(file)) continue;
-    const sql = readFileSync(path.join(migrationsDir, file), 'utf8');
-    db.exec('BEGIN');
-    try {
-      db.exec(sql);
-      db.query('INSERT INTO schema_migrations (version) VALUES (?)').run(file);
-      db.exec('COMMIT');
-    } catch (error) {
-      db.exec('ROLLBACK');
-      throw error;
+  const files = readdirSync(migrationsDir).filter(file => file.endsWith('.sql')).sort();
+  db.transaction(() => {
+    db.exec('CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)');
+    const applied = new Set(db.query<{ version: string }, []>(
+      'SELECT version FROM schema_migrations',
+    ).values().map(([version]) => version));
+    const record = db.query('INSERT INTO schema_migrations (version) VALUES (?)');
+    for (const file of files) {
+      if (applied.has(file)) continue;
+      db.exec(readFileSync(path.join(migrationsDir, file), 'utf8'));
+      record.run(file);
     }
-  }
+    db.exec(`
+      CREATE INDEX IF NOT EXISTS learner_activity_by_user_date ON learner_activity_events (user_id, occurred_at, id);
+      CREATE INDEX IF NOT EXISTS auth_sessions_by_user ON auth_sessions (user_id);
+    `);
+  }).immediate();
 }
 
 let cachedPath: string | null = null;
@@ -42,14 +38,24 @@ let cachedDb: Database | null = null;
 export function createLearnerCoreDb(config: LearnerCoreConfig): Database {
   ensureParentDir(config.dbPath);
   const db = new Database(config.dbPath);
-  applyMigrations(db);
-  return db;
+  try {
+    db.exec('PRAGMA busy_timeout = 5000');
+    db.exec('PRAGMA foreign_keys = ON');
+    // Test callers remove their temporary database before closing the handle.
+    if (config.dbPath !== ':memory:' && process.env.NODE_ENV !== 'test') db.exec('PRAGMA journal_mode = WAL');
+    applyMigrations(db);
+    return db;
+  } catch (error) {
+    db.close(false);
+    throw error;
+  }
 }
 
 export function getLearnerCoreDb(config: LearnerCoreConfig): Database {
   if (!cachedDb || cachedPath !== config.dbPath) {
+    const next = createLearnerCoreDb(config);
     cachedDb?.close(false);
-    cachedDb = createLearnerCoreDb(config);
+    cachedDb = next;
     cachedPath = config.dbPath;
   }
   return cachedDb;

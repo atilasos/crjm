@@ -7,7 +7,7 @@ import { boardRow } from '../../board-row';
  */
 
 import { type CompactBoard, type Move, type SearchStats, type AIConfig, TTFlag, DIFFICULTY_CONFIGS } from './types';
-import { TranspositionTable, computeHash } from './tt';
+import { TranspositionTable, computeHash, hashAfterMove } from './tt';
 import { evaluate, generateMoves, countLegalMoves, INFINITY, WIN_SCORE, ADJACENT_MASKS, popcount, ctz64 } from './eval';
 import type { GatosCaesState, Posicao, Celula } from '../types';
 import type { Player } from '../../../types';
@@ -26,22 +26,26 @@ let aborted = false;
  * Convert game state to compact board representation
  */
 export function toCompactBoard(state: GatosCaesState): CompactBoard {
-  let gatos = 0n;
-  let caes = 0n;
+  let gatosLow = 0, gatosHigh = 0, caesLow = 0, caesHigh = 0;
 
   for (let row = 0; row < 8; row++) {
     const cells = boardRow(state.tabuleiro, row);
     for (let col = 0; col < 8; col++) {
       const cell = cells[col];
-      const bit = 1n << BigInt(row * 8 + col);
-      if (cell === 'gato') gatos |= bit;
-      else if (cell === 'cao') caes |= bit;
+      const bit = 1 << (row * 8 + col);
+      if (row < 4) {
+        if (cell === 'gato') gatosLow |= bit;
+        else if (cell === 'cao') caesLow |= bit;
+      } else {
+        if (cell === 'gato') gatosHigh |= bit;
+        else if (cell === 'cao') caesHigh |= bit;
+      }
     }
   }
 
   return {
-    gatos,
-    caes,
+    gatos: (BigInt(gatosHigh >>> 0) << 32n) | BigInt(gatosLow >>> 0),
+    caes: (BigInt(caesHigh >>> 0) << 32n) | BigInt(caesLow >>> 0),
     sideToMove: state.jogadorAtual,
     primeiroGatoColocado: state.primeiroGatoColocado,
     primeiroCaoColocado: state.primeiroCaoColocado,
@@ -154,6 +158,7 @@ function shouldAbort(): boolean {
  */
 function negamax(
   board: CompactBoard,
+  hash: bigint,
   depth: number,
   alpha: number,
   beta: number,
@@ -166,7 +171,6 @@ function negamax(
   // Check time periodically
   if ((nodes & 4095) === 0 && shouldAbort()) return 0;
 
-  const hash = getHash(board);
   const isGatosMove = board.sideToMove === 'jogador1';
 
   // Transposition table lookup
@@ -188,23 +192,15 @@ function negamax(
     ttBestMove = ttEntry.bestMove;
   }
 
-  // Generate moves
-  const moves = generateMoves(
-    board,
-    isGatosMove,
-    board.primeiroGatoColocado,
-    board.primeiroCaoColocado
-  );
-
-  // Terminal node - no moves means we lose
-  if (moves.length === 0) {
-    return -WIN_SCORE + ply;  // Prefer losing later
-  }
-
-  // Leaf node - evaluate
+  // The evaluator detects terminal positions. Preserve the search's ply
+  // adjustment when a terminal board reaches this function.
   if (depth === 0) {
-    return evaluate(board);
+    const score = evaluate(board);
+    return score === -WIN_SCORE ? score + ply : score;
   }
+
+  const moves = generateMoves(board, isGatosMove, board.primeiroGatoColocado, board.primeiroCaoColocado);
+  if (moves.length === 0) return -WIN_SCORE + ply;
 
   // Order moves for better pruning
   const orderedMoves = orderMoves(board, moves, ply, ttBestMove);
@@ -229,7 +225,7 @@ function negamax(
       // Opponent can't move, we win!
       score = WIN_SCORE - ply - 1;
     } else {
-      score = -negamax(newBoard, depth - 1, -beta, -alpha, ply + 1);
+      score = -negamax(newBoard, hashAfterMove(hash, move, isGatosMove), depth - 1, -beta, -alpha, ply + 1);
     }
 
     if (shouldAbort()) return bestScore !== -INFINITY ? bestScore : 0;
@@ -296,10 +292,10 @@ function iterativeDeepening(
   bestMove = orderMoves(board, rootMoves, 0, null)[0] ?? rootMoves[0] ?? null;
 
   // Iterative deepening
+  const hash = getHash(board);
   for (let depth = 1; depth <= config.maxDepth; depth++) {
     if (shouldAbort()) break;
 
-    const hash = getHash(board);
     const ttBestMove = tt.getBestMove(hash);
     const orderedMoves = orderMoves(board, rootMoves, 0, ttBestMove);
 
@@ -323,7 +319,7 @@ function iterativeDeepening(
       if (oppMoves === 0) {
         score = WIN_SCORE - 1;
       } else {
-        score = -negamax(newBoard, depth - 1, -beta, -alpha, 1);
+        score = -negamax(newBoard, hashAfterMove(hash, move, isGatosMove), depth - 1, -beta, -alpha, 1);
       }
 
       if (shouldAbort()) break;

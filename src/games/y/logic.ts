@@ -1,4 +1,4 @@
-import { LIGACOES, NOS, type Lado } from './board';
+import { nodeIndices, nodeNeighbors, NOS, type Lado } from './board';
 import type { YMove, YState } from './types';
 
 export function criarEstadoInicial(): YState {
@@ -30,8 +30,10 @@ export function colocarPeca(state: YState, no: string): YState {
 /** The same actions are used by the board, local engine and replayable arenas. */
 export function getJogadasValidas(state: YState): YMove[] {
   if (state.estado !== 'a-jogar') return [];
-  const moves: YMove[] = NOS.filter(no => state.tabuleiro[no.id] === null)
-    .map(no => ({ type: 'place', node: no.id }));
+  const moves: YMove[] = [];
+  for (const { id } of NOS) {
+    if (state.tabuleiro[id] === null) moves.push({ type: 'place', node: id });
+  }
   if (state.podeTrocar) moves.push({ type: 'swap' });
   return moves;
 }
@@ -46,15 +48,16 @@ export function getGrupo(tabuleiro: YState['tabuleiro'], no: string) {
   if (!cor) return { nos: new Set<string>(), lados: new Set<Lado>() };
   const visited = new Set<string>();
   const lados = new Set<Lado>();
-  const pending = [no];
+  const pending = [nodeIndices.get(no)!];
   while (pending.length) {
-    const id = pending.pop()!;
-    if (visited.has(id)) continue;
-    visited.add(id);
-    for (const lado of NOS.find(node => node.id === id)!.lados) lados.add(lado);
-    for (const [a, b] of LIGACOES) {
-      const neighbor = a === id ? b : b === id ? a : null;
-      if (neighbor && tabuleiro[neighbor] === cor && !visited.has(neighbor)) pending.push(neighbor);
+    const index = pending.pop()!;
+    const node = NOS[index]!;
+    if (visited.has(node.id)) continue;
+    visited.add(node.id);
+    for (const lado of node.lados) lados.add(lado);
+    for (const next of nodeNeighbors[index]!) {
+      const id = NOS[next]!.id;
+      if (tabuleiro[id] === cor && !visited.has(id)) pending.push(next);
     }
   }
   return { nos: visited, lados };

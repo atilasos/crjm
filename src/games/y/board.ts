@@ -194,3 +194,16 @@ export const LIGACOES: readonly (readonly [string, string])[] = [
   ['L2', 'L3'], ['L2', 'M1'],
   ['L3', 'M1'],
 ];
+
+
+export const nodeIndices = new Map(NOS.map((node, index) => [node.id, index]));
+export const nodeNeighbors: readonly (readonly number[])[] = (() => {
+  const adjacency = NOS.map(() => [] as number[]);
+  for (const [a, b] of LIGACOES) {
+    const first = nodeIndices.get(a)!;
+    const second = nodeIndices.get(b)!;
+    adjacency[first]!.push(second);
+    adjacency[second]!.push(first);
+  }
+  return adjacency;
+})();

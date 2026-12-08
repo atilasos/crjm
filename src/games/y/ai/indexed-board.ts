@@ -1,4 +1,4 @@
-import { LIGACOES, NOS } from '../board';
+import { nodeNeighbors, NOS } from '../board';
 import type { Cor, YState } from '../types';
 
 export type Stone = 1 | 2;
@@ -6,12 +6,7 @@ export const stone = (color: Cor): Stone => color === 'azul' ? 1 : 2;
 export const opposite = (color: Stone): Stone => color === 1 ? 2 : 1;
 
 export const size = NOS.length;
-const indices = new Map(NOS.map((node, index) => [node.id, index]));
-export const neighbors = NOS.map(() => [] as number[]);
-for (const [a, b] of LIGACOES) {
-  neighbors[indices.get(a)!]!.push(indices.get(b)!);
-  neighbors[indices.get(b)!]!.push(indices.get(a)!);
-}
+export const neighbors = nodeNeighbors;
 const sides = ['superior', 'esquerdo', 'direito'] as const;
 export const sideMasks = NOS.map(node => sides.reduce((mask, side, index) =>
   mask | (node.lados.includes(side) ? 1 << index : 0), 0));
@@ -46,11 +41,57 @@ export function indexedPosition(state: YState): Uint8Array {
   });
 }
 
+const words = Math.ceil(size / 32);
+const directNeighbors = new Int32Array(size * words);
+for (let node = 0; node < size; node++) {
+  for (const next of neighbors[node]!) directNeighbors[node * words + (next >>> 5)]! |= 1 << (next & 31);
+}
+
 /** Read the actual connected components after each hypothetical placement. */
 export class Connections {
   private component = new Uint8Array(size);
   private masks = new Uint8Array(size + 1);
   private queue = new Uint8Array(size);
+
+  private adjacentMasks = new Uint8Array(size);
+  private adjacentComponents = new Int32Array(size * words);
+
+  prepareForks(free: readonly number[]) {
+    const { adjacentMasks, adjacentComponents, component, masks } = this;
+    adjacentComponents.fill(0);
+    for (const node of free) {
+      let mask = sideMasks[node]!;
+      const offset = node * words;
+      for (const next of neighbors[node]!) {
+        const id = component[next]!;
+        mask |= masks[id]!;
+        if (id) {
+          const bit = id - 1;
+          adjacentComponents[offset + (bit >>> 5)]! |= 1 << (bit & 31);
+        }
+      }
+      adjacentMasks[node] = mask;
+    }
+  }
+
+  winningReplies(move: number, free: readonly number[], output: Uint8Array, limit: number): number {
+    const { adjacentMasks, adjacentComponents } = this;
+    const mask = adjacentMasks[move]!;
+    const offset = move * words;
+    let count = 0;
+    for (const target of free) {
+      if (target === move || (mask | adjacentMasks[target]!) !== 7) continue;
+      const otherOffset = target * words;
+      let touches = directNeighbors[offset + (target >>> 5)]! & (1 << (target & 31));
+      for (let word = 0; !touches && word < words; word++) {
+        touches = adjacentComponents[offset + word]! & adjacentComponents[otherOffset + word]!;
+      }
+      if (!touches) continue;
+      output[count++] = target;
+      if (count === limit) break;
+    }
+    return count;
+  }
 
   scan(board: Uint8Array, color: Stone): boolean {
     const { component, masks, queue } = this;

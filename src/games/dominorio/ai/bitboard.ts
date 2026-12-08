@@ -13,7 +13,7 @@ import { boardRow } from '../../board-row';
  */
 
 import type { Side } from './types';
-import { squareIndex, indexToSquare, setBit, getBit, popCount } from './types';
+import { squareIndex, indexToSquare, setBit, popCount } from './types';
 
 // ============================================================================
 // Constants
@@ -39,90 +39,32 @@ export function generateMoves(
   occupiedHigh: number,
   side: Side
 ): number[] {
+  let [low, high] = moveMasks(occupiedLow, occupiedHigh, side);
   const moves: number[] = [];
-  
-  // empty = ~occupied
-  const emptyLow = (~occupiedLow) >>> 0;
-  const emptyHigh = (~occupiedHigh) >>> 0;
-  
-  if (side === 0) {
-    // Vertical moves: anchor at row r, second cell at row r+1
-    // valid anchor = empty[r][c] && empty[r+1][c]
-    // In bitboard: anchor bits where both anchor and (anchor >> 8) are empty
-    // But we must not check anchors in row 7 (would go off board)
-    
-    for (let row = 0; row < 7; row++) {
-      for (let col = 0; col < 8; col++) {
-        const anchor = squareIndex(row, col);
-        const below = squareIndex(row + 1, col);
-        
-        if (getBit(emptyLow, emptyHigh, anchor) && 
-            getBit(emptyLow, emptyHigh, below)) {
-          moves.push(anchor);
-        }
-      }
-    }
-  } else {
-    // Horizontal moves: anchor at col c, second cell at col c+1
-    // valid anchor = empty[r][c] && empty[r][c+1]
-    // Anchors must not be in column 7
-    
-    for (let row = 0; row < 8; row++) {
-      for (let col = 0; col < 7; col++) {
-        const anchor = squareIndex(row, col);
-        const right = squareIndex(row, col + 1);
-        
-        if (getBit(emptyLow, emptyHigh, anchor) && 
-            getBit(emptyLow, emptyHigh, right)) {
-          moves.push(anchor);
-        }
-      }
-    }
+  while (low) {
+    moves.push(31 - Math.clz32(low & -low));
+    low &= low - 1;
   }
-  
+  while (high) {
+    moves.push(63 - Math.clz32(high & -high));
+    high &= high - 1;
+  }
   return moves;
+}
+
+function moveMasks(occupiedLow: number, occupiedHigh: number, side: Side): [number, number] {
+  const low = ~occupiedLow;
+  const high = ~occupiedHigh;
+  if (side === 0) return [low & ((low >>> 8) | (high << 24)), high & (high >>> 8)];
+  return [low & (low >>> 1) & NOT_FILE_H_LOW, high & (high >>> 1) & NOT_FILE_H_HIGH];
 }
 
 /**
  * Count moves without generating the list (faster for evaluation)
  */
-export function countMoves(
-  occupiedLow: number,
-  occupiedHigh: number,
-  side: Side
-): number {
-  const emptyLow = (~occupiedLow) >>> 0;
-  const emptyHigh = (~occupiedHigh) >>> 0;
-  
-  let count = 0;
-  
-  if (side === 0) {
-    // Vertical: check pairs in each column
-    for (let row = 0; row < 7; row++) {
-      for (let col = 0; col < 8; col++) {
-        const anchor = squareIndex(row, col);
-        const below = squareIndex(row + 1, col);
-        if (getBit(emptyLow, emptyHigh, anchor) && 
-            getBit(emptyLow, emptyHigh, below)) {
-          count++;
-        }
-      }
-    }
-  } else {
-    // Horizontal: check pairs in each row
-    for (let row = 0; row < 8; row++) {
-      for (let col = 0; col < 7; col++) {
-        const anchor = squareIndex(row, col);
-        const right = squareIndex(row, col + 1);
-        if (getBit(emptyLow, emptyHigh, anchor) && 
-            getBit(emptyLow, emptyHigh, right)) {
-          count++;
-        }
-      }
-    }
-  }
-  
-  return count;
+export function countMoves(occupiedLow: number, occupiedHigh: number, side: Side): number {
+  const [low, high] = moveMasks(occupiedLow, occupiedHigh, side);
+  return popCount(low, high);
 }
 
 /**
@@ -194,6 +136,20 @@ export function evaluate(
   return myMoves * 10 - oppMoves * 15;
 }
 
+const SAFE_PER_LINE = Uint8Array.from({ length: 256 }, (_, occupied) => {
+  let empty = ~occupied & 255;
+  let pairs = 0;
+  while (empty) {
+    if ((empty & 3) === 3) {
+      pairs++;
+      empty >>>= 2;
+    } else {
+      empty >>>= 1;
+    }
+  }
+  return pairs;
+});
+
 /**
  * Count "safe" moves - runs of 2+ empty squares in our orientation
  * This is a lower bound on guaranteed moves
@@ -204,37 +160,19 @@ export function countSafeMoves(
   side: Side
 ): number {
   let safe = 0;
-  
   if (side === 0) {
-    // Vertical: count pairs in isolated column segments
+    // Pack bits at offsets 0, 8, 16 and 24 into the high byte.
     for (let col = 0; col < 8; col++) {
-      let runLength = 0;
-      for (let row = 0; row < 8; row++) {
-        if (!getBit(occupiedLow, occupiedHigh, squareIndex(row, col))) {
-          runLength++;
-        } else {
-          safe += Math.floor(runLength / 2);
-          runLength = 0;
-        }
-      }
-      safe += Math.floor(runLength / 2);
+      const low = (Math.imul((occupiedLow >>> col) & 0x01010101, 0x01020408) >>> 24) & 15;
+      const high = (Math.imul((occupiedHigh >>> col) & 0x01010101, 0x01020408) >>> 24) & 15;
+      safe += SAFE_PER_LINE[low | (high << 4)]!;
     }
   } else {
-    // Horizontal: count pairs in isolated row segments
-    for (let row = 0; row < 8; row++) {
-      let runLength = 0;
-      for (let col = 0; col < 8; col++) {
-        if (!getBit(occupiedLow, occupiedHigh, squareIndex(row, col))) {
-          runLength++;
-        } else {
-          safe += Math.floor(runLength / 2);
-          runLength = 0;
-        }
-      }
-      safe += Math.floor(runLength / 2);
+    for (let shift = 0; shift < 32; shift += 8) {
+      safe += SAFE_PER_LINE[(occupiedLow >>> shift) & 255]! + SAFE_PER_LINE[(occupiedHigh >>> shift) & 255]!;
     }
   }
-  
+
   return safe;
 }
 
@@ -348,18 +286,14 @@ export function boardToBitboard(tabuleiro: Celula[][]): [number, number] {
   
   for (let row = 0; row < 8; row++) {
     const cells = boardRow(tabuleiro, row);
+    let mask = 0;
     for (let col = 0; col < 8; col++) {
-      if (cells[col] !== 'vazia') {
-        const index = squareIndex(row, col);
-        if (index < 32) {
-          low |= (1 << index);
-        } else {
-          high |= (1 << (index - 32));
-        }
-      }
+      if (cells[col] !== 'vazia') mask |= 1 << col;
     }
+    if (row < 4) low |= mask << (row * 8);
+    else high |= mask << ((row - 4) * 8);
   }
-  
+
   return [low >>> 0, high >>> 0];
 }
 

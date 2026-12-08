@@ -16,21 +16,23 @@ function setBit(occ: Occ, idx: number): Occ {
   return { low: occ.low, high: occ.high | HIGH_MASKS[idx - 64]! };
 }
 
-function hasBit(occ: Occ, idx: number): boolean {
-  if (idx < 64) return (occ.low & LOW_MASKS[idx]!) !== 0n;
-  return (occ.high & HIGH_MASKS[idx - 64]!) !== 0n;
-}
-
 function boardToOcc(tabuleiro: Celula[][]): Occ {
-  let occ: Occ = { low: 0n, high: 0n };
+  let low = 0n, high = 0n;
   for (let r = 0; r < BOARD_SIZE; r++) {
+    const row = tabuleiro[r]!;
+    let bits = 0;
     for (let c = 0; c < BOARD_SIZE; c++) {
-      if (tabuleiro[r]![c] === 'ocupada') {
-        occ = setBit(occ, r * BOARD_SIZE + c);
-      }
+      if (row[c] === 'ocupada') bits |= 1 << c;
+    }
+    const offset = r * BOARD_SIZE;
+    if (offset < 64) {
+      low |= BigInt(bits) << BigInt(offset);
+      if (offset > 64 - BOARD_SIZE) high |= BigInt(bits >>> (64 - offset));
+    } else {
+      high |= BigInt(bits) << BigInt(offset - 64);
     }
   }
-  return occ;
+  return { low: BigInt.asUintN(64, low), high };
 }
 
 // Move encoding: start(0..127) | (len<<7) | (orient<<11)
@@ -74,53 +76,67 @@ function segmentoToMove(move: Segmento): EncMove {
   );
 }
 
-function applyMove(occ: Occ, m: EncMove): Occ {
-  const { start, len, orient } = decMove(m);
-  const delta = orient === 0 ? BOARD_SIZE : 1;
-  let next = occ;
-  for (let i = 0; i < len; i++) {
-    next = setBit(next, start + i * delta);
+const segmentMasks: Occ[] = [];
+for (const orient of [0, 1] as const) {
+  const step = orient === 0 ? BOARD_SIZE : 1;
+  for (let start = 0; start < CELL_COUNT; start++) {
+    const maxLength = BOARD_SIZE - (orient === 0 ? Math.floor(start / BOARD_SIZE) : start % BOARD_SIZE);
+    let mask: Occ = { low: 0n, high: 0n };
+    for (let len = 1; len <= maxLength; len++) {
+      mask = setBit(mask, start + (len - 1) * step);
+      segmentMasks[encMove(start, len, orient)] = mask;
+    }
   }
-  return next;
+}
+
+function applyMove(occ: Occ, m: EncMove): Occ {
+  const mask = segmentMasks[m]!;
+  return { low: occ.low | mask.low, high: occ.high | mask.high };
 }
 
 type Run = { start: number; len: number; orient: 0 | 1 };
-
-function extractRuns(occ: Occ, orient: 0 | 1): Run[] {
-  const runs: Run[] = [];
-  if (orient === 0) {
-    // vertical: scan columns
-    for (let c = 0; c < BOARD_SIZE; c++) {
-      let startRow = -1;
-      for (let r = 0; r <= BOARD_SIZE; r++) {
-        const idx = r * BOARD_SIZE + c;
-        const empty = r < BOARD_SIZE && !hasBit(occ, idx);
-        if (empty && startRow === -1) startRow = r;
-        else if (!empty && startRow !== -1) {
-          const len = r - startRow;
-          if (len >= MIN_LEN) {
-            runs.push({ start: startRow * BOARD_SIZE + c, len, orient });
-          }
-          startRow = -1;
-        }
-      }
+const ROW_MASK = (1 << BOARD_SIZE) - 1;
+const lineRuns = Array.from({ length: ROW_MASK + 1 }, (_, occupied) => {
+  const runs: Array<{ start: number; len: number }> = [];
+  let start = 0;
+  while (start < BOARD_SIZE) {
+    if (occupied & (1 << start)) {
+      start++;
+      continue;
     }
-  } else {
-    // horizontal: scan rows
-    for (let r = 0; r < BOARD_SIZE; r++) {
-      let startCol = -1;
-      for (let c = 0; c <= BOARD_SIZE; c++) {
-        const idx = r * BOARD_SIZE + c;
-        const empty = c < BOARD_SIZE && !hasBit(occ, idx);
-        if (empty && startCol === -1) startCol = c;
-        else if (!empty && startCol !== -1) {
-          const len = c - startCol;
-          if (len >= MIN_LEN) {
-            runs.push({ start: r * BOARD_SIZE + startCol, len, orient });
-          }
-          startCol = -1;
-        }
-      }
+    let end = start + 1;
+    while (end < BOARD_SIZE && !(occupied & (1 << end))) end++;
+    if (end - start >= MIN_LEN) runs.push({ start, len: end - start });
+    start = end;
+  }
+  return runs;
+});
+
+function unpackRows(occ: Occ): number[] {
+  const lo = Number(occ.low & 0xffffffffn);
+  const mid = Number(occ.low >> 32n);
+  const hi = Number(occ.high & 0xffffffffn);
+  const last = Number(occ.high >> 32n);
+  return [
+    lo & ROW_MASK, (lo >>> 10) & ROW_MASK, (lo >>> 20) & ROW_MASK,
+    ((lo >>> 30) | (mid << 2)) & ROW_MASK,
+    (mid >>> 8) & ROW_MASK, (mid >>> 18) & ROW_MASK,
+    ((mid >>> 28) | (hi << 4)) & ROW_MASK,
+    (hi >>> 6) & ROW_MASK, (hi >>> 16) & ROW_MASK,
+    ((hi >>> 26) | (last << 6)) & ROW_MASK,
+  ];
+}
+
+function extractRuns(occ: Occ, orient: 0 | 1, rows = unpackRows(occ)): Run[] {
+  const runs: Run[] = [];
+  for (let line = 0; line < BOARD_SIZE; line++) {
+    let occupied = rows[line]!;
+    if (orient === 0) {
+      occupied = 0;
+      for (let r = 0; r < BOARD_SIZE; r++) occupied |= ((rows[r]! >>> line) & 1) << r;
+    }
+    for (const { start, len } of lineRuns[occupied]!) {
+      runs.push({ start: orient === 0 ? start * BOARD_SIZE + line : line * BOARD_SIZE + start, len, orient });
     }
   }
   return runs;
@@ -255,51 +271,43 @@ export type TurnCounts = {
   protectedMin: number;
 };
 
-function addRunCells(mask: Occ, run: Run): Occ {
-  const delta = run.orient === 0 ? BOARD_SIZE : 1;
-  let next = mask;
-  for (let i = 0; i < run.len; i++) {
-    next = setBit(next, run.start + i * delta);
-  }
-  return next;
-}
-
-function runOverlaps(mask: Occ, run: Run): boolean {
-  const delta = run.orient === 0 ? BOARD_SIZE : 1;
-  for (let i = 0; i < run.len; i++) {
-    if (hasBit(mask, run.start + i * delta)) return true;
-  }
-  return false;
-}
-
 function countTurns(runs: Run[], oppPlayableMask: Occ): TurnCounts {
   const counts: TurnCounts = { min: 0, max: 0, minExcl: 0, maxExcl: 0, protectedMin: 0 };
   for (const run of runs) {
     counts.min++;
     counts.max += Math.floor(run.len / 2);
-    if (!runOverlaps(oppPlayableMask, run)) {
+    const mask = segmentMasks[encMove(run.start, run.len, run.orient)]!;
+    const sharedLow = oppPlayableMask.low & mask.low;
+    const sharedHigh = oppPlayableMask.high & mask.high;
+    if (sharedLow === 0n && sharedHigh === 0n) {
       counts.minExcl++;
       counts.maxExcl += Math.floor(run.len / 2);
-    }
-    const step = run.orient === 0 ? BOARD_SIZE : 1;
-    for (let i = 1; i < run.len; i++) {
-      if (!hasBit(oppPlayableMask, run.start + (i - 1) * step) &&
-          !hasBit(oppPlayableMask, run.start + i * step)) {
-        counts.protectedMin++;
-        break;
-      }
+      counts.protectedMin++;
+    } else {
+      const step = run.orient === 0 ? BOARD_SIZE : 1;
+      const available = ((mask.high ^ sharedHigh) << 64n) | (mask.low ^ sharedLow);
+      if ((available & (available >> BigInt(step))) !== 0n) counts.protectedMin++;
     }
   }
   return counts;
 }
 
 function analyzeOccupancy(occ: Occ): { vertical: TurnCounts; horizontal: TurnCounts } {
-  const vertical = extractRuns(occ, 0);
-  const horizontal = extractRuns(occ, 1);
-  let maskV: Occ = { low: 0n, high: 0n };
-  let maskH: Occ = { low: 0n, high: 0n };
-  for (const run of vertical) maskV = addRunCells(maskV, run);
-  for (const run of horizontal) maskH = addRunCells(maskH, run);
+  const rows = unpackRows(occ);
+  const vertical = extractRuns(occ, 0, rows);
+  const horizontal = extractRuns(occ, 1, rows);
+  const maskV: Occ = { low: 0n, high: 0n };
+  const maskH: Occ = { low: 0n, high: 0n };
+  for (const run of vertical) {
+    const mask = segmentMasks[encMove(run.start, run.len, run.orient)]!;
+    maskV.low |= mask.low;
+    maskV.high |= mask.high;
+  }
+  for (const run of horizontal) {
+    const mask = segmentMasks[encMove(run.start, run.len, run.orient)]!;
+    maskH.low |= mask.low;
+    maskH.high |= mask.high;
+  }
   return { vertical: countTurns(vertical, maskH), horizontal: countTurns(horizontal, maskV) };
 }
 

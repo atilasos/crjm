@@ -1,7 +1,7 @@
 import type { AIRequestV1, AIResponseV1, AIStatsV1 } from '../../../ai-core/types';
 import { normalizeAIResponseV1 } from '../../../ai-core/v1-contract';
 import { aplicarJogada, getJogadasValidas } from '../logic';
-import { LIGACOES, NOS } from '../board';
+import { nodeNeighbors as neighbors, NOS } from '../board';
 import type { Cor, YMove, YState } from '../types';
 
 import { searchLevelThree, type YSearchOptions, type YSearchStats } from './level-three';
@@ -24,13 +24,6 @@ export const Y_DIFFICULTIES = {
   5: { label: 'Final', timeBudgetMs: 800 },
 } as const;
 
-// Adjacency comes exclusively from the validated drawing, never screen distance.
-const indices = new Map(NOS.map((node, index) => [node.id, index]));
-const neighbors = NOS.map(() => [] as number[]);
-for (const [a, b] of LIGACOES) {
-  neighbors[indices.get(a)!]!.push(indices.get(b)!);
-  neighbors[indices.get(b)!]!.push(indices.get(a)!);
-}
 const sides = ['superior', 'esquerdo', 'direito'] as const;
 
 /** Approximate remaining connection cost through a common meeting point.

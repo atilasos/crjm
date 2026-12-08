@@ -27,25 +27,15 @@ function getOrientacao(jogador: Player): 'horizontal' | 'vertical' {
 export function calcularJogadasValidas(tabuleiro: Celula[][], jogador: Player): Domino[] {
   const orientacao = getOrientacao(jogador);
   const jogadas: Domino[] = [];
-
-  for (let linha = 0; linha < TAMANHO_TABULEIRO; linha++) {
-    for (let coluna = 0; coluna < TAMANHO_TABULEIRO; coluna++) {
-      const pos1: Posicao = { linha, coluna };
-      
-      if (boardRow(tabuleiro, linha)[coluna] !== 'vazia') continue;
-
-      let pos2: Posicao;
-      
-      if (orientacao === 'vertical') {
-        pos2 = { linha: linha + 1, coluna };
-      } else {
-        pos2 = { linha, coluna: coluna + 1 };
+  const dr = orientacao === 'vertical' ? 1 : 0;
+  const dc = 1 - dr;
+  for (let linha = 0; linha < TAMANHO_TABULEIRO - dr; linha++) {
+    const row = boardRow(tabuleiro, linha);
+    const next = dr ? boardRow(tabuleiro, linha + 1) : row;
+    for (let coluna = 0; coluna < TAMANHO_TABULEIRO - dc; coluna++) {
+      if (row[coluna] === 'vazia' && next[coluna + dc] === 'vazia') {
+        jogadas.push({ pos1: { linha, coluna }, pos2: { linha: linha + dr, coluna: coluna + dc }, orientacao });
       }
-
-      if (!dentroDoTabuleiro(pos2)) continue;
-      if (boardRow(tabuleiro, pos2.linha)[pos2.coluna] !== 'vazia') continue;
-
-      jogadas.push({ pos1, pos2, orientacao });
     }
   }
 
