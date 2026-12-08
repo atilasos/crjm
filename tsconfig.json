@@ -32,5 +32,7 @@
     "noPropertyAccessFromIndexSignature": false
   },
 
-  "exclude": ["dist", "node_modules"]
+  // artifacts/ guarda registos congelados de experiências (importam scripts de investigação
+  // que vivem só no histórico git); não fazem parte do produto nem do gate de tipos.
+  "exclude": ["dist", "node_modules", "artifacts"]
 }

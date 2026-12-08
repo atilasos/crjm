@@ -1,9 +1,8 @@
 import { readdir, readlink } from 'node:fs/promises';
 
-// Reuses the two pre-existing machine locks instead of a new path: the Atari Go
-// wrappers (arena.sh, evaluate.sh, study.mjs…) and the Y arena/self-play take these
-// files themselves, and those scripts are part of frozen study hashes, so they must
-// not change. Every gated benchmark takes both, which excludes it from all of them.
+// Reuses the two pre-existing machine locks (historically taken by the Atari Go and Y
+// research wrappers, now only in git history) so concurrent benchmarks still exclude
+// each other. Every gated benchmark takes both.
 const uid = process.getuid?.() ?? 'user';
 export const BENCHMARK_LOCK_PATHS = [`/tmp/crjm-atari-go-arena-${uid}.lock`, '/tmp/crjm-y-benchmark.lock'] as const;
 export const MIN_VERDICT_GAMES = 50;
