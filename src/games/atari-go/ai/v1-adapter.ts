@@ -1,15 +1,7 @@
-import { selectReviewPattern } from '../../../ai-core/review-patterns';
-import { normalizeAIResponseV1 } from '../../../ai-core/v1-contract';
-import type {
-  AIRequestV1,
-  AIResponseV1,
-  AIMoveCandidate,
-  AICriticalThreat,
-  AIPedagogyV1,
-  AITurningPoint,
-  DifficultyLevel,
-} from '../../../ai-core';
+import { completeV1Response } from './v1-response';
+import type { AIRequestV1, AIResponseV1, AIMoveCandidate, AICriticalThreat, AIPedagogyV1, AITurningPoint, DifficultyLevel } from '../../../ai-core';
 import { getDifficultyProfile, type ExtendedDifficultyLevel } from '../../../ai-core/difficulty';
+import { ClientV1Adapter } from '../../../ai-core/v1-adapter-shared';
 import { withTimeout } from '../../../utils/withTimeout';
 import {
   calcularJogadasValidas,
@@ -19,6 +11,7 @@ import {
 } from '../logic';
 import type { AtariGoState, Posicao } from '../types';
 import { AtariGoAIClient, type AIClientOptions, idxToPos } from './ai-client';
+import { legalMovesOf } from './fallback-engine';
 import { isTsLevelProven } from './engine-proof';
 import type { AIDifficulty, AIEngine, AIMetrics, AIComputeOverrides } from './types';
 
@@ -60,20 +53,11 @@ export interface AtariGoV1Client {
   terminate(): void;
 }
 
-export class AtariGoV1Adapter {
-  private readonly client: AtariGoV1Client;
-  private readonly ownsClient: boolean;
+export class AtariGoV1Adapter extends ClientV1Adapter<AtariGoV1Client> {
   private generation = 0;
 
   constructor(options: AtariGoV1AdapterOptions = {}) {
-    if (options.client) {
-      this.client = options.client;
-      this.ownsClient = false;
-      return;
-    }
-
-    this.client = new AtariGoAIClient(options.clientOptions);
-    this.ownsClient = true;
+    super(options.client, () => new AtariGoAIClient(options.clientOptions));
   }
 
   async compute(
@@ -117,12 +101,8 @@ export class AtariGoV1Adapter {
       performance.now() - startedAt,
     );
 
-    return normalizeAIResponseV1({
+    return completeV1Response(request, 'atari-go', {
       hintEngine: { engine, requestedLevel: request.level, effectiveLevel, assisted },
-      version: '1.0',
-      requestId: request.requestId,
-      gameId: 'atari-go',
-      mode: request.mode,
       bestMove,
       bestMoveWinsImmediately,
       forcedLoss,
@@ -130,7 +110,6 @@ export class AtariGoV1Adapter {
       explainText: buildExplainText(bestMove, criticalThreats, bestMoveWinsImmediately, forcedLoss),
       confidence: topMoves[0]?.confidence,
       criticalThreats,
-      reviewPatternId: selectReviewPattern('atari-go', { criticalThreats }).id,
       turningPoints,
       pedagogy: buildPedagogy(topMoves, criticalThreats, bestMoveWinsImmediately),
       stats: {
@@ -148,16 +127,14 @@ export class AtariGoV1Adapter {
     });
   }
 
-  cancel(): void {
+  override cancel(): void {
     this.generation++;
-    this.client.cancel();
+    super.cancel();
   }
 
-  terminate(): void {
+  override terminate(): void {
     this.generation++;
-    if (this.ownsClient) {
-      this.client.terminate();
-    }
+    super.terminate();
   }
 }
 
@@ -173,7 +150,7 @@ function withLegalMoves(state: AtariGoState): AtariGoState {
   if (state.jogadasValidas.length > 0) return state;
   return {
     ...state,
-    jogadasValidas: calcularJogadasValidas(state.tabuleiro, state.jogadorAtual, state.rulesVersion),
+    jogadasValidas: legalMovesOf(state),
   };
 }
 

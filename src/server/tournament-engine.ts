@@ -29,10 +29,6 @@ import type {
   GameId,
 } from '../tournament/protocol';
 
-// ============================================================================
-// Tipos internos do motor
-// ============================================================================
-
 export type PlayerStatus = 'active' | 'suspended' | 'eliminated';
 
 export interface TournamentPlayer extends Omit<Player, 'isOnline'> {
@@ -128,10 +124,6 @@ export interface Tournament {
   eliminationCounter: number;
 }
 
-// ============================================================================
-// Funções auxiliares
-// ============================================================================
-
 function generateId(): string {
   return Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
 }
@@ -158,7 +150,7 @@ function shuffle<T>(array: T[]): T[] {
   return result;
 }
 
-function allMatches(tournament: Tournament): TournamentMatch[] {
+export function allMatches(tournament: Tournament): TournamentMatch[] {
   return [
     ...tournament.winnersMatches,
     ...tournament.losersMatches,
@@ -186,10 +178,6 @@ function activeMatches(tournament: Tournament): Map<string, TournamentMatch> {
 function playerInfo(player: TournamentPlayer) {
   return { id: player.id, name: player.name, classId: player.classId };
 }
-
-// ============================================================================
-// Criação de torneio e jogadores
-// ============================================================================
 
 export function createTournament(gameId: GameId): Tournament {
   return {
@@ -247,10 +235,14 @@ export function addPlayer(
     drawOrder: tournament.players.length,
   };
 
+  indexPlayer(tournament, player);
+  return player;
+}
+
+function indexPlayer(tournament: Tournament, player: TournamentPlayer): void {
   tournament.players.push(player);
   tournament.playerById.set(player.id, player);
-  tournament.playerByCode.set(reconnectionCode, player);
-  return player;
+  tournament.playerByCode.set(player.reconnectionCode, player);
 }
 
 export function removePlayer(tournament: Tournament, playerId: string): boolean {
@@ -276,10 +268,6 @@ export function updatePlayerConnection(
   player.isConnected = isConnected;
   if (socketId !== undefined) player.socketId = socketId;
 }
-
-// ============================================================================
-// Criação de confrontos
-// ============================================================================
 
 function createMatch(
   tournament: Tournament,
@@ -348,10 +336,6 @@ function createPairing(
     ? createMatch(tournament, bracket, round, a, b)
     : createMatch(tournament, bracket, round, b, a);
 }
-
-// ============================================================================
-// Escalonador dinâmico
-// ============================================================================
 
 /** Pode ser emparelhado agora (ligado e não suspenso). */
 function isPairable(player: TournamentPlayer): boolean {
@@ -512,10 +496,6 @@ function refreshWaitingLists(tournament: Tournament): void {
   tournament.losersWaiting = free.filter(p => p.losses === 1).map(p => p.id);
 }
 
-// ============================================================================
-// Início do torneio
-// ============================================================================
-
 export function startTournament(tournament: Tournament): boolean {
   if (tournament.phase !== 'registration') return false;
   if (tournament.players.length < 2) return false;
@@ -530,10 +510,6 @@ export function startTournament(tournament: Tournament): boolean {
   scheduleMatches(tournament);
   return true;
 }
-
-// ============================================================================
-// Resultados
-// ============================================================================
 
 export interface MatchOutcome {
   affectedPlayerIds: string[];
@@ -569,9 +545,7 @@ export function processMatchResult(
   match.phase = 'finished';
   match.result = options.forfeit ? 'forfeit' : 'normal';
   match.finishedAt = now;
-  match.isPaused = false;
-  match.pausedAt = null;
-  match.pausedByPlayerId = null;
+  setPause(match, null, null);
   if (options.forfeit) {
     match.score = match.player1.id === winnerId
       ? { player1Wins: 2, player2Wins: 0 }
@@ -630,10 +604,6 @@ export function processMatchResult(
     isTournamentEnd: tournament.phase === 'finished',
   };
 }
-
-// ============================================================================
-// Gestão de jogos dentro de um confronto (melhor de 3)
-// ============================================================================
 
 export function setPlayerReady(
   tournament: Tournament,
@@ -703,41 +673,44 @@ export function endGame(
   if (match.score.player2Wins >= winsNeeded) return { matchEnded: true, matchWinnerId: match.player2!.id };
 
   match.currentGame++;
-  match.phase = 'waiting';
-  match.gameState = null;
-  match.whoseTurn = null;
-  match.moves = [];
-  match.gameStartedAt = null;
+  resetGame(match, false);
   return { matchEnded: false, matchWinnerId: null };
 }
 
-// ============================================================================
-// Conversão para o protocolo
-// ============================================================================
+type MatchFields = Omit<ExportedMatch, 'createdAt' | 'finishedAt' | 'games' | keyof ActiveGameExport>;
+
+function matchFields({
+  id, round, bracket, player1, player2, score, bestOf, currentGame, whoStartsCurrentGame,
+  phase, winnerId, matchNumber, result,
+}: MatchFields): MatchFields {
+  return {
+    id, round, bracket, player1, player2, score: { ...score }, bestOf, currentGame,
+    whoStartsCurrentGame, phase, winnerId, matchNumber, result,
+  };
+}
 
 export function toProtocolMatch(match: TournamentMatch): Match {
+  const {
+    sourceMatch1, sourceMatch2, sourceLabel1, sourceLabel2, nextMatchIfWin, nextMatchIfLose,
+    player1Ready, player2Ready,
+  } = match;
   return {
-    id: match.id,
-    round: match.round,
-    bracket: match.bracket,
-    player1: match.player1,
-    player2: match.player2,
-    score: { ...match.score },
-    bestOf: match.bestOf,
-    currentGame: match.currentGame,
-    whoStartsCurrentGame: match.whoStartsCurrentGame,
-    phase: match.phase,
-    winnerId: match.winnerId,
-    matchNumber: match.matchNumber,
-    sourceMatch1: match.sourceMatch1,
-    sourceMatch2: match.sourceMatch2,
-    sourceLabel1: match.sourceLabel1,
-    sourceLabel2: match.sourceLabel2,
-    nextMatchIfWin: match.nextMatchIfWin,
-    nextMatchIfLose: match.nextMatchIfLose,
-    result: match.result,
-    player1Ready: match.player1Ready,
-    player2Ready: match.player2Ready,
+    ...matchFields(match), sourceMatch1, sourceMatch2, sourceLabel1, sourceLabel2,
+    nextMatchIfWin, nextMatchIfLose, player1Ready, player2Ready,
+  };
+}
+
+function mapMatches<In, Out>(source: {
+  winnersMatches: In[];
+  losersMatches: In[];
+  grandFinal: In | null;
+  grandFinalReset: In | null;
+}, convert: (match: In) => Out) {
+  return {
+    winnersMatches: source.winnersMatches.map(convert),
+    losersMatches: source.losersMatches.map(convert),
+    grandFinal: source.grandFinal ? convert(source.grandFinal) : null,
+    grandFinalReset: source.grandFinalReset ? convert(source.grandFinalReset) : null,
   };
 }
 
@@ -747,19 +720,9 @@ export function toTournamentState(tournament: Tournament): TournamentState {
     tournamentId: tournament.id,
     gameId: tournament.gameId,
     phase: tournament.phase,
-    players: tournament.players.map(p => ({
-      id: p.id,
-      name: p.name,
-      classId: p.classId,
-      isOnline: p.isConnected,
-      status: p.status,
-      // Sem códigos de reconexão: este estado vai para todos os alunos. Cada um recebe só
-      // o seu (welcome); o professor vê-os na lista autenticada de /api/tournaments.
-    })),
-    winnersMatches: tournament.winnersMatches.map(toProtocolMatch),
-    losersMatches: tournament.losersMatches.map(toProtocolMatch),
-    grandFinal: tournament.grandFinal ? toProtocolMatch(tournament.grandFinal) : null,
-    grandFinalReset: tournament.grandFinalReset ? toProtocolMatch(tournament.grandFinalReset) : null,
+    // Reconnection codes go to the authenticated admin and the player, never in broadcasts.
+    players: tournament.players.map(p => ({ ...playerInfo(p), isOnline: p.isConnected, status: p.status })),
+    ...mapMatches(tournament, toProtocolMatch),
     championId: tournament.championId,
     championName: champion?.name ?? null,
   };
@@ -783,7 +746,7 @@ export function computeStandings(tournament: Tournament): Array<{ rank: number; 
   active.sort((a, b) => a.losses - b.losses || a.drawOrder - b.drawOrder);
   eliminated.sort((a, b) => b.eliminationOrder! - a.eliminationOrder! || a.losses - b.losses || a.drawOrder - b.drawOrder);
   const standings: Array<{ rank: number; playerId: string; playerName: string }> = [];
-  if (champion) standings.push({ rank: 1, playerId: champion.id, playerName: champion.name });
+  if (champion) active.unshift(champion);
   for (const group of [active, eliminated]) {
     for (const player of group) {
       standings.push({ rank: standings.length + 1, playerId: player.id, playerName: player.name });
@@ -791,10 +754,6 @@ export function computeStandings(tournament: Tournament): Array<{ rank: number; 
   }
   return standings;
 }
-
-// ============================================================================
-// Reconexão e gestão de jogadores
-// ============================================================================
 
 export function findPlayerByCode(tournament: Tournament, code: string): TournamentPlayer | null {
   return tournament.playerByCode.get(code.toUpperCase().trim()) ?? null;
@@ -808,9 +767,7 @@ export function findActiveMatchForPlayer(tournament: Tournament, playerId: strin
 export function pauseMatch(tournament: Tournament, matchId: string, byPlayerId: string): void {
   const match = tournament.matchById.get(matchId);
   if (!match || match.phase === 'finished') return;
-  match.isPaused = true;
-  match.pausedAt = new Date();
-  match.pausedByPlayerId = byPlayerId;
+  setPause(match, byPlayerId, new Date());
   // Um jogo por começar volta a pedir «Estou pronto» aos dois depois da pausa.
   if (match.phase === 'waiting') {
     match.player1Ready = false;
@@ -821,9 +778,13 @@ export function pauseMatch(tournament: Tournament, matchId: string, byPlayerId: 
 export function resumeMatch(tournament: Tournament, matchId: string): void {
   const match = tournament.matchById.get(matchId);
   if (!match || !match.isPaused) return;
-  match.isPaused = false;
-  match.pausedAt = null;
-  match.pausedByPlayerId = null;
+  setPause(match, null, null);
+}
+
+function setPause(match: TournamentMatch, playerId: string | null, pausedAt: Date | null): void {
+  match.isPaused = pausedAt !== null;
+  match.pausedAt = pausedAt;
+  match.pausedByPlayerId = playerId;
 }
 
 /**
@@ -882,14 +843,6 @@ export function handlePlayerDisconnect(
   const player = tournament.playerById.get(playerId);
   if (!player) return { pausedMatchId: null };
   player.socketId = null;
-  if (tournament.phase !== 'running') {
-    player.isConnected = false;
-    if (player.status !== 'eliminated') {
-      player.status = 'suspended';
-      player.suspendedAt = new Date();
-    }
-    return { pausedMatchId: null };
-  }
   return suspendPlayer(tournament, playerId);
 }
 
@@ -922,59 +875,34 @@ export function eliminatePlayer(
   return { endedMatches: [], newMatches, isTournamentEnd: (tournament.phase as TournamentPhase) === 'finished' };
 }
 
-// ============================================================================
-// Reinício de jogos/confrontos (recuperação de bloqueios)
-// ============================================================================
-
 export function restartCurrentGame(tournament: Tournament, matchId: string): { success: boolean; error?: string } {
   if (tournament.phase !== 'running') return { success: false, error: 'Torneio não está a decorrer' };
   const match = tournament.matchById.get(matchId);
   if (!match) return { success: false, error: 'Match não encontrado' };
   if (match.phase === 'finished') return { success: false, error: 'Match já terminou' };
 
-  match.gameState = null;
-  match.whoseTurn = null;
-  match.moves = [];
-  match.gameStartedAt = null;
-  match.player1Ready = false;
-  match.player2Ready = false;
-  match.phase = 'waiting';
-  // Mantém a pausa se algum dos dois continuar desligado.
+  resetGame(match);
   const offline = [match.player1?.id, match.player2?.id]
     .map(id => id ? tournament.playerById.get(id) : undefined)
     .find(player => player && !player.isConnected);
-  match.isPaused = Boolean(offline);
-  match.pausedAt = offline ? (match.pausedAt ?? new Date()) : null;
-  match.pausedByPlayerId = offline ? offline.id : null;
+  setPause(match, offline?.id ?? null, offline ? (match.pausedAt ?? new Date()) : null);
   return { success: true };
 }
 
 export function restartMatch(tournament: Tournament, matchId: string): { success: boolean; error?: string } {
-  if (tournament.phase !== 'running') return { success: false, error: 'Torneio não está a decorrer' };
-  const match = tournament.matchById.get(matchId);
-  if (!match) return { success: false, error: 'Match não encontrado' };
-  if (match.phase === 'finished') return { success: false, error: 'Match já terminou' };
+  const result = restartCurrentGame(tournament, matchId);
+  if (!result.success) return result;
+  const match = tournament.matchById.get(matchId)!;
+  Object.assign(match, { score: { player1Wins: 0, player2Wins: 0 }, currentGame: 1,
+    whoStartsCurrentGame: 'player1', games: [], winnerId: null } satisfies Partial<TournamentMatch>);
+  return result;
+}
 
-  match.score = { player1Wins: 0, player2Wins: 0 };
-  match.currentGame = 1;
-  match.whoStartsCurrentGame = 'player1';
-  match.gameState = null;
-  match.whoseTurn = null;
-  match.moves = [];
-  match.games = [];
-  match.gameStartedAt = null;
-  match.player1Ready = false;
-  match.player2Ready = false;
-  match.phase = 'waiting';
-  match.winnerId = null;
-  // Mantém a pausa se algum dos dois continuar desligado.
-  const offline = [match.player1?.id, match.player2?.id]
-    .map(id => id ? tournament.playerById.get(id) : undefined)
-    .find(player => player && !player.isConnected);
-  match.isPaused = Boolean(offline);
-  match.pausedAt = offline ? (match.pausedAt ?? new Date()) : null;
-  match.pausedByPlayerId = offline ? offline.id : null;
-  return { success: true };
+function resetGame(match: TournamentMatch, resetReady = true): void {
+  Object.assign(match, {
+    phase: 'waiting', gameState: null, whoseTurn: null, moves: [], gameStartedAt: null,
+    ...(resetReady ? { player1Ready: false, player2Ready: false } : {}),
+  } satisfies Partial<TournamentMatch>);
 }
 
 /** Confrontos em curso com estado de jogo (modo espectador). */
@@ -986,84 +914,61 @@ export function getActiveMatchesWithGameState(
     .map(m => ({ match: m, gameState: m.gameState }));
 }
 
-// ============================================================================
-// Exportação e importação (versão 2, compacta)
-// ============================================================================
-
-type ExportedPlayerInfo = { id: string; name: string; classId?: string };
-
-export interface ExportedPlayer {
-  id: string;
-  name: string;
-  classId?: string;
-  reconnectionCode: string;
-  status: PlayerStatus;
-  losses: number;
-  winnersLevel: number;
-  losersWins: number;
-  byes: number;
-  drawOrder: number;
-  eliminationOrder: number | null;
+export type ExportedPlayer = Omit<TournamentPlayer, 'isConnected' | 'socketId' | 'freeSince' | 'suspendedAt'> & {
   freeSince: string | null;
   suspendedAt: string | null;
-  suspendedMatchId: string | null;
-}
+};
 
-export interface ExportedGame {
-  number: number;
-  starter: 'player1' | 'player2';
-  winner: 'player1' | 'player2';
+export type ExportedGame = Omit<GameRecord, 'startedAt' | 'endedAt'> & {
   startedAt: string | null;
   endedAt: string;
-  moves: SeatMove[];
-}
+};
 
-export interface ExportedMatch {
-  id: string;
-  matchNumber: number;
-  bracket: BracketType;
-  round: number;
-  player1: ExportedPlayerInfo | null;
-  player2: ExportedPlayerInfo | null;
-  score: { player1Wins: number; player2Wins: number };
-  bestOf: number;
-  currentGame: number;
-  whoStartsCurrentGame: 'player1' | 'player2';
-  phase: TournamentMatch['phase'];
-  winnerId: string | null;
-  result: TournamentMatch['result'];
-  createdAt: string;
-  finishedAt: string | null;
-  games: ExportedGame[];
-  /** Só em confrontos por terminar (necessário para retomar). */
-  player1Ready?: boolean;
-  player2Ready?: boolean;
-  gameState?: unknown;
-  whoseTurn?: 'player1' | 'player2' | null;
+/** Live game fields are optional because a finished match carries only its history. */
+type ActiveGameExport = Partial<Pick<TournamentMatch,
+  'player1Ready' | 'player2Ready' | 'gameState' | 'whoseTurn' | 'isPaused' | 'pausedByPlayerId'
+>> & {
   moves?: SeatMove[];
   gameStartedAt?: string | null;
-  isPaused?: boolean;
   pausedAt?: string | null;
-  pausedByPlayerId?: string | null;
-}
+};
 
-export interface TournamentExport {
+export type ExportedMatch = Pick<TournamentMatch,
+  'id' | 'matchNumber' | 'bracket' | 'round' | 'player1' | 'player2' | 'score' |
+  'bestOf' | 'currentGame' | 'whoStartsCurrentGame' | 'phase' | 'winnerId' | 'result'
+> & ActiveGameExport & { createdAt: string; finishedAt: string | null; games: ExportedGame[] };
+
+type TournamentFields = Pick<Tournament,
+  'id' | 'gameId' | 'phase' | 'championId' | 'nextMatchNumber' | 'eliminationCounter'
+>;
+
+export type TournamentExport = TournamentFields & {
   version: 2;
   exportedAt: string;
-  id: string;
-  gameId: GameId;
-  phase: TournamentPhase;
   createdAt: string;
   startedAt: string | null;
   finishedAt: string | null;
-  championId: string | null;
-  nextMatchNumber: number;
-  eliminationCounter: number;
   players: ExportedPlayer[];
   winnersMatches: ExportedMatch[];
   losersMatches: ExportedMatch[];
   grandFinal: ExportedMatch | null;
   grandFinalReset: ExportedMatch | null;
+};
+
+function tournamentFields({ id, gameId, phase, championId, nextMatchNumber, eliminationCounter }: TournamentFields) {
+  return { id, gameId, phase, championId, nextMatchNumber, eliminationCounter };
+}
+
+function playerFields({
+  id, name, classId, losses, reconnectionCode, winnersLevel, losersWins, byes, eliminationOrder, drawOrder, suspendedMatchId,
+}: Pick<ExportedPlayer, 'id' | 'name' | 'classId' | 'losses' | 'reconnectionCode' | 'winnersLevel' |
+    'losersWins' | 'byes' | 'eliminationOrder' | 'drawOrder' | 'suspendedMatchId'>) {
+  return { id, name, classId, losses, reconnectionCode, winnersLevel, losersWins, byes,
+    eliminationOrder, drawOrder, suspendedMatchId };
+}
+
+function gameFields({ number, starter, winner, moves }: Pick<GameRecord, 'number' | 'starter' | 'winner' | 'moves'>) {
+  return { number, starter, winner, moves };
 }
 
 const iso = (date: Date | null) => date ? date.toISOString() : null;
@@ -1072,28 +977,11 @@ const fromIso = (value: string | null | undefined) => value ? new Date(value) : 
 export function exportTournament(tournament: Tournament): TournamentExport {
   const exportMatch = (m: TournamentMatch): ExportedMatch => {
     const base: ExportedMatch = {
-      id: m.id,
-      matchNumber: m.matchNumber,
-      bracket: m.bracket,
-      round: m.round,
-      player1: m.player1,
-      player2: m.player2,
-      score: { ...m.score },
-      bestOf: m.bestOf,
-      currentGame: m.currentGame,
-      whoStartsCurrentGame: m.whoStartsCurrentGame,
-      phase: m.phase,
-      winnerId: m.winnerId,
-      result: m.result,
+      ...matchFields(m),
       createdAt: m.createdAt.toISOString(),
       finishedAt: iso(m.finishedAt),
       games: m.games.map(g => ({
-        number: g.number,
-        starter: g.starter,
-        winner: g.winner,
-        startedAt: iso(g.startedAt),
-        endedAt: g.endedAt.toISOString(),
-        moves: g.moves,
+        ...gameFields(g), startedAt: iso(g.startedAt), endedAt: g.endedAt.toISOString(),
       })),
     };
     if (m.phase === 'finished') return base;
@@ -1114,35 +1002,16 @@ export function exportTournament(tournament: Tournament): TournamentExport {
   return {
     version: 2,
     exportedAt: new Date().toISOString(),
-    id: tournament.id,
-    gameId: tournament.gameId,
-    phase: tournament.phase,
+    ...tournamentFields(tournament),
     createdAt: tournament.createdAt.toISOString(),
     startedAt: iso(tournament.startedAt),
     finishedAt: iso(tournament.finishedAt),
-    championId: tournament.championId,
-    nextMatchNumber: tournament.nextMatchNumber,
-    eliminationCounter: tournament.eliminationCounter,
-    players: tournament.players.map(p => ({
-      id: p.id,
-      name: p.name,
-      ...(p.classId ? { classId: p.classId } : {}),
-      reconnectionCode: p.reconnectionCode,
-      status: p.status,
-      losses: p.losses,
-      winnersLevel: p.winnersLevel,
-      losersWins: p.losersWins,
-      byes: p.byes,
-      drawOrder: p.drawOrder,
-      eliminationOrder: p.eliminationOrder,
-      freeSince: iso(p.freeSince),
-      suspendedAt: iso(p.suspendedAt),
-      suspendedMatchId: p.suspendedMatchId,
-    })),
-    winnersMatches: tournament.winnersMatches.map(exportMatch),
-    losersMatches: tournament.losersMatches.map(exportMatch),
-    grandFinal: tournament.grandFinal ? exportMatch(tournament.grandFinal) : null,
-    grandFinalReset: tournament.grandFinalReset ? exportMatch(tournament.grandFinalReset) : null,
+    players: tournament.players.map(p => {
+      const fields = playerFields(p);
+      if (!fields.classId) delete fields.classId;
+      return { ...fields, status: p.status, freeSince: iso(p.freeSince), suspendedAt: iso(p.suspendedAt) };
+    }),
+    ...mapMatches(tournament, exportMatch),
   };
 }
 
@@ -1199,52 +1068,23 @@ export function importTournament(data: TournamentExport): Tournament {
   validateExport(data);
 
   const tournament = createTournament(data.gameId);
-  tournament.id = data.id;
-  tournament.phase = data.phase;
-  tournament.createdAt = new Date(data.createdAt);
-  tournament.startedAt = fromIso(data.startedAt);
-  tournament.finishedAt = fromIso(data.finishedAt);
-  tournament.championId = data.championId;
-  tournament.nextMatchNumber = data.nextMatchNumber;
-  tournament.eliminationCounter = data.eliminationCounter;
+  Object.assign(tournament, tournamentFields(data), {
+    createdAt: new Date(data.createdAt), startedAt: fromIso(data.startedAt), finishedAt: fromIso(data.finishedAt),
+  });
 
   for (const p of data.players) {
-    const player: TournamentPlayer = {
-      id: p.id,
-      name: p.name,
-      classId: p.classId,
-      losses: p.losses,
-      isConnected: false,
-      socketId: null,
-      reconnectionCode: p.reconnectionCode,
-      status: p.status === 'eliminated' ? 'eliminated' : 'suspended',
-      suspendedAt: p.status === 'eliminated' ? null : (fromIso(p.suspendedAt) ?? new Date()),
-      suspendedMatchId: p.suspendedMatchId,
-      winnersLevel: p.winnersLevel,
-      losersWins: p.losersWins,
-      byes: p.byes,
+    const eliminated = p.status === 'eliminated';
+    indexPlayer(tournament, {
+      ...playerFields(p), isConnected: false, socketId: null,
+      status: eliminated ? 'eliminated' : 'suspended',
+      suspendedAt: eliminated ? null : (fromIso(p.suspendedAt) ?? new Date()),
       freeSince: fromIso(p.freeSince),
-      eliminationOrder: p.eliminationOrder,
-      drawOrder: p.drawOrder,
-    };
-    tournament.players.push(player);
-    tournament.playerById.set(player.id, player);
-    tournament.playerByCode.set(player.reconnectionCode, player);
+    });
   }
 
   const importMatch = (m: ExportedMatch): TournamentMatch => {
     const match: TournamentMatch = {
-      id: m.id,
-      round: m.round,
-      bracket: m.bracket,
-      player1: m.player1,
-      player2: m.player2,
-      score: { ...m.score },
-      bestOf: m.bestOf,
-      currentGame: m.currentGame,
-      whoStartsCurrentGame: m.whoStartsCurrentGame,
-      phase: m.phase,
-      winnerId: m.winnerId,
+      ...matchFields(m),
       // Depois de restaurar, cada aluno confirma de novo que está pronto.
       player1Ready: false,
       player2Ready: false,
@@ -1256,12 +1096,7 @@ export function importTournament(data: TournamentExport): Tournament {
         timestamp: new Date(),
       })),
       games: m.games.map(g => ({
-        number: g.number,
-        starter: g.starter,
-        winner: g.winner,
-        startedAt: fromIso(g.startedAt),
-        endedAt: new Date(g.endedAt),
-        moves: g.moves,
+        ...gameFields(g), startedAt: fromIso(g.startedAt), endedAt: new Date(g.endedAt),
       })),
       gameStartedAt: fromIso(m.gameStartedAt),
       createdAt: new Date(m.createdAt),
@@ -1270,23 +1105,18 @@ export function importTournament(data: TournamentExport): Tournament {
       isPaused: m.phase !== 'finished' ? true : (m.isPaused ?? false),
       pausedAt: m.phase !== 'finished' ? (fromIso(m.pausedAt) ?? new Date()) : fromIso(m.pausedAt),
       pausedByPlayerId: m.pausedByPlayerId ?? null,
-      matchNumber: m.matchNumber,
       sourceMatch1: null,
       sourceMatch2: null,
       sourceLabel1: m.player1?.name ?? '',
       sourceLabel2: m.player2?.name ?? '',
       nextMatchIfWin: null,
       nextMatchIfLose: null,
-      result: m.result,
     };
     tournament.matchById.set(match.id, match);
     return match;
   };
 
-  tournament.winnersMatches = data.winnersMatches.map(importMatch);
-  tournament.losersMatches = data.losersMatches.map(importMatch);
-  tournament.grandFinal = data.grandFinal ? importMatch(data.grandFinal) : null;
-  tournament.grandFinalReset = data.grandFinalReset ? importMatch(data.grandFinalReset) : null;
+  Object.assign(tournament, mapMatches(data, importMatch));
   refreshWaitingLists(tournament);
   return tournament;
 }

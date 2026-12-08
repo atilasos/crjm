@@ -80,13 +80,7 @@ function scoreBoard(board: Uint8Array, side: Side, empty: number): number {
 }
 
 function scoreTerminalResult(own: Pontuacao, opponent: Pontuacao): number {
-  if (own.produto !== opponent.produto) {
-    return own.produto > opponent.produto ? 100_000 : -100_000;
-  }
-  if (own.totalPecas !== opponent.totalPecas) {
-    return own.totalPecas < opponent.totalPecas ? 100_000 : -100_000;
-  }
-  return 0;
+  return Math.sign(own.produto - opponent.produto || opponent.totalPecas - own.totalPecas) * 100_000;
 }
 
 function combineLookaheadScore(immediateScore: number, replyScoresForUs: number[]): number {
@@ -98,14 +92,9 @@ function rankOpponentScores(scores: number[], limit: number): number[] {
   return [...scores].sort((a, b) => b - a).slice(0, Math.max(0, limit));
 }
 
-function put(board: Uint8Array, move: ProdutoPackedMove): void {
-  board[move.posA] = move.colorA + 1;
-  if (move.posB >= 0) board[move.posB] = move.colorB + 1;
-}
-
-function remove(board: Uint8Array, move: ProdutoPackedMove): void {
-  board[move.posA] = 0;
-  if (move.posB >= 0) board[move.posB] = 0;
+function writeMove(board: Uint8Array, { posA, colorA, posB, colorB }: ProdutoPackedMove, place: boolean): void {
+  board[posA] = place ? colorA + 1 : 0;
+  if (posB >= 0) board[posB] = place ? colorB + 1 : 0;
 }
 
 function scoreMove(
@@ -114,7 +103,7 @@ function scoreMove(
 ): number {
   const placementBonus = opening ? Math.max(0, 20 - centerDistances[move.posA]! * 4)
     : (countAdjacentOccupied(board, move.posA) + countAdjacentOccupied(board, move.posB)) * 4;
-  put(board, move);
+  writeMove(board, move, true);
   const remaining = empty - (opening ? 1 : 2);
   let score = scoreBoard(board, side, remaining) + placementBonus;
   if (tuning.lookahead) {
@@ -125,13 +114,13 @@ function scoreMove(
     for (let i = 0; i < replies.length; i++) {
       if (i > 0 && Date.now() >= deadline) break;
       const reply = replies[i]!;
-      put(board, reply);
+      writeMove(board, reply, true);
       bestReply = Math.max(bestReply, scoreBoard(board, opponent, remaining - 2));
-      remove(board, reply);
+      writeMove(board, reply, false);
     }
     score += replies.length ? -bestReply * 0.8 : 400;
   }
-  remove(board, move);
+  writeMove(board, move, false);
   return score;
 }
 

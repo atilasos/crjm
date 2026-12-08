@@ -1,105 +1,26 @@
-import type { AIRequest, AIResponse, ProdutoPackedMove } from './types';
-import { DIFFICULTY_PRESETS } from './types';
+import { serveChooseWorker } from '../../atari-go/ai/choose-worker';
 import { chooseFallbackPackedMove } from './fallback-engine';
+import { DIFFICULTY_PRESETS, type AIRequest, type AIDifficulty, type ProdutoPackedMove } from './types';
 
-function post(msg: AIResponse) {
-  self.postMessage(msg);
-}
+const LEVEL: Record<AIDifficulty, number> = { easy: 0, medium: 1, hard: 2, 'very-hard': 3, max: 4 };
 
-type WasmModule = typeof import('./wasm/pkg/produto_ai.js');
-
-let wasm: WasmModule | null = null;
-let useWasm = false;
-let initDone = false;
-
-async function init(): Promise<void> {
-  try {
-    const wasmModule = (await import('./wasm/pkg/produto_ai.js'));
-    const wasmUrl = new URL('./wasm/pkg/produto_ai_bg.wasm', import.meta.url);
-    await wasmModule.default({ module_or_path: wasmUrl });
-    wasmModule.init_ai((Date.now() >>> 0) as number);
-    wasm = wasmModule;
-    useWasm = true;
-    console.log('[ProdutoAI] WASM engine initialized');
-  } catch (e) {
-    console.warn('[ProdutoAI] WASM not available, using fallback:', e);
-    useWasm = false;
-    wasm = null;
-  } finally {
-    initDone = true;
-    post({ type: 'ready', usedWasm: useWasm });
-  }
-}
-
-const initPromise = init().catch(e => console.error('[ProdutoAI] init failed:', e));
-
-// Histórico: o bandit UCT plano original perdia 19-31 contra o TS e esteve
-// atrás desta flag. Após o redesenho (alpha-beta com iterative deepening,
-// TT e avaliação incremental), o WASM vence o TS 50-0 (n=50, seed 20260720)
-// e 20-0 pós-correções da revisão (artifacts/produto-arena/2026-07-19T*),
-// pelo que volta a ser o caminho preferido.
-const PREFER_TS_ENGINE = false;
-
-async function handleChoose(req: Extract<AIRequest, { type: 'choose' }>): Promise<void> {
-  if (!initDone) await initPromise;
-
-  const preset = DIFFICULTY_PRESETS[req.difficulty];
-  const timeMs =
-    typeof req.timeBudgetMs === 'number' && Number.isFinite(req.timeBudgetMs)
-      ? Math.max(1, Math.trunc(req.timeBudgetMs))
-      : preset.timeMs;
-  const start = performance.now();
-
-  try {
-    if (!PREFER_TS_ENGINE && useWasm && wasm) {
-      const cfg = {
-        difficulty:
-          req.difficulty === 'easy'
-            ? 0
-            : req.difficulty === 'medium'
-              ? 1
-              : req.difficulty === 'hard'
-                ? 2
-                : req.difficulty === 'very-hard'
-                  ? 3
-                  : 4,
-        timeMs,
-        candidateK: preset.candidateK,
-        endgameEmptyN: preset.endgameEmptyN,
-        seed: req.seed ?? (Date.now() >>> 0),
-      };
-      const mv = wasm.choose_move(req.state, cfg) as ProdutoPackedMove;
-      const explain = wasm.explain_last?.();
-      post({
-        type: 'result',
-        id: req.id,
-        move: mv ?? null,
-        elapsedMs: performance.now() - start,
-        usedWasm: true,
-        explain,
-      });
-    } else {
-      const mv = chooseFallbackPackedMove(req.state, req.difficulty, req.seed ?? (Date.now() >>> 0), timeMs);
-      post({
-        type: 'result',
-        id: req.id,
-        move: mv,
-        elapsedMs: performance.now() - start,
-        usedWasm: false,
-        explain: mv ? 'Fallback estratégico TypeScript' : 'Sem jogada estratégica disponível',
-      });
-    }
-  } catch (e) {
-    post({
-      type: 'error',
-      id: req.id,
-      message: e instanceof Error ? e.message : String(e),
-    });
-  }
-}
-
-self.onmessage = (event: MessageEvent<AIRequest>) => {
-  const req = event.data;
-  if (req.type !== 'choose') return;
-  void handleChoose(req);
-};
+serveChooseWorker(
+  'ProdutoAI',
+  async () => {
+    const wasm = await import('./wasm/pkg/produto_ai.js');
+    await wasm.default({ module_or_path: new URL('./wasm/pkg/produto_ai_bg.wasm', import.meta.url) });
+    wasm.init_ai(Date.now() >>> 0);
+    return wasm;
+  },
+  'move',
+  (req: Extract<AIRequest, { type: 'choose' }>) => DIFFICULTY_PRESETS[req.difficulty].timeMs,
+  (wasm, { seed, state, difficulty }, timeMs) => {
+    const { candidateK, endgameEmptyN } = DIFFICULTY_PRESETS[difficulty];
+    const move = (wasm.choose_move(state, {
+      difficulty: LEVEL[difficulty], timeMs, candidateK, endgameEmptyN, seed: seed ?? (Date.now() >>> 0),
+    }) as ProdutoPackedMove) ?? null;
+    return { move, explain: wasm.explain_last?.() };
+  },
+  (req, timeMs) => chooseFallbackPackedMove(req.state, req.difficulty, req.seed ?? (Date.now() >>> 0), timeMs),
+  'Sem jogada estratégica disponível',
+);

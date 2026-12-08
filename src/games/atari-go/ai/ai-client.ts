@@ -1,8 +1,8 @@
+import { createGameWorker, searchBudget, WorkerRequests } from './worker-channel';
 import { atariGoWorkerPath } from '../../../atari-go-worker-path';
 import { getDifficultyProfile, type ExtendedDifficultyLevel } from '../../../ai-core/difficulty';
 import type { DifficultyLevel } from '../../../ai-core/types';
-import { calcularJogadasValidas } from '../logic';
-import type { AtariGoState, Posicao } from '../types';
+import type { AtariGoState } from '../types';
 import type {
   AIComputeOverrides,
   AIDifficulty,
@@ -12,7 +12,8 @@ import type {
   AIResponse,
 } from './types';
 import { DIFFICULTY_PRESETS, INITIAL_METRICS, packState } from './types';
-import { chooseFallbackMoveIndex } from './fallback-engine';
+import { chooseFallbackMoveIndex, legalMovesOf, posToIdx } from './fallback-engine';
+export { idxToPos } from './fallback-engine';
 import { isTsLevelProven } from './engine-proof';
 
 export const SERVER_AI_BASE_URL = '/api/ai/atari-go';
@@ -64,10 +65,6 @@ export interface AIClientOptions {
   disableWorker?: boolean;
 }
 
-export function idxToPos(idx: number): Posicao {
-  return { linha: Math.floor(idx / 9), coluna: idx % 9 };
-}
-
 function metadataString(value: unknown): string | undefined {
   return typeof value === 'string' && value.length > 0 && value.length <= MAX_METADATA_LENGTH
     ? value
@@ -86,32 +83,15 @@ function resolveRequestedLevel(
   return level ?? DIFFICULTY_PRESETS[difficulty].level;
 }
 
-function legalMovesOf(state: AtariGoState): Posicao[] {
-  // Um estado terminal nunca produz coordenadas de lance.
-  if (state.estado !== 'a-jogar') return [];
-  return state.jogadasValidas.length > 0
-    ? state.jogadasValidas
-    : calcularJogadasValidas(state.tabuleiro, state.jogadorAtual, state.rulesVersion);
-}
-
 function isLegalIndex(state: AtariGoState, index: number): boolean {
-  return legalMovesOf(state).some((p) => p.linha * 9 + p.coluna === index);
-}
-
-interface PendingRequest {
-  resolve: (outcome: AIMoveOutcome | null) => void;
-  reject: (error: Error) => void;
-  state: AtariGoState;
-  level: DifficultyLevel;
-  runFallback: () => AIMoveOutcome | null;
+  return legalMovesOf(state).some((p) => posToIdx(p) === index);
 }
 
 export class AtariGoAIClient {
   private worker: Worker | null = null;
   private isReady = false;
   private readonly readinessWaiters = new Set<() => void>();
-  private nextId = 1;
-  private pending = new Map<number, PendingRequest>();
+  private readonly pending = new WorkerRequests<AIResponse, AIMoveOutcome | null>();
   private currentMetrics: AIMetrics = { ...INITIAL_METRICS };
   private options: AIClientOptions;
   private serverAbortController: AbortController | null = null;
@@ -134,14 +114,10 @@ export class AtariGoAIClient {
 
   private spawnWorker(): void {
     try {
-      let worker: Worker;
-      // Produção: bundle imutável em `dist/ai/atari-go/<revisão>/` (o build substitui o marcador).
-      try {
-        worker = new Worker(new URL(atariGoWorkerPath, import.meta.url), { type: 'module' });
-      } catch {
-        // Dev (`bun --hot src/index.ts`): carrega o worker diretamente da fonte.
-        worker = new Worker(new URL('./atari-go.worker.ts', import.meta.url), { type: 'module' });
-      }
+      const worker = createGameWorker(
+        new URL(atariGoWorkerPath, import.meta.url),
+        new URL('./atari-go.worker.ts', import.meta.url),
+      );
       this.worker = worker;
       worker.onmessage = (event: MessageEvent<AIResponse>) => {
         if (this.worker === worker) this.onMessage(event.data);
@@ -165,14 +141,12 @@ export class AtariGoAIClient {
       // ignore
     }
     this.worker = null;
-    const pending = [...this.pending.values()];
-    this.pending.clear();
     const wasReady = this.isReady;
     this.isReady = true;
     this.finishReadinessWaits();
     if (!wasReady) this.options.onReady?.();
-    if (pending.length === 0) this.publish({ ...INITIAL_METRICS });
-    for (const request of pending) request.resolve(request.runFallback());
+    if (this.pending.size === 0) this.publish({ ...INITIAL_METRICS });
+    this.pending.fallback();
     console.warn?.('[AtariGoAI] Falling back (no worker):', reason);
   }
 
@@ -198,43 +172,30 @@ export class AtariGoAIClient {
       return;
     }
 
-    const request = this.pending.get(msg.id);
-    if (!request) return; // resposta tardia de um pedido já cancelado
+    this.pending.receive(msg.id, msg);
+  }
 
-    if (msg.type === 'result') {
-      this.pending.delete(msg.id);
-      if (msg.move === null) {
-        // Sem lance legal (terminal / reserva esgotada): nunca inventar coordenadas.
-        this.publish({ ...INITIAL_METRICS, lastTimeMs: msg.elapsedMs });
-        request.resolve(null);
-        return;
-      }
-      if (!isLegalIndex(request.state, msg.move)) {
-        // Jogada ilegal do motor: trata como falha e responde a política TS (assistida).
-        request.resolve(request.runFallback());
-        return;
-      }
-      const level = msg.level ?? request.level;
-      const outcome: AIMoveOutcome = msg.usedWasm
-        ? { move: msg.move, engine: 'rust-wasm', effectiveLevel: level, assisted: false }
-        : this.tsOutcome(msg.move, level);
-      this.publish({
-        isThinking: false,
-        lastTimeMs: msg.elapsedMs,
-        usedWasm: msg.usedWasm,
-        lastEngine: outcome.engine,
-        lastStats: msg.stats,
-        effectiveLevel: outcome.effectiveLevel,
-        assisted: outcome.assisted,
-      });
-      request.resolve(outcome);
-      return;
+  private readResult(
+    msg: AIResponse,
+    state: AtariGoState,
+    requestedLevel: DifficultyLevel,
+    fallback: () => AIMoveOutcome | null,
+  ): AIMoveOutcome | null {
+    if (msg.type !== 'result') return fallback();
+    if (msg.move === null) {
+      this.publish({ ...INITIAL_METRICS, lastTimeMs: msg.elapsedMs });
+      return null;
     }
-
-    if (msg.type === 'error') {
-      this.pending.delete(msg.id);
-      request.resolve(request.runFallback());
-    }
+    if (!isLegalIndex(state, msg.move)) return fallback();
+    const level = msg.level ?? requestedLevel;
+    const outcome: AIMoveOutcome = msg.usedWasm
+      ? { move: msg.move, engine: 'rust-wasm', effectiveLevel: level, assisted: false }
+      : this.tsOutcome(msg.move, level);
+    this.publish({
+      isThinking: false, lastTimeMs: msg.elapsedMs, usedWasm: msg.usedWasm,
+      lastEngine: outcome.engine, lastStats: msg.stats, effectiveLevel: level, assisted: outcome.assisted,
+    });
+    return outcome;
   }
 
   /**
@@ -273,7 +234,7 @@ export class AtariGoAIClient {
           board: Array.from(packed.board),
           toPlay: packed.toPlay === 0 ? 1 : 2,
           lastMove: state.ultimaJogada
-            ? state.ultimaJogada.linha * 9 + state.ultimaJogada.coluna
+            ? posToIdx(state.ultimaJogada)
             : null,
           timeBudgetMs: budgetMs,
           // `seed` é deliberadamente omitido: acrescentaria ruído ausente no jogo real.
@@ -389,10 +350,7 @@ export class AtariGoAIClient {
     level: DifficultyLevel,
     overrides: AIComputeOverrides,
   ): Promise<AIMoveOutcome | null> {
-    const timeBudgetMs =
-      typeof overrides.timeBudgetMs === 'number' && Number.isFinite(overrides.timeBudgetMs)
-        ? Math.max(1, Math.trunc(overrides.timeBudgetMs))
-        : getDifficultyProfile(level, 'atari-go').timeBudgetMs;
+    const timeBudgetMs = searchBudget(overrides.timeBudgetMs, getDifficultyProfile(level, 'atari-go').timeBudgetMs);
     const runFallback = (): AIMoveOutcome | null => {
       const started = performance.now();
       const move = chooseFallbackMoveIndex(state, {
@@ -415,27 +373,20 @@ export class AtariGoAIClient {
       return outcome;
     };
 
-    if (!this.worker) return Promise.resolve(runFallback());
-
-    const id = this.nextId++;
-    const seed =
-      typeof overrides.seed === 'number' && Number.isFinite(overrides.seed)
-        ? Math.trunc(overrides.seed) >>> 0
-        : ((Date.now() >>> 0) + id) >>> 0;
-    const req: AIRequest = {
-      type: 'choose',
-      id,
-      state: packState(state),
-      difficulty: 'hard',
-      timeBudgetMs,
-      seed,
-      coreLevel: level,
-    };
-
-    return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject, state, level, runFallback });
-      this.worker!.postMessage(req);
-    });
+    const worker = this.worker;
+    if (!worker) return Promise.resolve(runFallback());
+    return this.pending.send(
+      (id) => {
+        const supplied = finiteNumber(overrides.seed);
+        const seed = supplied === undefined ? ((Date.now() >>> 0) + id) >>> 0 : Math.trunc(supplied) >>> 0;
+        worker.postMessage({
+          type: 'choose', id, state: packState(state), difficulty: 'hard', timeBudgetMs, seed, coreLevel: level,
+        } satisfies AIRequest);
+      },
+      (msg) => this.readResult(msg, state, level, runFallback),
+      runFallback,
+      () => this.fallbackToNoWorker('worker-post-error'),
+    );
   }
 
   async getBestMove(
@@ -486,12 +437,8 @@ export class AtariGoAIClient {
     this.serverAbortController?.abort();
     this.serverAbortController = null;
     const hadPending = this.pending.size > 0;
-    for (const [id, p] of this.pending) {
-      this.pending.delete(id);
-      p.reject(new DOMException('cancelled', 'AbortError'));
-    }
-    this.currentMetrics = { ...INITIAL_METRICS };
-    this.options.onMetricsUpdate?.(this.currentMetrics);
+    this.pending.cancel(new DOMException('cancelled', 'AbortError'));
+    this.publish({ ...INITIAL_METRICS });
     // A pesquisa WASM é síncrona e não se interrompe por mensagem: um lance
     // cancelado reinicia o worker para que o próximo jogo não fique atrás dele.
     if (hadPending && this.worker) {

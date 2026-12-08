@@ -220,39 +220,20 @@ export function selecionarTipoAcao(state: NexState, tipo: TipoAcao): NexState {
   };
 }
 
-// Adicionar posição à ação em curso
 export function adicionarPosicaoAcao(state: NexState, pos: Posicao, tipoSelecao: 'propria' | 'neutra'): NexState {
   const acao = state.acaoEmCurso;
-  
   if (acao.tipo === 'colocacao') {
-    if (tipoSelecao === 'propria' && acao.posPropria === null) {
-      return {
-        ...state,
-        acaoEmCurso: { ...acao, posPropria: pos },
-      };
-    } else if (tipoSelecao === 'neutra' && acao.posNeutra === null) {
-      return {
-        ...state,
-        acaoEmCurso: { ...acao, posNeutra: pos },
-      };
-    }
-  } else if (acao.tipo === 'substituicao') {
+    const field = tipoSelecao === 'propria' ? 'posPropria' : 'posNeutra';
+    if (acao[field] === null) return { ...state, acaoEmCurso: { ...acao, [field]: pos } };
+  }
+  if (acao.tipo === 'substituicao') {
     if (tipoSelecao === 'neutra' && acao.neutrasParaProprias.length < 2) {
-      return {
-        ...state,
-        acaoEmCurso: { 
-          ...acao, 
-          neutrasParaProprias: [...acao.neutrasParaProprias, pos] 
-        },
-      };
-    } else if (tipoSelecao === 'propria' && acao.propriaParaNeutra === null) {
-      return {
-        ...state,
-        acaoEmCurso: { ...acao, propriaParaNeutra: pos },
-      };
+      return { ...state, acaoEmCurso: { ...acao, neutrasParaProprias: [...acao.neutrasParaProprias, pos] } };
+    }
+    if (tipoSelecao === 'propria' && acao.propriaParaNeutra === null) {
+      return { ...state, acaoEmCurso: { ...acao, propriaParaNeutra: pos } };
     }
   }
-  
   return state;
 }
 
@@ -289,24 +270,17 @@ export function converterAcaoEmCurso(acao: AcaoEmCurso): Acao | null {
   return null;
 }
 
-// Executar ação completa
-export function executarAcao(state: NexState): NexState {
-  const acao = converterAcaoEmCurso(state.acaoEmCurso);
-  if (!acao) return state;
-  
-  if (acao.tipo === 'colocacao') {
-    return executarColocacao(state, acao);
-  } else {
-    return executarSubstituicao(state, acao);
-  }
+function aplicarAcao(state: NexState, acao: Acao): NexState {
+  return acao.tipo === 'colocacao' ? executarColocacao(state, acao) : executarSubstituicao(state, acao);
 }
 
-// Cancelar ação em curso
+export function executarAcao(state: NexState): NexState {
+  const acao = converterAcaoEmCurso(state.acaoEmCurso);
+  return acao ? aplicarAcao(state, acao) : state;
+}
+
 export function cancelarAcao(state: NexState): NexState {
-  return {
-    ...state,
-    acaoEmCurso: criarAcaoEmCursoVazia(),
-  };
+  return { ...state, acaoEmCurso: criarAcaoEmCursoVazia() };
 }
 
 // Verificar se substituição é possível (existem 2+ neutras e 1+ próprias)

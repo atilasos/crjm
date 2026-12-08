@@ -16,36 +16,8 @@ import { CASAS_CENTRAIS } from '../types';
 const INFINITY = 100000;
 const WIN_SCORE = 50000;
 
-// Adjacency masks for each square (precomputed)
-const ADJACENT_MASKS: bigint[] = [];
-
-// Initialize adjacency masks
-function initAdjacentMasks(): void {
-  for (let sq = 0; sq < 64; sq++) {
-    const row = Math.floor(sq / 8);
-    const col = sq % 8;
-    let mask = 0n;
-
-    // Up
-    if (row > 0) mask |= 1n << BigInt(sq - 8);
-    // Down
-    if (row < 7) mask |= 1n << BigInt(sq + 8);
-    // Left
-    if (col > 0) mask |= 1n << BigInt(sq - 1);
-    // Right
-    if (col < 7) mask |= 1n << BigInt(sq + 1);
-
-    ADJACENT_MASKS.push(mask);
-  }
-}
-
-initAdjacentMasks();
-
-// Central squares mask
-const CENTER_MASK = CASAS_CENTRAIS.reduce(
-  (acc, pos) => acc | (1n << BigInt(pos.linha * 8 + pos.coluna)),
-  0n
-);
+const CENTER_MASK = CASAS_CENTRAIS.reduce((mask, { linha, coluna }) =>
+  mask | (1n << BigInt(linha * 8 + coluna)), 0n);
 
 const FULL = 0xffffffffffffffffn;
 const NOT_LEFT = 0xfefefefefefefefen;
@@ -54,6 +26,8 @@ const NOT_RIGHT = 0x7f7f7f7f7f7f7f7fn;
 function adjacent(bits: bigint): bigint {
   return (bits << 8n) | (bits >> 8n) | ((bits & NOT_LEFT) >> 1n) | ((bits & NOT_RIGHT) << 1n);
 }
+
+const ADJACENT_MASKS = Array.from({ length: 64 }, (_, square) => FULL & adjacent(1n << BigInt(square)));
 
 function legalMask(board: CompactBoard, forGatos: boolean, primeiroGato: boolean, primeiroCao: boolean): bigint {
   const empty = FULL & ~(board.gatos | board.caes);
@@ -102,46 +76,13 @@ export function evaluate(board: CompactBoard): number {
     ? popcount(board.primeiroCaoColocado ? enemyTerritory : enemyTerritory & ~CENTER_MASK)
     : popcount(board.primeiroGatoColocado ? enemyTerritory : empty & CENTER_MASK);
 
-  let score = 0;
-
-  // Phase detection (0 = opening, 1 = endgame)
-  const totalPieces = popcount(board.gatos) + popcount(board.caes);
-  const phase = Math.min(totalPieces / 30, 1);
-
-  // --- Mobility ---
-  // More moves = more options = generally better
-  // Weight increases in endgame
+  const phase = Math.min((popcount(board.gatos) + popcount(board.caes)) / 30, 1);
   const mobilityWeight = 100 + Math.floor(phase * 150);
-  score += (myMoves - oppMoves) * mobilityWeight;
-
-  // --- Territory Control ---
-  // Count squares that only I can reach (not blocked by opponent's pieces)
+  let score = (myMoves - oppMoves) * mobilityWeight;
   score += (popcount(ownTerritory & ~enemyTerritory) - popcount(enemyTerritory & ~ownTerritory)) * 50;
-
-  // --- Center Control (early game) ---
-  if (phase < 0.3) {
-    const myCenterControl = popcount(
-      (isGatosMove ? board.gatos : board.caes) & CENTER_MASK
-    );
-    const oppCenterControl = popcount(
-      (isGatosMove ? board.caes : board.gatos) & CENTER_MASK
-    );
-    score += (myCenterControl - oppCenterControl) * 30;
-  }
-
-  // --- Parity consideration for endgame ---
-  // In endgame, having the right parity (even/odd moves remaining) matters
-  if (phase > 0.7) {
-    // If total remaining moves is odd, and it's my turn, I might get last move
-    const totalMoves = myMoves + oppMoves;
-    const parityBonus = totalMoves % 2 === 1 ? 20 : -20;
-    score += parityBonus;
-  }
-
-  // --- Safe moves (squares with 2+ escape routes) ---
-  const mySafeMoves = countSafeMoves(ownTerritory);
-  const oppSafeMoves = countSafeMoves(enemyTerritory);
-  score += (mySafeMoves - oppSafeMoves) * 40;
+  if (phase < 0.3) score += (popcount(own & CENTER_MASK) - popcount(enemy & CENTER_MASK)) * 30;
+  if (phase > 0.7) score += (myMoves + oppMoves) % 2 ? 20 : -20;
+  score += (countSafeMoves(ownTerritory) - countSafeMoves(enemyTerritory)) * 40;
 
   return score;
 }

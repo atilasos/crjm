@@ -234,104 +234,46 @@ export function criarEstadoInicial(modo: GameMode): ProdutoState {
   };
 }
 
-// Colocar uma peça (parte de uma jogada de 2 peças ou jogada única na abertura)
-export function colocarPeca(
-  state: ProdutoState,
-  pos: Posicao,
-  cor: 'preta' | 'branca'
-): ProdutoState {
-  const key = posToKey(pos);
-  if (state.tabuleiro[key] !== 'vazia') return state;
-
-  const novoTabuleiro = { ...state.tabuleiro };
-  novoTabuleiro[key] = cor;
-
-  // Se é a primeira jogada (exceção de abertura: apenas 1 peça)
-  if (state.primeiraJogada) {
-    const novasCasasVazias = getCasasVazias(novoTabuleiro);
-    const proximoJogador: Player = 'jogador2';
-
-    return {
-      ...state,
-      tabuleiro: novoTabuleiro,
-      jogadorAtual: proximoJogador,
-      primeiraJogada: false,
-      pontuacaoPretas: calcularPontuacao(novoTabuleiro, 'preta'),
-      pontuacaoBrancas: calcularPontuacao(novoTabuleiro, 'branca'),
-      jogadaEmCurso: { pos1: null, cor1: null },
-      casasVazias: novasCasasVazias,
-    };
-  }
-
-  // Se ainda não colocou a primeira peça desta jogada
-  if (state.jogadaEmCurso.pos1 === null) {
-    return {
-      ...state,
-      tabuleiro: novoTabuleiro,
-      pontuacaoPretas: calcularPontuacao(novoTabuleiro, 'preta'),
-      pontuacaoBrancas: calcularPontuacao(novoTabuleiro, 'branca'),
-      jogadaEmCurso: { pos1: pos, cor1: cor },
-      casasVazias: getCasasVazias(novoTabuleiro),
-    };
-  }
-
-  // Colocou a segunda peça - finalizar turno
-  const novasCasasVazias = getCasasVazias(novoTabuleiro);
-  const proximoJogador: Player = state.jogadorAtual === 'jogador1' ? 'jogador2' : 'jogador1';
-
-  // Verificar fim de jogo (tabuleiro cheio)
-  let novoEstado: GameStatus = 'a-jogar';
-  if (novasCasasVazias.length === 0) {
-    novoEstado = determinarVencedor(novoTabuleiro);
-  }
-
+function boardUpdate(tabuleiro: ProdutoState['tabuleiro']) {
   return {
-    ...state,
-    tabuleiro: novoTabuleiro,
-    jogadorAtual: proximoJogador,
-    estado: novoEstado,
-    pontuacaoPretas: calcularPontuacao(novoTabuleiro, 'preta'),
-    pontuacaoBrancas: calcularPontuacao(novoTabuleiro, 'branca'),
-    jogadaEmCurso: { pos1: null, cor1: null },
-    casasVazias: novasCasasVazias,
+    tabuleiro,
+    pontuacaoPretas: calcularPontuacao(tabuleiro, 'preta'),
+    pontuacaoBrancas: calcularPontuacao(tabuleiro, 'branca'),
+    casasVazias: getCasasVazias(tabuleiro),
   };
 }
 
-// Determinar vencedor no fim do jogo
-function determinarVencedor(tabuleiro: Record<string, Celula>): GameStatus {
-  const pontPretas = calcularPontuacao(tabuleiro, 'preta');
-  const pontBrancas = calcularPontuacao(tabuleiro, 'branca');
+export function colocarPeca(state: ProdutoState, pos: Posicao, cor: 'preta' | 'branca'): ProdutoState {
+  const key = posToKey(pos);
+  if (state.tabuleiro[key] !== 'vazia') return state;
 
-  if (pontPretas.produto > pontBrancas.produto) {
-    return 'vitoria-jogador1';
-  } else if (pontBrancas.produto > pontPretas.produto) {
-    return 'vitoria-jogador2';
-  } else {
-    // Empate no produto - desempate por menor número de peças
-    if (pontPretas.totalPecas < pontBrancas.totalPecas) {
-      return 'vitoria-jogador1';
-    } else if (pontBrancas.totalPecas < pontPretas.totalPecas) {
-      return 'vitoria-jogador2';
-    } else {
-      return 'empate';
-    }
+  const board = boardUpdate({ ...state.tabuleiro, [key]: cor });
+  if (!state.primeiraJogada && state.jogadaEmCurso.pos1 === null) {
+    return { ...state, ...board, jogadaEmCurso: { pos1: pos, cor1: cor } };
   }
+  const jogadorAtual = state.primeiraJogada || state.jogadorAtual === 'jogador1' ? 'jogador2' : 'jogador1';
+  const estado = state.primeiraJogada ? state.estado : board.casasVazias.length
+    ? 'a-jogar'
+    : determinarVencedor(board.pontuacaoPretas, board.pontuacaoBrancas);
+  return {
+    ...state, ...board, jogadorAtual, estado, primeiraJogada: false,
+    jogadaEmCurso: { pos1: null, cor1: null },
+  };
 }
 
-// Cancelar jogada em curso (desfazer primeira peça colocada)
+function determinarVencedor(pretas: Pontuacao, brancas: Pontuacao): GameStatus {
+  const resultado = pretas.produto - brancas.produto || brancas.totalPecas - pretas.totalPecas;
+  if (resultado === 0) return 'empate';
+  return resultado > 0 ? 'vitoria-jogador1' : 'vitoria-jogador2';
+}
+
 export function cancelarJogadaEmCurso(state: ProdutoState): ProdutoState {
-  if (state.jogadaEmCurso.pos1 === null) return state;
-
-  const novoTabuleiro = { ...state.tabuleiro };
-  novoTabuleiro[posToKey(state.jogadaEmCurso.pos1)] = 'vazia';
-
+  const { pos1 } = state.jogadaEmCurso;
+  if (!pos1) return state;
   return {
     ...state,
-    tabuleiro: novoTabuleiro,
-    pontuacaoPretas: calcularPontuacao(novoTabuleiro, 'preta'),
-    pontuacaoBrancas: calcularPontuacao(novoTabuleiro, 'branca'),
+    ...boardUpdate({ ...state.tabuleiro, [posToKey(pos1)]: 'vazia' }),
     jogadaEmCurso: { pos1: null, cor1: null },
-    casasVazias: getCasasVazias(novoTabuleiro),
   };
 }
 

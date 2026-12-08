@@ -55,9 +55,6 @@ export function toCompactBoard(state: GatosCaesState): CompactBoard {
   };
 }
 
-/**
- * Make a move on the compact board (returns new board)
- */
 function makeMove(board: CompactBoard, move: number): CompactBoard {
   const bit = squareBits[move]!;
   const isGatosMove = board.sideToMove === 'jogador1';
@@ -66,21 +63,18 @@ function makeMove(board: CompactBoard, move: number): CompactBoard {
     gatos: isGatosMove ? board.gatos | bit : board.gatos,
     caes: isGatosMove ? board.caes : board.caes | bit,
     sideToMove: isGatosMove ? 'jogador2' : 'jogador1',
-    primeiroGatoColocado: isGatosMove ? true : board.primeiroGatoColocado,
-    primeiroCaoColocado: isGatosMove ? board.primeiroCaoColocado : true,
+    primeiroGatoColocado: isGatosMove || board.primeiroGatoColocado,
+    primeiroCaoColocado: !isGatosMove || board.primeiroCaoColocado,
   };
 }
 
 /**
  * Get hash for a board position
  */
-function getHash(board: CompactBoard): bigint {
-  return computeHash(board.gatos, board.caes, board.sideToMove === 'jogador1');
+function legalMoves(board: CompactBoard): number[] {
+  return generateMoves(board, board.sideToMove === 'jogador1', board.primeiroGatoColocado, board.primeiroCaoColocado);
 }
 
-/**
- * Score a move for ordering (higher = search first)
- */
 function scoreMoveForOrdering(
   board: CompactBoard,
   move: number,
@@ -100,9 +94,6 @@ function scoreMoveForOrdering(
   return (historyTable[colorIdx]?.[move] ?? 0) + centerBonus[move]!;
 }
 
-/**
- * Order moves for better pruning
- */
 function orderMoves(
   board: CompactBoard,
   moves: number[],
@@ -115,9 +106,6 @@ function orderMoves(
   return ranked;
 }
 
-/**
- * Update killer moves
- */
 function updateKillerMove(move: number, depth: number): void {
   if (!killerMoves[depth]) killerMoves[depth] = [-1, -1];
   if (killerMoves[depth][0] !== move) {
@@ -126,18 +114,12 @@ function updateKillerMove(move: number, depth: number): void {
   }
 }
 
-/**
- * Update history heuristic
- */
 function updateHistory(board: CompactBoard, move: number, depth: number): void {
   const colorIdx = board.sideToMove === 'jogador1' ? 0 : 1;
   if (!historyTable[colorIdx]) historyTable[colorIdx] = new Array(64).fill(0);
   historyTable[colorIdx][move] = Number(historyTable[colorIdx][move]) + depth * depth;
 }
 
-/**
- * Check if we should abort the search
- */
 function shouldAbort(): boolean {
   if (aborted) return true;
   if (timeLimit > 0 && Date.now() - startTime > timeLimit) {
@@ -239,36 +221,21 @@ function iterativeDeepening(
   board: CompactBoard,
   config: AIConfig
 ): { bestMove: number | null; score: number; depth: number } {
-  let bestMove: number | null = null;
   let bestScore = -INFINITY;
   let reachedDepth = 0;
-
-  // Generate root moves
   const isGatosMove = board.sideToMove === 'jogador1';
-  const rootMoves = generateMoves(
-    board,
-    isGatosMove,
-    board.primeiroGatoColocado,
-    board.primeiroCaoColocado
-  );
+  const rootMoves = legalMoves(board);
 
-  if (rootMoves.length === 0) {
-    return { bestMove: null, score: -WIN_SCORE, depth: 0 };
-  }
-
-  if (rootMoves.length === 1) {
-    // Only one move, return it immediately
-    const onlyMove = rootMoves[0];
-    if (onlyMove === undefined) throw new TypeError('Generated single move is missing.');
-    return { bestMove: onlyMove, score: 0, depth: 0 };
+  if (rootMoves.length <= 1) {
+    return { bestMove: rootMoves[0] ?? null, score: rootMoves.length ? 0 : -WIN_SCORE, depth: 0 };
   }
 
   // Always keep a legal root fallback. With a very short classroom budget,
   // depth one may not finish across a wide branching position.
-  bestMove = orderMoves(board, rootMoves, 0, null)[0] ?? rootMoves[0] ?? null;
+  let bestMove = orderMoves(board, rootMoves, 0, null)[0] ?? rootMoves[0]!;
 
   // Iterative deepening
-  const hash = getHash(board);
+  const hash = computeHash(board.gatos, board.caes, isGatosMove);
   for (let depth = 1; depth <= config.maxDepth; depth++) {
     if (shouldAbort()) break;
 
@@ -320,9 +287,6 @@ function iterativeDeepening(
   return { bestMove, score: bestScore, depth: reachedDepth };
 }
 
-/**
- * Convert packed move to Posicao
- */
 function unpackMove(packed: number): Posicao {
   return {
     linha: Math.floor(packed / 8),
@@ -330,9 +294,6 @@ function unpackMove(packed: number): Posicao {
   };
 }
 
-/**
- * Main entry point: compute best move for a game state
- */
 export function computeBestMove(
   state: GatosCaesState,
   difficulty: number,
@@ -343,7 +304,6 @@ export function computeBestMove(
     ...overrides,
   };
 
-  // Initialize search state
   tt = new TranspositionTable(config.ttSize);
   killerMoves = [];
   historyTable = [];
@@ -353,51 +313,33 @@ export function computeBestMove(
   timeLimit = config.timeLimit;
   aborted = false;
 
-  // Convert to compact representation
   const board = toCompactBoard(state);
 
-  // Run search
   const { bestMove, score, depth } = iterativeDeepening(board, config);
 
   const endTime = Date.now();
   const elapsed = endTime - startTime;
   const ttStats = tt.getStats();
 
-  // Handle difficulty randomization for easy levels
   let finalMove = bestMove;
 
   if (difficulty === 1 && bestMove !== null) {
-    const isGatosMove = board.sideToMove === 'jogador1';
-    const allMoves = generateMoves(
-      board,
-      isGatosMove,
-      board.primeiroGatoColocado,
-      board.primeiroCaoColocado
-    );
+    const allMoves = legalMoves(board);
     // N1 makes a visible, teachable mistake: it gives the opponent the most
     // immediate room. This preserves legality while making “close space” a
     // pattern students can discover and exploit.
-    finalMove = allMoves
-      .map((move) => {
-        const next = makeMove(board, move);
-        const replies = countLegalMoves(
-          next,
-          next.sideToMove === 'jogador1',
-          next.primeiroGatoColocado,
-          next.primeiroCaoColocado,
-        );
-        return { move, replies };
-      })
-      .sort((a, b) => b.replies - a.replies || a.move - b.move)[0]?.move ?? bestMove;
+    let mostReplies = -1;
+    for (const move of allMoves) {
+      const next = makeMove(board, move);
+      const replies = countLegalMoves(next, next.sideToMove === 'jogador1', next.primeiroGatoColocado, next.primeiroCaoColocado);
+      if (replies > mostReplies) {
+        mostReplies = replies;
+        finalMove = move;
+      }
+    }
   } else if (config.topN > 1 && config.randomFactor > 0 && bestMove !== null) {
     // Get top N moves for easier difficulty
-    const isGatosMove = board.sideToMove === 'jogador1';
-    const allMoves = generateMoves(
-      board,
-      isGatosMove,
-      board.primeiroGatoColocado,
-      board.primeiroCaoColocado
-    );
+    const allMoves = legalMoves(board);
 
     if (allMoves.length > 1 && Math.random() < config.randomFactor) {
       // Sometimes pick a random move from top N
@@ -408,6 +350,7 @@ export function computeBestMove(
     }
   }
 
+  const move = finalMove === null ? null : unpackMove(finalMove);
   const stats: SearchStats = {
     nodes,
     ttHits: ttStats.hits,
@@ -415,20 +358,14 @@ export function computeBestMove(
     cutoffs,
     depth,
     score,
-    bestMove: finalMove !== null ? { pos: unpackMove(finalMove), packed: finalMove } : null,
+    bestMove: move && finalMove !== null ? { pos: move, packed: finalMove } : null,
     timeMs: elapsed,
     nodesPerSecond: elapsed > 0 ? Math.floor(nodes / (elapsed / 1000)) : 0,
   };
 
-  return {
-    move: finalMove !== null ? unpackMove(finalMove) : null,
-    stats,
-  };
+  return { move, stats };
 }
 
-/**
- * Cancel ongoing search
- */
 export function cancelSearch(): void {
   aborted = true;
 }

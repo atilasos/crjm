@@ -71,14 +71,11 @@ function movesFrom(state: FaiscaState, casa: Casa, moves: Jogada[] | null): bool
 export function getJogadasValidas(state: FaiscaState): Jogada[] {
   const moves: Jogada[] = [];
   if (state.estado !== 'a-jogar') return moves;
-  if (state.casaObrigatoria) {
-    movesFrom(state, state.casaObrigatoria, moves);
-  } else {
-    state.tabuleiro.forEach((row, linha) => {
-      for (let coluna = 0; coluna < row.length; coluna++) {
-        if (row[coluna] === null) movesFrom(state, { linha, coluna }, moves);
-      }
-    });
-  }
+  if (state.casaObrigatoria) movesFrom(state, state.casaObrigatoria, moves);
+  else state.tabuleiro.forEach((row, linha) => {
+    for (let coluna = 0; coluna < row.length; coluna++) {
+      if (row[coluna] === null) movesFrom(state, { linha, coluna }, moves);
+    }
+  });
   return moves;
 }

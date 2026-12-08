@@ -1,13 +1,5 @@
-import { selectReviewPattern } from '../../../ai-core/review-patterns';
-import { normalizeAIResponseV1 } from '../../../ai-core/v1-contract';
-import type {
-  AIRequestV1,
-  AIResponseV1,
-  AIMoveCandidate,
-  AICriticalThreat,
-  AIPedagogyV1,
-  DifficultyLevel,
-} from '../../../ai-core';
+import { completeV1Response, wasmStats } from '../../atari-go/ai/v1-response';
+import type { AIRequestV1, AIResponseV1, AIMoveCandidate, AICriticalThreat, AIPedagogyV1, DifficultyLevel } from '../../../ai-core';
 import { getDifficultyProfile } from '../../../ai-core/difficulty';
 import { ClientV1Adapter, rankTopMoves } from '../../../ai-core/v1-adapter-shared';
 import {
@@ -55,27 +47,17 @@ export class NexV1Adapter extends ClientV1Adapter<NexAIClient> {
     const pedagogy = buildPedagogy(request.state, topMoves);
     const metrics = this.client.metrics;
 
-    return normalizeAIResponseV1({
-      version: '1.0',
-      requestId: request.requestId,
-      gameId: 'nex',
-      mode: request.mode,
+    return completeV1Response(request, 'nex', {
       bestMove,
       topMoves,
       explainText: buildExplainText(request.state, bestMove, topMoves),
       confidence: topMoves[0]?.confidence ?? 0.48,
       criticalThreats,
-      reviewPatternId: selectReviewPattern('nex', { criticalThreats }).id,
       pedagogy,
-      stats: {
-        elapsedMs: metrics.lastTimeMs,
-        usedWasm: metrics.usedWasm,
-        engine: metrics.usedWasm ? 'rust-wasm' : 'ts-fallback',
-      },
+      stats: wasmStats(metrics),
       warnings: metrics.usedWasm ? undefined : ['A análise desta dica usou o fallback atual do Nex.'],
     });
   }
-
 }
 
 export function mapLevelToNexDifficulty(level: DifficultyLevel): AIDifficulty {

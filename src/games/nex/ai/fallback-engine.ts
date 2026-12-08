@@ -9,25 +9,19 @@ import {
 import type { NexState, Posicao } from '../types';
 import type { AIDifficulty, NexAiAction, NexPackedState } from './types';
 
-function resolveCurrentPlayer(toPlay: 0 | 1, swapEfetuado: boolean): 'jogador1' | 'jogador2' {
-  if (!swapEfetuado) {
-    return toPlay === 0 ? 'jogador1' : 'jogador2';
-  }
-  return toPlay === 0 ? 'jogador2' : 'jogador1';
-}
+const CELL_TYPES = ['vazia', 'preta', 'branca', 'neutra'] as const;
 
 export function unpackPackedState(packed: NexPackedState): NexState {
   const swapDisponivel = (packed.flags & 1) !== 0;
   const swapEfetuado = (packed.flags & 2) !== 0;
   const primeiraJogada = (packed.flags & 4) !== 0;
-  const jogadorAtual = resolveCurrentPlayer(packed.toPlay, swapEfetuado);
+  const jogadorAtual = (packed.toPlay === 0) !== swapEfetuado ? 'jogador1' : 'jogador2';
   const state = criarEstadoInicial('vs-computador');
 
   for (let x = 0; x < packed.board.length / 11; x++) {
     for (let y = 0; y < 11; y++) {
       const cell = packed.board[x * 11 + y];
-      state.tabuleiro[x]![y] =
-        cell === 1 ? 'preta' : cell === 2 ? 'branca' : cell === 3 ? 'neutra' : 'vazia';
+      state.tabuleiro[x]![y] = CELL_TYPES[cell ?? 0] ?? 'vazia';
     }
   }
 
@@ -76,19 +70,12 @@ export function inferAction(before: NexState, after: NexState): NexAiAction | nu
     return after.swapEfetuado ? { type: 'swap' } : { type: 'recusar_swap' };
   }
 
-  const diff = collectDifferences(before, after);
-  if (diff.ownAdded.length === 1 && diff.neutralAdded.length === 1) {
-    const own = diff.ownAdded[0];
-    const neutral = diff.neutralAdded[0];
-    if (!own || !neutral) return null;
-    return { type: 'colocar', own, neutral };
+  const { ownAdded, neutralAdded, neutralToOwn, ownToNeutral } = collectDifferences(before, after);
+  if (ownAdded.length === 1 && neutralAdded.length === 1) {
+    return { type: 'colocar', own: ownAdded[0]!, neutral: neutralAdded[0]! };
   }
-
-  if (diff.neutralToOwn.length === 2 && diff.ownToNeutral.length === 1) {
-    const [n1, n2] = diff.neutralToOwn;
-    const sacrifice = diff.ownToNeutral[0];
-    if (!n1 || !n2 || !sacrifice) return null;
-    return { type: 'substituir', n1, n2, sacrifice };
+  if (neutralToOwn.length === 2 && ownToNeutral.length === 1) {
+    return { type: 'substituir', n1: neutralToOwn[0]!, n2: neutralToOwn[1]!, sacrifice: ownToNeutral[0]! };
   }
 
   return null;
@@ -157,6 +144,8 @@ export function chooseFallbackActionFromState(
   const neutralCandidates = [...vazias]
     .sort((a, b) => potential(b, 'opponent') - potential(a, 'opponent'))
     .slice(0, Math.max(tuning.candidates + 1, 2));
+  const otherCell = (own: Posicao) =>
+    neutralCandidates.find(candidate => !samePos(candidate, own)) ?? vazias.find(candidate => !samePos(candidate, own));
   const scored: Array<{ action: NexAiAction; score: number }> = [];
 
   const board = state.tabuleiro.map((row) => [...row]);
@@ -169,8 +158,7 @@ export function chooseFallbackActionFromState(
       const wins = verificarVitoria(board, cor);
       board[own.x]![own.y] = 'vazia';
       if (!wins) continue;
-      const neutral = neutralCandidates.find((candidate) => !samePos(candidate, own))
-        ?? vazias.find((candidate) => !samePos(candidate, own));
+      const neutral = otherCell(own);
       if (neutral) return { type: 'colocar', own, neutral };
     }
 
@@ -178,8 +166,7 @@ export function chooseFallbackActionFromState(
       if (Date.now() >= deadline) break;
       board[own.x]![own.y] = cor;
       if (verificarVitoria(board, cor)) {
-        const neutral = neutralCandidates.find((candidate) => !samePos(candidate, own))
-          ?? vazias.find((candidate) => !samePos(candidate, own));
+        const neutral = otherCell(own);
         if (neutral) return { type: 'colocar', own, neutral };
       }
 
@@ -240,12 +227,7 @@ export function chooseFallbackActionFromState(
       proprias.length >= 1 &&
       podeSubstituir(state.tabuleiro, state.jogadorAtual, state.swapEfetuado)
     ) {
-      return {
-        type: 'substituir',
-        n1: neutras[0]!,
-        n2: neutras[1]!,
-        sacrifice: proprias[0]!,
-      };
+      return { type: 'substituir', n1: neutras[0]!, n2: neutras[1]!, sacrifice: proprias[0]! };
     }
     return null;
   }

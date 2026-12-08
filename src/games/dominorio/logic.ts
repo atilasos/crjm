@@ -158,46 +158,22 @@ export function jogadaComputador(state: DominorioState): DominorioState {
   const [low, high] = boardToBitboard(state.tabuleiro);
   const own = state.jogadorAtual === 'jogador1' ? 0 : 1;
   const opponent = own === 0 ? 1 : 0;
-  const jogadasAvaliadas = jogadas.map(jogada => {
-    const anchor = jogada.pos1.linha * TAMANHO_TABULEIRO + jogada.pos1.coluna;
-    const [nextLow, nextHigh] = applyMove(low, high, anchor, jogada.orientacao === 'vertical' ? 0 : 1);
-    const jogadasAdversario = countMoves(nextLow, nextHigh, opponent);
-    const minhasJogadasFuturas = countMoves(nextLow, nextHigh, own);
-
-    let pontuacao = 0;
-
-    // NORMAL PLAY: Queremos ser o último a jogar
-    // Se o adversário ficar sem jogadas, nós ganhamos!
-    if (jogadasAdversario === 0) {
-      // Excelente! Nós ganhamos
-      pontuacao = 1000;
-    } else if (minhasJogadasFuturas === 0 && jogadasAdversario > 0) {
-      // Péssimo! Vamos perder no próximo turno se não tivermos jogadas
-      pontuacao = -500;
-    } else {
-      // Heurística normal play: maximizar nossas jogadas, minimizar as do adversário
-      pontuacao = minhasJogadasFuturas - jogadasAdversario * 2;
-      
-      // Preferir jogar no centro no início
-      const centroLinha = (jogada.pos1.linha + jogada.pos2.linha) / 2;
-      const centroColuna = (jogada.pos1.coluna + jogada.pos2.coluna) / 2;
-      const distanciaCentro = Math.abs(centroLinha - 3.5) + Math.abs(centroColuna - 3.5);
-      pontuacao -= distanciaCentro * 0.5;
+  let best = jogadas[0]!;
+  let bestScore = -Infinity;
+  for (const move of jogadas) {
+    const anchor = move.pos1.linha * TAMANHO_TABULEIRO + move.pos1.coluna;
+    const [nextLow, nextHigh] = applyMove(low, high, anchor, move.orientacao === 'vertical' ? 0 : 1);
+    const opponentMoves = countMoves(nextLow, nextHigh, opponent);
+    const ownMoves = countMoves(nextLow, nextHigh, own);
+    const row = (move.pos1.linha + move.pos2.linha) / 2;
+    const col = (move.pos1.coluna + move.pos2.coluna) / 2;
+    const distance = Math.abs(row - 3.5) + Math.abs(col - 3.5);
+    const score = (opponentMoves === 0 ? 1000 : !ownMoves ? -500 : ownMoves - opponentMoves * 2 - distance * 0.5)
+      + Math.random() * 3;
+    if (score > bestScore) {
+      best = move;
+      bestScore = score;
     }
-
-    // Adicionar pequena aleatoriedade
-    pontuacao += Math.random() * 3;
-
-    return { jogada, pontuacao };
-  });
-
-  // Ordenar por pontuação
-  jogadasAvaliadas.sort((a, b) => b.pontuacao - a.pontuacao);
-
-  // Escolher a melhor jogada
-  const melhorAvaliacao = jogadasAvaliadas[0];
-  if (melhorAvaliacao === undefined) throw new TypeError('Evaluated move is missing.');
-  const melhorJogada = melhorAvaliacao.jogada;
-
-  return colocarDomino(state, melhorJogada);
+  }
+  return colocarDomino(state, best);
 }

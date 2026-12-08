@@ -1,6 +1,6 @@
 //! Search engine: negamax with alpha-beta, iterative deepening, TT
 
-use crate::bitboard::{apply_move, count_moves, generate_moves_bb, Side};
+use crate::bitboard::{apply_move, generate_moves_bb, Side};
 use crate::eval::{evaluate, score_move_for_ordering, INF, MATE_SCORE};
 use crate::tt::{TTFlag, TranspositionTable};
 use crate::zobrist::ZobristKeys;
@@ -16,34 +16,21 @@ pub struct SearchResult {
     pub tt_probes: u64,
 }
 
-/// Killer moves storage (2 per ply)
-struct KillerMoves {
-    moves: [[Option<u8>; 2]; 64],
-}
+type Killers = [[Option<u8>; 2]; 64];
 
-impl KillerMoves {
-    fn new() -> Self {
-        KillerMoves {
-            moves: [[None; 2]; 64],
-        }
+fn rank_moves(
+    mut moves: u64,
+    buffer: &mut [(u8, i32)],
+    mut priority: impl FnMut(u8) -> i32,
+) -> &[(u8, i32)] {
+    let moves_to_rank = &mut buffer[..moves.count_ones() as usize];
+    for entry in &mut *moves_to_rank {
+        let mv = moves.trailing_zeros() as u8;
+        moves &= moves - 1;
+        *entry = (mv, priority(mv));
     }
-
-    fn add(&mut self, ply: usize, mv: u8) {
-        if ply < 64 {
-            if self.moves[ply][0] != Some(mv) {
-                self.moves[ply][1] = self.moves[ply][0];
-                self.moves[ply][0] = Some(mv);
-            }
-        }
-    }
-
-    fn is_killer(&self, ply: usize, mv: u8) -> bool {
-        if ply < 64 {
-            self.moves[ply][0] == Some(mv) || self.moves[ply][1] == Some(mv)
-        } else {
-            false
-        }
-    }
+    moves_to_rank.sort_unstable_by_key(|&(mv, score)| (std::cmp::Reverse(score), mv));
+    moves_to_rank
 }
 
 /// Searcher state
@@ -54,7 +41,7 @@ pub struct Searcher<'a> {
     deadline: f64,
     max_depth: u32,
     nodes: u64,
-    killers: KillerMoves,
+    killers: Killers,
     aborted: bool,
 }
 
@@ -74,7 +61,7 @@ impl<'a> Searcher<'a> {
             deadline,
             max_depth,
             nodes: 0,
-            killers: KillerMoves::new(),
+            killers: [[None; 2]; 64],
             aborted: false,
         }
     }
@@ -159,7 +146,7 @@ impl<'a> Searcher<'a> {
         depth: u32,
         root_moves: &mut Vec<(u8, i32)>,
     ) -> i32 {
-        let mut moves = generate_moves_bb(occupied, side);
+        let moves = generate_moves_bb(occupied, side);
         if moves == 0 { return -MATE_SCORE; }
 
         let mut previous_rank = [0; 64];
@@ -167,14 +154,9 @@ impl<'a> Searcher<'a> {
             previous_rank[mv as usize] = 1000000 - i as i32 * 1000;
         }
         let mut buffer = [(0, 0); 56];
-        let count = moves.count_ones() as usize;
-        let scored_moves = &mut buffer[..count];
-        for (mv, priority) in scored_moves.iter_mut() {
-            *mv = moves.trailing_zeros() as u8;
-            moves &= moves - 1;
-            *priority = previous_rank[*mv as usize] + score_move_for_ordering(occupied, *mv, side);
-        }
-        scored_moves.sort_unstable_by_key(|&(mv, score)| (std::cmp::Reverse(score), mv));
+        let scored_moves = rank_moves(moves, &mut buffer, |mv| {
+            previous_rank[mv as usize] + score_move_for_ordering(occupied, mv, side)
+        });
 
         let mut alpha = -INF;
         let beta = INF;
@@ -226,9 +208,8 @@ impl<'a> Searcher<'a> {
             return 0;
         }
 
-        // Terminal check
-        let my_moves = count_moves(occupied, side);
-        if my_moves == 0 {
+        let moves = generate_moves_bb(occupied, side);
+        if moves == 0 {
             return -MATE_SCORE + ply as i32;
         }
 
@@ -237,30 +218,24 @@ impl<'a> Searcher<'a> {
             return evaluate(occupied, side);
         }
 
-        // TT probe
         let tt_move = self.tt.get_tt_move(hash);
-        if let Some(entry) = self.tt.probe(hash) {
-            if entry.depth >= depth as u8 {
-                let score = entry.score as i32;
-                match entry.flag {
-                    TTFlag::Exact => return score,
-                    TTFlag::Lower => {
-                        if score >= beta {
-                            return score;
-                        }
-                    }
-                    TTFlag::Upper => {
-                        if score <= alpha {
-                            return score;
-                        }
-                    }
-                }
+        if let Some(entry) = self.tt.probe(hash).filter(|entry| entry.depth >= depth as u8) {
+            let score = i32::from(entry.score);
+            match entry.flag {
+                TTFlag::Exact => return score,
+                TTFlag::Lower if score >= beta => return score,
+                TTFlag::Upper if score <= alpha => return score,
+                _ => {}
             }
         }
 
-        // Generate and order moves
-        let mut move_buffer = [(0, 0); 64];
-        let ordered_moves = self.order_moves(occupied, side, tt_move, ply as usize, &mut move_buffer);
+        let mut buffer = [(0, 0); 56];
+        let killers = self.killers.get(ply as usize).copied().unwrap_or_default();
+        let ordered_moves = rank_moves(moves, &mut buffer, |mv| {
+            let score = i32::from(tt_move == Some(mv)) * 10_000_000
+                + i32::from(killers.contains(&Some(mv))) * 1_000_000;
+            if score == 0 { score_move_for_ordering(occupied, mv, side) } else { score }
+        });
 
         let mut best_move = None;
         let mut best_score = -INF;
@@ -294,8 +269,11 @@ impl<'a> Searcher<'a> {
             }
 
             if alpha >= beta {
-                // Beta cutoff - update killers
-                self.killers.add(ply as usize, mv);
+                if let Some(killers) = self.killers.get_mut(ply as usize) {
+                    if killers[0] != Some(mv) {
+                        *killers = [Some(mv), killers[0]];
+                    }
+                }
                 break;
             }
         }
@@ -319,38 +297,6 @@ impl<'a> Searcher<'a> {
         );
 
         best_score
-    }
-
-    /// Order moves for better pruning
-    fn order_moves<'moves>(
-        &self,
-        occupied: u64,
-        side: Side,
-        tt_move: Option<u8>,
-        ply: usize,
-        scored: &'moves mut [(u8, i32); 64],
-    ) -> &'moves [(u8, i32)] {
-        let mut moves = generate_moves_bb(occupied, side);
-        let mut length = 0;
-        while moves != 0 {
-            let mv = moves.trailing_zeros() as u8;
-            moves &= moves - 1;
-            let mut score = 0;
-            if tt_move == Some(mv) {
-                score += 10_000_000;
-            }
-            if self.killers.is_killer(ply, mv) {
-                score += 1_000_000;
-            }
-            if score == 0 {
-                score = score_move_for_ordering(occupied, mv, side);
-            }
-            scored[length] = (mv, score);
-            length += 1;
-        }
-        let scored = &mut scored[..length];
-        scored.sort_unstable_by_key(|&(mv, score)| (std::cmp::Reverse(score), mv));
-        scored
     }
 }
 

@@ -1,14 +1,6 @@
-import { selectReviewPattern } from '../../../ai-core/review-patterns';
+import { completeV1Response } from '../../atari-go/ai/v1-response';
 import { ClientV1Adapter } from '../../../ai-core/v1-adapter-shared';
-import { normalizeAIResponseV1 } from '../../../ai-core/v1-contract';
-import type {
-  AIRequestV1,
-  AIResponseV1,
-  AIMoveCandidate,
-  AICriticalThreat,
-  DifficultyLevel,
-  AIPedagogyV1,
-} from '../../../ai-core';
+import type { AIRequestV1, AIResponseV1, AIMoveCandidate, AICriticalThreat, DifficultyLevel, AIPedagogyV1 } from '../../../ai-core';
 import { getDifficultyProfile } from '../../../ai-core/difficulty';
 import type { DominorioState, Domino } from '../types';
 import { DominorioAIClient, type AIClientOptions, type AIRuntimeInfo } from './ai-client';
@@ -51,18 +43,13 @@ export class DominorioV1Adapter extends ClientV1Adapter<DominorioAIClient> {
     );
     const runtimeInfo = this.client.runtimeInfo;
 
-    return normalizeAIResponseV1({
-      version: '1.0',
-      requestId: request.requestId,
-      gameId: 'dominorio',
-      mode: request.mode,
+    return completeV1Response(request, 'dominorio', {
       bestMove,
       topMoves,
       explainText: buildExplainText(bestMove, topMoves, pedagogy, runtimeInfo.fromBook),
       explainTags: buildExplainTags(runtimeInfo),
       confidence: topMoves[0]?.confidence,
       criticalThreats,
-      reviewPatternId: selectReviewPattern('dominorio', { criticalThreats }).id,
       pedagogy,
       stats: {
         elapsedMs,
@@ -74,7 +61,6 @@ export class DominorioV1Adapter extends ClientV1Adapter<DominorioAIClient> {
       warnings: buildWarnings(runtimeInfo),
     });
   }
-
 }
 
 export async function computeDominorioV1(

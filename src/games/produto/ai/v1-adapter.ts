@@ -1,19 +1,11 @@
-import { selectReviewPattern } from '../../../ai-core/review-patterns';
-import { normalizeAIResponseV1 } from '../../../ai-core/v1-contract';
-import type {
-  AIRequestV1,
-  AIResponseV1,
-  AIMoveCandidate,
-  AICriticalThreat,
-  AIPedagogyV1,
-  DifficultyLevel,
-} from '../../../ai-core';
+import { completeV1Response, wasmStats } from '../../atari-go/ai/v1-response';
+import type { AIRequestV1, AIResponseV1, AIMoveCandidate, AICriticalThreat, AIPedagogyV1, DifficultyLevel } from '../../../ai-core';
 import { getDifficultyProfile } from '../../../ai-core/difficulty';
 import { ClientV1Adapter, rankTopMoves } from '../../../ai-core/v1-adapter-shared';
 import { calcularPontuacao } from '../logic';
 import type { JogadaDupla, Posicao, ProdutoState } from '../types';
 import { posToKey } from '../types';
-import { ProdutoAIClient, decodeMove, type DecodedMove } from './ai-client';
+import { ProdutoAIClient, decodeMove } from './ai-client';
 import type { AIDifficulty, ProdutoPackedMove } from './types';
 
 export interface ProdutoV1AdapterOptions {
@@ -63,27 +55,17 @@ export class ProdutoV1Adapter extends ClientV1Adapter<ProdutoV1Client> {
     const pedagogy = buildPedagogy(request.state, topMoves);
     const metrics = this.client.metrics;
 
-    return normalizeAIResponseV1({
-      version: '1.0',
-      requestId: request.requestId,
-      gameId: 'produto',
-      mode: request.mode,
+    return completeV1Response(request, 'produto', {
       bestMove,
       topMoves,
       explainText: buildExplainText(request.state, bestMove, topMoves, metrics.lastExplain),
       confidence: topMoves[0]?.confidence ?? 0.48,
       criticalThreats,
-      reviewPatternId: selectReviewPattern('produto', { criticalThreats }).id,
       pedagogy,
-      stats: {
-        elapsedMs: metrics.lastTimeMs,
-        usedWasm: metrics.usedWasm,
-        engine: metrics.usedWasm ? 'rust-wasm' : 'ts-fallback',
-      },
+      stats: wasmStats(metrics),
       warnings: metrics.usedWasm ? undefined : ['A análise desta dica usou o fallback atual do Produto.'],
     });
   }
-
 }
 
 export function mapLevelToProdutoDifficulty(level: DifficultyLevel): AIDifficulty {
@@ -91,18 +73,7 @@ export function mapLevelToProdutoDifficulty(level: DifficultyLevel): AIDifficult
 }
 
 function decodePackedMove(move: ProdutoPackedMove | null, idxToPos: Posicao[]): JogadaDupla | null {
-  if (!move) return null;
-  const decoded = decodeMove(move, idxToPos);
-  return decoded ? decodedToJogada(decoded) : null;
-}
-
-function decodedToJogada(move: DecodedMove): JogadaDupla {
-  return {
-    pos1: move.pos1,
-    cor1: move.cor1,
-    pos2: move.pos2,
-    cor2: move.cor2,
-  };
+  return move ? decodeMove(move, idxToPos) : null;
 }
 
 function samplePositions(state: ProdutoState): Posicao[] {

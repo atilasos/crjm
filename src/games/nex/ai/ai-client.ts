@@ -1,3 +1,4 @@
+import { createGameWorker } from '../../atari-go/ai/worker-channel';
 import type { NexState } from '../types';
 import { FallbackWorkerClient, type WorkerAIClientOptions } from '../../../ai-core/worker-client';
 import type { AIDifficulty, AIRequest, AIMetrics, NexAiAction } from './types';
@@ -13,13 +14,10 @@ export class NexAIClient extends FallbackWorkerClient<NexAiAction, AIMetrics> {
       initialMetrics: INITIAL_METRICS,
       readyOnFallback: true,
       readResult: (msg) => (msg as { action: NexAiAction | null }).action,
-      createWorker: () => {
-        try {
-          return new Worker(new URL('./ai/nex/nex.worker.js', import.meta.url), { type: 'module' });
-        } catch {
-          return new Worker(new URL('./nex.worker.ts', import.meta.url), { type: 'module' });
-        }
-      },
+      createWorker: () => createGameWorker(
+        new URL('./ai/nex/nex.worker.js?v=perf-20261208', import.meta.url),
+        new URL('./nex.worker.ts', import.meta.url),
+      ),
     }, options);
   }
 

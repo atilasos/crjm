@@ -19,29 +19,9 @@ fn advanced_group_value(liberties: u32, size: u32) -> i32 {
     LIBERTY[liberties.min(10) as usize] + 11 * size.min(6) as i32
 }
 
-pub fn evaluate(state: State, board: &Board) -> i32 {
-    let own = state.stones(state.to_play);
-    let enemy = state.stones(state.to_play.other());
-    let empty = state.empty();
-    let mut score = 0;
-    for (stones, sign) in [(own, 1), (enemy, -1)] {
-        for group in Groups::new(stones, empty) {
-            score += sign
-                * advanced_group_value(group.liberties.count_ones(), group.stones.count_ones());
-        }
-        let mut points = stones;
-        while points != 0 {
-            let at = take_point(&mut points) as usize;
-            score += sign
-                * (board.position_value[at]
-                    + 10 * (board.diagonals[at] & points).count_ones() as i32);
-        }
-    }
-    score
-}
-
 pub fn rank_moves<'a>(
-    state: State, mut moves: u128, board: &Board, basic: bool, ranked: &'a mut [Candidate; CELLS],
+    state: State, mut moves: u128, board: &Board, basic: bool, limit: usize,
+    ranked: &'a mut [Candidate; CELLS],
 ) -> &'a mut [Candidate] {
     let own = state.stones(state.to_play);
     let enemy = state.stones(state.to_play.other());
@@ -121,7 +101,12 @@ pub fn rank_moves<'a>(
         ranked[length] = Candidate { point, score: score + delta };
         length += 1;
     }
-    let ranked = &mut ranked[..length];
-    ranked.sort_unstable_by_key(|candidate| (std::cmp::Reverse(candidate.score), candidate.point));
-    ranked
+    let order = |candidate: &Candidate| (std::cmp::Reverse(candidate.score), candidate.point);
+    let limit = limit.min(length);
+    if limit < length {
+        ranked[..length].select_nth_unstable_by_key(limit, order);
+    }
+    let best = &mut ranked[..limit];
+    best.sort_unstable_by_key(order);
+    best
 }

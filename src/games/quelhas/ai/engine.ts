@@ -6,17 +6,16 @@ const MIN_LEN = 2;
 
 type Occ = { low: bigint; high: bigint };
 
-const LOW_MASKS: bigint[] = Array.from({ length: 64 }, (_, i) => 1n << BigInt(i));
-const HIGH_MASKS: bigint[] = Array.from({ length: 64 }, (_, i) => 1n << BigInt(i));
+const CELL_BITS = Array.from({ length: 64 }, (_, i) => 1n << BigInt(i));
 
 function setBit(occ: Occ, idx: number): Occ {
   if (idx < 64) {
-    return { low: occ.low | LOW_MASKS[idx]!, high: occ.high };
+    return { low: occ.low | CELL_BITS[idx]!, high: occ.high };
   }
-  return { low: occ.low, high: occ.high | HIGH_MASKS[idx - 64]! };
+  return { low: occ.low, high: occ.high | CELL_BITS[idx - 64]! };
 }
 
-function boardToOcc(tabuleiro: Celula[][]): Occ {
+export function boardToOcc(tabuleiro: Celula[][]): Occ {
   let low = 0n, high = 0n;
   for (let r = 0; r < BOARD_SIZE; r++) {
     const row = tabuleiro[r]!;
@@ -59,7 +58,7 @@ function bitToOrient(b: 0 | 1): Orientacao {
   return b === 0 ? 'vertical' : 'horizontal';
 }
 
-function moveToSegmento(m: EncMove): Segmento {
+export function moveToSegmento(m: EncMove): Segmento {
   const { start, len, orient } = decMove(m);
   return {
     inicio: { linha: Math.floor(start / BOARD_SIZE), coluna: start % BOARD_SIZE },
@@ -94,7 +93,7 @@ function applyMove(occ: Occ, m: EncMove): Occ {
   return { low: occ.low | mask.low, high: occ.high | mask.high };
 }
 
-type Run = { start: number; len: number; orient: 0 | 1 };
+type Run = { start: number; len: number };
 const ROW_MASK = (1 << BOARD_SIZE) - 1;
 const lineRuns = Array.from({ length: ROW_MASK + 1 }, (_, occupied) => {
   const runs: Array<{ start: number; len: number }> = [];
@@ -136,7 +135,7 @@ function extractRuns(occ: Occ, orient: 0 | 1, rows = unpackRows(occ)): Run[] {
       for (let r = 0; r < BOARD_SIZE; r++) occupied |= ((rows[r]! >>> line) & 1) << r;
     }
     for (const { start, len } of lineRuns[occupied]!) {
-      runs.push({ start: orient === 0 ? start * BOARD_SIZE + line : line * BOARD_SIZE + start, len, orient });
+      runs.push({ start: orient === 0 ? start * BOARD_SIZE + line : line * BOARD_SIZE + start, len });
     }
   }
   return runs;
@@ -369,11 +368,10 @@ export interface SearchResult {
 }
 
 type TTFlag = 0 | 1 | 2; // exact, lower, upper
-type TTEntry = { depth: number; score: number; flag: TTFlag; bestMove: EncMove | -1; age: number };
+type TTEntry = { depth: number; score: number; flag: TTFlag; bestMove: EncMove };
 
 const TT_MAX_ENTRIES = 220_000;
 const tt = new Map<bigint, TTEntry>();
-let ttAge = 0;
 
 function ttKey(occ: Occ, side: 0 | 1): bigint {
   return (occ.high << 64n) | occ.low | (BigInt(side) << 127n);
@@ -390,12 +388,8 @@ function probeTT(
   const e = tt.get(key);
   if (!e) return { hit: false };
   stats.ttHits++;
-  e.age = ttAge;
-  if (e.depth < depth) return { hit: false, best: e.bestMove };
-  if (e.flag === 0) return { hit: true, score: e.score, best: e.bestMove };
-  if (e.flag === 1 && e.score >= beta) return { hit: true, score: e.score, best: e.bestMove };
-  if (e.flag === 2 && e.score <= alpha) return { hit: true, score: e.score, best: e.bestMove };
-  return { hit: false, best: e.bestMove };
+  const hit = e.depth >= depth && (e.flag === 0 || (e.flag === 1 ? e.score >= beta : e.score <= alpha));
+  return { hit, score: e.score, best: e.bestMove };
 }
 
 function storeTT(key: bigint, entry: TTEntry): void {
@@ -422,7 +416,8 @@ function orderMoves(
   side: 0 | 1,
   depth: number,
   moves: EncMove[],
-  ttBest: EncMove | -1 | undefined
+  ttBest: EncMove | -1 | undefined,
+  rootScores?: ReadonlyMap<EncMove, number>,
 ): EncMove[] {
   const scored = moves.map(m => {
     let p = 0;
@@ -438,7 +433,7 @@ function orderMoves(
 
     // Search lengths by their consequences, not by an automatic short-move bonus.
     if (depth >= 2 || ttBest === undefined) {
-      p += cheapMoveScore(occ, m, side) * 0.1;
+      p += (rootScores?.get(m) ?? cheapMoveScore(occ, m, side)) * 0.1;
     }
 
     return { m, p };
@@ -482,19 +477,8 @@ function negamax(
   // PVS
   let first = true;
   for (const m of ordered) {
-    const child = applyMove(occ, m);
-    const opp = (1 - side) as 0 | 1;
-
-    let score: number;
-    if (first) {
-      score = -negamax(child, opp, depth - 1, -beta, -alpha, stats).score;
-      first = false;
-    } else {
-      score = -negamax(child, opp, depth - 1, -alpha - 1, -alpha, stats).score;
-      if (score > alpha && score < beta) {
-        score = -negamax(child, opp, depth - 1, -beta, -alpha, stats).score;
-      }
-    }
+    const score = searchChild(occ, m, side, depth - 1, alpha, beta, stats, first);
+    first = false;
 
     if (stats.aborted || Date.now() >= stats.deadline) {
       stats.aborted = true;
@@ -516,13 +500,22 @@ function negamax(
     }
   }
 
-  let flag: TTFlag = 0;
-  if (bestScore <= alphaOrig) flag = 2;
-  else if (bestScore >= beta) flag = 1;
-  else flag = 0;
-
-  storeTT(key, { depth, score: bestScore, flag, bestMove, age: ttAge });
+  const flag: TTFlag = bestScore <= alphaOrig ? 2 : bestScore >= beta ? 1 : 0;
+  storeTT(key, { depth, score: bestScore, flag, bestMove });
   return { score: bestScore, bestMove };
+}
+
+function searchChild(
+  occ: Occ, move: EncMove, side: 0 | 1, depth: number, alpha: number, beta: number,
+  stats: SearchStats, first: boolean,
+): number {
+  const child = applyMove(occ, move);
+  const opponent = (1 - side) as 0 | 1;
+  if (!first) {
+    const probe = -negamax(child, opponent, depth, -alpha - 1, -alpha, stats).score;
+    if (probe <= alpha || probe >= beta) return probe;
+  }
+  return -negamax(child, opponent, depth, -beta, -alpha, stats).score;
 }
 
 function monteCarloSeedHistoryRoot(
@@ -585,18 +578,14 @@ const ENDGAME_MAX_TURNS = 18;
 class EndgameBudgetExceeded extends Error {}
 const ENDGAME_NODE_BUDGET = 400_000;
 
-function occKey(occ: Occ, side: 0 | 1): string {
-  return `${occ.low.toString(36)}:${occ.high.toString(36)}:${side}`;
-}
-
 /** true se quem joga (side) vence com jogo perfeito; lança se estourar o orçamento. */
 function solveExact(
   occ: Occ,
   side: 0 | 1,
-  memo: Map<string, boolean>,
+  memo: Map<bigint, boolean>,
   budget: { nodes: number; deadline: number },
 ): boolean {
-  const key = occKey(occ, side);
+  const key = ttKey(occ, side);
   const cached = memo.get(key);
   if (cached !== undefined) return cached;
   if ((budget.nodes += 1) > ENDGAME_NODE_BUDGET ||
@@ -634,16 +623,18 @@ export function trySolveEndgameMove(
   orientacaoIA: Orientacao,
   timeBudgetMs = 50,
 ): Segmento | null {
-  const deadline = Date.now() + Math.max(1, timeBudgetMs);
-  const occ = boardToOcc(tabuleiro);
-  const side = orientToBit(orientacaoIA);
+  return solveEndgame(boardToOcc(tabuleiro), orientToBit(orientacaoIA), Math.max(1, timeBudgetMs));
+}
+
+function solveEndgame(occ: Occ, side: 0 | 1, timeBudgetMs: number): Segmento | null {
+  const deadline = Date.now() + timeBudgetMs;
   const myMoves = generateAllMoves(occ, side);
   if (myMoves.length === 0) return null;
   const counts = analyzeOccupancy(occ);
   const independent = counts.vertical.min === counts.vertical.minExcl && counts.horizontal.min === counts.horizontal.minExcl;
   if (!independent && counts.vertical.max + counts.horizontal.max > ENDGAME_MAX_TURNS) return null;
 
-  const memo = new Map<string, boolean>();
+  const memo = new Map<bigint, boolean>();
   const budget = { nodes: 0, deadline };
   try {
     let bestLosing: EncMove | -1 = -1;
@@ -679,14 +670,13 @@ export function searchBestMove(
   const side: 0 | 1 = orientToBit(orientacaoIA);
 
   if (params.maxDepth >= 8 && (params.selectionQuantile ?? 0) === 0) {
-    const solved = trySolveEndgameMove(tabuleiro, orientacaoIA, Math.min(50, params.timeBudgetMs * 0.1));
+    const solved = solveEndgame(occ0, side, Math.max(1, Math.min(50, params.timeBudgetMs * 0.1)));
     if (solved) return {
       bestMove: solved, depthReached: 0, nodesSearched: 0, elapsedMs: performance.now() - start,
       ttHitRate: 0, score: cheapMoveScore(occ0, segmentoToMove(solved), side), fromBook: false,
     };
   }
 
-  ttAge = (ttAge + 1) & 0xff;
   killerMoves.length = 0;
   history.clear();
 
@@ -714,11 +704,13 @@ export function searchBestMove(
     };
   }
 
-  let rootOrdered = orderMoves(occ0, side, 1, rootMoves, undefined);
+  // The root board is constant across iterative deepening.
+  const rootScores = new Map(rootMoves.map(move => [move, cheapMoveScore(occ0, move, side)]));
+  let rootOrdered = orderMoves(occ0, side, 1, rootMoves, undefined, rootScores);
   // Preserve a legal root action even if Monte Carlo seeding consumes a very
   // short classroom budget before depth one can complete.
   bestMove = rootOrdered[0] ?? -1;
-  if (bestMove !== -1) bestScore = cheapMoveScore(occ0, bestMove, side);
+  if (bestMove !== -1) bestScore = rootScores.get(bestMove)!;
 
   for (let depth = 1; depth <= params.maxDepth; depth++) {
     if (Date.now() >= deadline) break;
@@ -728,7 +720,7 @@ export function searchBestMove(
 
     // manter PV move na frente ajuda bastante
     const ttRes = probeTT(ttKey(occ0, side), depth, -INF, INF, stats);
-    rootOrdered = orderMoves(occ0, side, 1, rootOrdered, ttRes.best);
+    rootOrdered = orderMoves(occ0, side, 1, rootOrdered, ttRes.best, rootScores);
 
     let iterationBestMove: EncMove | -1 = rootOrdered[0] ?? -1;
     let iterationBestScore = -INF;
@@ -738,19 +730,8 @@ export function searchBestMove(
     // Root PVS (simples): primeiro em janela total, restantes nula
     let first = true;
     for (const m of rootOrdered) {
-      const child = applyMove(occ0, m);
-      const opp = (1 - side) as 0 | 1;
-
-      let score: number;
-      if (first) {
-        score = -negamax(child, opp, depth - 1, -beta, -alpha, stats).score;
-        first = false;
-      } else {
-        score = -negamax(child, opp, depth - 1, -alpha - 1, -alpha, stats).score;
-        if (score > alpha && score < beta) {
-          score = -negamax(child, opp, depth - 1, -beta, -alpha, stats).score;
-        }
-      }
+      const score = searchChild(occ0, m, side, depth - 1, alpha, beta, stats, first);
+      first = false;
 
       if (Date.now() >= deadline) break;
 
@@ -792,7 +773,7 @@ export function searchBestMove(
   if (params.topN > 0 && rootOrdered.length > 1) {
     const candidates = rootOrdered
       .slice(0, params.topN)
-      .map(m => ({ m, score: cheapMoveScore(occ0, m, side) }));
+      .map(m => ({ m, score: rootScores.get(m)! }));
     candidates.sort((a, b) => b.score - a.score);
     const best = candidates[0]!;
     const close = candidates.filter(c => best.score - c.score <= params.scoreDelta);

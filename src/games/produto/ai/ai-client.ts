@@ -1,3 +1,4 @@
+import { createGameWorker } from '../../atari-go/ai/worker-channel';
 import type { ProdutoState, Posicao } from '../types';
 import { gerarPosicoesValidas, posToKey } from '../types';
 import { FallbackWorkerClient, type WorkerAIClientOptions } from '../../../ai-core/worker-client';
@@ -38,15 +39,10 @@ export class ProdutoAIClient extends FallbackWorkerClient<ProdutoPackedMove, AIM
       initialMetrics: INITIAL_METRICS,
       readyOnFallback: false,
       readResult: (msg) => (msg as { move: ProdutoPackedMove | null }).move,
-      createWorker: () => {
-        // Production (GitHub Pages build): worker bundle lives under `dist/ai/...`
-        try {
-          return new Worker(new URL('./ai/produto/produto.worker.js', import.meta.url), { type: 'module' });
-        } catch {
-          // Dev (`bun --hot src/index.ts`): load worker directly from source.
-          return new Worker(new URL('./produto.worker.ts', import.meta.url), { type: 'module' });
-        }
-      },
+      createWorker: () => createGameWorker(
+        new URL('./ai/produto/produto.worker.js?v=perf-20261208', import.meta.url),
+        new URL('./produto.worker.ts', import.meta.url),
+      ),
     }, options);
   }
 

@@ -1,34 +1,18 @@
-import { NOS } from '../board';
-import type { YMove, YState } from '../types';
-import { Connections, indexedPosition, openingCentrality, openingRepresentatives, opposite, stone, type Stone } from './indexed-board';
-import { PositionValue, type YVariant } from './position-value';
-import { immediateWins, solveTactics } from './tactics';
+import type { YMove } from '../types';
+import { Connections, openingCentrality, openingRepresentatives, opposite, type Stone } from './indexed-board';
+import { PositionValue } from './position-value';
+import { immediateWins } from './tactics';
 
-export type YPhase = 'opening' | 'midgame' | 'endgame';
+import { place, searchPosition, searchWork, tacticalRoot, type SearchInput, type YPhase, type YSearchStats } from './search-position';
 
-export function getYPhase(placements: number): YPhase {
-  if (placements <= 2) return 'opening';
-  if (placements < 32) return 'midgame';
-  return 'endgame';
-}
+export { getYPhase } from './search-position';
+export type { YPhase, YSearchOptions, YSearchStats } from './search-position';
 
 export const Y_NORMAL_WORK_LIMITS: Readonly<Record<YPhase, number>> = {
   opening: 1850,
   midgame: 720,
   endgame: 640,
 };
-
-export interface YSearchOptions {
-  workLimit?: number;
-  variant?: YVariant;
-}
-
-export interface YSearchStats {
-  nodes: number;
-  phase: YPhase;
-  workLimit: number;
-  deadlineReached: boolean;
-}
 
 interface Candidate {
   node: number;
@@ -39,41 +23,17 @@ const forcedWin = 10_000;
 const openingCentralityWeight = 64;
 const openingInitiative = 32;
 
-export function searchLevelThree({
-  state, seed, deadline, options,
-}: {
-  state: YState;
-  seed: number;
-  deadline: number;
-  options: YSearchOptions;
-}): { move: YMove | null; stats: YSearchStats } {
-  const phase = getYPhase(state.colocacoes);
-  const requestedWork = options.workLimit ?? Y_NORMAL_WORK_LIMITS[phase];
-  const workLimit = Number.isFinite(requestedWork) ? Math.max(0, Math.floor(requestedWork)) : Y_NORMAL_WORK_LIMITS[phase];
-  const stats: YSearchStats = { nodes: 0, phase, workLimit, deadlineReached: false };
+export function searchLevelThree(input: SearchInput): { move: YMove | null; stats: YSearchStats } {
+  const { state, seed, options } = input;
+  const work = searchWork(input, Y_NORMAL_WORK_LIMITS);
+  const { stats, available, complete } = work;
   if (state.estado !== 'a-jogar') return { move: null, stats };
 
-  const board = indexedPosition(state);
-  const free = NOS.flatMap((_, node) => board[node] ? [] : [node]);
-  // Visit exact score ties in a seeded order. Cutoffs discard unfinished rows.
-  let randomSeed = seed >>> 0;
-  for (let i = free.length - 1; i > 0; i--) {
-    randomSeed = (Math.imul(randomSeed, 1664525) + 1013904223) >>> 0;
-    const j = Math.floor(randomSeed / 4294967296 * (i + 1));
-    [free[i], free[j]] = [free[j]!, free[i]!];
-  }
-  const fallback = free[0];
-  const available = () => {
-    if (stats.nodes >= workLimit || stats.deadlineReached) return false;
-    stats.deadlineReached = performance.now() >= deadline;
-    return !stats.deadlineReached;
-  };
-  const complete = () => { stats.nodes++; };
-  const color = stone(state.cores[state.jogadorAtual]);
+  const root = searchPosition(state, seed);
+  const { board, free, color } = root;
   const enemy = opposite(color);
   const variant = options.variant ?? 'bridges';
-  const place = (node: number): YMove => ({ type: 'place', node: NOS[node]!.id });
-  let move: YMove | null = fallback === undefined ? null : place(fallback);
+  let move = free[0] === undefined ? null : place(free[0]);
 
   if (state.colocacoes === 0 || state.podeTrocar) {
     // At both leaves red has placed the second stone and blue moves next.
@@ -124,9 +84,8 @@ export function searchLevelThree({
   }
 
   const connections = new Connections();
-  const tactical = solveTactics({ board, color, free, connections, available, complete });
-  if (tactical.move !== undefined) return { move: place(tactical.move), stats };
-  const safe = tactical.safe.length ? tactical.safe : free;
+  const { forced, safe } = tacticalRoot(root, work, connections);
+  if (forced !== undefined) return { move: place(forced), stats };
   if (safe[0] !== undefined) move = place(safe[0]);
 
   const position = new PositionValue(board, variant);

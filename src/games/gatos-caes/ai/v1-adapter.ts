@@ -1,13 +1,6 @@
-import { selectReviewPattern } from '../../../ai-core/review-patterns';
+import { completeV1Response } from '../../atari-go/ai/v1-response';
 import { normalizeAIResponseV1 } from '../../../ai-core/v1-contract';
-import type {
-  AIRequestV1,
-  AIResponseV1,
-  AIMoveCandidate,
-  AICriticalThreat,
-  AIPedagogyV1,
-  DifficultyLevel,
-} from '../../../ai-core';
+import type { AIRequestV1, AIResponseV1, AIMoveCandidate, AICriticalThreat, AIPedagogyV1, DifficultyLevel } from '../../../ai-core';
 import { getDifficultyProfile } from '../../../ai-core/difficulty';
 import { rankTopMoves } from '../../../ai-core/v1-adapter-shared';
 import { calcularJogadasValidas, colocarPeca } from '../logic';
@@ -48,17 +41,12 @@ export class GatosCaesV1Adapter {
     const topMoves = buildTopMoves(request.state, bestMove, legalMoves);
     const criticalThreats = buildCriticalThreats(request.state, topMoves);
 
-    return normalizeAIResponseV1({
-      version: '1.0',
-      requestId: request.requestId,
-      gameId: 'gatos-caes',
-      mode: request.mode,
+    return completeV1Response(request, 'gatos-caes', {
       bestMove,
       topMoves,
       explainText: buildExplainText(request.state, bestMove, topMoves),
       confidence: topMoves[0]?.confidence ?? 0.5,
       criticalThreats,
-      reviewPatternId: selectReviewPattern('gatos-caes', { criticalThreats }).id,
       pedagogy: buildPedagogy(request.state, legalMoves.length),
       stats: {
         elapsedMs: stats.timeMs,
@@ -112,12 +100,8 @@ function samePos(a: Posicao, b: Posicao): boolean {
   return a.linha === b.linha && a.coluna === b.coluna;
 }
 
-function simulateMove(state: GatosCaesState, move: Posicao): GatosCaesState {
-  return colocarPeca(state, move);
-}
-
 function estimateMoveScore(state: GatosCaesState, move: Posicao): number {
-  const simulated = simulateMove(state, move);
+  const simulated = colocarPeca(state, move);
   if (simulated.estado !== 'a-jogar') {
     return 10_000;
   }
@@ -146,7 +130,7 @@ function edgePenalty(move: Posicao): number {
 }
 
 function buildReason(state: GatosCaesState, move: Posicao): string {
-  const simulated = simulateMove(state, move);
+  const simulated = colocarPeca(state, move);
   if (simulated.estado !== 'a-jogar') {
     return 'Fecha já a partida: o adversário fica sem resposta.';
   }
@@ -230,7 +214,7 @@ function buildExplainText(
     return 'Procura a casa que preserve mais respostas do que as que entregas ao adversário.';
   }
 
-  const simulated = simulateMove(state, move);
+  const simulated = colocarPeca(state, move);
   if (simulated.estado !== 'a-jogar') {
     return 'Há uma casa que corta todas as respostas do adversário. Confirma qual fecha o turno sem quebrar a regra de adjacência.';
   }

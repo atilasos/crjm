@@ -244,7 +244,7 @@ function benchmarkRust(): Measurement[] {
     const manifest = join(import.meta.dir, '..', 'wasm', workspace, 'Cargo.toml');
     const child = Bun.spawnSync([
       'cargo', 'test', '--release', '--manifest-path', manifest,
-      'bench_release_throughput', '--', '--ignored', '--nocapture',
+      'bench_release_throughput', '--', '--ignored', '--show-output',
     ], { stdout: 'pipe', stderr: 'inherit' });
     const output = child.stdout.toString();
     const match = /^throughput\t([^\t]+)\t(\d+)\t(\d+)\t(\d+)$/m.exec(output);

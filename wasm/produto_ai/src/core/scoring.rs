@@ -1,5 +1,5 @@
 use super::board::Board;
-use super::groups::visit_group_sizes;
+use super::groups::{update_top_two, visit_group_sizes};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Winner {
@@ -17,16 +17,10 @@ pub struct Score {
 }
 
 pub fn score_for(mask: u64, board: &Board) -> Score {
-    let (mut top1, mut top2) = (0, 0);
-    visit_group_sizes(mask, board, |size| {
-        if size > top1 {
-            top2 = top1;
-            top1 = size;
-        } else if size > top2 {
-            top2 = size;
-        }
-    });
-    let product = if top2 == 0 { 0 } else { top1 as u32 * top2 as u32 };
+    let mut top = (0, 0);
+    visit_group_sizes(mask, board, |size| update_top_two(&mut top, size));
+    let (top1, top2) = top;
+    let product = u32::from(top1) * u32::from(top2);
     let count = mask.count_ones() as u8;
     Score {
         top1,
@@ -40,16 +34,9 @@ pub fn winner(black_mask: u64, white_mask: u64, board: &Board) -> Winner {
     let sb = score_for(black_mask, board);
     let sw = score_for(white_mask, board);
 
-    if sb.product > sw.product {
-        Winner::Black
-    } else if sw.product > sb.product {
-        Winner::White
-    } else if sb.count < sw.count {
-        Winner::Black
-    } else if sw.count < sb.count {
-        Winner::White
-    } else {
-        Winner::Draw
+    match sb.product.cmp(&sw.product).then_with(|| sw.count.cmp(&sb.count)) {
+        std::cmp::Ordering::Greater => Winner::Black,
+        std::cmp::Ordering::Less => Winner::White,
+        std::cmp::Ordering::Equal => Winner::Draw,
     }
 }
-

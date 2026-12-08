@@ -365,93 +365,42 @@ export function jogadaComputador(state: AtariGoState): AtariGoState {
 
   const gruposNossosEmAtari = encontrarGruposEmAtari(state.tabuleiro, corJogador);
 
-  // Avaliar cada jogada
-  const jogadasAvaliadas = jogadas.map(jogada => {
-    let pontuacao = 0;
-
-    // 1. PRIORIDADE MÁXIMA: Verificar se esta jogada captura (vitória imediata!)
-    const capturas = verificarCapturas(state.tabuleiro, jogada, corJogador);
-    if (capturas.length > 0) {
-      pontuacao = 10000; // Vitória garantida
-      return { jogada, pontuacao };
-    }
-
-    // 2. ALTA PRIORIDADE: Verificar se algum grupo nosso está em atari
-    for (const grupo of gruposNossosEmAtari) {
-      // Se esta jogada é adjacente ao grupo e aumenta liberdades, é boa
-      const tabuleiroTemp = state.tabuleiro.map(linha => [...linha]);
-      boardRow(tabuleiroTemp, jogada.linha)[jogada.coluna] = corJogador;
-      const primeiraPedra = grupo.pedras[0];
-      if (primeiraPedra === undefined) throw new TypeError('Group stone is missing.');
-      const grupoAtualizado = encontrarGrupo(tabuleiroTemp, primeiraPedra);
-      
-      if (grupoAtualizado && grupoAtualizado.liberdades.length > 1) {
-        // Esta jogada salva um grupo em atari
-        pontuacao += 500;
+  let bestMove = jogadas[0]!;
+  let bestScore = -Infinity;
+  for (const move of jogadas) {
+    let score = 10_000;
+    if (verificarCapturas(state.tabuleiro, move, corJogador).length === 0) {
+      const board = state.tabuleiro.map(row => [...row]);
+      boardRow(board, move.linha)[move.coluna] = corJogador;
+      score = 0;
+      for (const group of gruposNossosEmAtari) {
+        const first = group.pedras[0];
+        if (!first) throw new TypeError('Group stone is missing.');
+        if ((encontrarGrupo(board, first)?.liberdades.length ?? 0) > 1) score += 500;
       }
-    }
-
-    // 3. ALTA PRIORIDADE: Colocar grupos adversários em atari
-    const tabuleiroSimulado = state.tabuleiro.map(linha => [...linha]);
-    boardRow(tabuleiroSimulado, jogada.linha)[jogada.coluna] = corJogador;
-    const gruposAdversariosEmAtari = encontrarGruposEmAtari(tabuleiroSimulado, corAdversario);
-    pontuacao += gruposAdversariosEmAtari.length * 200;
-
-    // 4. Maximizar liberdades dos nossos grupos
-    const grupoNovo = encontrarGrupo(tabuleiroSimulado, jogada);
-    if (grupoNovo) {
-      pontuacao += grupoNovo.liberdades.length * 10;
-    }
-
-    // 5. Minimizar liberdades dos grupos adversários
-    const gruposAdversarios = encontrarTodosGrupos(tabuleiroSimulado, corAdversario);
-    for (const grupo of gruposAdversarios) {
-      // Menos liberdades do adversário = melhor
-      pontuacao += (4 - grupo.liberdades.length) * 5;
-    }
-
-    // 6. Preferir centro no início do jogo
-    const centro = TAMANHO_TABULEIRO / 2;
-    const distanciaCentro = Math.abs(jogada.linha - centro) + Math.abs(jogada.coluna - centro);
-    pontuacao -= distanciaCentro * 2;
-
-    // 7. Conectividade: preferir jogar adjacente às próprias pedras
-    for (const vizinho of getVizinhos(jogada)) {
-      if (boardRow(state.tabuleiro, vizinho.linha)[vizinho.coluna] === corJogador) {
-        pontuacao += 15;
+      score += (encontrarGrupo(board, move)?.liberdades.length ?? 0) * 10;
+      for (const group of encontrarTodosGrupos(board, corAdversario)) {
+        const liberties = group.liberdades.length;
+        score += (4 - liberties) * 5 + (liberties === 1 ? 200 : 0);
       }
-    }
 
-    // 8. Evitar formas más (triângulo vazio, etc.) - simplificado
-    // Penalizar jogadas que criam formas ineficientes
-    let vizinhosVazios = 0;
-    let vizinhosAmigos = 0;
-    for (const vizinho of getVizinhos(jogada)) {
-      if (boardRow(state.tabuleiro, vizinho.linha)[vizinho.coluna] === 'vazia') {
-        vizinhosVazios++;
-      } else if (boardRow(state.tabuleiro, vizinho.linha)[vizinho.coluna] === corJogador) {
-        vizinhosAmigos++;
+      let adjacentEmpty = 0, adjacentOwn = 0;
+      for (const pos of getVizinhos(move)) {
+        const cell = boardRow(state.tabuleiro, pos.linha)[pos.coluna];
+        if (cell === 'vazia') adjacentEmpty++;
+        if (cell === corJogador) adjacentOwn++;
       }
+      const center = TAMANHO_TABULEIRO / 2;
+      score -= (Math.abs(move.linha - center) + Math.abs(move.coluna - center)) * 2;
+      score += adjacentOwn * 15;
+      if (adjacentOwn >= 2 && adjacentEmpty <= 1) score -= 20;
+      score += Math.random() * 5;
     }
-    // Triângulo vazio: muitos vizinhos amigos mas poucos vazios
-    if (vizinhosAmigos >= 2 && vizinhosVazios <= 1) {
-      pontuacao -= 20;
+    if (score > bestScore) {
+      bestScore = score;
+      bestMove = move;
     }
-
-    // Adicionar aleatoriedade
-    pontuacao += Math.random() * 5;
-
-    return { jogada, pontuacao };
-  });
-
-  // Ordenar por pontuação
-  jogadasAvaliadas.sort((a, b) => b.pontuacao - a.pontuacao);
-
-  // Escolher a melhor jogada
-  const melhorAvaliacao = jogadasAvaliadas[0];
-  if (melhorAvaliacao === undefined) throw new TypeError('Evaluated move is missing.');
-  const melhorJogada = melhorAvaliacao.jogada;
-
-  return colocarPedra(state, melhorJogada);
+  }
+  return colocarPedra(state, bestMove);
 }
 

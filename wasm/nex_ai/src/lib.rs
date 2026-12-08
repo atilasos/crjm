@@ -223,11 +223,7 @@ fn gen_moves(bits: &Position, color: u8, level: u8) -> StackList<Action, LEGACY_
             ranked.push((-center(cell as usize), index as u8));
         }
         let ranked = pick_top_k(&mut ranked, 60).map(|index| pool.items[index as usize].1);
-        for own in pick_top_k(&mut own, own_limit) {
-            for neutral in ranked.clone().filter(|&cell| cell != own).take(neutral_limit) {
-                moves.push(Action::Place { own, neutral });
-            }
-        }
+        add_placements(&mut moves, pick_top_k(&mut own, own_limit), ranked, neutral_limit);
     }
 
     if neutral.count_ones() >= 2 && mine != 0 {
@@ -251,6 +247,19 @@ fn gen_moves(bits: &Position, color: u8, level: u8) -> StackList<Action, LEGACY_
         );
     }
     moves
+}
+
+fn add_placements<const C: usize>(
+    moves: &mut StackList<Action, C>,
+    own: impl Iterator<Item = u8>,
+    neutrals: impl Iterator<Item = u8> + Clone,
+    limit: usize,
+) {
+    for own in own {
+        for neutral in neutrals.clone().filter(|&cell| cell != own).take(limit) {
+            moves.push(Action::Place { own, neutral });
+        }
+    }
 }
 
 fn add_substitutions<const C: usize>(
@@ -434,11 +443,7 @@ fn gen_moves_new_until<const C: usize>(
             pool.push((5 * opp_adj - d - own_adj + 48 * block, cell));
         }
         let pool = pick_top_k(&mut pool, neutral_limit + 3);
-        for own in pick_top_k(&mut own, own_limit) {
-            for neutral in pool.clone().filter(|&cell| cell != own).take(neutral_limit) {
-                moves.push(Action::Place { own, neutral });
-            }
-        }
+        add_placements(&mut moves, pick_top_k(&mut own, own_limit), pool, neutral_limit);
     }
     if can_substitute {
         let mut conversions = StackList::new((0, 0));
@@ -872,7 +877,7 @@ fn search_best_id_until(
 
 #[cfg(test)]
 fn search_best_id(
-    board: &mut [u8; NN],
+    board: &[u8; NN],
     my_color: u8,
     level: u8,
     ms_budget: u32,
@@ -915,7 +920,7 @@ fn action_to_js(action: Action) -> JsValue {
 // N1 and N2 retain their fixed-depth presets. The native duel also drives the
 // old move ordering at deeper levels to compare against the tournament engine.
 fn search_best_legacy(
-    board: &mut [u8; NN],
+    board: &[u8; NN],
     color: u8,
     level: u8,
     budget: u32,
@@ -965,7 +970,7 @@ fn search_best_legacy(
 /// Dispatcher: N1-N2 usam o motor legado (preserva os presets fracos);
 /// N3-N4 usam o motor novo (Zobrist + TT + iterative deepening).
 fn search_best(
-    board: &mut [u8; NN],
+    board: &[u8; NN],
     my_color: u8,
     level: u8,
     ms_budget: u32,
@@ -1014,11 +1019,8 @@ pub fn choose_move(
         return action_to_js(action);
     }
 
-    let mut work = cells;
-    match search_best(&mut work, my_color, level.clamp(1, 4), ms_budget, &mut rng) {
-        Some(a) => action_to_js(a),
-        None => JsValue::NULL,
-    }
+    search_best(&cells, my_color, level.clamp(1, 4), ms_budget, &mut rng)
+        .map_or(JsValue::NULL, action_to_js)
 }
 
 #[wasm_bindgen]

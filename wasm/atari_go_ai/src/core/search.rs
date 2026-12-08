@@ -1,6 +1,6 @@
 use super::board::CELLS;
 use super::board::{adjacent, take_point, Board};
-use super::eval::{evaluate, rank_moves, Candidate};
+use super::eval::{rank_moves, Candidate};
 use super::rng::SplitMix64;
 use super::rules::{connected, State, Turn};
 
@@ -38,7 +38,7 @@ impl<Clock: Fn() -> f64> Search<'_, Clock> {
         // When an atari can be defended, only that group extension can
         // change the outcome. Without atari, check every safe reply.
         let mut buffer = [Candidate::default(); CELLS];
-        for candidate in rank_moves(state, safe, self.board, false, &mut buffer) {
+        for candidate in rank_moves(state, safe, self.board, false, CELLS, &mut buffer) {
             let next = state.place(candidate.point);
             let attack = self.visit(next)?;
             if self.forced_atari_win(next, &attack, 3)?.is_none() {
@@ -88,6 +88,7 @@ impl<Clock: Fn() -> f64> Search<'_, Clock> {
     fn score(
         &mut self,
         state: State,
+        static_score: i32,
         tree: &mut QuietTree,
         depth: u8,
         mut alpha: i32,
@@ -121,7 +122,8 @@ impl<Clock: Fn() -> f64> Search<'_, Clock> {
         let original_alpha = alpha;
         let mut best_point = None;
         let score = if depth == 0 && turn.own_atari == 0 {
-            evaluate(state, self.board)
+            // Every ranked quiet move already includes the child's full evaluation.
+            static_score
         } else {
             let safe = turn.safe_moves(state, self.board);
             if safe == 0 {
@@ -130,10 +132,8 @@ impl<Clock: Fn() -> f64> Search<'_, Clock> {
             // After a non-capturing atari, every safe reply must extend at the
             // sole shared liberty. Follow that forced reply across the cutoff.
             let mut buffer = [Candidate::default(); CELLS];
-            let candidates = rank_moves(state, safe, self.board, false, &mut buffer);
             let width = tree.width.saturating_sub((ply as usize - 1) * 2).max(7);
-            let length = candidates.len().min(width);
-            let candidates = &mut candidates[..length];
+            let candidates = rank_moves(state, safe, self.board, false, width, &mut buffer);
             if let Some(previous) = cached.and_then(|entry| entry.point) {
                 if let Some(i) = candidates
                     .iter()
@@ -148,14 +148,14 @@ impl<Clock: Fn() -> f64> Search<'_, Clock> {
                 let next = state.place(candidate.point);
                 let next_depth = depth.saturating_sub(1);
                 let score = if index > 0 && next_depth > 0 && beta > alpha + 1 {
-                    let probe = -self.score(next, tree, next_depth, -alpha - 1, -alpha)?;
+                    let probe = -self.score(next, -candidate.score, tree, next_depth, -alpha - 1, -alpha)?;
                     if probe > alpha && probe < beta {
-                        -self.score(next, tree, next_depth, -beta, -alpha)?
+                        -self.score(next, -candidate.score, tree, next_depth, -beta, -alpha)?
                     } else {
                         probe
                     }
                 } else {
-                    -self.score(next, tree, next_depth, -beta, -alpha)?
+                    -self.score(next, -candidate.score, tree, next_depth, -beta, -alpha)?
                 };
                 if score > best {
                     best = score;
@@ -316,7 +316,7 @@ fn select_move(
         turn.legal
     };
     let mut buffer = [Candidate::default(); CELLS];
-    let ranked = rank_moves(state, allowed, search.board, level == 2, &mut buffer);
+    let ranked = rank_moves(state, allowed, search.board, level == 2, CELLS, &mut buffer);
     let mut fallback = ranked[0].point;
     if level == 2 {
         let choices = ranked
@@ -437,6 +437,7 @@ fn choose_quiet_move(
         for (i, candidate) in candidates.iter().enumerate() {
             let Some(reply) = search.score(
                 state.place(candidate.point),
+                -candidate.score,
                 &mut tree,
                 depth - 1,
                 -WIN,

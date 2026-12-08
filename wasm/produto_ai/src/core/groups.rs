@@ -1,32 +1,32 @@
 use super::board::{bit, Board, CELLS};
 
-pub(super) fn visit_group_sizes(mask: u64, board: &Board, mut visit: impl FnMut(u8)) {
-    let mut remaining = mask;
-
+fn visit_components(mut remaining: u64, board: &Board, mut visit: impl FnMut(u64)) {
     while remaining != 0 {
-        let start = remaining.trailing_zeros() as usize;
-        let start_bit = bit(start);
-        remaining &= !start_bit;
-
-        let mut stack = start_bit;
-        let mut group = start_bit;
-
+        let start = remaining & remaining.wrapping_neg();
+        let mut stack = start;
+        let mut group = start;
+        remaining ^= start;
         while stack != 0 {
-            let idx = stack.trailing_zeros() as usize;
-            let b = bit(idx);
-            stack &= !b;
-
-            let neigh = board.neighbours[idx] & remaining;
-            if neigh != 0 {
-                stack |= neigh;
-                group |= neigh;
-                remaining &= !neigh;
-            }
+            let neighbours = board.neighbours[stack.trailing_zeros() as usize] & remaining;
+            stack = (stack & (stack - 1)) | neighbours;
+            group |= neighbours;
+            remaining ^= neighbours;
         }
-
-        visit(group.count_ones() as u8);
+        visit(group);
     }
+}
 
+pub(super) fn visit_group_sizes(mask: u64, board: &Board, mut visit: impl FnMut(u8)) {
+    visit_components(mask, board, |group| visit(group.count_ones() as u8));
+}
+
+pub(super) fn update_top_two((first, second): &mut (u8, u8), size: u8) {
+    if size > *first {
+        *second = *first;
+        *first = size;
+    } else {
+        *second = (*second).max(size);
+    }
 }
 
 #[cfg(test)]
@@ -57,12 +57,8 @@ pub(super) struct GroupUndo {
 
 impl GroupsInc {
     pub fn new() -> Self {
-        let mut parent = [0u8; CELLS];
-        for (i, p) in parent.iter_mut().enumerate() {
-            *p = i as u8;
-        }
         Self {
-            parent,
+            parent: std::array::from_fn(|i| i as u8),
             size: [0u8; CELLS],
             mask: 0,
             groups: 0,
@@ -138,31 +134,18 @@ impl GroupsInc {
 
     /// Tamanhos dos dois maiores grupos (0 quando não existem).
     pub fn top2(&self) -> (u8, u8) {
-        let mut t1 = 0u8;
-        let mut t2 = 0u8;
-        let mut tmp = self.roots;
-        while tmp != 0 {
-            let i = tmp.trailing_zeros() as usize;
-            tmp &= tmp - 1;
-            let size = self.size[i];
-            if size > t1 {
-                t2 = t1;
-                t1 = size;
-            } else if size > t2 {
-                t2 = size;
-            }
+        let mut top = (0, 0);
+        let mut roots = self.roots;
+        while roots != 0 {
+            update_top_two(&mut top, self.size[roots.trailing_zeros() as usize]);
+            roots &= roots - 1;
         }
-        (t1, t2)
+        top
     }
 
-    /// Produto dos dois maiores grupos (0 com menos de dois grupos).
     pub fn product(&self) -> u32 {
-        let (t1, t2) = self.top2();
-        if t2 == 0 {
-            0
-        } else {
-            t1 as u32 * t2 as u32
-        }
+        let (first, second) = self.top2();
+        u32::from(first) * u32::from(second)
     }
 }
 
@@ -173,45 +156,17 @@ impl Default for GroupsInc {
 }
 
 pub fn component_ids(mask: u64, board: &Board) -> [u8; CELLS] {
-    let mut ids = [0u8; CELLS];
-    let mut remaining = mask;
-    let mut next_id: u8 = 1;
-
-    while remaining != 0 {
-        let start = remaining.trailing_zeros() as usize;
-        let start_bit = bit(start);
-        remaining &= !start_bit;
-
-        let mut stack = start_bit;
-        ids[start] = next_id;
-
-        while stack != 0 {
-            let idx = stack.trailing_zeros() as usize;
-            let b = bit(idx);
-            stack &= !b;
-
-            let neigh = board.neighbours[idx] & remaining;
-            if neigh != 0 {
-                let mut tmp = neigh;
-                while tmp != 0 {
-                    let j = tmp.trailing_zeros() as usize;
-                    ids[j] = next_id;
-                    tmp &= !bit(j);
-                }
-                stack |= neigh;
-                remaining &= !neigh;
-            }
+    let mut ids = [0; CELLS];
+    let mut next = 1;
+    visit_components(mask, board, |mut group| {
+        while group != 0 {
+            ids[group.trailing_zeros() as usize] = next;
+            group &= group - 1;
         }
-
-        next_id = next_id.wrapping_add(1);
-        if next_id == 0 {
-            break;
-        }
-    }
-
+        next += 1;
+    });
     ids
 }
-
 
 #[cfg(test)]
 mod tests {

@@ -1,61 +1,25 @@
-/**
- * Web Worker for Gatos & Cães AI
- *
- * Runs search in a separate thread to avoid blocking the UI.
- */
-
 import { computeBestMove, cancelSearch } from './engine';
+import { emptyStats } from './search-stats';
 import type { WorkerMessage, WorkerResponse } from './types';
-import type { GatosCaesState } from '../types';
 
-// Handle messages from main thread
-self.onmessage = (event: MessageEvent<WorkerMessage>) => {
-  const message = event.data;
+function post(message: WorkerResponse): void {
+  self.postMessage(message);
+}
 
-  if (message.type === 'cancel') {
+self.onmessage = ({ data }: MessageEvent<WorkerMessage>) => {
+  if (data.type === 'cancel') {
     cancelSearch();
     return;
   }
-
-  if (message.type === 'compute_move') {
-    const { state, difficulty, requestId, timeLimitMs } = message;
-
-    try {
-      const { move, stats } = computeBestMove(state, difficulty, { timeLimit: timeLimitMs });
-
-      const response: WorkerResponse = {
-        type: 'move_result',
-        move,
-        stats,
-        requestId,
-      };
-
-      self.postMessage(response);
-    } catch (error) {
-      console.error('AI worker error:', error);
-
-      // Return null move on error
-      const response: WorkerResponse = {
-        type: 'move_result',
-        move: null,
-        stats: {
-          nodes: 0,
-          ttHits: 0,
-          ttProbes: 0,
-          cutoffs: 0,
-          depth: 0,
-          score: 0,
-          bestMove: null,
-          timeMs: 0,
-          nodesPerSecond: 0,
-        },
-        requestId,
-      };
-
-      self.postMessage(response);
-    }
+  if (data.type !== 'compute_move') return;
+  const { state, difficulty, requestId, timeLimitMs } = data;
+  try {
+    const result = computeBestMove(state, difficulty, { timeLimit: timeLimitMs });
+    post({ type: 'move_result', requestId, ...result });
+  } catch (error) {
+    console.error('AI worker error:', error);
+    post({ type: 'move_result', requestId, move: null, stats: emptyStats() });
   }
 };
 
-// Signal ready
-self.postMessage({ type: 'ready' });
+post({ type: 'ready' });
