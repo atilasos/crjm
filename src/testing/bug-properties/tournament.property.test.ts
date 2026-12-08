@@ -771,12 +771,9 @@ describe('Tournament game-adapter and game-protocol historical bug properties', 
     );
   });
 
-  test('REAL BUG DIAGNOSTIC (game-adapter.ts): Nex duplicate-neutral convert & Produto multi-placement opening are accepted', () => {
-    // REAL BUG UNCOVERED #3: src/server/game-adapter.ts:623-638 (nexAdapter.isValidMove) does NOT verify
-    // that `neutrasParaProprias[0]` and `neutrasParaProprias[1]` are distinct coordinates.
-    // A player can convert the SAME neutral stone twice with only 1 neutral on the board!
-    const nexDupCheck = checkProperty(
-      'nex-adapter-must-reject-duplicate-neutral-convert',
+  test('Wave-2 fix (game-adapter.ts): Nex rejects duplicate-neutral convert & terminal placements; Produto enforces opening single placement', () => {
+    assertProperty(
+      'nex-adapter-rejects-duplicate-neutral-convert',
       arb.record({
         x: arb.int(0, 10),
         y: arb.int(0, 10),
@@ -785,9 +782,7 @@ describe('Tournament game-adapter and game-protocol historical bug properties', 
         const nx0 = criarNex('dois-jogadores');
         const neutralPos = { x: (x + 1) % 11, y };
         const ownPos = { x, y };
-        // After J1 plays (ownPos, neutralPos), there is only 1 neutral stone on the board
         const nx1 = executarNexColocacao(nx0, { tipo: 'colocacao', posPropria: ownPos, posNeutra: neutralPos });
-        // Suppose J2 swaps so J1 has a stone? Easier: put 1 white stone on board for J2 and check duplicate neutral convert
         const stateWithOneWhite = {
           ...nx1,
           tabuleiro: nx1.tabuleiro.map((row) => [...row]),
@@ -803,17 +798,24 @@ describe('Tournament game-adapter and game-protocol historical bug properties', 
           ownToNeutral: { row: whitePos.x, col: whitePos.y },
         };
         expect(isValidGameMove('nex', stateWithOneWhite, illegalDupConvert)).toBe(false);
+        expect(applyGameMove('nex', stateWithOneWhite, illegalDupConvert)).toBeNull();
+
+        const terminalState = { ...nx1, estado: 'vitoria-jogador1' as const };
+        const emptyCell = { x: (x + 3) % 11, y };
+        const emptyCell2 = { x: (x + 4) % 11, y };
+        expect(
+          isValidGameMove('nex', terminalState, {
+            type: 'place',
+            ownPiece: { row: emptyCell.x, col: emptyCell.y },
+            neutralPiece: { row: emptyCell2.x, col: emptyCell2.y },
+          }),
+        ).toBe(false);
       },
       { runs: 30, seed: 20261210 },
     );
-    expect(nexDupCheck.ok).toBe(false);
-    expect(nexDupCheck.shrunkInput).toEqual({ x: 0, y: 0 });
 
-    // REAL BUG UNCOVERED #4: src/server/game-adapter.ts:415-443 (produtoAdapter.isValidMove) loops over
-    // all `placements` without enforcing length === 1 on `primeiraJogada` (or length <= 2 on normal turns).
-    // Submitting 2 placements on opening turn places BOTH pieces and skips straight into opponent's turn!
-    const produtoOpenCheck = checkProperty(
-      'produto-adapter-must-reject-two-placements-on-opening',
+    assertProperty(
+      'produto-adapter-enforces-single-opening-placement',
       arb.int(0, 50),
       (idx) => {
         const pr0 = criarProduto('dois-jogadores');
@@ -826,11 +828,10 @@ describe('Tournament game-adapter and game-protocol historical bug properties', 
           ],
         };
         expect(isValidGameMove('produto', pr0, illegalOpeningDouble)).toBe(false);
+        expect(applyGameMove('produto', pr0, illegalOpeningDouble)).toBeNull();
       },
       { runs: 30, seed: 20261211 },
     );
-    expect(produtoOpenCheck.ok).toBe(false);
-    expect(produtoOpenCheck.shrunkInput).toBe(0);
   });
 });
 
@@ -896,39 +897,24 @@ describe('Tournament server config and admin auth historical bug properties', ()
     );
   });
 
-  test('REAL BUG DIAGNOSTIC (admin-auth.ts): multibyte equal-length cookie & malformed percent-encoding throw uncaught errors', () => {
-    // REAL BUG UNCOVERED #1: src/server/admin-auth.ts:40-42 compares JS UTF-16 `.length` instead of
-    // `Buffer.byteLength` before calling `timingSafeEqual(Buffer.from(cookie), Buffer.from(expected))`.
-    // A forged 43-char cookie containing any multibyte UTF-8 character (e.g. 'é') has `cookie.length === 43`
-    // but `Buffer.byteLength >= 44`, throwing uncaught `RangeError [ERR_CRYPTO_TIMING_SAFE_EQUAL_LENGTH]`!
+  test('Wave-2 fix (admin-auth.ts): multibyte equal-length cookie & malformed percent-encoding fail closed without throwing', () => {
     const multibyteCookieArb = arb.string({ minLength: 43, maxLength: 43, alphabet: 'aéçñü' });
-    const multibyteCheck = checkProperty(
-      'admin-auth-multibyte-cookie-must-not-throw',
+    assertProperty(
+      'admin-auth-multibyte-cookie-never-throws',
       multibyteCookieArb,
       (forged) => {
-        const res = isAdminAuthorized(null, 'secret-key-123', `crjm_tournament_admin=${forged}`);
-        expect(res).toBe(false);
+        expect(isAdminAuthorized(null, 'secret-key-123', `crjm_tournament_admin=${forged}`)).toBe(false);
       },
       { runs: 50, seed: 20261208 },
     );
-    // Confirm the bug exists and shrinks cleanly to a 43-char string containing a single multibyte char!
-    expect(multibyteCheck.ok).toBe(false);
-    expect(multibyteCheck.shrunkInput).toBeDefined();
-    expect(multibyteCheck.shrunkInput!.length).toBe(43);
-    expect(Buffer.byteLength(multibyteCheck.shrunkInput!)).toBeGreaterThan(43);
 
-    // REAL BUG UNCOVERED #2: src/server/admin-auth.ts:29 calls `decodeURIComponent` without try/catch.
-    // Any malformed `%` escape in the Cookie header throws an uncaught `URIError: URI malformed`!
-    const malformedPctCheck = checkProperty(
-      'admin-auth-malformed-percent-cookie-must-not-throw',
+    assertProperty(
+      'admin-auth-malformed-percent-cookie-never-throws',
       arb.oneOf(['%E0%A4%A', '%', '%ZZ', 'abc%2'] as const),
       (badValue) => {
-        const res = isAdminAuthorized(null, 'secret-key-123', `crjm_tournament_admin=${badValue}`);
-        expect(res).toBe(false);
+        expect(isAdminAuthorized(null, 'secret-key-123', `crjm_tournament_admin=${badValue}`)).toBe(false);
       },
       { runs: 10, seed: 20261209 },
     );
-    expect(malformedPctCheck.ok).toBe(false);
-    expect(malformedPctCheck.error).toBeInstanceOf(URIError);
   });
 });

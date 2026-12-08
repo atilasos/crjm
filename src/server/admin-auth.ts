@@ -21,12 +21,20 @@ function signAdminCookie(adminKey: string): string {
   return createHmac('sha256', adminKey).update('crjm-admin-session').digest('base64url');
 }
 
+function safeDecodeURIComponent(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return '';
+  }
+}
+
 function parseCookies(header: string | null): Record<string, string> {
   if (!header) return {};
   return header.split(';').reduce<Record<string, string>>((acc, chunk) => {
     const [rawKey, ...rest] = chunk.trim().split('=');
     if (!rawKey || rest.length === 0) return acc;
-    acc[rawKey] = decodeURIComponent(rest.join('='));
+    acc[rawKey] = safeDecodeURIComponent(rest.join('='));
     return acc;
   }, {});
 }
@@ -37,9 +45,11 @@ function hasValidAdminCookie(cookieHeader: string | null, adminKey: string): boo
   if (!cookie) return false;
 
   const expected = signAdminCookie(adminKey);
-  if (cookie.length !== expected.length) return false;
+  const cookieBuf = Buffer.from(cookie);
+  const expectedBuf = Buffer.from(expected);
+  if (cookieBuf.byteLength !== expectedBuf.byteLength) return false;
 
-  return timingSafeEqual(Buffer.from(cookie), Buffer.from(expected));
+  return timingSafeEqual(cookieBuf, expectedBuf);
 }
 
 export function isAdminAuthorized(authHeader: string | null, adminKey: string, cookieHeader?: string | null): boolean {

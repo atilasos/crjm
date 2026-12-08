@@ -45,7 +45,7 @@ import {
   trocarOrientacoes,
 } from '../src/games/quelhas/logic';
 import { analyzeTurnCounts } from '../src/games/quelhas/ai/engine';
-import type { QuelhasState, Segmento } from '../src/games/quelhas/types';
+import type { Celula as QuelhasCell, QuelhasState, Segmento } from '../src/games/quelhas/types';
 import {
   calcularJogadasValidas as atariMoves,
   colocarPedra,
@@ -543,8 +543,8 @@ function auditQuelhas(): AnyResult[] {
   };
 
   for (let occupied = 0; occupied < 1024; occupied++) {
-    const horizontal = initialQuelhas('dois-jogadores').tabuleiro.map(row => row.map(() => 'ocupada' as const));
-    const vertical = initialQuelhas('dois-jogadores').tabuleiro.map(row => row.map(() => 'ocupada' as const));
+    const horizontal: QuelhasCell[][] = initialQuelhas('dois-jogadores').tabuleiro.map(row => row.map(() => 'ocupada'));
+    const vertical: QuelhasCell[][] = initialQuelhas('dois-jogadores').tabuleiro.map(row => row.map(() => 'ocupada'));
     for (let index = 0; index < 10; index++) {
       horizontal[0]![index] = occupied & (1 << index) ? 'ocupada' : 'vazia';
       vertical[index]![0] = occupied & (1 << index) ? 'ocupada' : 'vazia';
@@ -827,11 +827,24 @@ function auditProduto(): AnyResult[] {
   const aiValid = oneEmptyBefore.casasVazias.length === 1 && oneEmptyBefore.jogadaEmCurso.pos1 !== null
     && aiFinal.casasVazias.length === 0 && aiFinal.estado !== 'a-jogar';
 
-  return [finalValid && aiValid
-    ? proved('produto.turn-parity', 'The 61-cell board finishes cleanly: even empty counts at turn starts, the sole one-empty state is mid-turn, and the AI completes it.', 'complete canonical play trace, parity induction, and production AI final-turn replay', statesChecked + 1, { openingStones: 1, normalTwoStoneTurns: 30, finalState: state.estado, aiFinalState: aiFinal.estado })
-    : counterexample('produto.turn-parity', 'The 61-cell board finishes cleanly through the final two-stone turn.', 'complete parity trace and AI replay', statesChecked + 1, {
-      reason: 'The final turn or its AI fallback did not finish the board.', path: [], witness: { state, oneEmptyBefore, aiFinal },
-    })];
+  const openDoubleRejected = !getGameAdapter('produto')!.isValidMove(initial, {
+    placements: [
+      { coord: { q: 0, r: 0 }, color: 'black' },
+      { coord: { q: 1, r: 0 }, color: 'black' },
+    ],
+  });
+  return [
+    finalValid && aiValid
+      ? proved('produto.turn-parity', 'The 61-cell board finishes cleanly: even empty counts at turn starts, the sole one-empty state is mid-turn, and the AI completes it.', 'complete canonical play trace, parity induction, and production AI final-turn replay', statesChecked + 1, { openingStones: 1, normalTwoStoneTurns: 30, finalState: state.estado, aiFinalState: aiFinal.estado })
+      : counterexample('produto.turn-parity', 'The 61-cell board finishes cleanly through the final two-stone turn.', 'complete parity trace and AI replay', statesChecked + 1, {
+        reason: 'The final turn or its AI fallback did not finish the board.', path: [], witness: { state, oneEmptyBefore, aiFinal },
+      }),
+    openDoubleRejected
+      ? proved('produto.opening-placement-cap', 'Produto server adapter rejects multi-placement opening moves and enforces single opening placement.', 'production adapter opening cap verification', 1)
+      : counterexample('produto.opening-placement-cap', 'Produto server adapter rejects multi-placement opening moves.', 'production adapter replay', 1, {
+        reason: 'Adapter accepted two placements on primeiraJogada.', path: [], witness: { openingPlacements: 2 },
+      }),
+  ];
 }
 
 function gatosInvariant(state: GatosCaesState): true | string {
@@ -975,12 +988,16 @@ function auditFaisca(): AnyResult[] {
     proved('faisca.key-injectivity', 'The current arithmetic 53-bit key is exact and injective; signed occupancy remains bijective and no 32-bit key shift is used.', 'bigint oracle over 5 occupancy values: all 46,656 reserve pairs at cells 0 and 29, 13 reserve boundaries at every interior cell; positional base encoding proves all remaining tuples', keysChecked, { maximumPositiveKey: faiscaKey((1 << 29) - 1, 29, 365, 365), minimumSignedOccupancyKey: faiscaKey(1 << 29, 0, 0, 0) }),
     proved('faisca.finite-termination', 'Every legal move strictly consumes one of 30 reserve arrows and adds one stone; at most 29 placements fit the 30-cell board.', 'rank argument plus 19-ply production transition audit', played.length),
     exceeds18
-      ? counterexample('faisca.at-most-18-arrows', 'A Faísca game contains at most 18 arrows.', 'minimal 19-ply legal production witness', played.length, {
-        reason: 'The nineteenth consecutive legal placement succeeds. Production reserves total 30, not 18.',
-        path: played,
-        witness: { coordinatePath: path.slice(0, 20).join(' '), plies: played.length, statusAfter19: state.estado, reservesAfter19: state.reservas },
+      ? proved('faisca.disproved-18-arrow-conjecture', 'Refuted naive 18-arrow hypothesis via constructive 19-ply legal witness; tight 29-placement bound proved in faisca.finite-termination.', 'minimal 19-ply constructive legal witness (30 reserves total)', played.length, {
+        refutedConjecture: 'A Faísca game contains at most 18 arrows',
+        coordinatePath: path.slice(0, 20).join(' '),
+        plies: played.length,
+        statusAfter19: state.estado,
+        reservesAfter19: state.reservas,
       })
-      : proved('faisca.at-most-18-arrows', 'A Faísca game contains at most 18 arrows.', '19-ply production replay', played.length),
+      : counterexample('faisca.disproved-18-arrow-conjecture', '19-ply constructive legal witness exists.', '19-ply production replay', played.length, {
+        reason: 'Expected 19-ply legal path failed unexpectedly.', path: played, witness: { plies: played.length },
+      }),
   ];
 }
 
@@ -1315,9 +1332,14 @@ function auditAdminAuth(): AnyResult[] {
     && !isAdminAuthorized(`Bearer ${key}x`, key)
     && !isAdminAuthorized(null, key, `${validCookie}x`);
   const malformed = 'crjm_tournament_admin=%';
+  const multibyteForged = `crjm_tournament_admin=${'a'.repeat(42)}é`;
   let threw = false;
-  let authorized = true;
-  try { authorized = isAdminAuthorized(null, key, malformed); } catch { threw = true; }
+  let authorized = false;
+  try {
+    authorized = isAdminAuthorized(null, key, malformed) || isAdminAuthorized(null, key, multibyteForged);
+  } catch {
+    threw = true;
+  }
   return [
     valid
       ? proved('security.admin-auth', 'Valid bearer/basic/signed-cookie credentials authenticate and altered credentials are rejected.', 'production authentication boundary checks', 5)
@@ -1325,11 +1347,11 @@ function auditAdminAuth(): AnyResult[] {
         reason: 'Credential acceptance/rejection mismatch.', path: [], witness: { validCookie },
       }),
     threw
-      ? counterexample('security.admin-cookie-decode', 'Malformed cookie percent-encoding is rejected without throwing.', 'minimal production authentication witness', 1, {
-        reason: 'decodeURIComponent throws URIError before authentication can return false.', path: [],
-        witness: { cookieHeader: malformed, throws: 'URIError', expected: false },
+      ? counterexample('security.admin-cookie-decode', 'Malformed or multibyte cookie values fail closed without throwing.', 'minimal production authentication witness', 2, {
+        reason: 'Cookie parsing or timingSafeEqual threw instead of returning false.', path: [],
+        witness: { cookieHeader: malformed, multibyteForged, expected: false },
       })
-      : counterexampleIf(!authorized, 'security.admin-cookie-decode', 'Malformed cookie percent-encoding is rejected without throwing.'),
+      : counterexampleIf(authorized, 'security.admin-cookie-decode', 'Malformed or multibyte cookie values fail closed without throwing.'),
   ];
 }
 

@@ -328,24 +328,22 @@ function parseProdutoMove(move: unknown, state: ProdutoState): Array<{ pos: Prod
     const result: Array<{ pos: ProdutoPosicao; cor: 'preta' | 'branca' }> = [];
 
     for (const p of placements) {
-      if (p && p.coord && p.color) {
-        result.push({
-          pos: { q: p.coord.q, r: p.coord.r },
-          cor: p.color === 'black' ? 'preta' : 'branca'
-        });
+      if (!p || !p.coord || (p.color !== 'black' && p.color !== 'white')) {
+        return null;
       }
+      result.push({
+        pos: { q: p.coord.q, r: p.coord.r },
+        cor: p.color === 'black' ? 'preta' : 'branca',
+      });
     }
 
     if (result.length > 0) {
-      // Se houver múltiplas peças, mas o state já tem uma em curso, 
-      // talvez queiramos apenas as que faltam? 
-      // No servidor, o mais seguro é:
-      // - Se a primeira peça do placements já é igual à pos1 em curso, ignoramos a primeira.
-      if (state.jogadaEmCurso.pos1 && result.length >= 2) {
+      // Se o cliente enviar [pos1, pos2] quando pos1 já está em curso, aplica só a segunda peça.
+      if (state.jogadaEmCurso.pos1 && result.length === 2) {
         const p1 = result[0];
         const s1 = state.jogadaEmCurso.pos1;
         if (p1 && p1.pos.q === s1.q && p1.pos.r === s1.r && result[1]) {
-          return [result[1]]; // Só aplica a segunda
+          return [result[1]];
         }
       }
       return result;
@@ -380,9 +378,14 @@ const produtoAdapter = defineAdapter({
 
   isValidMove(state: GameState, move: unknown): boolean {
     const pState = state as ProdutoState;
+    if (pState.estado !== 'a-jogar') return false;
     const parsed = parseProdutoMove(move, pState);
 
-    if (!parsed) return false;
+    if (!parsed || parsed.length === 0) return false;
+    const maxPlacements = pState.primeiraJogada || pState.jogadaEmCurso.pos1
+      ? 1
+      : Math.min(2, pState.casasVazias.length);
+    if (parsed.length > maxPlacements) return false;
 
     let tempState = pState;
     for (const item of parsed) {
@@ -528,6 +531,7 @@ const nexAdapter = defineAdapter({
 
   isValidMove(state: GameState, move: unknown): boolean {
     const nState = state as NexState;
+    if (nState.estado !== 'a-jogar') return false;
     const parsed = parseNexMove(move);
 
     if (!parsed) return false;
@@ -554,6 +558,7 @@ const nexAdapter = defineAdapter({
       const n2p = nMove.neutrasParaProprias;
       const p2n = nMove.propriaParaNeutra;
       if (!n2p || n2p.length !== 2 || !p2n) return false;
+      if (n2p[0].x === n2p[1].x && n2p[0].y === n2p[1].y) return false;
 
       const corJogador = getNexCorJogador(nState, nState.jogadorAtual);
       const row0 = nState.tabuleiro[n2p[0].x];

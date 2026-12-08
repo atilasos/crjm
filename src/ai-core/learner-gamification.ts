@@ -80,13 +80,15 @@ function evidenceAchievementUnlocks(
 
   for (const event of recentEvents) {
     if (event.type === 'game_completed') {
-      if (event.won && lostGames.has(event.gameId)) unlocks.set('comeback_win', event.at);
+      if (event.won && lostGames.has(event.gameId) && !unlocks.has('comeback_win')) {
+        unlocks.set('comeback_win', event.at);
+      }
       if (!event.won) lostGames.add(event.gameId);
     }
-    if (event.type === 'puzzle_solved' && event.usedHint === false) {
+    if (event.type === 'puzzle_solved' && event.usedHint === false && !unlocks.has('explain_move')) {
       unlocks.set('explain_move', event.at);
     }
-    if (event.type === 'puzzle_solved' && event.usedHint === true) {
+    if (event.type === 'puzzle_solved' && event.usedHint === true && !unlocks.has('after_hint_recovery')) {
       unlocks.set('after_hint_recovery', event.at);
     }
   }

@@ -213,12 +213,9 @@ describe('Learner-Core service historical bug properties', () => {
     );
   });
 
-  test('REAL BUG DIAGNOSTIC (learner-gamification.ts): evidenceAchievementUnlocks overwrites unlockedAt on reload', () => {
-    // REAL BUG UNCOVERED #6: src/ai-core/learner-gamification.ts:83-91 unconditionally calls
-    // `unlocks.set('explain_move' | 'after_hint_recovery' | 'comeback_win', event.at)` without
-    // checking `!unlocks.has(...)`, causing `unlockedAt` to drift to the latest event on reload.
-    const check = checkProperty(
-      'learner-reload-achievement-timestamp-drift',
+  test('Wave-2 fix (learner-gamification.ts): evidenceAchievementUnlocks preserves earliest unlockedAt across reloads', () => {
+    assertProperty(
+      'learner-reload-preserves-achievement-timestamps',
       domain.learnerCommandStream({ minLength: 2, maxLength: 14 }),
       (commands) => {
         const db = createLearnerCoreDb({
@@ -253,9 +250,6 @@ describe('Learner-Core service historical bug properties', () => {
       },
       { runs: 30, seed: 1138803017 },
     );
-    expect(check.ok).toBe(false);
-    expect(check.shrunkInput).toBeDefined();
-    expect(check.shrunkInput!.length).toBe(2);
   });
 });
 
@@ -583,14 +577,12 @@ describe('Learner cookie config and Atari Go AI proxy historical bug properties'
     );
   });
 
-  test('REAL BUG DIAGNOSTIC (learner-core/http.ts): malformed percent-encoded Cookie throws uncaught URIError on GET endpoints', async () => {
-    // REAL BUG UNCOVERED #5: src/server/learner-core/http.ts:24 calls `decodeURIComponent` without try/catch,
-    // and GET /api/auth/session & GET /api/learner/dashboard invoke `withSession(req)` outside any try/catch.
+  test('Wave-2 fix (learner-core/http.ts): malformed percent-encoded Cookie is ignored safely on GET endpoints', async () => {
     const prevDb = process.env.CRJM_LEARNER_DB_PATH;
     process.env.CRJM_LEARNER_DB_PATH = ':memory:';
     try {
-      const check = await checkPropertyAsync(
-        'learner-http-malformed-cookie-must-not-throw',
+      await assertPropertyAsync(
+        'learner-http-malformed-cookie-safe',
         arb.oneOf(['%E0%A4%A', '%', '%ZZ'] as const),
         async (bad) => {
           const req = new Request('http://localhost/api/auth/session', {
@@ -601,8 +593,6 @@ describe('Learner cookie config and Atari Go AI proxy historical bug properties'
         },
         { runs: 6, seed: 20261212 },
       );
-      expect(check.ok).toBe(false);
-      expect(check.error).toBeInstanceOf(URIError);
     } finally {
       if (prevDb === undefined) delete process.env.CRJM_LEARNER_DB_PATH;
       else process.env.CRJM_LEARNER_DB_PATH = prevDb;

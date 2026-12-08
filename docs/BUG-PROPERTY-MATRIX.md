@@ -10,21 +10,21 @@
 ## Summary
 
 - **Historical bug-fix / revert / hardening / council-fix commits mapped:** **123**
-- **Property suites:** 3 files, **38** tests (**34** invariant properties + **4** diagnostic bug-capture tests)
-- **Uncovered unfixed real bugs on `origin/main`:** **6** (documented below with reproducible seeds and minimal shrunk counterexamples)
+- **Property suites:** 3 files, **38** tests (**all 38 strictly passing & enforcing**)
+- **Newly uncovered bugs on `origin/main` fixed in Wave 2:** **6** (all 6 converted from diagnostics into strict property enforcement tests)
 
 ---
 
-## Newly Discovered Real Bugs on `origin/main` (Still Unfixed)
+## Newly Discovered Bugs on `origin/main` — Fixed & Enforced in Wave 2
 
-| # | Location | Seed | Shrunk Counterexample | Root Cause & Impact | Diagnostic Test |
+| # | Location | Seed | Shrunk Counterexample | Root Cause & Wave 2 Fix | Property Test |
 |---|---|---|---|---|---|
-| 1 | `src/server/admin-auth.ts:40-42` | `20261208` | `"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaé"` (43 UTF-16 chars, 44 UTF-8 bytes) | `hasValidAdminCookie` compares JS string `.length` instead of `Buffer.byteLength` before `timingSafeEqual(Buffer.from(cookie), Buffer.from(expected))`. Any forged 43-char cookie containing a multibyte UTF-8 character throws uncaught `RangeError [ERR_CRYPTO_TIMING_SAFE_EQUAL_LENGTH]` (the exact bug `b3017ae2` fixed in `atari-go-ai-proxy.ts`, still present in `admin-auth.ts`). | `tournament.property.test.ts` → `REAL BUG DIAGNOSTIC (admin-auth.ts)` |
-| 2 | `src/server/admin-auth.ts:29` | `20261209` | `"%E0%A4%A"` | `parseCookies` calls `decodeURIComponent(rest.join('='))` without `try/catch`. Any malformed `%`-escape in a `Cookie` header throws uncaught `URIError` instead of returning `false` (unauthorized). | `tournament.property.test.ts` → `REAL BUG DIAGNOSTIC (admin-auth.ts)` |
-| 3 | `src/server/game-adapter.ts:623-638` | `20261210` | `{"x":0,"y":0}` | `nexAdapter.isValidMove` for `tipo === 'substituicao'` (`convert`) never verifies `neutrasParaProprias[0] !== neutrasParaProprias[1]`. A client can convert the **same** neutral stone twice even when only 1 neutral stone exists on the board. | `tournament.property.test.ts` → `REAL BUG DIAGNOSTIC (game-adapter.ts)` |
-| 4 | `src/server/game-adapter.ts:415-443` | `20261211` | `0` (2 placements on `primeiraJogada`) | `produtoAdapter.isValidMove` iterates over `parsed` placements without capping `parsed.length === 1` on `primeiraJogada` (or `<= 2` on normal turns). Sending 2 placements on opening turn places both stones and immediately consumes the opponent's first turn. | `tournament.property.test.ts` → `REAL BUG DIAGNOSTIC (game-adapter.ts)` |
-| 5 | `src/server/learner-core/http.ts:24` | `20261212` | `"%E0%A4%A"` | `parseCookies` calls `decodeURIComponent` without `try/catch`, and `GET /api/auth/session` & `GET /api/learner/dashboard` invoke `withSession(req)` outside any `try/catch`, turning malformed `Cookie` headers into uncaught `URIError` crashes. | `learner-and-infra.property.test.ts` → `REAL BUG DIAGNOSTIC (learner-core/http.ts)` |
-| 6 | `src/ai-core/learner-gamification.ts:83-91` | `1138803017` | `[{"kind":"puzzle-solved","gameId":"produto","puzzleId":"qu-misere-1","usedHint":false},{"kind":"puzzle-solved","gameId":"produto","puzzleId":"do-paridade-1","usedHint":false}]` | `evidenceAchievementUnlocks` calls `unlocks.set('explain_move' \| 'after_hint_recovery' \| 'comeback_win', event.at)` unconditionally without checking `!unlocks.has(...)`. On DB reload (`hydrateProfileFromSnapshot`), `unlockedAt` drifts from the first unlock (`2026-07-18T10:00:03.000Z`) to the latest matching event (`2026-07-18T10:00:06.000Z`). | `learner-and-infra.property.test.ts` → `REAL BUG DIAGNOSTIC (learner-gamification.ts)` |
+| 1 | `src/server/admin-auth.ts` | `20261208` | `"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaé"` (43 UTF-16 chars, 44 UTF-8 bytes) | `hasValidAdminCookie` compared JS string `.length` instead of `Buffer.byteLength` before `timingSafeEqual`. Fixed to compare `Buffer.from(...)` byte lengths before `timingSafeEqual`. | `tournament.property.test.ts` → `admin-auth-multibyte-cookie-never-throws` |
+| 2 | `src/server/admin-auth.ts` | `20261209` | `"%E0%A4%A"` | `parseCookies` called `decodeURIComponent` without `try/catch`. Fixed via `safeDecodeURIComponent` failing closed. | `tournament.property.test.ts` → `admin-auth-malformed-percent-cookie-never-throws` |
+| 3 | `src/server/game-adapter.ts` | `20261210` | `{"x":0,"y":0}` | `nexAdapter.isValidMove` accepted duplicate neutral stones `[A, A]` and terminal states. Fixed to require distinct neutral coordinates & `estado === 'a-jogar'`. | `tournament.property.test.ts` → `nex-adapter-rejects-duplicate-neutral-convert` |
+| 4 | `src/server/game-adapter.ts` | `20261211` | `0` (2 placements on `primeiraJogada`) | `produtoAdapter.isValidMove` did not enforce opening single-stone cap (`1`) or normal turn cap (`<= 2`). Fixed to validate exact cap and valid colors. | `tournament.property.test.ts` → `produto-adapter-enforces-single-opening-placement` |
+| 5 | `src/server/learner-core/http.ts` | `20261212` | `"%E0%A4%A"` | `parseCookies` called `decodeURIComponent` without `try/catch`. Fixed via `safeDecodeURIComponent`. | `learner-and-infra.property.test.ts` → `learner-http-malformed-cookie-safe` |
+| 6 | `src/ai-core/learner-gamification.ts` | `1138803017` | 2-command puzzle stream | `evidenceAchievementUnlocks` unconditionally overwrote `unlockedAt`. Fixed with `!unlocks.has(...)` guard to preserve earliest unlock timestamp. | `learner-and-infra.property.test.ts` → `learner-reload-preserves-achievement-timestamps` |
 
 ---
 

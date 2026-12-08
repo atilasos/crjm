@@ -16,12 +16,20 @@ function errorResponse(error: unknown, status = 400): Response {
   return json({ error: error instanceof Error ? error.message : 'unexpected error' }, { status });
 }
 
+function safeDecodeURIComponent(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return '';
+  }
+}
+
 function parseCookies(header: string | null): Record<string, string> {
   if (!header) return {};
   return header.split(';').reduce<Record<string, string>>((acc, chunk) => {
     const [rawKey, ...rest] = chunk.trim().split('=');
     if (!rawKey || rest.length === 0) return acc;
-    acc[rawKey] = decodeURIComponent(rest.join('='));
+    acc[rawKey] = safeDecodeURIComponent(rest.join('='));
     return acc;
   }, {});
 }
