@@ -8,6 +8,7 @@ ENV HOST=0.0.0.0 PORT=8100 AZ_DEVICE=cuda OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PY
 WORKDIR /workspace/training
 
 FROM runtime
+COPY common/ ./common/
 COPY atari_go/ ./atari_go/
 EXPOSE 8100
 CMD ["python", "-m", "atari_go.serve"]

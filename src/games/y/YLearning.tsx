@@ -8,6 +8,7 @@ import { YBoard } from './YBoard';
 import type { YMove, YState } from './types';
 
 const PATTERN = 'y:tres-lados';
+const SIDE_KEYS = { superior: 'Lado superior', esquerdo: 'Lado esquerdo', direito: 'Lado direito' } as const;
 export interface YDecision { state: YState; move: YMove; turn: number }
 
 function useYExample(state: YState, enabled: boolean) {
@@ -16,30 +17,24 @@ function useYExample(state: YState, enabled: boolean) {
   const [attempt, retry] = useState(0);
   useEffect(() => {
     if (!enabled) return;
-    const controller = new AbortController();
-    setMove(null);
-    setError(false);
-    void requestYMove({ version: '1.0', requestId: crypto.randomUUID(), gameId: 'y', mode: 'tutor', state, level: 2, seed: 33 }, controller.signal)
-      .then(response => {
-        if (controller.signal.aborted) return;
-        if (!response.bestMove || aplicarJogada(state, response.bestMove) === state) { setError(true); return; }
-        setMove(response.bestMove);
-      }).catch(() => { if (!controller.signal.aborted) setError(true); });
-    return () => controller.abort();
+    const ctrl = new AbortController();
+    setMove(null); setError(false);
+    void requestYMove({ version: '1.0', requestId: crypto.randomUUID(), gameId: 'y', mode: 'tutor', state, level: 2, seed: 33 }, ctrl.signal)
+      .then(res => { if (!ctrl.signal.aborted) { if (!res.bestMove || aplicarJogada(state, res.bestMove) === state) setError(true); else setMove(res.bestMove); } })
+      .catch(() => { if (!ctrl.signal.aborted) setError(true); });
+    return () => ctrl.abort();
   }, [state, enabled, attempt]);
-  return { move, error, retry: () => retry(value => value + 1) };
+  return { move, error, retry: () => retry(v => v + 1) };
 }
 
-/** Facts come from the rules and their graph, never the engine's evaluation. */
 function Consequence({ state, move }: { state: YState; move: YMove }) {
   const { t, msg } = useTranslation();
   const next = aplicarJogada(state, move);
   if (next === state) return null;
   const player = state.jogadorAtual;
-  const name = t(player === 'jogador1' ? 'Jogador 1' : 'Jogador 2');
-  const color = t(next.cores[player] === 'azul' ? 'Azul' : 'Vermelho');
+  const name = t(player === 'jogador1' ? 'Jogador 1' : 'Jogador 2'), color = t(next.cores[player] === 'azul' ? 'Azul' : 'Vermelho');
   const group = move.type === 'place' ? getGrupo(next.tabuleiro, move.node) : null;
-  const sides = group ? [...group.lados].map(side => t(side === 'superior' ? 'Lado superior' : side === 'esquerdo' ? 'Lado esquerdo' : 'Lado direito')).join(', ') : '';
+  const sides = group ? [...group.lados].map(s => t(SIDE_KEYS[s])).join(', ') : '';
   return <div className="rounded-lg border p-3 [border-color:var(--linha)]">
     <h4 className="font-bold">{t('Consequência verificada pelas regras')}</h4>
     {move.type === 'place' && group ? <>
@@ -50,44 +45,32 @@ function Consequence({ state, move }: { state: YState; move: YMove }) {
       <p>{t('Trocar de cores')}</p>
       <p>{t('A peça inicial mantém a posição. Jogador 2 passa a Azul; Jogador 1 passa a Vermelho e joga a seguir.')}</p>
     </>}
-    <p>{next.estado !== 'a-jogar'
-      ? msg('Vitória demonstrada: {0}, com {1}, ligou os três lados num único grupo.', [name, color])
-      : t('Esta ação não termina a partida. A recomendação não prova uma vitória futura.')}</p>
+    <p>{next.estado !== 'a-jogar' ? msg('Vitória demonstrada: {0}, com {1}, ligou os três lados num único grupo.', [name, color]) : t('Esta ação não termina a partida. A recomendação não prova uma vitória futura.')}</p>
   </div>;
 }
 
-/** Keyed by match and action count, which includes a swap without placement. */
 export function YTutor({ state, turn }: { state: YState; turn: string }) {
   const { t, msg } = useTranslation();
   const { recordPatternProgress } = useGamification();
   const thinking = useThinkingTutor(turn);
   const example = useYExample(state, thinking.showSolution);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState(false);
-  const active = useRef(true);
-  const saving = useRef(false);
+  const [pending, setPending] = useState(false), [error, setError] = useState(false);
+  const active = useRef(true), saving = useRef(false);
   useEffect(() => { active.current = true; return () => { active.current = false; }; }, []);
 
   async function requestHint() {
     if (saving.current) return;
-    saving.current = true;
-    setPending(true);
-    setError(false);
+    saving.current = true; setPending(true); setError(false);
     const saved = await recordPatternProgress({ gameId: 'y', patternId: PATTERN, evidence: 'used_with_help', contextId: turn });
     if (!active.current) return;
-    saving.current = false;
-    setPending(false);
-    if (saved) thinking.requestHint();
-    else setError(true);
+    saving.current = false; setPending(false);
+    if (saved) thinking.requestHint(); else setError(true);
   }
 
   return <div className="my-4" data-y-learning>
     <p className="mb-2">{msg('A pensar como {0}, com {1}.', [t(state.jogadorAtual === 'jogador1' ? 'Jogador 1' : 'Jogador 2'), t(state.cores[state.jogadorAtual] === 'azul' ? 'Azul' : 'Vermelho')])}</p>
     <ThinkingTutor gameId="y" tutor={{ ...thinking, requestHint }} solutionReady={!!example.move}>
-      {example.move && <>
-        <p>{t('Pista do computador: este exemplo não garante vitória.')}</p>
-        <Consequence state={state} move={example.move} />
-      </>}
+      {example.move && <><p>{t('Pista do computador: este exemplo não garante vitória.')}</p><Consequence state={state} move={example.move} /></>}
     </ThinkingTutor>
     {pending && <p role="status">{t('A guardar a ajuda…')}</p>}
     {(error || example.error) && <div role="alert">
@@ -100,25 +83,16 @@ export function YTutor({ state, turn }: { state: YState; turn: string }) {
 export function YReview({ decision, matchId }: { decision: YDecision; matchId: string }) {
   const { t, msg } = useTranslation();
   const { recordReviewCompleted, recordPatternProgress } = useGamification();
-  const [saved, setSaved] = useState(false);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState(false);
-  const saving = useRef(false);
-  const { state, move } = decision;
+  const [saved, setSaved] = useState(false), [pending, setPending] = useState(false), [error, setError] = useState(false);
+  const saving = useRef(false), { state, move } = decision;
   const example = useYExample(state, true);
   const same = example.move && (move.type === 'swap' ? example.move.type === 'swap' : example.move.type === 'place' && example.move.node === move.node);
 
   async function saveReview() {
     if (saving.current || saved) return;
-    saving.current = true;
-    setPending(true);
-    setError(false);
-    const patternSaved = await recordPatternProgress({ gameId: 'y', patternId: PATTERN, evidence: 'seen', contextId: matchId });
-    const reviewSaved = patternSaved && await recordReviewCompleted('y', matchId);
-    setSaved(reviewSaved);
-    setError(!reviewSaved);
-    setPending(false);
-    saving.current = false;
+    saving.current = true; setPending(true); setError(false);
+    const ok = (await recordPatternProgress({ gameId: 'y', patternId: PATTERN, evidence: 'seen', contextId: matchId })) && await recordReviewCompleted('y', matchId);
+    setSaved(ok); setError(!ok); setPending(false); saving.current = false;
   }
 
   return <section data-y-learning aria-label={t('Revisão rápida pós-jogo')} className="my-4 rounded-xl border p-4 [border-color:var(--linha)]">
@@ -127,17 +101,13 @@ export function YReview({ decision, matchId }: { decision: YDecision; matchId: s
     <details className="my-3">
       <summary className="min-h-11 cursor-pointer">{t('Ver a posição antes da decisão')}</summary>
       <YBoard state={state} />
-      {(['jogador1', 'jogador2'] as const).map(player => <p key={player}>{msg('{0}: {1}', [t(player === 'jogador1' ? 'Jogador 1' : 'Jogador 2'), t(state.cores[player] === 'azul' ? 'Azul' : 'Vermelho')])}</p>)}
+      {(['jogador1', 'jogador2'] as const).map(p => <p key={p}>{msg('{0}: {1}', [t(p === 'jogador1' ? 'Jogador 1' : 'Jogador 2'), t(state.cores[p] === 'azul' ? 'Azul' : 'Vermelho')])}</p>)}
     </details>
-    <section aria-label={t('Jogada realizada')}>
-      <h4 className="font-bold mt-3">{t('Jogada realizada')}</h4>
-      <Consequence state={state} move={move} />
-    </section>
+    <section aria-label={t('Jogada realizada')}><h4 className="font-bold mt-3">{t('Jogada realizada')}</h4><Consequence state={state} move={move} /></section>
     <h4 className="font-bold mt-3">{t('Recomendação do computador')}</h4>
     <p>{t('O computador estima ligações futuras. Só as ligações já formadas demonstram os lados alcançados.')}</p>
     {same ? <p>{t('A recomendação coincide com a jogada realizada.')}</p>
-      : example.move ? <Consequence state={state} move={example.move} />
-        : !example.error && <p role="status">{t('A preparar o exemplo. Podes continuar a jogar.')}</p>}
+      : example.move ? <Consequence state={state} move={example.move} /> : !example.error && <p role="status">{t('A preparar o exemplo. Podes continuar a jogar.')}</p>}
     {example.error && <div role="alert">
       <p>{t('Não foi possível guardar a atividade ou preparar o exemplo. Tenta novamente.')}</p>
       <button className="btn btn-secondary" onClick={example.retry}>{t('Tentar novamente')}</button>
