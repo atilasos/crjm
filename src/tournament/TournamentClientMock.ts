@@ -18,10 +18,7 @@ import { toNetworkGameState } from './game-protocol';
 
 type Seat = 'player1' | 'player2';
 
-const BOT_NAMES = [
-  'Ana', 'Bruno', 'Carla', 'Diogo', 'Eva', 'Filipe', 'Gisela', 'Hugo',
-  'Inês', 'João', 'Kátia', 'Luís', 'Maria', 'Nuno', 'Olga', 'Pedro',
-];
+const BOT_NAMES = ['Ana', 'Bruno', 'Carla', 'Diogo', 'Eva', 'Filipe', 'Gisela', 'Hugo', 'Inês', 'João', 'Kátia', 'Luís', 'Maria', 'Nuno', 'Olga', 'Pedro'];
 
 const pick = <T,>(items: ArrayLike<T>): T => items[Math.floor(Math.random() * items.length)]!;
 const generateId = () => Math.random().toString(36).substring(2, 10);
@@ -30,12 +27,8 @@ const other = (seat: Seat): Seat => (seat === 'player1' ? 'player2' : 'player1')
 
 /** IA local de cada jogo (o bot). */
 const BOT_MOVES: Record<GameId, (state: any) => GameState | null> = {
-  'gatos-caes': iaGatosCaes,
-  dominorio: iaDominorio,
+  'gatos-caes': iaGatosCaes, dominorio: iaDominorio, produto: iaProduto, 'atari-go': iaAtariGo, nex: iaNex,
   quelhas: (state) => (state.trocaDisponivel && decidirTrocaComputador(state) ? trocarOrientacoes(state) : iaQuelhas(state)),
-  produto: iaProduto,
-  'atari-go': iaAtariGo,
-  nex: iaNex,
   y: (state) => {
     if (!('cores' in state)) return null;
     const action = getYMoves(state).find(move => move.type === 'swap') ?? getYMoves(state)[0];
@@ -68,26 +61,11 @@ export class TournamentClientMock implements TournamentClient {
   get tournamentState(): TournamentState | null { return this._tournamentState; }
   get reconnectionCode(): string | null { return this._reconnectionCode; }
 
-  setEventHandlers(events: Partial<TournamentClientEvents>): void {
-    this._events = { ...this._events, ...events };
-  }
-
-  private setStatus(status: ConnectionStatus): void {
-    this._status = status;
-    this._events.onConnectionStatusChange?.(status);
-  }
-
-  private emit(message: ServerMessage): void {
-    this._events.onMessage?.(message);
-  }
-
-  private info(message: string): void {
-    this.emit({ type: 'info', message });
-  }
-
-  private error(code: string, message: string): void {
-    this.emit({ type: 'error', code, message });
-  }
+  setEventHandlers(events: Partial<TournamentClientEvents>): void { this._events = { ...this._events, ...events }; }
+  private setStatus(status: ConnectionStatus): void { this._status = status; this._events.onConnectionStatusChange?.(status); }
+  private emit(message: ServerMessage): void { this._events.onMessage?.(message); }
+  private info(message: string): void { this.emit({ type: 'info', message }); }
+  private error(code: string, message: string): void { this.emit({ type: 'error', code, message }); }
 
   async connect(_serverUrl: string): Promise<void> {
     this.setStatus('connecting');
@@ -97,12 +75,7 @@ export class TournamentClientMock implements TournamentClient {
   }
 
   disconnect(): void {
-    this._playerId = null;
-    this._tournamentState = null;
-    this._match = null;
-    this._gameState = null;
-    this._gameId = null;
-    this._reconnectionCode = null;
+    this._playerId = this._tournamentState = this._match = this._gameState = this._gameId = this._reconnectionCode = null;
     this.setStatus('disconnected');
   }
 
@@ -135,13 +108,8 @@ export class TournamentClientMock implements TournamentClient {
     this._gameId = gameId;
     const me: Player = { id: this._playerId, name: playerName, classId, isOnline: true, isBot: false };
     const botName = pick(BOT_NAMES.filter(n => n !== playerName));
-    const bot: Player = {
-      id: generateId(),
-      name: botName,
-      classId: `${Math.floor(Math.random() * 4) + 5}º${String.fromCharCode(65 + Math.floor(Math.random() * 3))}`,
-      isOnline: true,
-      isBot: true,
-    };
+    const botClass = `${Math.floor(Math.random() * 4) + 5}º${String.fromCharCode(65 + Math.floor(Math.random() * 3))}`;
+    const bot: Player = { id: generateId(), name: botName, classId: botClass, isOnline: true, isBot: true };
 
     const tournamentId = generateId();
     this._tournamentState = {
@@ -170,17 +138,8 @@ export class TournamentClientMock implements TournamentClient {
     this._seat = Math.random() < 0.5 ? 'player1' : 'player2';
     const [p1, p2] = this._seat === 'player1' ? [me, bot] : [bot, me];
     const match: Match = {
-      id: generateId(),
-      round: 1,
-      bracket: 'winners',
-      player1: { id: p1.id, name: p1.name },
-      player2: { id: p2.id, name: p2.name },
-      score: { player1Wins: 0, player2Wins: 0 },
-      phase: 'waiting',
-      winnerId: null,
-      currentGame: 1,
-      bestOf: 3,
-      whoStartsCurrentGame: 'player1',
+      id: generateId(), round: 1, bracket: 'winners', player1: { id: p1.id, name: p1.name }, player2: { id: p2.id, name: p2.name },
+      score: { player1Wins: 0, player2Wins: 0 }, phase: 'waiting', winnerId: null, currentGame: 1, bestOf: 3, whoStartsCurrentGame: 'player1',
     };
     this._match = match;
     this._tournamentState.winnersMatches = [summary(match)];
@@ -269,14 +228,8 @@ export class TournamentClientMock implements TournamentClient {
     if (winnerRole) match.score[winnerRole === 'player1' ? 'player1Wins' : 'player2Wins']++;
 
     this.emit({
-      type: 'game_end',
-      matchId: match.id,
-      gameNumber: match.currentGame,
-      winnerId: winnerRole ? match[winnerRole]!.id : null,
-      winnerRole,
-      isDraw,
-      finalState: this._gameId ? toNetworkGameState(this._gameId, finalState) : finalState,
-      matchScore: { ...match.score },
+      type: 'game_end', matchId: match.id, gameNumber: match.currentGame, winnerId: winnerRole ? match[winnerRole]!.id : null, winnerRole, isDraw,
+      finalState: this._gameId ? toNetworkGameState(this._gameId, finalState) : finalState, matchScore: { ...match.score },
     });
 
     const { player1Wins, player2Wins } = match.score;
@@ -326,10 +279,7 @@ export class TournamentClientMock implements TournamentClient {
       phase: 'finished', championId: winner.id, championName: winner.name, winnersMatches: [summary(match)],
     });
     this.emit({
-      type: 'tournament_end',
-      tournamentId: this._tournamentState.tournamentId,
-      championId: winner.id,
-      championName: winner.name,
+      type: 'tournament_end', tournamentId: this._tournamentState.tournamentId, championId: winner.id, championName: winner.name,
       finalStandings: [
         { rank: 1, playerId: winner.id, playerName: winner.name },
         { rank: 2, playerId: loser.id, playerName: loser.name },

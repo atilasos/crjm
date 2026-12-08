@@ -248,9 +248,7 @@ export function fromNetworkQuelhasState(net: NetworkQuelhasState, modo: Modo = '
 // ============================================================================
 
 export type NetworkProdutoCelula = 'empty' | 'black' | 'white';
-export interface NetworkProdutoMove {
-  placements: Array<{ coord: { q: number; r: number }; color: 'black' | 'white' }>;
-}
+export interface NetworkProdutoMove { placements: Array<{ coord: { q: number; r: number }; color: 'black' | 'white' }> }
 export interface NetworkProdutoState {
   board: Record<string, NetworkProdutoCelula>; // key: "q,r"
   currentPlayer: Seat;
@@ -401,11 +399,7 @@ export function toNetworkNexMove(move: any): NetworkNexMove {
   }
   if (move.tipo === 'substituicao') {
     const substituicao = move as AcaoSubstituicao;
-    return {
-      type: 'convert',
-      neutralsToConvert: substituicao.neutrasParaProprias.map(toRowCol),
-      ownToNeutral: toRowCol(substituicao.propriaParaNeutra),
-    };
+    return { type: 'convert', neutralsToConvert: substituicao.neutrasParaProprias.map(toRowCol), ownToNeutral: toRowCol(substituicao.propriaParaNeutra) };
   }
   throw new Error('Invalid Nex move type');
 }
@@ -416,11 +410,7 @@ export function fromNetworkNexMove(move: NetworkNexMove): NexAcao | { tipo: 'swa
     return { tipo: 'colocacao', posPropria: toXY(move.ownPiece), posNeutra: toXY(move.neutralPiece) };
   }
   if (move.type === 'convert' && move.neutralsToConvert && move.ownToNeutral) {
-    return {
-      tipo: 'substituicao',
-      neutrasParaProprias: move.neutralsToConvert.map(toXY) as [NexPosicao, NexPosicao],
-      propriaParaNeutra: toXY(move.ownToNeutral),
-    };
+    return { tipo: 'substituicao', neutrasParaProprias: move.neutralsToConvert.map(toXY) as [NexPosicao, NexPosicao], propriaParaNeutra: toXY(move.ownToNeutral) };
   }
   throw new Error('Invalid network Nex move');
 }
@@ -457,12 +447,7 @@ export function fromNetworkNexState(net: NetworkNexState, modo: Modo = 'dois-jog
 // Faísca uses the same complete state on the server and client. No derived
 // turn, inventory or result is accepted as part of a submitted move.
 export type NetworkFaiscaState = FaiscaState;
-export interface NetworkFaiscaMove {
-  row: number;
-  col: number;
-  distance: 1 | 2 | 3;
-  direction: 'up' | 'right' | 'down' | 'left';
-}
+export interface NetworkFaiscaMove { row: number; col: number; distance: 1 | 2 | 3; direction: 'up' | 'right' | 'down' | 'left' }
 const FAISCA_NETWORK_DIRECTIONS: Record<Direcao, NetworkFaiscaMove['direction']> = {
   cima: 'up', direita: 'right', baixo: 'down', esquerda: 'left',
 };

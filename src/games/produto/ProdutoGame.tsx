@@ -1,36 +1,24 @@
 import { useTranslation } from '../../i18n/LanguageProvider';
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import type { AIResponseV1, DifficultyLevel } from '../../ai-core';
 import { getDifficultyProfile } from '../../ai-core/difficulty';
 import { selectReviewPattern } from '../../ai-core/review-patterns';
-import { GameLayout } from '../../components/GameLayout';
 import { DifficultySelector } from '../../components/DifficultySelector';
 import { useGamification } from '../../components/gamification/GamificationProvider';
 import { PlayerInfo } from '../../components/PlayerInfo';
 import { TrainingPathCard } from '../../components/TrainingPathCard';
-import { WinnerAnnouncement } from '../../components/WinnerAnnouncement';
-import { gerarPosicoesValidas, posToKey, LADO_TABULEIRO } from './types';
+import { gerarPosicoesValidas, posToKey } from './types';
 import type { ProdutoState, Posicao, JogadaDupla } from './types';
-import {
-  criarEstadoInicial,
-  colocarPeca,
-  cancelarJogadaEmCurso,
-  jogadaComputador,
-} from './logic';
+import { criarEstadoInicial, colocarPeca, cancelarJogadaEmCurso, jogadaComputador } from './logic';
 import type { GameMode, Player } from '../../types';
 import { ProdutoAIClient, decodeMove } from './ai/ai-client';
-import type { AIDifficulty } from './ai/types';
 import { INITIAL_METRICS } from './ai/types';
 import { withTimeout } from '../../utils/withTimeout';
 import { ProdutoV1Adapter, mapLevelToProdutoDifficulty } from './ai/v1-adapter';
 import { buildQuickReviewItems } from './ai/pedagogy-mvp';
-import { QuickReviewSection } from '../../components/game/QuickReviewSection';
 import { TutorPanel } from '../../components/game/TutorPanel';
 import { useGameOutcome, useTutorSession } from '../../components/game/useGameSession';
-
-interface ProdutoGameProps {
-  onVoltar: () => void;
-}
+import { AiThinking, GameShell, useGameReset } from '../../components/game/GameShell';
 
 const REGRAS = [
   'Tabuleiro hexagonal com 5 casas de lado.',
@@ -43,509 +31,226 @@ const REGRAS = [
   'O jogo termina quando o tabuleiro estiver cheio.',
 ];
 
-function formatPos(pos: Posicao): string {
-  return `(${pos.q},${pos.r})`;
-}
-
+const formatPos = (pos: Posicao) => `(${pos.q},${pos.r})`;
 function formatMove(move: JogadaDupla): string {
   const first = `${move.cor1} ${formatPos(move.pos1)}`;
-  if (!move.pos2 || !move.cor2) return first;
-  return `${first} + ${move.cor2} ${formatPos(move.pos2)}`;
+  return move.pos2 && move.cor2 ? `${first} + ${move.cor2} ${formatPos(move.pos2)}` : first;
 }
+/** Peças da jogada como «chave:cor», ordenadas — a ordem das duas peças não conta. */
+const pieces = (m: JogadaDupla) => [`${posToKey(m.pos1)}:${m.cor1}`, ...(m.pos2 && m.cor2 ? [`${posToKey(m.pos2)}:${m.cor2}`] : [])].sort().join('|');
+const sameProdutoMove = (a: JogadaDupla, b: JogadaDupla) => pieces(a) === pieces(b);
+const touches = (m: JogadaDupla | null | undefined, key: string) => !!m && (posToKey(m.pos1) === key || (!!m.pos2 && posToKey(m.pos2) === key));
 
-function sameProdutoMove(a: JogadaDupla, b: JogadaDupla): boolean {
-  const samePiece = (posA: Posicao, corA: string, posB: Posicao, corB: string) =>
-    posToKey(posA) === posToKey(posB) && corA === corB;
-  const direct =
-    samePiece(a.pos1, a.cor1, b.pos1, b.cor1) &&
-    ((!a.pos2 && !b.pos2) || (!!a.pos2 && !!b.pos2 && !!a.cor2 && !!b.cor2 && samePiece(a.pos2, a.cor2, b.pos2, b.cor2)));
-  if (direct) return true;
-  return !!a.pos2 && !!b.pos2 && !!a.cor2 && !!b.cor2 &&
-    samePiece(a.pos1, a.cor1, b.pos2, b.cor2) &&
-    samePiece(a.pos2, a.cor2, b.pos1, b.cor1);
-}
-
-function getSuggestedAction(
-  response: AIResponseV1<JogadaDupla, ProdutoState> | null,
-  hintLevel: 'H1' | 'H2' | 'H3',
-): string {
-  if (!response?.bestMove) {
-    return 'Compara o teu produto com o do adversário antes de escolher as duas peças.';
-  }
-
-  if (hintLevel === 'H1') {
-    return 'Compara primeiro jogadas que criem ou preservem dois grupos teus com valor próprio.';
-  }
-
+function getSuggestedAction(response: AIResponseV1<JogadaDupla, ProdutoState> | null, hintLevel: 'H1' | 'H2' | 'H3'): string {
+  if (!response?.bestMove) return 'Compara o teu produto com o do adversário antes de escolher as duas peças.';
+  if (hintLevel === 'H1') return 'Compara primeiro jogadas que criem ou preservem dois grupos teus com valor próprio.';
   if (hintLevel === 'H2') {
     return response.criticalThreats?.[0]
       ? 'Cria primeiro o teu segundo grupo útil antes de pensares em sabotar o rival.'
       : 'Procura uma dupla em que uma peça aumente o teu produto e a outra limite o do adversário.';
   }
-
   return 'Se estiveres bloqueado, começa pela opção destacada e confirma que no fim do turno continuas com dois grupos úteis.';
 }
 
-export function ProdutoGame({ onVoltar }: ProdutoGameProps) {
+// Geometria do tabuleiro (pointy-top), calculada uma vez.
+const HEX = 28;
+const hexToPixel = (q: number, r: number) => ({ x: HEX * Math.sqrt(3) * (q + r / 2), y: HEX * 1.5 * r });
+const POSICOES = gerarPosicoesValidas();
+const BOX = (() => {
+  const xs = POSICOES.map(p => hexToPixel(p.q, p.r).x), ys = POSICOES.map(p => hexToPixel(p.q, p.r).y);
+  const minX = Math.min(...xs) - HEX, minY = Math.min(...ys) - HEX;
+  return { minX, minY, width: Math.max(...xs) + HEX - minX, height: Math.max(...ys) + HEX - minY };
+})();
+const CELLS = POSICOES.map(pos => {
+  const { x, y } = hexToPixel(pos.q, pos.r);
+  const cx = x - BOX.minX, cy = y - BOX.minY;
+  const points = Array.from({ length: 6 }, (_, i) => {
+    const angle = Math.PI / 180 * (60 * i - 90); // -90 para começar do topo
+    return `${cx + HEX * Math.cos(angle)},${cy + HEX * Math.sin(angle)}`;
+  }).join(' ');
+  return { pos, key: posToKey(pos), cx, cy, points };
+});
+
+export function ProdutoGame({ onVoltar }: { onVoltar: () => void }) {
   const { t, msg } = useTranslation();
-  const {
-    acceptDifficultyRecommendation,
-    getDifficultyRecommendation,
-    recordAdaptiveDecision,
-    resetAdaptiveSession,
-  } = useGamification();
-  const [state, setState] = useState<ProdutoState>(() =>
-    criarEstadoInicial('vs-computador')
-  );
+  const { acceptDifficultyRecommendation, getDifficultyRecommendation, recordAdaptiveDecision } = useGamification();
+  const [state, setState] = useState<ProdutoState>(() => criarEstadoInicial('vs-computador'));
   const [humanPlayer, setHumanPlayer] = useState<Player>('jogador1');
   const [corSelecionada, setCorSelecionada] = useState<'preta' | 'branca'>('preta');
   const [difficultyLevel, setDifficultyLevel] = useState<DifficultyLevel>(3);
-  const aiDifficulty: AIDifficulty = mapLevelToProdutoDifficulty(difficultyLevel);
+  const aiDifficulty = mapLevelToProdutoDifficulty(difficultyLevel);
   const [aiMetrics, setAiMetrics] = useState(() => ({ ...INITIAL_METRICS }));
   const hintLevel = 'H3' as const;
-  const aiClientRef = useMemo(() => new ProdutoAIClient({ onMetricsUpdate: setAiMetrics }), []);
-  const tutorAdapterRef = useMemo(() => new ProdutoV1Adapter(), []);
-  const { showWinner: mostrarVencedor, setShowWinner: setMostrarVencedor, reviewRewarded, setReviewRewarded } =
-    useGameOutcome({ gameId: 'produto', state, humanPlayer, level: difficultyLevel });
+  const aiClient = useMemo(() => new ProdutoAIClient({ onMetricsUpdate: setAiMetrics }), []);
+  const tutorAdapter = useMemo(() => new ProdutoV1Adapter(), []);
+  const { showWinner, setShowWinner, reviewRewarded, setReviewRewarded } = useGameOutcome({ gameId: 'produto', state, humanPlayer, level: difficultyLevel });
+  const isVezDaIA = state.modo === 'vs-computador' && state.estado === 'a-jogar' && state.jogadorAtual !== humanPlayer;
   const tutor = useTutorSession({
-    gameId: 'produto',
-    state,
-    humanPlayer,
-    level: difficultyLevel,
+    gameId: 'produto', state, humanPlayer, level: difficultyLevel,
     enabled: state.modo === 'vs-computador' && state.estado === 'a-jogar' && state.jogadorAtual === humanPlayer,
-    compute: () => tutorAdapterRef.compute({
-      version: '1.0',
-      requestId: `produto-tutor-${Date.now()}`,
-      gameId: 'produto',
-      mode: 'tutor',
-      level: difficultyLevel,
-      state,
-      locale: 'pt-PT',
-    }),
-    cancel: () => tutorAdapterRef.cancel(),
+    compute: () => tutorAdapter.compute({ version: '1.0', requestId: `produto-tutor-${Date.now()}`, gameId: 'produto', mode: 'tutor', level: difficultyLevel, state, locale: 'pt-PT' }),
+    cancel: () => tutorAdapter.cancel(),
     historySize: Infinity,
   });
   const tutorResponse = tutor.response;
-  const showTutorSolution = tutor.showSolution;
+  const criticalThreat = tutor.criticalThreat;
 
-  // Gerar posições do tabuleiro uma vez
-  const posicoes = useMemo(() => gerarPosicoesValidas(), []);
-
-  // Efeito para jogada do computador
+  // Jogada do computador; sem jogada (ou jogada inválida) recorre à jogada de recurso.
   useEffect(() => {
-    if (
-      state.modo === 'vs-computador' &&
-      state.jogadorAtual !== humanPlayer &&
-      state.estado === 'a-jogar'
-    ) {
-      let cancelled = false;
-      let finished = false;
-      const timeBudgetMs = getDifficultyProfile(difficultyLevel).timeBudgetMs;
-      const maxWaitMs = timeBudgetMs + 250;
-      const timer = setTimeout(() => {
-        void (async () => {
-          try {
-            const move = await withTimeout(
-              aiClientRef.getBestMove(state, aiDifficulty, { timeBudgetMs }),
-              maxWaitMs,
-              () => aiClientRef.cancel()
-            );
-            if (cancelled) return;
+    if (!isVezDaIA) return;
+    let cancelled = false;
+    let finished = false;
+    const timeBudgetMs = getDifficultyProfile(difficultyLevel).timeBudgetMs;
+    const timer = setTimeout(() => void (async () => {
+      try {
+        const move = await withTimeout(aiClient.getBestMove(state, aiDifficulty, { timeBudgetMs }), timeBudgetMs + 250, () => aiClient.cancel());
+        if (cancelled) return;
+        const decoded = move ? decodeMove(move, aiClient.idxToPos) : null;
+        finished = true;
+        setState(prev => {
+          if (!decoded) return jogadaComputador(prev);
+          const st = colocarPeca(prev, decoded.pos1, decoded.cor1);
+          return decoded.pos2 && decoded.cor2 ? colocarPeca(st, decoded.pos2, decoded.cor2) : st;
+        });
+      } catch (e) {
+        if (cancelled || (e instanceof Error && e.message === 'cancelled')) return;
+        finished = true;
+        setState(prev => jogadaComputador(prev));
+      }
+    })(), 250);
+    return () => { cancelled = true; clearTimeout(timer); if (!finished) aiClient.cancel(); };
+  }, [state, humanPlayer, aiDifficulty, difficultyLevel, aiClient]);
 
-            if (!move) {
-              finished = true;
-              setState(prev => jogadaComputador(prev));
-              return;
-            }
+  useEffect(() => { setCorSelecionada(state.jogadorAtual === 'jogador1' ? 'preta' : 'branca'); }, [state.jogadorAtual]);
+  useEffect(() => () => { aiClient.terminate(); tutorAdapter.terminate(); }, [aiClient, tutorAdapter]);
 
-            const decoded = decodeMove(move, aiClientRef.idxToPos);
-            if (!decoded) {
-              finished = true;
-              setState(prev => jogadaComputador(prev));
-              return;
-            }
-
-            finished = true;
-            setState(prev => {
-              let st = colocarPeca(prev, decoded.pos1, decoded.cor1);
-              if (decoded.pos2 && decoded.cor2) {
-                st = colocarPeca(st, decoded.pos2, decoded.cor2);
-              }
-              return st;
-            });
-          } catch (e) {
-            if (cancelled) return;
-            if (e instanceof Error && e.message === 'cancelled') return;
-            finished = true;
-            setState(prev => jogadaComputador(prev));
-          }
-        })();
-      }, 250);
-      return () => {
-        cancelled = true;
-        clearTimeout(timer);
-        if (!finished) aiClientRef.cancel();
-      };
-    }
-  }, [state, humanPlayer, aiDifficulty, difficultyLevel, aiClientRef]);
-
-  // Atualizar cor selecionada baseado no jogador atual
-  useEffect(() => {
-    setCorSelecionada(state.jogadorAtual === 'jogador1' ? 'preta' : 'branca');
-  }, [state.jogadorAtual]);
-
-  const handleCellClick = useCallback((pos: Posicao) => {
-    if (state.estado !== 'a-jogar') return;
-    if (state.modo === 'vs-computador' && state.jogadorAtual !== humanPlayer) return;
-    if (state.tabuleiro[posToKey(pos)] !== 'vazia') return;
-
-    const finishesTurn = state.primeiraJogada || state.jogadaEmCurso.pos1 !== null;
-    if (finishesTurn && tutor.current) {
+  const isVezDoHumano = state.modo === 'dois-jogadores' || state.jogadorAtual === humanPlayer;
+  const handleCellClick = (pos: Posicao) => {
+    if (state.estado !== 'a-jogar' || !isVezDoHumano || state.tabuleiro[posToKey(pos)] !== 'vazia') return;
+    const { pos1, cor1 } = state.jogadaEmCurso;
+    if ((state.primeiraJogada || pos1 !== null) && tutor.current) {
       const played: JogadaDupla = state.primeiraJogada
         ? { pos1: pos, cor1: corSelecionada, pos2: null, cor2: null }
-        : {
-            pos1: state.jogadaEmCurso.pos1!,
-            cor1: state.jogadaEmCurso.cor1!,
-            pos2: pos,
-            cor2: corSelecionada,
-          };
-      recordAdaptiveDecision('produto', {
-        successful: tutor.current.topMoves.some(({ move }) => sameProdutoMove(move, played)),
-        usedHint: tutor.thinking.usedHint,
-      });
+        : { pos1: pos1!, cor1: cor1!, pos2: pos, cor2: corSelecionada };
+      recordAdaptiveDecision('produto', { successful: tutor.current.topMoves.some(({ move }) => sameProdutoMove(move, played)), usedHint: tutor.thinking.usedHint });
     }
-
     setState(prev => colocarPeca(prev, pos, corSelecionada));
-  }, [state, humanPlayer, corSelecionada, tutor.current, recordAdaptiveDecision, tutor.thinking.usedHint]);
-
-  const handleCancelar = useCallback(() => {
-    setState(prev => cancelarJogadaEmCurso(prev));
-  }, []);
-
-  const novoJogo = useCallback(() => {
-    setState(criarEstadoInicial(state.modo));
-    setMostrarVencedor(false);
-    tutor.reset();
-    setReviewRewarded(false);
-    resetAdaptiveSession('produto');
-  }, [resetAdaptiveSession, state.modo]);
-
-  const trocarModo = useCallback(() => {
-    const novoModo: GameMode = state.modo === 'vs-computador' ? 'dois-jogadores' : 'vs-computador';
-    setState(criarEstadoInicial(novoModo));
-    setMostrarVencedor(false);
-    setHumanPlayer('jogador1');
-    tutor.reset();
-    setReviewRewarded(false);
-  }, [state.modo]);
-
-  const handleChangeHumanPlayer = useCallback((player: Player) => {
-    setHumanPlayer(player);
-    setState(criarEstadoInicial('vs-computador'));
-    setMostrarVencedor(false);
-    tutor.reset();
-    setReviewRewarded(false);
-  }, []);
-
-  useEffect(() => {
-    return () => aiClientRef.terminate();
-  }, [aiClientRef]);
-
-  useEffect(() => {
-    return () => tutorAdapterRef.terminate();
-  }, [tutorAdapterRef]);
-
-  // Converter coordenadas axiais para posição no ecrã (pointy-top orientation)
-  const hexToPixel = (q: number, r: number, size: number) => {
-    const x = size * Math.sqrt(3) * (q + r / 2);
-    const y = size * (3 / 2) * r;
-    return { x, y };
   };
+  const { novoJogo, trocarModo, changeHumanPlayer } = useGameReset({
+    gameId: 'produto', modo: state.modo, setHumanPlayer,
+    restart: (modo: GameMode) => { setState(criarEstadoInicial(modo)); setShowWinner(false); tutor.reset(); setReviewRewarded(false); },
+  });
 
-  // Calcular bounding box do tabuleiro
-  const boundingBox = useMemo(() => {
-    const size = 28; // Tamanho base do hexágono
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-
-    for (const pos of posicoes) {
-      const { x, y } = hexToPixel(pos.q, pos.r, size);
-      minX = Math.min(minX, x - size);
-      maxX = Math.max(maxX, x + size);
-      minY = Math.min(minY, y - size);
-      maxY = Math.max(maxY, y + size);
-    }
-
-    return { minX, maxX, minY, maxY, width: maxX - minX, height: maxY - minY };
-  }, [posicoes]);
-
-  // Renderizar hexágono
-  const renderHex = (pos: Posicao) => {
-    const size = 28;
-    const { x, y } = hexToPixel(pos.q, pos.r, size);
-    const key = posToKey(pos);
+  const renderHex = ({ pos, key, cx, cy, points }: typeof CELLS[number]) => {
     const celula = state.tabuleiro[key];
-    const isVezDoHumano = state.modo === 'dois-jogadores' || state.jogadorAtual === humanPlayer;
-    const isPrimeiraJogadaEmCurso = state.jogadaEmCurso.pos1 !== null &&
-      state.jogadaEmCurso.pos1.q === pos.q && state.jogadaEmCurso.pos1.r === pos.r;
-
-    // Pontos do hexágono (pointy-top: vértice no topo)
-    const pontos = [];
-    for (let i = 0; i < 6; i++) {
-      const angle = Math.PI / 180 * (60 * i - 90); // -90 para começar do topo
-      pontos.push(`${x + size * Math.cos(angle) - boundingBox.minX},${y + size * Math.sin(angle) - boundingBox.minY}`);
-    }
-
-    const isVazia = celula === 'vazia';
-    const podeCelula = isVazia && state.estado === 'a-jogar' && isVezDoHumano;
-    const isRecommended =
-      showTutorSolution && tutorResponse?.bestMove &&
-      (posToKey(tutorResponse.bestMove.pos1) === key ||
-        (tutorResponse.bestMove.pos2 && posToKey(tutorResponse.bestMove.pos2) === key));
-    const threatMove = criticalThreat?.counterMove;
-    const isThreat =
-      threatMove &&
-      (posToKey(threatMove.pos1) === key ||
-        (threatMove.pos2 && posToKey(threatMove.pos2) === key));
-
+    const emCurso = state.jogadaEmCurso.pos1 !== null && posToKey(state.jogadaEmCurso.pos1) === key;
+    const podeCelula = celula === 'vazia' && state.estado === 'a-jogar' && isVezDoHumano;
+    const recommended = tutor.showSolution && touches(tutorResponse?.bestMove, key);
+    const threat = touches(criticalThreat?.counterMove, key);
     return (
       <g key={key} onClick={() => podeCelula && handleCellClick(pos)} style={{ cursor: podeCelula ? 'pointer' : 'default' }}>
-        <polygon
-          points={pontos.join(' ')}
-          fill={celula === 'vazia' ? '#f5f5f5' : celula === 'preta' ? '#1f2937' : '#f9fafb'}
-          stroke={isRecommended ? '#f59e0b' : isThreat ? '#f43f5e' : isPrimeiraJogadaEmCurso ? '#10b981' : '#9ca3af'}
-          strokeWidth={isRecommended || isThreat ? 4 : isPrimeiraJogadaEmCurso ? 3 : 1.5}
-          className={podeCelula ? 'hover:fill-gray-200 transition-colors' : ''}
-        />
+        <polygon points={points} fill={celula === 'vazia' ? '#f5f5f5' : celula === 'preta' ? '#1f2937' : '#f9fafb'}
+          stroke={recommended ? '#f59e0b' : threat ? '#f43f5e' : emCurso ? '#10b981' : '#9ca3af'} strokeWidth={recommended || threat ? 4 : emCurso ? 3 : 1.5}
+          className={podeCelula ? 'hover:fill-gray-200 transition-colors' : ''} />
         {celula !== 'vazia' && (
-          <circle
-            cx={x - boundingBox.minX}
-            cy={y - boundingBox.minY}
-            r={size * 0.6}
-            fill={celula === 'preta' ? 'url(#gradPreta)' : 'url(#gradBranca)'}
-            stroke={celula === 'preta' ? '#000' : '#6366f1'}
-            strokeWidth={celula === 'preta' ? 1 : 2}
-            filter={celula === 'branca' ? 'url(#shadowBranca)' : undefined}
-          />
+          <circle cx={cx} cy={cy} r={HEX * 0.6} fill={celula === 'preta' ? 'url(#gradPreta)' : 'url(#gradBranca)'} stroke={celula === 'preta' ? '#000' : '#6366f1'}
+            strokeWidth={celula === 'preta' ? 1 : 2} filter={celula === 'branca' ? 'url(#shadowBranca)' : undefined} />
         )}
       </g>
     );
   };
 
-  // Verificar quantas peças faltam na jogada atual
-  const pecasFaltam = state.primeiraJogada ? 1 : (state.jogadaEmCurso.pos1 === null ? 2 : 1);
-
-  const isVezDaIA =
-    state.modo === 'vs-computador' &&
-    state.estado === 'a-jogar' &&
-    state.jogadorAtual !== humanPlayer;
-  const criticalThreat = tutor.criticalThreat;
-  const quickReviewItems = buildQuickReviewItems(tutor.history);
-  const reviewPattern = selectReviewPattern('produto', tutor.history.at(-1) ?? tutorResponse);
-  const difficultyRecommendation = getDifficultyRecommendation('produto', difficultyLevel);
+  const pecasFaltam = state.primeiraJogada || state.jogadaEmCurso.pos1 !== null ? 1 : 2;
+  const score = (nome: string, s: ProdutoState['pontuacaoPretas'], className: string) => (
+    <div className={`rounded-xl p-3 text-center ${className}`}>
+      <div className="text-xs opacity-75 mb-1">{t(nome)}</div>
+      <div className="text-2xl font-bold">{s.produto}</div>
+      <div className="text-xs opacity-75">{s.maiorGrupo} × {s.segundoMaiorGrupo}</div>
+      <div className="text-xs opacity-50 mt-1">{s.totalPecas}{t(" peças")}</div>
+    </div>
+  );
+  const OFF = 'border [background:transparent] [color:var(--tinta)] [border-color:var(--linha)] hover:[border-color:var(--tinta-suave)]';
 
   return (
-    <GameLayout titulo="Produto" regras={REGRAS} onVoltar={onVoltar}>
-      <div className="flex flex-col gap-4">
-        {/* Info do jogador — em mobile desce para depois do tabuleiro */}
-        <div className="order-5 lg:order-1">
-          <PlayerInfo
-            modo={state.modo}
-            jogadorAtual={state.jogadorAtual}
-            estado={state.estado}
-            nomeJogador1="Pretas"
-            nomeJogador2="Brancas"
-            corJogador1="bg-gray-900"
-            corJogador2="bg-gray-200"
-            humanPlayer={humanPlayer}
-            onChangeHumanPlayer={handleChangeHumanPlayer}
-            onNovoJogo={novoJogo}
-            onTrocarModo={trocarModo}
-          />
-        </div>
-
-        <div className="order-7 lg:order-2">
-          <TrainingPathCard gameId="produto" />
-        </div>
-
-        {/* Configuração de IA (só no modo vs-computador) */}
-        {state.modo === 'vs-computador' && (
-          <div className="space-y-2 order-6 lg:order-3">
-            <DifficultySelector
-              level={difficultyLevel}
-              onChange={setDifficultyLevel}
-              disabled={aiMetrics.isThinking}
-              recommendation={difficultyRecommendation}
-              canAcceptRecommendation={state.estado !== 'a-jogar'}
-              onAcceptRecommendation={(level) => {
-                setDifficultyLevel(level);
-                acceptDifficultyRecommendation('produto');
-              }}
-            />
-            <div className="text-xs [color:var(--tinta-suave)] flex items-center justify-between">
-              <span>{t(aiMetrics.isThinking ? 'A pensar…' : 'Pronto')}</span>
-              <span>{t(aiMetrics.usedWasm ? `WASM (${aiMetrics.lastTimeMs.toFixed(0)}ms)` : 'Fallback')}</span>
-            </div>
-          </div>
-        )}
-
-        {state.estado === 'a-jogar' && state.modo === 'vs-computador' && state.jogadorAtual === humanPlayer && (
-          <div className="space-y-3 order-4 lg:order-4">
-            <TutorPanel
-              game="produto"
-              tutor={tutor}
-              response={tutorResponse}
-              loading={tutor.loading}
-              insight="Procura duas peças que criem grupos teus e, se possível, prejudiquem o produto adversário."
-              suggestedAction={getSuggestedAction(tutorResponse, hintLevel)}
-              hintLevel={hintLevel}
-              formatMove={formatMove}
-            />
-          </div>
-        )}
-
-        {/* Painel de pontuação */}
-        <div className="grid grid-cols-2 gap-4 order-3 lg:order-5">
-          <div className="bg-gray-900 text-white rounded-xl p-3 text-center">
-            <div className="text-xs opacity-75 mb-1">{t("Pretas")}</div>
-            <div className="text-2xl font-bold">{t(state.pontuacaoPretas.produto)}</div>
-            <div className="text-xs opacity-75">
-              {t(state.pontuacaoPretas.maiorGrupo)} × {t(state.pontuacaoPretas.segundoMaiorGrupo)}
-            </div>
-            <div className="text-xs opacity-50 mt-1">
-              {t(state.pontuacaoPretas.totalPecas)}{t(" peças")}</div>
-          </div>
-          <div className="rounded-xl p-3 text-center border-2 [background:var(--painel)] [color:var(--tinta)] [border-color:var(--linha)]">
-            <div className="text-xs opacity-75 mb-1">{t("Brancas")}</div>
-            <div className="text-2xl font-bold">{t(state.pontuacaoBrancas.produto)}</div>
-            <div className="text-xs opacity-75">
-              {t(state.pontuacaoBrancas.maiorGrupo)} × {t(state.pontuacaoBrancas.segundoMaiorGrupo)}
-            </div>
-            <div className="text-xs opacity-50 mt-1">
-              {t(state.pontuacaoBrancas.totalPecas)}{t(" peças")}</div>
+    <GameShell gameId="produto" titulo="Produto" regras={REGRAS} onVoltar={onVoltar} state={state} names={['Pretas', 'Brancas']} humanPlayer={humanPlayer}
+      showWinner={showWinner} onCloseWinner={() => setShowWinner(false)} onNovoJogo={novoJogo}
+      review={{
+        description: 'Revê até 2 momentos e confirma onde podias melhorar o teu produto sem ajudar o adversário.', items: buildQuickReviewItems(tutor.history),
+        pattern: selectReviewPattern('produto', tutor.history.at(-1) ?? tutorResponse), rewarded: reviewRewarded, onRewarded: () => setReviewRewarded(true),
+      }}>
+      {/* Info do jogador — em mobile desce para depois do tabuleiro */}
+      <div className="order-5 lg:order-1">
+        <PlayerInfo modo={state.modo} jogadorAtual={state.jogadorAtual} estado={state.estado} nomeJogador1="Pretas" nomeJogador2="Brancas" corJogador1="bg-gray-900" corJogador2="bg-gray-200"
+          humanPlayer={humanPlayer} onChangeHumanPlayer={changeHumanPlayer} onNovoJogo={novoJogo} onTrocarModo={trocarModo} />
+      </div>
+      <div className="order-7 lg:order-2"><TrainingPathCard gameId="produto" /></div>
+      {state.modo === 'vs-computador' && (
+        <div className="space-y-2 order-6 lg:order-3">
+          <DifficultySelector level={difficultyLevel} onChange={setDifficultyLevel} disabled={aiMetrics.isThinking} recommendation={getDifficultyRecommendation('produto', difficultyLevel)}
+            canAcceptRecommendation={state.estado !== 'a-jogar'} onAcceptRecommendation={(level) => { setDifficultyLevel(level); acceptDifficultyRecommendation('produto'); }} />
+          <div className="text-xs [color:var(--tinta-suave)] flex items-center justify-between">
+            <span>{t(aiMetrics.isThinking ? 'A pensar…' : 'Pronto')}</span>
+            <span>{t(aiMetrics.usedWasm ? `WASM (${aiMetrics.lastTimeMs.toFixed(0)}ms)` : 'Fallback')}</span>
           </div>
         </div>
-
-        {/* Seletor de cor (só se não é primeira jogada) */}
-        {!state.primeiraJogada && state.estado === 'a-jogar' &&
-          (state.modo === 'dois-jogadores' || state.jogadorAtual === humanPlayer) && (
-            <div className="rounded-xl p-3 border-2 order-2 lg:order-6 [background:var(--painel)] [border-color:var(--ouro)]">
-              <p className="text-sm mb-2 text-center font-medium [color:var(--tinta)]">{msg("Cor a colocar — peças restantes: {0}", [pecasFaltam])}
-              </p>
-              <div className="flex justify-center gap-3">
-                <button
-                  onClick={() => setCorSelecionada('preta')}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-sm transition-all ${corSelecionada === 'preta'
-                      ? 'bg-gray-900 text-white ring-2 ring-[var(--ouro)]'
-                      : 'border [background:transparent] [color:var(--tinta)] [border-color:var(--linha)] hover:[border-color:var(--tinta-suave)]'
-                    }`}
-                >
-                  <div className="w-4 h-4 rounded-full bg-gray-900 border border-gray-600"></div>{t("Preta")}</button>
-                <button
-                  onClick={() => setCorSelecionada('branca')}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-sm transition-all ${corSelecionada === 'branca'
-                      ? 'border ring-2 ring-[var(--ouro)] [background:var(--painel)] [color:var(--tinta)] [border-color:var(--tinta-suave)]'
-                      : 'border [background:transparent] [color:var(--tinta)] [border-color:var(--linha)] hover:[border-color:var(--tinta-suave)]'
-                    }`}
-                >
-                  <div className="w-4 h-4 rounded-full bg-gradient-to-br from-indigo-50 to-indigo-200 border-2 border-indigo-400"></div>{t("Branca")}</button>
-              </div>
-              {state.jogadaEmCurso.pos1 !== null && (
-                <div className="mt-2 flex justify-center">
-                  <button
-                    onClick={handleCancelar}
-                    className="text-sm underline [color:var(--perigo)] hover:opacity-80"
-                  >{t("Cancelar primeira peça")}</button>
-                </div>
-              )}
+      )}
+      {state.estado === 'a-jogar' && state.modo === 'vs-computador' && state.jogadorAtual === humanPlayer && (
+        <div className="space-y-3 order-4 lg:order-4">
+          <TutorPanel game="produto" tutor={tutor} response={tutorResponse} loading={tutor.loading}
+            insight="Procura duas peças que criem grupos teus e, se possível, prejudiquem o produto adversário."
+            suggestedAction={getSuggestedAction(tutorResponse, hintLevel)} hintLevel={hintLevel} formatMove={formatMove} />
+        </div>
+      )}
+      <div className="grid grid-cols-2 gap-4 order-3 lg:order-5">
+        {score('Pretas', state.pontuacaoPretas, 'bg-gray-900 text-white')}
+        {score('Brancas', state.pontuacaoBrancas, 'border-2 [background:var(--painel)] [color:var(--tinta)] [border-color:var(--linha)]')}
+      </div>
+      {!state.primeiraJogada && state.estado === 'a-jogar' && isVezDoHumano && (
+        <div className="rounded-xl p-3 border-2 order-2 lg:order-6 [background:var(--painel)] [border-color:var(--ouro)]">
+          <p className="text-sm mb-2 text-center font-medium [color:var(--tinta)]">{msg("Cor a colocar — peças restantes: {0}", [pecasFaltam])}</p>
+          <div className="flex justify-center gap-3">
+            <button onClick={() => setCorSelecionada('preta')}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-sm transition-all ${corSelecionada === 'preta' ? 'bg-gray-900 text-white ring-2 ring-[var(--ouro)]' : OFF}`}>
+              <div className="w-4 h-4 rounded-full bg-gray-900 border border-gray-600"></div>{t("Preta")}</button>
+            <button onClick={() => setCorSelecionada('branca')}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-sm transition-all ${corSelecionada === 'branca' ? 'border ring-2 ring-[var(--ouro)] [background:var(--painel)] [color:var(--tinta)] [border-color:var(--tinta-suave)]' : OFF}`}>
+              <div className="w-4 h-4 rounded-full bg-gradient-to-br from-indigo-50 to-indigo-200 border-2 border-indigo-400"></div>{t("Branca")}</button>
+          </div>
+          {state.jogadaEmCurso.pos1 !== null && (
+            <div className="mt-2 flex justify-center">
+              <button onClick={() => setState(prev => cancelarJogadaEmCurso(prev))} className="text-sm underline [color:var(--perigo)] hover:opacity-80">{t("Cancelar primeira peça")}</button>
             </div>
           )}
-
-        {/* Tabuleiro hexagonal */}
-        <div className="game-container order-1 lg:order-7">
-          <div className="flex justify-center w-full">
-            <svg
-              viewBox={`-10 -10 ${boundingBox.width + 20} ${boundingBox.height + 20}`}
-              className="w-full h-auto max-w-[400px]"
-            >
-              <defs>
-                <linearGradient id="gradPreta" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#374151" />
-                  <stop offset="100%" stopColor="#111827" />
-                </linearGradient>
-                <linearGradient id="gradBranca" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#f0f4ff" />
-                  <stop offset="50%" stopColor="#e0e7ff" />
-                  <stop offset="100%" stopColor="#c7d2fe" />
-                </linearGradient>
-                <filter id="shadowBranca" x="-50%" y="-50%" width="200%" height="200%">
-                  <feDropShadow dx="0" dy="1" stdDeviation="1.5" floodColor="#6366f1" floodOpacity="0.4" />
-                </filter>
-              </defs>
-              {t(posicoes.map(pos => renderHex(pos)))}
-            </svg>
-          </div>
-
-          {/* Legenda */}
-          <div className="mt-4 flex justify-center gap-6 text-sm [color:var(--tinta-suave-no-papel)]">
-            <div className="flex items-center gap-2">
-              <div className="w-5 h-5 rounded-full bg-gradient-to-br from-gray-700 to-gray-900 border border-gray-600"></div>
-              <span>{t("Pretas (J1)")}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-5 h-5 rounded-full bg-gradient-to-br from-indigo-50 to-indigo-200 border-2 border-indigo-400 shadow-sm shadow-indigo-300"></div>
-              <span>{t("Brancas (J2)")}</span>
-            </div>
-          </div>
-
-          {/* Dica de jogada */}
-          <div className="mt-2 text-center text-sm [color:var(--tinta-suave-no-papel)]">
-            {state.estado === 'a-jogar' && (
-              isVezDaIA ? (
-                <span className="flex items-center justify-center gap-2 font-medium [color:var(--jogo-produto)]">
-                  <span
-                    className="inline-block w-4 h-4 border-2 rounded-full animate-spin"
-                    style={{ borderColor: 'var(--jogo-produto)', borderTopColor: 'transparent' }}
-                  ></span>{t("IA a pensar…")}</span>
-              ) : (
-                <>
-                  {state.primeiraJogada
-                    ? t('Pretas: coloca a primeira peça (apenas 1 nesta jogada)')
-                    : msg('{0} — peças por colocar: {1}', [t(state.jogadorAtual === 'jogador1' ? 'Pretas' : 'Brancas'), pecasFaltam])
-                  }
-                  {t(' ')}{t("• Casas livres: ")}{t(state.casasVazias.length)}
-                </>
-              )
-            )}
-          </div>
-
-          {/* Dica de estratégia */}
-          <div className="mt-3 rounded-lg p-2 text-xs text-center border [background:color-mix(in_srgb,var(--ouro)_12%,var(--papel))] [border-color:color-mix(in_srgb,var(--ouro)_45%,var(--linha-no-papel))] [color:var(--tinta-no-papel)]">
-            <strong>{t("Dica:")}</strong>{t(" Podes colocar peças do adversário para unir os grupos dele e reduzir a pontuação a 0!")}</div>
         </div>
-        {state.estado !== 'a-jogar' && quickReviewItems.length > 0 && (
-          <QuickReviewSection
-            gameId="produto"
-            description="Revê até 2 momentos e confirma onde podias melhorar o teu produto sem ajudar o adversário."
-            items={quickReviewItems}
-            pattern={reviewPattern}
-            rewarded={reviewRewarded}
-            onRewarded={() => setReviewRewarded(true)}
-          />
-        )}
-      </div>
-
-      {/* Anúncio de vencedor */}
-      {mostrarVencedor && (
-        <WinnerAnnouncement
-          estado={state.estado}
-          modo={state.modo}
-          nomeJogador1="Pretas"
-          nomeJogador2="Brancas"
-          humanoEhJogador1={humanPlayer === 'jogador1'}
-          onFechar={() => setMostrarVencedor(false)}
-          onNovoJogo={novoJogo}
-        />
       )}
-    </GameLayout>
+      <div className="game-container order-1 lg:order-7">
+        <div className="flex justify-center w-full">
+          <svg viewBox={`-10 -10 ${BOX.width + 20} ${BOX.height + 20}`} className="w-full h-auto max-w-[400px]">
+            <defs>
+              <linearGradient id="gradPreta" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#374151" /><stop offset="100%" stopColor="#111827" /></linearGradient>
+              <linearGradient id="gradBranca" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#f0f4ff" /><stop offset="50%" stopColor="#e0e7ff" /><stop offset="100%" stopColor="#c7d2fe" />
+              </linearGradient>
+              <filter id="shadowBranca" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="1" stdDeviation="1.5" floodColor="#6366f1" floodOpacity="0.4" /></filter>
+            </defs>
+            {CELLS.map(renderHex)}
+          </svg>
+        </div>
+        <div className="mt-4 flex justify-center gap-6 text-sm [color:var(--tinta-suave-no-papel)]">
+          <div className="flex items-center gap-2"><div className="w-5 h-5 rounded-full bg-gradient-to-br from-gray-700 to-gray-900 border border-gray-600"></div><span>{t("Pretas (J1)")}</span></div>
+          <div className="flex items-center gap-2"><div className="w-5 h-5 rounded-full bg-gradient-to-br from-indigo-50 to-indigo-200 border-2 border-indigo-400 shadow-sm shadow-indigo-300"></div><span>{t("Brancas (J2)")}</span></div>
+        </div>
+        <div className="mt-2 text-center text-sm [color:var(--tinta-suave-no-papel)]">
+          {state.estado === 'a-jogar' && (isVezDaIA ? <AiThinking color="var(--jogo-produto)" spinner="var(--jogo-produto)" /> : <>
+            {state.primeiraJogada
+              ? t('Pretas: coloca a primeira peça (apenas 1 nesta jogada)')
+              : msg('{0} — peças por colocar: {1}', [t(state.jogadorAtual === 'jogador1' ? 'Pretas' : 'Brancas'), pecasFaltam])}
+            {t(' ')}{t("• Casas livres: ")}{state.casasVazias.length}
+          </>)}
+        </div>
+        <div className="mt-3 rounded-lg p-2 text-xs text-center border [background:color-mix(in_srgb,var(--ouro)_12%,var(--papel))] [border-color:color-mix(in_srgb,var(--ouro)_45%,var(--linha-no-papel))] [color:var(--tinta-no-papel)]">
+          <strong>{t("Dica:")}</strong>{t(" Podes colocar peças do adversário para unir os grupos dele e reduzir a pontuação a 0!")}</div>
+      </div>
+    </GameShell>
   );
 }

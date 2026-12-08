@@ -1,20 +1,7 @@
-/**
- * Cliente WebSocket real para ligar ao servidor de torneios.
- * 
- * Implementa a interface TournamentClient usando WebSocket do browser.
- */
-
+/** Cliente WebSocket real (browser) para ligar ao servidor de torneios. */
 import { tournamentStateFromUpdate } from './protocol';
-import type {
-  ClientMessage,
-  ServerMessage,
-  TournamentState,
-} from './protocol';
-import type {
-  TournamentClient,
-  TournamentClientEvents,
-  ConnectionStatus,
-} from './TournamentClient';
+import type { ClientMessage, ServerMessage, TournamentState } from './protocol';
+import type { TournamentClient, TournamentClientEvents, ConnectionStatus } from './TournamentClient';
 
 /**
  * Identificador aleatório da sessão do cliente. `crypto.randomUUID` só existe em
@@ -31,11 +18,8 @@ export function makeSessionId(cryptoApi: Partial<Crypto> | undefined = globalThi
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }
 
-/** Tempo máximo de uma tentativa de recuperação (abrir o socket e receber `welcome`). */
-const RECOVERY_ATTEMPT_TIMEOUT_MS = 8000;
-
-/** Ajustes de tempo (os testes encurtam-nos). */
-export const recoveryTiming = { attemptTimeoutMs: RECOVERY_ATTEMPT_TIMEOUT_MS, maxDelayMs: 10000, baseDelayMs: 1000 };
+/** Ajustes de tempo (os testes encurtam-nos); `attemptTimeoutMs` limita abrir o socket e receber `welcome`. */
+export const recoveryTiming = { attemptTimeoutMs: 8000, maxDelayMs: 10000, baseDelayMs: 1000 };
 const RECOVERY_GAVE_UP = 'Não foi possível voltar a ligar. Carrega em «Reconectar».';
 const LOST_WITHOUT_CODE = 'Ligação perdida. Volta a inscrever-te.';
 const UNREACHABLE = 'Não foi possível ligar ao servidor. Confirma o endereço.';
@@ -63,25 +47,12 @@ export class TournamentWebSocketClient implements TournamentClient {
   /** À espera de `welcome` depois de uma reentrada: pedida pelo aluno ou automática. */
   private _joinMode: 'manual' | 'auto' | null = null;
 
-  get status(): ConnectionStatus {
-    return this._status;
-  }
-
-  get playerId(): string | null {
-    return this._playerId;
-  }
-
-  get tournamentState(): TournamentState | null {
-    return this._tournamentState;
-  }
-
-  get reconnectionCode(): string | null {
-    return this._reconnectionCode ?? this._pendingCode;
-  }
-
-  setEventHandlers(events: Partial<TournamentClientEvents>): void {
-    this._events = { ...this._events, ...events };
-  }
+  get status(): ConnectionStatus { return this._status; }
+  get playerId(): string | null { return this._playerId; }
+  get tournamentState(): TournamentState | null { return this._tournamentState; }
+  get reconnectionCode(): string | null { return this._reconnectionCode ?? this._pendingCode; }
+  setEventHandlers(events: Partial<TournamentClientEvents>): void { this._events = { ...this._events, ...events }; }
+  private notifyStatus(status: ConnectionStatus, reason?: string): void { this._events.onConnectionStatusChange?.(status, reason); }
 
   async connect(serverUrl: string): Promise<void> {
     // Limpa tentativas anteriores e um socket anterior (ignorado a partir daqui).
@@ -92,7 +63,7 @@ export class TournamentWebSocketClient implements TournamentClient {
 
     this._serverUrl = serverUrl;
     this._status = 'connecting';
-    this._events.onConnectionStatusChange?.('connecting');
+    this.notifyStatus('connecting');
 
     return new Promise((resolve, reject) => {
       // A promessa resolve-se uma única vez (abertura, erro ou fecho antes de abrir).
@@ -101,19 +72,9 @@ export class TournamentWebSocketClient implements TournamentClient {
       const fail = (error: Error) => { if (!settled) { settled = true; reject(error); } };
       let failure: string | undefined;
       try {
-        // Converte http/https para ws/wss se necessário
-        let wsUrl = serverUrl;
-        if (wsUrl.startsWith('http://')) {
-          wsUrl = wsUrl.replace('http://', 'ws://');
-        } else if (wsUrl.startsWith('https://')) {
-          wsUrl = wsUrl.replace('https://', 'wss://');
-        }
-
-        // Adiciona /ws se não terminar em /ws
-        if (!wsUrl.endsWith('/ws')) {
-          wsUrl = wsUrl.replace(/\/?$/, '/ws');
-        }
-
+        // http(s) → ws(s); acrescenta /ws se faltar.
+        let wsUrl = serverUrl.replace(/^http(s?):\/\//, 'ws$1://');
+        if (!wsUrl.endsWith('/ws')) wsUrl = wsUrl.replace(/\/?$/, '/ws');
         const ws = new WebSocket(wsUrl);
         this._ws = ws;
         // Um handshake que nunca termina não deixa a página presa em «A ligar…».
@@ -127,10 +88,10 @@ export class TournamentWebSocketClient implements TournamentClient {
           this._status = 'connected';
           if (this._recovering || this._joinMode) {
             // Socket aberto ainda não é lugar recuperado: o sucesso é o `welcome`.
-            this._events.onConnectionStatusChange?.('connecting', 'A voltar a entrar…');
+            this.notifyStatus('connecting', 'A voltar a entrar…');
           } else {
             this._reconnectAttempts = 0;
-            this._events.onConnectionStatusChange?.('connected');
+            this.notifyStatus('connected');
           }
           succeed();
         };
@@ -154,7 +115,7 @@ export class TournamentWebSocketClient implements TournamentClient {
           // Continua a tentar enquanto recupera (uma tentativa falhada não põe fim à recuperação).
           if (dropped && hasCode && !replacedElsewhere && this._serverUrl && canRetry) {
             this._recovering = true;
-            this._events.onConnectionStatusChange?.('connecting', 'Ligação perdida, a reconectar...');
+            this.notifyStatus('connecting', 'Ligação perdida, a reconectar...');
             this.scheduleReconnect();
           } else {
             const gaveUp = this._recovering && !canRetry;
@@ -166,7 +127,7 @@ export class TournamentWebSocketClient implements TournamentClient {
               : (wasConnected && !hasCode && !replacedElsewhere) ? LOST_WITHOUT_CODE
               : (!wasConnected && !replacedElsewhere) ? UNREACHABLE
               : (failure ?? (event.reason || undefined));
-            this._events.onConnectionStatusChange?.('disconnected', reason);
+            this.notifyStatus('disconnected', reason);
           }
         };
 
@@ -183,8 +144,7 @@ export class TournamentWebSocketClient implements TournamentClient {
         ws.onmessage = (event) => {
           if (this._ws !== ws) return;
           try {
-            const message = JSON.parse(event.data) as ServerMessage;
-            this.handleServerMessage(message);
+            this.handleServerMessage(JSON.parse(event.data) as ServerMessage);
           } catch (e) {
             console.error('Erro ao processar mensagem do servidor:', e);
           }
@@ -200,7 +160,7 @@ export class TournamentWebSocketClient implements TournamentClient {
           this._joinMode = null;
           this._pendingCode = null;
           this._status = 'error';
-          this._events.onConnectionStatusChange?.('error', errorMsg);
+          this.notifyStatus('error', errorMsg);
         }
         fail(e instanceof Error ? e : new Error(errorMsg));
       }
@@ -224,14 +184,12 @@ export class TournamentWebSocketClient implements TournamentClient {
     this._reconnectionCode = null;
     this._pendingCode = null;
     this._joinMode = null;
-    this._events.onConnectionStatusChange?.('disconnected');
+    this.notifyStatus('disconnected');
     // Um cliente desligado não volta a falar com a página (eventos tardios do socket antigo).
     this._events = {};
   }
 
-  /**
-   * Reconecta ao torneio usando um código de reconexão.
-   */
+  /** Reconecta ao torneio usando um código de reconexão. */
   async rejoin(serverUrl: string, reconnectionCode: string): Promise<void> {
     const code = reconnectionCode.toUpperCase().trim();
     this._pendingCode = code;
@@ -243,11 +201,7 @@ export class TournamentWebSocketClient implements TournamentClient {
 
   send(message: ClientMessage): void {
     if (this._status !== 'connected' || !this._ws) {
-      this._events.onMessage?.({
-        type: 'error',
-        code: 'NOT_CONNECTED',
-        message: 'Não estás ligado ao servidor.',
-      });
+      this._events.onMessage?.({ type: 'error', code: 'NOT_CONNECTED', message: 'Não estás ligado ao servidor.' });
       return;
     }
 
@@ -260,11 +214,7 @@ export class TournamentWebSocketClient implements TournamentClient {
       this._ws.send(JSON.stringify(message));
     } catch (e) {
       console.error('Erro ao enviar mensagem:', e);
-      this._events.onMessage?.({
-        type: 'error',
-        code: 'SEND_ERROR',
-        message: 'Erro ao enviar mensagem.',
-      });
+      this._events.onMessage?.({ type: 'error', code: 'SEND_ERROR', message: 'Erro ao enviar mensagem.' });
     }
   }
 
@@ -282,7 +232,7 @@ export class TournamentWebSocketClient implements TournamentClient {
         this._reconnectAttempts = 0;
         this.clearAttemptDeadline();
         // Só agora o lugar está recuperado: «ligado» depois do `welcome`, não do socket.
-        if (awaited) this._events.onConnectionStatusChange?.('connected');
+        if (awaited) this.notifyStatus('connected');
         this._events.onMessage?.(message);
         if (recovered) this._events.onMessage?.({ type: 'info', message: 'Reconectado ao servidor!' });
         return;
@@ -296,8 +246,7 @@ export class TournamentWebSocketClient implements TournamentClient {
           this.handleRecoveryError(message.code, message.message);
           return;
         }
-        if (this._joinMode === 'manual'
-          && (message.code === 'INVALID_CODE' || message.code === 'PLAYER_ELIMINATED')) {
+        if (this._joinMode === 'manual' && (message.code === 'INVALID_CODE' || message.code === 'PLAYER_ELIMINATED')) {
           // Recusa definitiva da reentrada pedida pelo aluno: avisar e fechar, sem recuperação.
           this._events.onMessage?.(message);
           this._pendingCode = null;
@@ -312,8 +261,6 @@ export class TournamentWebSocketClient implements TournamentClient {
         this._tournamentState = tournamentStateFromUpdate(message);
         break;
     }
-
-    // Notifica o handler
     this._events.onMessage?.(message);
   }
 
@@ -344,22 +291,18 @@ export class TournamentWebSocketClient implements TournamentClient {
     this._ws = null; // o onclose deste socket é ignorado
     this._status = 'disconnected';
     if (ws) ws.close(1000, 'Recuperação terminada');
-    this._events.onConnectionStatusChange?.('disconnected', reason);
+    this.notifyStatus('disconnected', reason);
   }
 
   private scheduleReconnect(): void {
     this.clearReconnectTimeout();
-
     const delay = Math.min(recoveryTiming.baseDelayMs * Math.pow(2, this._reconnectAttempts), recoveryTiming.maxDelayMs);
     this._reconnectAttempts++;
 
     this._reconnectTimeout = setTimeout(async () => {
       if (!this._serverUrl || !this._recovering) return;
       const code = this._reconnectionCode ?? this._pendingCode;
-      if (!code) {
-        this.stopRecovery(LOST_WITHOUT_CODE);
-        return;
-      }
+      if (!code) { this.stopRecovery(LOST_WITHOUT_CODE); return; }
       this._joinMode = 'auto';
       // Uma tentativa que fica pendurada (handshake ou `welcome` que não chega) é abandonada.
       this.armAttemptDeadline();
@@ -392,7 +335,7 @@ export class TournamentWebSocketClient implements TournamentClient {
       this._pendingCode = null;
       this._status = 'disconnected';
       if (ws) ws.close();
-      this._events.onConnectionStatusChange?.('disconnected', UNREACHABLE);
+      this.notifyStatus('disconnected', UNREACHABLE);
       return;
     }
     // Socket aberto mas sem `welcome`: passa a recuperação automática com o mesmo código.
@@ -402,7 +345,7 @@ export class TournamentWebSocketClient implements TournamentClient {
     this._status = 'disconnected';
     if (ws) ws.close(4002, 'Tentativa expirada');
     if (this._reconnectAttempts < this._maxReconnectAttempts) {
-      this._events.onConnectionStatusChange?.('connecting', 'Ligação perdida, a reconectar...');
+      this.notifyStatus('connecting', 'Ligação perdida, a reconectar...');
       this.scheduleReconnect();
     } else {
       this.stopRecovery(RECOVERY_GAVE_UP);
@@ -410,16 +353,12 @@ export class TournamentWebSocketClient implements TournamentClient {
   }
 
   private clearAttemptDeadline(): void {
-    if (this._attemptDeadline) {
-      clearTimeout(this._attemptDeadline);
-      this._attemptDeadline = null;
-    }
+    if (this._attemptDeadline) clearTimeout(this._attemptDeadline);
+    this._attemptDeadline = null;
   }
 
   private clearReconnectTimeout(): void {
-    if (this._reconnectTimeout) {
-      clearTimeout(this._reconnectTimeout);
-      this._reconnectTimeout = null;
-    }
+    if (this._reconnectTimeout) clearTimeout(this._reconnectTimeout);
+    this._reconnectTimeout = null;
   }
 }

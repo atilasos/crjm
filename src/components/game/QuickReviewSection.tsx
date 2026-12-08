@@ -57,31 +57,17 @@ const REVIEW_THEMES = {
 
 /** "Marcar revisão concluída" button: records the review and the discovered pattern once. */
 export function ReviewRewardButton({ gameId, pattern, rewarded, onRewarded, className }: {
-  gameId: GameId;
-  pattern: ReviewPattern;
-  rewarded: boolean;
-  onRewarded: () => void;
-  className: string;
+  gameId: GameId; pattern: ReviewPattern; rewarded: boolean; onRewarded: () => void; className: string;
 }) {
   const { t } = useTranslation();
   const { recordReviewCompleted, recordPatternProgress } = useGamification();
-  return (
-    <button
-      type="button"
-      disabled={rewarded}
-      onClick={() => {
-        if (rewarded) return;
-        recordReviewCompleted(gameId);
-        recordPatternProgress({
-          gameId, patternId: pattern.id, evidence: 'seen', contextId: `review-${Date.now()}`,
-        });
-        onRewarded();
-      }}
-      className={className}
-    >
-      {t(rewarded ? 'Revisão registada' : 'Marcar revisão concluída (+10 XP)')}
-    </button>
-  );
+  const reward = () => {
+    if (rewarded) return;
+    recordReviewCompleted(gameId);
+    recordPatternProgress({ gameId, patternId: pattern.id, evidence: 'seen', contextId: `review-${Date.now()}` });
+    onRewarded();
+  };
+  return <button type="button" disabled={rewarded} onClick={reward} className={className}>{t(rewarded ? 'Revisão registada' : 'Marcar revisão concluída (+10 XP)')}</button>;
 }
 
 export function PatternDiscoveredNote({ pattern, className }: { pattern: ReviewPattern; className: string }): ReactNode {
@@ -93,10 +79,7 @@ interface QuickReviewSectionProps {
   gameId: keyof typeof REVIEW_THEMES;
   /** Already-localizable copy telling the student what to look for. */
   description: string;
-  items: QuickReviewItem[];
-  pattern: ReviewPattern;
-  rewarded: boolean;
-  onRewarded: () => void;
+  items: QuickReviewItem[]; pattern: ReviewPattern; rewarded: boolean; onRewarded: () => void;
 }
 
 /** Post-game quick review: up to two moments, the discovered pattern and the review reward. */
