@@ -30,23 +30,10 @@ describe('amostra para veredictos de arena', () => {
   });
 });
 
-const arenaExemptions = {
-  'y-arena-commit.ts': 'Gera compromissos de abertura sem executar partidas.',
-  'y-arena-data.ts': 'Fornece funções de dados e geração de aberturas.',
-  'y-arena-oracle.ts': 'Define e valida posições táticas.',
-  'y-arena-runtime.ts': 'Fornece funções de execução e verificação chamadas pelas CLIs.',
-  // y-arena.ts entra no hash dos congelamentos reservados do Y: não pode mudar. Toma ele
-  // próprio o lock legado do Y, que o benchmark-gate também toma (BENCHMARK_LOCK_PATHS).
-  'y-arena.ts': 'Hash congelado; serializa com o lock legado do Y.',
-};
-
-test('o gate toma os locks legados que os wrappers com hash congelado já usam', async () => {
+test('o gate toma os dois locks de máquina partilhados com os benchmarks legados', async () => {
   const { BENCHMARK_LOCK_PATHS } = await import('./benchmark-gate');
-  const atariWrapper = await readFile(new URL('atari-go-matches/arena.sh', import.meta.url), 'utf8');
-  const yArena = await readFile(new URL('y-arena.ts', import.meta.url), 'utf8');
-  expect(atariWrapper).toContain('/tmp/crjm-atari-go-arena-$(id -u).lock');
   expect(BENCHMARK_LOCK_PATHS[0] as string).toBe(`/tmp/crjm-atari-go-arena-${process.getuid?.()}.lock`);
-  expect(yArena).toContain(`'${BENCHMARK_LOCK_PATHS[1]}'`);
+  expect(BENCHMARK_LOCK_PATHS[1] as string).toBe('/tmp/crjm-y-benchmark.lock');
 });
 
 test('as arenas e o árbitro passam pelo bloqueio partilhado', async () => {
@@ -54,8 +41,8 @@ test('as arenas e o árbitro passam pelo bloqueio partilhado', async () => {
   const entries = (await readdir(directory)).filter(file =>
     (/-arena(?:-.+)?\.ts$/.test(file) && !file.endsWith('.test.ts')) || file === 'quelhas-referee.ts');
 
+  expect(entries.length).toBeGreaterThan(0);
   for (const file of entries) {
-    if (Object.hasOwn(arenaExemptions, file)) continue;
     const source = await readFile(new URL(file, directory), 'utf8');
     expect(source, file).toMatch(/import\s*\{[^}]*\brunUnderBenchmarkLock\b[^}]*\}\s*from\s*['"]\.\/benchmark-gate['"]/);
     expect(source, file).toMatch(/\bawait runUnderBenchmarkLock\(\)/);

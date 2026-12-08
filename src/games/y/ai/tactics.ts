@@ -1,4 +1,4 @@
-import { Connections, opposite, type Stone } from './indexed-board';
+import { Connections, opposite, size, type Stone } from './indexed-board';
 
 export function immediateWins(connections: Connections, board: Uint8Array, color: Stone, free: number[]): number[] {
   connections.scan(board, color);
@@ -31,30 +31,32 @@ export function solveTactics({
   if (defense.length === 1) return { move: defense[0], safe: free };
   if (defense.length > 1) return { safe: defense };
 
-  const replyTargets = new Map<number, number[]>();
+  const replyTargets = new Int16Array(size).fill(-1);
+  const wins = new Uint8Array(3);
+  connections.scan(board, color);
+  connections.prepareForks(free);
   for (const move of free) {
     if (!available()) return { safe: free };
-    board[move] = color;
-    const wins = immediateWins(connections, board, color, free);
-    board[move] = 0;
+    const count = connections.winningReplies(move, free, wins, 2);
     complete();
-    if (wins.length >= 2) return { move, safe: free };
-    if (wins.length === 1) replyTargets.set(move, wins);
+    if (count >= 2) return { move, safe: free };
+    if (count === 1) replyTargets[move] = wins[0]!;
   }
 
+  connections.scan(board, enemy);
+  connections.prepareForks(free);
   let safe = free;
   for (const move of free) {
     if (!available()) break;
-    board[move] = enemy;
-    const wins = immediateWins(connections, board, enemy, free);
-    board[move] = 0;
+    const count = connections.winningReplies(move, free, wins, 3);
     complete();
-    if (wins.length < 2) continue;
+    if (count < 2) continue;
+    const first = wins[0]!, second = wins[1]!;
     // Our placement can take the fork or one of its winning cells. A
     // counter-threat also works if their fork leaves us an immediate win.
     safe = safe.filter(candidate => candidate === move ||
-      (wins.length === 2 && wins.includes(candidate)) ||
-      replyTargets.get(candidate)?.some(target => target !== move));
+      (count === 2 && (candidate === first || candidate === second)) ||
+      (replyTargets[candidate]! >= 0 && replyTargets[candidate] !== move));
   }
   return { safe };
 }

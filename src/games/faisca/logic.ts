@@ -5,6 +5,9 @@ const PASSOS: Record<Direcao, Casa> = {
   baixo: { linha: 1, coluna: 0 }, esquerda: { linha: 0, coluna: -1 },
 };
 
+const DIRECOES = Object.keys(PASSOS) as Direcao[];
+const DISTANCIAS = [1, 2, 3] as const;
+
 export function criarEstadoInicial(): FaiscaState {
   return {
     tabuleiro: Array.from({ length: 5 }, () => Array(6).fill(null)),
@@ -35,10 +38,7 @@ export function colocarPeca(state: FaiscaState, jogada: Jogada): FaiscaState {
       [state.jogadorAtual]: { ...state.reservas[state.jogadorAtual], [jogada.distancia]: state.reservas[state.jogadorAtual][jogada.distancia] - 1 },
     },
   };
-  const canPlay = ([1, 2, 3] as const).some(distancia =>
-    (Object.keys(PASSOS) as Direcao[]).some(direcao =>
-      isJogadaValida(next, { casa: next.casaObrigatoria!, distancia, direcao })));
-  if (!canPlay) next.estado = state.jogadorAtual === 'jogador1' ? 'vitoria-jogador1' : 'vitoria-jogador2';
+  if (!movesFrom(next, next.casaObrigatoria!, null)) next.estado = state.jogadorAtual === 'jogador1' ? 'vitoria-jogador1' : 'vitoria-jogador2';
   return next;
 }
 
@@ -51,16 +51,31 @@ export function isJogadaValida(state: FaiscaState, jogada: Jogada): boolean {
   return state.reservas[state.jogadorAtual][jogada.distancia] > 0;
 }
 
-export function getJogadasValidas(state: FaiscaState): Jogada[] {
-  if (state.estado !== 'a-jogar') return [];
-  const casas = state.casaObrigatoria ? [state.casaObrigatoria]
-    : state.tabuleiro.flatMap((row, linha) => row.map((_, coluna) => ({ linha, coluna })));
-  const moves: Jogada[] = [];
-  for (const casa of casas) for (const distancia of [1, 2, 3] as const) {
-    for (const direcao of Object.keys(PASSOS) as Direcao[]) {
-      const move = { casa, distancia, direcao };
-      if (isJogadaValida(state, move)) moves.push(move);
+// A null output is a mobility check and stops at the first legal arrow.
+function movesFrom(state: FaiscaState, casa: Casa, moves: Jogada[] | null): boolean {
+  const { linha, coluna } = casa;
+  if (!Number.isInteger(linha) || !Number.isInteger(coluna) || state.tabuleiro[linha]?.[coluna] !== null) return false;
+  const reserve = state.reservas[state.jogadorAtual];
+  for (const distancia of DISTANCIAS) {
+    if (!(reserve[distancia] > 0)) continue;
+    for (const direcao of DIRECOES) {
+      const passo = PASSOS[direcao];
+      if (state.tabuleiro[linha + passo.linha * distancia]?.[coluna + passo.coluna * distancia] !== null) continue;
+      if (!moves) return true;
+      moves.push({ casa, distancia, direcao });
     }
   }
+  return false;
+}
+
+export function getJogadasValidas(state: FaiscaState): Jogada[] {
+  const moves: Jogada[] = [];
+  if (state.estado !== 'a-jogar') return moves;
+  if (state.casaObrigatoria) movesFrom(state, state.casaObrigatoria, moves);
+  else state.tabuleiro.forEach((row, linha) => {
+    for (let coluna = 0; coluna < row.length; coluna++) {
+      if (row[coluna] === null) movesFrom(state, { linha, coluna }, moves);
+    }
+  });
   return moves;
 }

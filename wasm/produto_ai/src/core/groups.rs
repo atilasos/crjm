@@ -1,38 +1,43 @@
 use super::board::{bit, Board, CELLS};
 
-pub fn group_sizes(mask: u64, board: &Board) -> Vec<u8> {
-    let mut sizes = Vec::new();
-    let mut remaining = mask;
-
+fn visit_components(mut remaining: u64, board: &Board, mut visit: impl FnMut(u64)) {
     while remaining != 0 {
-        let start = remaining.trailing_zeros() as usize;
-        let start_bit = bit(start);
-        remaining &= !start_bit;
-
-        let mut stack = start_bit;
-        let mut group = start_bit;
-
+        let start = remaining & remaining.wrapping_neg();
+        let mut stack = start;
+        let mut group = start;
+        remaining ^= start;
         while stack != 0 {
-            let idx = stack.trailing_zeros() as usize;
-            let b = bit(idx);
-            stack &= !b;
-
-            let neigh = board.neighbours[idx] & remaining;
-            if neigh != 0 {
-                stack |= neigh;
-                group |= neigh;
-                remaining &= !neigh;
-            }
+            let neighbours = board.neighbours[stack.trailing_zeros() as usize] & remaining;
+            stack = (stack & (stack - 1)) | neighbours;
+            group |= neighbours;
+            remaining ^= neighbours;
         }
-
-        sizes.push(group.count_ones() as u8);
+        visit(group);
     }
+}
 
+pub(super) fn visit_group_sizes(mask: u64, board: &Board, mut visit: impl FnMut(u8)) {
+    visit_components(mask, board, |group| visit(group.count_ones() as u8));
+}
+
+pub(super) fn update_top_two((first, second): &mut (u8, u8), size: u8) {
+    if size > *first {
+        *second = *first;
+        *first = size;
+    } else {
+        *second = (*second).max(size);
+    }
+}
+
+#[cfg(test)]
+fn group_sizes(mask: u64, board: &Board) -> Vec<u8> {
+    let mut sizes = Vec::new();
+    visit_group_sizes(mask, board, |size| sizes.push(size));
     sizes
 }
 
 /// Grupos incrementais por union-find para uma cor.
-/// Clonável em O(CELLS); adicionar uma pedra custa O(vizinhos × α).
+/// Uniões por tamanho mantêm caminhos curtos e permitem desfazer uma colocação.
 /// Evita recomputar o flood-fill completo em cada nó da pesquisa.
 #[derive(Clone, Debug)]
 pub struct GroupsInc {
@@ -40,19 +45,24 @@ pub struct GroupsInc {
     size: [u8; CELLS],
     pub mask: u64,
     pub groups: u8,
+    roots: u64,
+}
+
+pub(super) struct GroupUndo {
+    roots: u64,
+    index: u8,
+    merges: [(u8, u8, u8); 6],
+    len: usize,
 }
 
 impl GroupsInc {
     pub fn new() -> Self {
-        let mut parent = [0u8; CELLS];
-        for (i, p) in parent.iter_mut().enumerate() {
-            *p = i as u8;
-        }
         Self {
-            parent,
+            parent: std::array::from_fn(|i| i as u8),
             size: [0u8; CELLS],
             mask: 0,
             groups: 0,
+            roots: 0,
         }
     }
 
@@ -67,37 +77,55 @@ impl GroupsInc {
         g
     }
 
-    fn find(&mut self, mut i: usize) -> usize {
+    fn find(&self, mut i: usize) -> usize {
         while self.parent[i] as usize != i {
-            let gp = self.parent[self.parent[i] as usize];
-            self.parent[i] = gp;
-            i = gp as usize;
+            i = self.parent[i] as usize;
         }
         i
     }
 
     /// Adiciona uma pedra desta cor na casa `idx` (tem de estar fora de `mask`).
     pub fn add(&mut self, idx: usize, board: &Board) {
+        self.add_reversible(idx, board);
+    }
+
+    pub(super) fn add_reversible(&mut self, idx: usize, board: &Board) -> GroupUndo {
         debug_assert!((self.mask & bit(idx)) == 0);
+        let mut undo = GroupUndo { roots: self.roots, index: idx as u8, merges: [(0, 0, 0); 6], len: 0 };
+        let mut neigh = board.neighbours[idx] & self.mask;
         self.mask |= bit(idx);
+        self.roots |= bit(idx);
         self.parent[idx] = idx as u8;
         self.size[idx] = 1;
         self.groups += 1;
-
-        let mut neigh = board.neighbours[idx] & self.mask & !bit(idx);
+        let mut root = idx;
         while neigh != 0 {
             let j = neigh.trailing_zeros() as usize;
-            neigh &= !bit(j);
-            let ra = self.find(idx);
-            let rb = self.find(j);
-            if ra == rb {
+            neigh &= neigh - 1;
+            let other = self.find(j);
+            if root == other {
                 continue;
             }
-            let (big, small) = if self.size[ra] >= self.size[rb] { (ra, rb) } else { (rb, ra) };
+            let (big, small) = if self.size[root] >= self.size[other] { (root, other) } else { (other, root) };
+            undo.merges[undo.len] = (big as u8, small as u8, self.size[big]);
+            undo.len += 1;
             self.parent[small] = big as u8;
             self.size[big] += self.size[small];
+            self.roots &= !bit(small);
             self.groups -= 1;
+            root = big;
         }
+        undo
+    }
+
+    pub(super) fn undo(&mut self, undo: GroupUndo) {
+        for &(big, small, size) in undo.merges[..undo.len].iter().rev() {
+            self.size[big as usize] = size;
+            self.parent[small as usize] = small;
+        }
+        self.roots = undo.roots;
+        self.mask &= !bit(undo.index as usize);
+        self.groups = self.roots.count_ones() as u8;
     }
 
     pub fn count(&self) -> u32 {
@@ -106,33 +134,18 @@ impl GroupsInc {
 
     /// Tamanhos dos dois maiores grupos (0 quando não existem).
     pub fn top2(&self) -> (u8, u8) {
-        let mut t1 = 0u8;
-        let mut t2 = 0u8;
-        let mut tmp = self.mask;
-        while tmp != 0 {
-            let i = tmp.trailing_zeros() as usize;
-            tmp &= !bit(i);
-            if self.parent[i] as usize == i {
-                let s = self.size[i];
-                if s > t1 {
-                    t2 = t1;
-                    t1 = s;
-                } else if s > t2 {
-                    t2 = s;
-                }
-            }
+        let mut top = (0, 0);
+        let mut roots = self.roots;
+        while roots != 0 {
+            update_top_two(&mut top, self.size[roots.trailing_zeros() as usize]);
+            roots &= roots - 1;
         }
-        (t1, t2)
+        top
     }
 
-    /// Produto dos dois maiores grupos (0 com menos de dois grupos).
     pub fn product(&self) -> u32 {
-        let (t1, t2) = self.top2();
-        if t2 == 0 {
-            0
-        } else {
-            t1 as u32 * t2 as u32
-        }
+        let (first, second) = self.top2();
+        u32::from(first) * u32::from(second)
     }
 }
 
@@ -143,45 +156,17 @@ impl Default for GroupsInc {
 }
 
 pub fn component_ids(mask: u64, board: &Board) -> [u8; CELLS] {
-    let mut ids = [0u8; CELLS];
-    let mut remaining = mask;
-    let mut next_id: u8 = 1;
-
-    while remaining != 0 {
-        let start = remaining.trailing_zeros() as usize;
-        let start_bit = bit(start);
-        remaining &= !start_bit;
-
-        let mut stack = start_bit;
-        ids[start] = next_id;
-
-        while stack != 0 {
-            let idx = stack.trailing_zeros() as usize;
-            let b = bit(idx);
-            stack &= !b;
-
-            let neigh = board.neighbours[idx] & remaining;
-            if neigh != 0 {
-                let mut tmp = neigh;
-                while tmp != 0 {
-                    let j = tmp.trailing_zeros() as usize;
-                    ids[j] = next_id;
-                    tmp &= !bit(j);
-                }
-                stack |= neigh;
-                remaining &= !neigh;
-            }
+    let mut ids = [0; CELLS];
+    let mut next = 1;
+    visit_components(mask, board, |mut group| {
+        while group != 0 {
+            ids[group.trailing_zeros() as usize] = next;
+            group &= group - 1;
         }
-
-        next_id = next_id.wrapping_add(1);
-        if next_id == 0 {
-            break;
-        }
-    }
-
+        next += 1;
+    });
     ids
 }
-
 
 #[cfg(test)]
 mod tests {

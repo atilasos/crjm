@@ -26,18 +26,13 @@ pub fn evaluate(occupied: u64, side: Side) -> i32 {
     let mobility = my_moves * 10 - opp_moves * 15;
 
     // Safe moves (guaranteed available moves in runs)
-    let my_safe = count_safe_moves(occupied, side) as i32;
-    let opp_safe = count_safe_moves(occupied, side.opposite()) as i32;
+    let horizontal = row_metrics(!occupied);
+    let vertical = row_metrics(transpose(!occupied));
+    let ((my_safe, my_corridors, my_exclusive), (opp_safe, opp_corridors, opp_exclusive)) =
+        if side == Side::Vertical { (vertical, horizontal) } else { (horizontal, vertical) };
     let safe = my_safe * 20 - opp_safe * 25;
-
-    // Control bonus (penalize leaving opponent with corridors)
-    let my_corridors = count_corridors(occupied, side) as i32;
-    let opp_corridors = count_corridors(occupied, side.opposite()) as i32;
     let corridor_score = my_corridors * 12 - opp_corridors * 15;
 
-    // Exclusive territory (2-cell runs in my orientation that opponent can't use)
-    let my_exclusive = count_exclusive_territory(occupied, side) as i32;
-    let opp_exclusive = count_exclusive_territory(occupied, side.opposite()) as i32;
     let exclusive_score = my_exclusive * 30 - opp_exclusive * 35;
 
     // Tempo/parity: in endgame, odd mobility difference matters
@@ -59,180 +54,53 @@ pub fn evaluate(occupied: u64, side: Side) -> i32 {
     mobility + safe + corridor_score + exclusive_score + parity_bonus
 }
 
-/// Count exclusive territory (2-cell runs that can only be used by one side)
-/// These are guaranteed safe placements in closed-off areas
-fn count_exclusive_territory(occupied: u64, side: Side) -> u32 {
-    let mut exclusive = 0;
+const NOT_LEFT: u64 = 0xfefefefefefefefe;
+const NOT_RIGHT: u64 = 0x7f7f7f7f7f7f7f7f;
 
-    match side {
-        Side::Vertical => {
-            // Look for columns with exactly 2 consecutive empty cells
-            // that are bounded by occupied or edges
-            for col in 0..8 {
-                let mut run_start: Option<u32> = None;
-                for row in 0..=8 {
-                    let is_empty = if row < 8 {
-                        let bit = 1u64 << (row * 8 + col);
-                        occupied & bit == 0
-                    } else {
-                        false
-                    };
-
-                    if is_empty {
-                        if run_start.is_none() {
-                            run_start = Some(row);
-                        }
-                    } else if let Some(start) = run_start {
-                        let run_len = row - start;
-                        if run_len == 2 {
-                            // Check if horizontally blocked (exclusive for vertical)
-                            let r1 = start;
-                            let r2 = start + 1;
-                            let blocked1 = (col == 0 || (occupied & (1u64 << (r1 * 8 + col - 1))) != 0)
-                                && (col == 7 || (occupied & (1u64 << (r1 * 8 + col + 1))) != 0);
-                            let blocked2 = (col == 0 || (occupied & (1u64 << (r2 * 8 + col - 1))) != 0)
-                                && (col == 7 || (occupied & (1u64 << (r2 * 8 + col + 1))) != 0);
-                            if blocked1 && blocked2 {
-                                exclusive += 1;
-                            }
-                        }
-                        run_start = None;
-                    }
-                }
-            }
-        }
-        Side::Horizontal => {
-            // Look for rows with exactly 2 consecutive empty cells
-            for row in 0..8 {
-                let mut run_start: Option<u32> = None;
-                for col in 0..=8 {
-                    let is_empty = if col < 8 {
-                        let bit = 1u64 << (row * 8 + col);
-                        occupied & bit == 0
-                    } else {
-                        false
-                    };
-
-                    if is_empty {
-                        if run_start.is_none() {
-                            run_start = Some(col);
-                        }
-                    } else if let Some(start) = run_start {
-                        let run_len = col - start;
-                        if run_len == 2 {
-                            // Check if vertically blocked (exclusive for horizontal)
-                            let c1 = start;
-                            let c2 = start + 1;
-                            let blocked1 = (row == 0 || (occupied & (1u64 << ((row - 1) * 8 + c1))) != 0)
-                                && (row == 7 || (occupied & (1u64 << ((row + 1) * 8 + c1))) != 0);
-                            let blocked2 = (row == 0 || (occupied & (1u64 << ((row - 1) * 8 + c2))) != 0)
-                                && (row == 7 || (occupied & (1u64 << ((row + 1) * 8 + c2))) != 0);
-                            if blocked1 && blocked2 {
-                                exclusive += 1;
-                            }
-                        }
-                        run_start = None;
-                    }
-                }
-            }
-        }
+/// Flip across the main diagonal so both orientations share row operations.
+fn transpose(mut bits: u64) -> u64 {
+    for (shift, mask) in [
+        (7, 0x00aa00aa00aa00aa),
+        (14, 0x0000cccc0000cccc),
+        (28, 0x00000000f0f0f0f0),
+    ] {
+        let swap = (bits ^ (bits >> shift)) & mask;
+        bits ^= swap ^ (swap << shift);
     }
-
-    exclusive
+    bits
 }
 
-/// Count "safe" moves - runs of 2+ empty squares in orientation
-/// Each run of length N gives floor(N/2) guaranteed moves
-fn count_safe_moves(occupied: u64, side: Side) -> u32 {
+const SAFE_PER_LINE: [u8; 256] = {
+    let mut table = [0; 256];
+    let mut line = 0;
+    while line < table.len() {
+        let mut cells = line;
+        while cells != 0 {
+            if cells & 3 == 3 {
+                table[line] += 1;
+                cells >>= 2;
+            } else {
+                cells >>= 1;
+            }
+        }
+        line += 1;
+    }
+    table
+};
+
+fn row_metrics(mut empty: u64) -> (i32, i32, i32) {
+    let pairs = empty & (empty >> 1) & NOT_RIGHT;
+    let corridors = pairs & (pairs >> 1) & NOT_RIGHT;
+    // Exactly two consecutive squares, neither with a free perpendicular neighbor.
+    let isolated = empty & !(empty << 8) & !(empty >> 8);
+    let exclusive = pairs & isolated & (isolated >> 1)
+        & !corridors & !((corridors << 1) & NOT_LEFT);
     let mut safe = 0;
-    
-    match side {
-        Side::Vertical => {
-            // Check each column
-            for col in 0..8 {
-                let mut run_length = 0;
-                for row in 0..8 {
-                    let bit = 1u64 << (row * 8 + col);
-                    if occupied & bit == 0 {
-                        run_length += 1;
-                    } else {
-                        safe += run_length / 2;
-                        run_length = 0;
-                    }
-                }
-                safe += run_length / 2;
-            }
-        }
-        Side::Horizontal => {
-            // Check each row
-            for row in 0..8 {
-                let mut run_length = 0;
-                for col in 0..8 {
-                    let bit = 1u64 << (row * 8 + col);
-                    if occupied & bit == 0 {
-                        run_length += 1;
-                    } else {
-                        safe += run_length / 2;
-                        run_length = 0;
-                    }
-                }
-                safe += run_length / 2;
-            }
-        }
+    for _ in 0..8 {
+        safe += i32::from(SAFE_PER_LINE[empty as u8 as usize]);
+        empty >>= 8;
     }
-    
-    safe
-}
-
-/// Count corridors that benefit the opponent
-/// A corridor is a run of 3+ empty squares perpendicular to opponent's orientation
-fn count_corridors(occupied: u64, opponent_side: Side) -> u32 {
-    let mut corridors = 0;
-    
-    match opponent_side {
-        Side::Vertical => {
-            // Vertical opponent benefits from long columns
-            for col in 0..8 {
-                let mut run_length = 0;
-                for row in 0..8 {
-                    let bit = 1u64 << (row * 8 + col);
-                    if occupied & bit == 0 {
-                        run_length += 1;
-                    } else {
-                        if run_length >= 3 {
-                            corridors += run_length - 2;
-                        }
-                        run_length = 0;
-                    }
-                }
-                if run_length >= 3 {
-                    corridors += run_length - 2;
-                }
-            }
-        }
-        Side::Horizontal => {
-            // Horizontal opponent benefits from long rows
-            for row in 0..8 {
-                let mut run_length = 0;
-                for col in 0..8 {
-                    let bit = 1u64 << (row * 8 + col);
-                    if occupied & bit == 0 {
-                        run_length += 1;
-                    } else {
-                        if run_length >= 3 {
-                            corridors += run_length - 2;
-                        }
-                        run_length = 0;
-                    }
-                }
-                if run_length >= 3 {
-                    corridors += run_length - 2;
-                }
-            }
-        }
-    }
-    
-    corridors
+    (safe, corridors.count_ones() as i32, exclusive.count_ones() as i32)
 }
 
 /// Score a move for move ordering (higher = search first)
@@ -270,8 +138,9 @@ mod tests {
     #[test]
     fn test_empty_board_eval() {
         let score = evaluate(0, Side::Vertical);
-        // Should be roughly even (slight advantage to mover due to turn)
-        assert!(score.abs() < 100);
+        // Symmetric mobility (56), safe moves (32), and corridors (48)
+        // are weighted more heavily for the opponent.
+        assert_eq!(score, -584);
     }
     
     #[test]
@@ -288,8 +157,8 @@ mod tests {
     #[test]
     fn test_safe_moves() {
         // Empty board should have maximum safe moves
-        let vertical_safe = count_safe_moves(0, Side::Vertical);
-        let horizontal_safe = count_safe_moves(0, Side::Horizontal);
+        let vertical_safe = row_metrics(transpose(!0)).0;
+        let horizontal_safe = row_metrics(!0).0;
         
         // Each column has 8 empty squares = 4 safe moves per column = 32 total vertical
         assert_eq!(vertical_safe, 32);

@@ -1,13 +1,6 @@
-import { selectReviewPattern } from '../../../ai-core/review-patterns';
-import { normalizeAIResponseV1 } from '../../../ai-core/v1-contract';
-import type {
-  AIRequestV1,
-  AIResponseV1,
-  AIMoveCandidate,
-  AICriticalThreat,
-  DifficultyLevel,
-  AIPedagogyV1,
-} from '../../../ai-core';
+import { completeV1Response } from '../../atari-go/ai/v1-response';
+import { ClientV1Adapter } from '../../../ai-core/v1-adapter-shared';
+import type { AIRequestV1, AIResponseV1, AIMoveCandidate, AICriticalThreat, DifficultyLevel, AIPedagogyV1 } from '../../../ai-core';
 import { getDifficultyProfile } from '../../../ai-core/difficulty';
 import type { DominorioState, Domino } from '../types';
 import { DominorioAIClient, type AIClientOptions, type AIRuntimeInfo } from './ai-client';
@@ -20,19 +13,9 @@ export interface DominorioV1AdapterOptions {
   clientOptions?: AIClientOptions;
 }
 
-export class DominorioV1Adapter {
-  private readonly client: DominorioAIClient;
-  private readonly ownsClient: boolean;
-
+export class DominorioV1Adapter extends ClientV1Adapter<DominorioAIClient> {
   constructor(options: DominorioV1AdapterOptions = {}) {
-    if (options.client) {
-      this.client = options.client;
-      this.ownsClient = false;
-      return;
-    }
-
-    this.client = new DominorioAIClient(options.clientOptions);
-    this.ownsClient = true;
+    super(options.client, () => new DominorioAIClient(options.clientOptions));
   }
 
   async compute(
@@ -60,18 +43,13 @@ export class DominorioV1Adapter {
     );
     const runtimeInfo = this.client.runtimeInfo;
 
-    return normalizeAIResponseV1({
-      version: '1.0',
-      requestId: request.requestId,
-      gameId: 'dominorio',
-      mode: request.mode,
+    return completeV1Response(request, 'dominorio', {
       bestMove,
       topMoves,
       explainText: buildExplainText(bestMove, topMoves, pedagogy, runtimeInfo.fromBook),
       explainTags: buildExplainTags(runtimeInfo),
       confidence: topMoves[0]?.confidence,
       criticalThreats,
-      reviewPatternId: selectReviewPattern('dominorio', { criticalThreats }).id,
       pedagogy,
       stats: {
         elapsedMs,
@@ -82,16 +60,6 @@ export class DominorioV1Adapter {
       },
       warnings: buildWarnings(runtimeInfo),
     });
-  }
-
-  cancel(): void {
-    this.client.cancel();
-  }
-
-  terminate(): void {
-    if (this.ownsClient) {
-      this.client.terminate();
-    }
   }
 }
 

@@ -7,12 +7,9 @@
 //! mantém-se, agora com proteção de deadline.
 
 use super::board::{bit, Board};
-use super::groups::GroupsInc;
-use super::movegen::{apply_move, empty_mask, generate_candidate_moves, Move, StateView, Stone};
+use super::groups::{GroupUndo, GroupsInc};
+use super::movegen::{apply_move, empty_mask, for_candidate_move, generate_candidate_moves, visit_moves, Move, StateView, Stone, EMPTY_MOVE};
 use super::scoring::{winner, Winner};
-
-use std::collections::HashMap;
-use std::hash::{BuildHasherDefault, Hasher};
 
 #[derive(Clone, Copy, Debug)]
 pub struct AiConfig {
@@ -79,10 +76,6 @@ impl SplitMix64 {
     }
 }
 
-// ============================================================================
-// Avaliação (perspetiva fixa: positivo favorece as Pretas)
-// ============================================================================
-
 const INF: i32 = i32::MAX / 4;
 const WIN: i32 = 1_000_000;
 
@@ -142,10 +135,6 @@ fn eval_black(gb: &GroupsInc, gw: &GroupsInc) -> i32 {
     side_value(gb) - side_value(gw)
 }
 
-// ============================================================================
-// Tabela de transposições
-// ============================================================================
-
 #[derive(Clone, Copy)]
 enum Bound {
     Exact,
@@ -160,43 +149,56 @@ struct TtEntry {
     bound: Bound,
 }
 
-/// Hasher trivial para chaves u128 (as máscaras já são quase uniformes com a
-/// mistura multiplicativa; SipHash seria desperdício por nó).
-#[derive(Default)]
-struct FxU128Hasher(u64);
+// Bounded open addressing keeps search memory stable. Eviction only discards
+// cached results, so both the alpha-beta search and the exact solver can retry.
+struct Table<T> {
+    slots: Vec<Option<(u128, T)>>,
+}
 
-impl Hasher for FxU128Hasher {
-    fn finish(&self) -> u64 {
-        self.0
+impl<T: Copy> Table<T> {
+    fn new() -> Self {
+        Self { slots: vec![None; 1 << 15] }
     }
 
-    fn write(&mut self, bytes: &[u8]) {
-        for &b in bytes {
-            self.0 = (self.0 ^ b as u64).wrapping_mul(0x100000001b3);
-        }
-    }
-
-    fn write_u128(&mut self, n: u128) {
-        let lo = n as u64;
-        let hi = (n >> 64) as u64;
+    fn home(&self, key: u128) -> usize {
+        let lo = key as u64;
+        let hi = (key >> 64) as u64;
         let mut h = lo.wrapping_mul(0x9e3779b97f4a7c15) ^ hi.wrapping_mul(0xbf58476d1ce4e5b9);
         h ^= h >> 29;
         h = h.wrapping_mul(0x94d049bb133111eb);
-        self.0 = h ^ (h >> 32);
+        (h ^ (h >> 32)) as usize & (self.slots.len() - 1)
+    }
+
+    fn get(&self, key: u128) -> Option<T> {
+        let home = self.home(key);
+        for offset in 0..8 {
+            let (stored, value) = self.slots[(home + offset) & (self.slots.len() - 1)]?;
+            if stored == key {
+                return Some(value);
+            }
+        }
+        None
+    }
+
+    fn insert(&mut self, key: u128, value: T) {
+        let home = self.home(key);
+        let mask = self.slots.len() - 1;
+        for offset in 0..8 {
+            let slot = &mut self.slots[(home + offset) & mask];
+            if slot.is_none_or(|(stored, _)| stored == key) {
+                *slot = Some((key, value));
+                return;
+            }
+        }
+        self.slots[home] = Some((key, value));
     }
 }
-
-type TtMap = HashMap<u128, TtEntry, BuildHasherDefault<FxU128Hasher>>;
 
 #[inline]
 fn tt_key(st: StateView) -> u128 {
     let side_bit = if st.player_to_move == Stone::White { 1u64 << 62 } else { 0 };
     (st.black | side_bit) as u128 | ((st.white as u128) << 64)
 }
-
-// ============================================================================
-// Alpha-beta com deadline
-// ============================================================================
 
 struct Ctx<'a, F: Fn() -> f64> {
     board: &'a Board,
@@ -205,7 +207,7 @@ struct Ctx<'a, F: Fn() -> f64> {
     nodes: u64,
     leaves: u64,
     stopped: bool,
-    tt: TtMap,
+    tt: Table<TtEntry>,
 }
 
 impl<'a, F: Fn() -> f64> Ctx<'a, F> {
@@ -226,20 +228,30 @@ impl<'a, F: Fn() -> f64> Ctx<'a, F> {
     }
 }
 
-fn apply_groups(gb: &GroupsInc, gw: &GroupsInc, mv: Move, board: &Board) -> (GroupsInc, GroupsInc) {
-    let mut nb = gb.clone();
-    let mut nw = gw.clone();
-    match mv.color_a {
-        Stone::Black => nb.add(mv.pos_a as usize, board),
-        Stone::White => nw.add(mv.pos_a as usize, board),
+fn add_stone(gb: &mut GroupsInc, gw: &mut GroupsInc, color: Stone, pos: usize, board: &Board) -> GroupUndo {
+    match color {
+        Stone::Black => gb.add_reversible(pos, board),
+        Stone::White => gw.add_reversible(pos, board),
     }
-    if mv.pos_b >= 0 {
+}
+
+fn apply_groups(gb: &mut GroupsInc, gw: &mut GroupsInc, mv: Move, board: &Board) -> (GroupUndo, Option<GroupUndo>) {
+    let first = add_stone(gb, gw, mv.color_a, mv.pos_a as usize, board);
+    let second = (mv.pos_b >= 0).then(|| add_stone(gb, gw, mv.color_b, mv.pos_b as usize, board));
+    (first, second)
+}
+
+fn undo_groups(gb: &mut GroupsInc, gw: &mut GroupsInc, mv: Move, undo: (GroupUndo, Option<GroupUndo>)) {
+    if let Some(second) = undo.1 {
         match mv.color_b {
-            Stone::Black => nb.add(mv.pos_b as usize, board),
-            Stone::White => nw.add(mv.pos_b as usize, board),
+            Stone::Black => gb.undo(second),
+            Stone::White => gw.undo(second),
         }
     }
-    (nb, nw)
+    match mv.color_a {
+        Stone::Black => gb.undo(undo.0),
+        Stone::White => gw.undo(undo.0),
+    }
 }
 
 /// Nº de casas candidatas em nós internos, em função da profundidade restante.
@@ -254,8 +266,8 @@ fn inner_cells(depth: u8) -> usize {
 
 fn negamax<F: Fn() -> f64>(
     st: StateView,
-    gb: &GroupsInc,
-    gw: &GroupsInc,
+    gb: &mut GroupsInc,
+    gw: &mut GroupsInc,
     depth: u8,
     mut alpha: i32,
     beta: i32,
@@ -278,7 +290,7 @@ fn negamax<F: Fn() -> f64>(
     }
 
     let key = tt_key(st);
-    if let Some(e) = ctx.tt.get(&key) {
+    if let Some(e) = ctx.tt.get(key) {
         if e.depth >= depth {
             match e.bound {
                 Bound::Exact => return e.value,
@@ -299,78 +311,47 @@ fn negamax<F: Fn() -> f64>(
         }
     }
 
-    let moves = generate_candidate_moves(st, ctx.board, inner_cells(depth));
+    const CAPACITY: usize = 12 * 11 * 2;
+    let mut ordered = [(0, EMPTY_MOVE); CAPACITY];
+    let mut len = 0;
+    for_candidate_move(st, ctx.board, inner_cells(depth), |mv| {
+        ordered[len].1 = mv;
+        len += 1;
+    });
+    let moves = &mut ordered[..len];
     if moves.is_empty() {
         ctx.leaves += 1;
         return signed(eval_black(gb, gw), st.player_to_move);
     }
+    if depth > 1 {
+        for (i, (score, mv)) in moves.iter_mut().enumerate() {
+            if i & 31 == 0 {
+                ctx.check_time();
+                if ctx.stopped { return -INF; }
+            }
+            let undo = apply_groups(gb, gw, *mv, ctx.board);
+            *score = signed(eval_black(gb, gw), st.player_to_move);
+            undo_groups(gb, gw, *mv, undo);
+        }
+        moves.sort_unstable_by(|a, b| b.0.cmp(&a.0));
+    }
 
     let alpha0 = alpha;
     let mut best = -INF;
-
-    if depth == 1 {
-        // Nós pré-folha: itera preguiçosamente, sem vetor de filhos.
-        for mv in &moves {
-            if ctx.stopped {
-                return best;
-            }
-            let Some(next) = apply_move(st, *mv) else { continue };
-            let (nb, nw) = apply_groups(gb, gw, *mv, ctx.board);
+    for &(_, mv) in moves.iter() {
+        let Some(next) = apply_move(st, mv) else { continue };
+        let undo = apply_groups(gb, gw, mv, ctx.board);
+        let value = if depth == 1 {
             ctx.leaves += 1;
-            let child_empty = empty_mask(next).count_ones();
-            let e_black = if child_empty == 0 {
-                eval_terminal_black(&nb, &nw)
-            } else {
-                eval_black(&nb, &nw)
-            };
-            let v = signed(e_black, st.player_to_move);
-            if v > best {
-                best = v;
-            }
-            if v > alpha {
-                alpha = v;
-            }
-            if alpha >= beta {
-                break;
-            }
-        }
-    } else {
-        // Nós interiores: expande filhos com grupos incrementais e ordena por
-        // avaliação estática (melhora drasticamente os cortes alpha-beta).
-        let mut children: Vec<(i32, StateView, GroupsInc, GroupsInc)> =
-            Vec::with_capacity(moves.len());
-        for (i, mv) in moves.iter().enumerate() {
-            if i & 31 == 0 {
-                ctx.check_time();
-                if ctx.stopped {
-                    return best;
-                }
-            }
-            let Some(next) = apply_move(st, *mv) else { continue };
-            let (nb, nw) = apply_groups(gb, gw, *mv, ctx.board);
-            let order = signed(eval_black(&nb, &nw), st.player_to_move);
-            children.push((order, next, nb, nw));
-        }
-        children.sort_unstable_by(|a, b| b.0.cmp(&a.0));
-
-        for (_, next, nb, nw) in &children {
-            if ctx.stopped {
-                return best;
-            }
-            let v = -negamax(*next, nb, nw, depth - 1, -beta, -alpha, ctx);
-            if ctx.stopped {
-                return best;
-            }
-            if v > best {
-                best = v;
-            }
-            if v > alpha {
-                alpha = v;
-            }
-            if alpha >= beta {
-                break;
-            }
-        }
+            signed(eval_child(next, gb, gw), st.player_to_move)
+        } else {
+            -negamax(next, gb, gw, depth - 1, -beta, -alpha, ctx)
+        };
+        undo_groups(gb, gw, mv, undo);
+        if ctx.stopped { return best; }
+        best = best.max(value);
+        alpha = alpha.max(value);
+        if alpha >= beta { break; }
     }
 
     if !ctx.stopped {
@@ -387,10 +368,6 @@ fn negamax<F: Fn() -> f64>(
     best
 }
 
-// ============================================================================
-// Endgame exato (com proteção de deadline)
-// ============================================================================
-
 fn utility_exact(state: StateView, board: &Board) -> i8 {
     match winner(state.black, state.white, board) {
         Winner::Black => 1,
@@ -405,7 +382,7 @@ struct ExactCtx<'a, F: Fn() -> f64> {
     deadline: f64,
     nodes: u64,
     stopped: bool,
-    memo: HashMap<u128, i8>,
+    memo: Table<i8>,
 }
 
 fn exact_minimax<F: Fn() -> f64>(state: StateView, ctx: &mut ExactCtx<'_, F>) -> i8 {
@@ -431,99 +408,30 @@ fn exact_minimax<F: Fn() -> f64>(state: StateView, ctx: &mut ExactCtx<'_, F>) ->
         black_key |= 1u64 << 62;
     }
     let key = (black_key as u128) | ((state.white as u128) << 64);
-    if let Some(&v) = ctx.memo.get(&key) {
+    if let Some(v) = ctx.memo.get(key) {
         return v;
     }
 
-    let mut empties = Vec::new();
-    let mut tmp = empty;
-    while tmp != 0 {
-        let idx = tmp.trailing_zeros() as usize;
-        tmp &= !bit(idx);
-        empties.push(idx as u8);
-    }
-
-    let colors = [Stone::Black, Stone::White];
-    let mut best: i8 = if state.player_to_move == Stone::Black { -2 } else { 2 };
-
-    'outer: {
-        if state.first_move {
-            for &pos in &empties {
-                for &c in &colors {
-                    let mv = Move { pos_a: pos, color_a: c, pos_b: -1, color_b: c };
-                    if let Some(next) = apply_move(state, mv) {
-                        let u = exact_minimax(next, ctx);
-                        if ctx.stopped {
-                            return 0;
-                        }
-                        if state.player_to_move == Stone::Black {
-                            if u > best {
-                                best = u;
-                            }
-                            if best == 1 {
-                                break 'outer;
-                            }
-                        } else {
-                            if u < best {
-                                best = u;
-                            }
-                            if best == -1 {
-                                break 'outer;
-                            }
-                        }
-                    }
-                }
-            }
-        } else {
-            for i in 0..empties.len() {
-                for j in (i + 1)..empties.len() {
-                    let a = empties[i];
-                    let b = empties[j];
-                    for &c1 in &colors {
-                        for &c2 in &colors {
-                            let mv = Move { pos_a: a, color_a: c1, pos_b: b as i8, color_b: c2 };
-                            if let Some(next) = apply_move(state, mv) {
-                                let u = exact_minimax(next, ctx);
-                                if ctx.stopped {
-                                    return 0;
-                                }
-                                if state.player_to_move == Stone::Black {
-                                    if u > best {
-                                        best = u;
-                                    }
-                                    if best == 1 {
-                                        break 'outer;
-                                    }
-                                } else {
-                                    if u < best {
-                                        best = u;
-                                    }
-                                    if best == -1 {
-                                        break 'outer;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    if best == -2 {
-        best = -1;
-    }
-    if best == 2 {
-        best = 1;
-    }
+    let mut remaining = empty;
+    let cells = std::iter::from_fn(move || {
+        if remaining == 0 { return None; }
+        let cell = remaining.trailing_zeros() as u8;
+        remaining &= remaining - 1;
+        Some(cell)
+    });
+    let factor = if state.player_to_move == Stone::Black { 1 } else { -1 };
+    let mut best = -1;
+    visit_moves(cells, state.first_move, |mv| {
+        let Some(next) = apply_move(state, mv) else { return false };
+        best = best.max(factor * exact_minimax(next, ctx));
+        ctx.stopped || best == 1
+    });
+    if ctx.stopped { return 0; }
+    let best = factor * best;
 
     ctx.memo.insert(key, best);
     best
 }
-
-// ============================================================================
-// Jogada aleatória (nível 0 e último recurso)
-// ============================================================================
 
 /// Fallback total: nunca entra em pânico. Par de casas se possível; com uma
 /// única casa vazia devolve colocação simples; sem casas vazias devolve uma
@@ -580,15 +488,9 @@ fn choose_random_move(state: StateView, rng: &mut SplitMix64) -> Option<Move> {
     })
 }
 
-// ============================================================================
-// Pesquisa de raiz (iterative deepening)
-// ============================================================================
-
 struct RootChild {
     mv: Move,
     st: StateView,
-    gb: GroupsInc,
-    gw: GroupsInc,
     score: i32,
     nodes: u64,
 }
@@ -610,8 +512,8 @@ fn search_root<F: Fn() -> f64>(
         return None;
     }
 
-    let gb0 = GroupsInc::from_mask(state.black, board);
-    let gw0 = GroupsInc::from_mask(state.white, board);
+    let mut gb0 = GroupsInc::from_mask(state.black, board);
+    let mut gw0 = GroupsInc::from_mask(state.white, board);
 
     let mut ctx = Ctx {
         board,
@@ -620,7 +522,7 @@ fn search_root<F: Fn() -> f64>(
         nodes: 0,
         leaves: 0,
         stopped: false,
-        tt: TtMap::default(),
+        tt: Table::new(),
     };
 
     // Profundidade 1: avalia todos os filhos da raiz e ordena.
@@ -633,20 +535,9 @@ fn search_root<F: Fn() -> f64>(
             }
         }
         let Some(next) = apply_move(state, *mv) else { continue };
-        let (nb, nw) = apply_groups(&gb0, &gw0, *mv, board);
+        let score = score_child(state, next, *mv, &mut gb0, &mut gw0, board);
         ctx.leaves += 1;
-        let child_empty = empty_mask(next).count_ones();
-        let e_black = if child_empty == 0 {
-            eval_terminal_black(&nb, &nw)
-        } else {
-            eval_black(&nb, &nw)
-        };
-        children.push(RootChild {
-            mv: *mv,
-            st: next,
-            gb: nb,
-            gw: nw,
-            score: signed(e_black, state.player_to_move),
+        children.push(RootChild { mv: *mv, st: next, score,
             nodes: 1,
         });
     }
@@ -678,7 +569,9 @@ fn search_root<F: Fn() -> f64>(
                 break;
             }
             let n0 = ctx.nodes;
-            let v = -negamax(ch.st, &ch.gb, &ch.gw, depth - 1, -INF, -alpha, &mut ctx);
+            let undo = apply_groups(&mut gb0, &mut gw0, ch.mv, board);
+            let v = -negamax(ch.st, &mut gb0, &mut gw0, depth - 1, -INF, -alpha, &mut ctx);
+            undo_groups(&mut gb0, &mut gw0, ch.mv, undo);
             ch.nodes += ctx.nodes - n0;
             if ctx.stopped {
                 break;
@@ -723,10 +616,6 @@ fn search_root<F: Fn() -> f64>(
     Some(children[best_idx].mv)
 }
 
-// ============================================================================
-// Entrada principal
-// ============================================================================
-
 pub fn choose_move(state: StateView, cfg: AiConfig, board: &Board, now_ms: impl Fn() -> f64) -> Move {
     choose_move_with_stats(state, cfg, board, now_ms).0
 }
@@ -744,36 +633,40 @@ pub fn choose_move_with_stats(
     (mv, stats)
 }
 
+#[inline]
+fn eval_child(state: StateView, black: &GroupsInc, white: &GroupsInc) -> i32 {
+    if empty_mask(state) == 0 { eval_terminal_black(black, white) } else { eval_black(black, white) }
+}
+
+fn score_child(
+    state: StateView, next: StateView, mv: Move, black: &mut GroupsInc, white: &mut GroupsInc, board: &Board,
+) -> i32 {
+    let undo = apply_groups(black, white, mv, board);
+    let score = eval_child(next, black, white);
+    undo_groups(black, white, mv, undo);
+    signed(score, state.player_to_move)
+}
+
 fn greedy_move(
     state: StateView,
     board: &Board,
     candidate_cells: usize,
     stats: &mut SearchStats,
 ) -> Option<Move> {
-    let moves = generate_candidate_moves(state, board, candidate_cells);
-    if moves.is_empty() {
-        return None;
-    }
-    let gb0 = GroupsInc::from_mask(state.black, board);
-    let gw0 = GroupsInc::from_mask(state.white, board);
+    let mut gb0 = GroupsInc::from_mask(state.black, board);
+    let mut gw0 = GroupsInc::from_mask(state.white, board);
     let mut best_mv = None;
     let mut best_score = -INF;
-    for mv in moves {
-        let Some(next) = apply_move(state, mv) else { continue };
-        let (nb, nw) = apply_groups(&gb0, &gw0, mv, board);
+    for_candidate_move(state, board, candidate_cells, |mv| {
+        let Some(next) = apply_move(state, mv) else { return };
         stats.rollouts += 1;
-        let e_black = if empty_mask(next) == 0 {
-            eval_terminal_black(&nb, &nw)
-        } else {
-            eval_black(&nb, &nw)
-        };
-        let s = signed(e_black, state.player_to_move);
+        let s = score_child(state, next, mv, &mut gb0, &mut gw0, board);
         if s > best_score {
             best_score = s;
             best_mv = Some(mv);
         }
-    }
-    stats.best_score = best_score;
+    });
+    if best_mv.is_some() { stats.best_score = best_score; }
     best_mv
 }
 
@@ -811,41 +704,30 @@ fn choose_move_inner(
             deadline,
             nodes: 0,
             stopped: false,
-            memo: HashMap::new(),
+            memo: Table::new(),
         };
 
         let root_player = state.player_to_move;
-        let mut best_mv: Option<Move> = None;
-        let mut best = if root_player == Stone::Black { -2i8 } else { 2i8 };
-        for mv in &moves {
+        let factor = if root_player == Stone::Black { 1 } else { -1 };
+        let mut best_mv = None;
+        let mut best = -2;
+        for mv in moves {
+            let Some(next) = apply_move(state, mv) else { continue };
+            let score = factor * exact_minimax(next, &mut ctx);
             if ctx.stopped {
                 break;
             }
-            if let Some(next) = apply_move(state, *mv) {
-                let u = exact_minimax(next, &mut ctx);
-                if ctx.stopped {
-                    break;
-                }
-                if root_player == Stone::Black {
-                    if u > best || best_mv.is_none() {
-                        best = u;
-                        best_mv = Some(*mv);
-                    }
-                } else if u < best || best_mv.is_none() {
-                    best = u;
-                    best_mv = Some(*mv);
-                }
+            if score > best {
+                best = score;
+                best_mv = Some(mv);
             }
         }
         stats.nodes = ctx.nodes;
         stats.rollouts = ctx.nodes;
-        stats.best_score = best as i32 * WIN;
+        stats.best_score = i32::from(factor * best) * WIN;
         stats.depth = empty_count / 2;
-
-        if let Some(mv) = best_mv {
-            if !ctx.stopped || best == if root_player == Stone::Black { 1 } else { -1 } {
-                return mv;
-            }
+        if let Some(mv) = best_mv.filter(|_| !ctx.stopped || best == 1) {
+            return mv;
         }
         // Deadline rebentou sem resolver: cai para a pesquisa heurística abaixo.
     }

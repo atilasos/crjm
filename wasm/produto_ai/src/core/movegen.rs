@@ -79,165 +79,97 @@ pub fn apply_move(state: StateView, mv: Move) -> Option<StateView> {
     })
 }
 
-fn scored_empty_candidates(state: StateView, board: &Board, max_k: usize) -> Vec<u8> {
+fn scored_empty_candidates(state: StateView, board: &Board, max_k: usize) -> ([(u16, u8); CELLS], usize) {
     let empty = empty_mask(state);
-    if empty == 0 {
-        return Vec::new();
-    }
+    let mut scores = [(0, 0); CELLS];
+    let mut length = 0;
 
-    let mut scores: Vec<(u16, u8)> = Vec::new();
-
-    // 1) Adjacent to any occupied stone
     let occupied = state.black | state.white;
-    let mut frontier = 0u64;
-    let mut occ = occupied;
-    while occ != 0 {
-        let idx = occ.trailing_zeros() as usize;
-        occ &= !bit(idx);
-        frontier |= board.neighbours[idx];
-    }
-    frontier &= empty;
-
-    // 2) Bridges for both colors (empty touching >=2 components)
     let ids_black = component_ids(state.black, board);
     let ids_white = component_ids(state.white, board);
-    let mut bridges = 0u64;
-    for idx in 0..CELLS {
-        if (empty & bit(idx)) == 0 {
-            continue;
-        }
-        let neigh = board.neighbours[idx];
-        let mut uniq_b = [0u8; 6];
-        let mut cb = 0usize;
-        let mut tmp = neigh & state.black;
-        while tmp != 0 && cb < 6 {
-            let j = tmp.trailing_zeros() as usize;
-            tmp &= !bit(j);
-            let id = ids_black[j];
-            if id == 0 {
-                continue;
+    let mut frontier = 0;
+    let mut cells = empty;
+    while cells != 0 {
+        let idx = cells.trailing_zeros() as usize;
+        cells &= cells - 1;
+        let adjacent = board.neighbours[idx] & occupied;
+        if adjacent == 0 { continue; }
+        frontier |= bit(idx);
+        let bridges = |mut neighbors: u64, components: &[u8; CELLS]| {
+            if neighbors == 0 { return false; }
+            let first = components[neighbors.trailing_zeros() as usize];
+            neighbors &= neighbors - 1;
+            while neighbors != 0 {
+                if components[neighbors.trailing_zeros() as usize] != first { return true; }
+                neighbors &= neighbors - 1;
             }
-            if !uniq_b[..cb].contains(&id) {
-                uniq_b[cb] = id;
-                cb += 1;
-            }
-        }
-        let mut uniq_w = [0u8; 6];
-        let mut cw = 0usize;
-        let mut tmpw = neigh & state.white;
-        while tmpw != 0 && cw < 6 {
-            let j = tmpw.trailing_zeros() as usize;
-            tmpw &= !bit(j);
-            let id = ids_white[j];
-            if id == 0 {
-                continue;
-            }
-            if !uniq_w[..cw].contains(&id) {
-                uniq_w[cw] = id;
-                cw += 1;
-            }
-        }
-        if cb >= 2 || cw >= 2 {
-            bridges |= bit(idx);
+            false
+        };
+        let bridge = bridges(adjacent & state.black, &ids_black) ||
+            bridges(adjacent & state.white, &ids_white);
+        scores[length] = (adjacent.count_ones() as u16 + 10 * u16::from(bridge), idx as u8);
+        length += 1;
+    }
+
+    if length < max_k {
+        let mut remaining = empty & !frontier;
+        while remaining != 0 {
+            scores[length] = (0, remaining.trailing_zeros() as u8);
+            remaining &= remaining - 1;
+            length += 1;
         }
     }
 
-    let candidates = frontier | bridges;
-    let mut cand = candidates;
-    while cand != 0 {
-        let idx = cand.trailing_zeros() as usize;
-        cand &= !bit(idx);
-        let neigh = board.neighbours[idx];
-        let adj_count = (neigh & occupied).count_ones() as u16;
-        let bridge_bonus = if (bridges & bit(idx)) != 0 { 10 } else { 0 };
-        scores.push((adj_count + bridge_bonus, idx as u8));
-    }
-
-    // If too few, add all empties with low score.
-    if scores.len() < max_k {
-        let mut all = empty & !candidates;
-        while all != 0 {
-            let idx = all.trailing_zeros() as usize;
-            all &= !bit(idx);
-            scores.push((0, idx as u8));
-        }
-    }
-
-    scores.sort_unstable_by(|a, b| b.0.cmp(&a.0));
-    scores.truncate(max_k.min(scores.len()));
-    scores.into_iter().map(|(_, idx)| idx).collect()
+    scores[..length].sort_unstable_by(|a, b| b.0.cmp(&a.0));
+    (scores, length.min(max_k))
 }
 
-pub fn generate_candidate_moves(
+pub const EMPTY_MOVE: Move = Move {
+    pos_a: 0, color_a: Stone::Black, pos_b: -1, color_b: Stone::Black,
+};
+
+pub(super) fn for_candidate_move(
     state: StateView,
     board: &Board,
     candidate_k: usize,
-) -> Vec<Move> {
+    mut emit: impl FnMut(Move),
+) {
     let empty = empty_mask(state);
     if empty == 0 {
-        return Vec::new();
+        return;
     }
+    let (scores, len) = scored_empty_candidates(state, board, candidate_k.max(6));
+    visit_moves(scores[..len].iter().map(|&(_, cell)| cell), state.first_move, |mv| {
+        emit(mv);
+        false
+    });
+}
 
-    let candidates = scored_empty_candidates(state, board, candidate_k.max(6));
-    if candidates.is_empty() {
-        return Vec::new();
-    }
-
+pub(super) fn visit_moves(
+    cells: impl Iterator<Item = u8> + Clone,
+    first_move: bool,
+    mut stop: impl FnMut(Move) -> bool,
+) {
     let colors = [Stone::Black, Stone::White];
-    let mut moves = Vec::new();
-
-    if state.first_move {
-        for &pos in &candidates {
-            for &c in &colors {
-                moves.push(Move {
-                    pos_a: pos,
-                    color_a: c,
-                    pos_b: -1,
-                    color_b: c,
-                });
+    for (i, a) in cells.clone().enumerate() {
+        if first_move {
+            for color in colors {
+                if stop(Move { pos_a: a, color_a: color, pos_b: -1, color_b: color }) { return; }
             }
-        }
-        return moves;
-    }
-
-    for i in 0..candidates.len() {
-        for j in (i + 1)..candidates.len() {
-            let a = candidates[i];
-            let b = candidates[j];
-            for &c1 in &colors {
-                for &c2 in &colors {
-                    moves.push(Move {
-                        pos_a: a,
-                        color_a: c1,
-                        pos_b: b as i8,
-                        color_b: c2,
-                    });
+        } else {
+            for b in cells.clone().skip(i + 1) {
+                for color_a in colors {
+                    for color_b in colors {
+                        if stop(Move { pos_a: a, color_a, pos_b: b as i8, color_b }) { return; }
+                    }
                 }
             }
         }
     }
-
-    // Safety: avoid returning empty even if candidate_k was too small
-    if moves.is_empty() && !state.first_move {
-        let mut empties = Vec::new();
-        let mut tmp = empty;
-        while tmp != 0 {
-            let idx = tmp.trailing_zeros() as usize;
-            tmp &= !bit(idx);
-            empties.push(idx as u8);
-        }
-        if empties.len() >= 2 {
-            let a = empties[0];
-            let b = empties[1];
-            moves.push(Move {
-                pos_a: a,
-                color_a: Stone::Black,
-                pos_b: b as i8,
-                color_b: Stone::Black,
-            });
-        }
-    }
-
-    moves
 }
 
+pub fn generate_candidate_moves(state: StateView, board: &Board, candidate_k: usize) -> Vec<Move> {
+    let mut moves = Vec::new();
+    for_candidate_move(state, board, candidate_k, |mv| moves.push(mv));
+    moves
+}

@@ -5,13 +5,18 @@
 import { describe, test, expect } from 'bun:test';
 import { computeBestMove, toCompactBoard } from './engine';
 import { criarEstadoInicial, colocarPeca, isJogadaValida } from '../logic';
-import type { GatosCaesState, Posicao } from '../types';
+
+// These cases check decisions and statistics. Choose depths that finish
+// independently of CPU speed instead of letting searches run to the clock.
+const shallowSearch = { maxDepth: 2, ttSize: 4096 };
+const deeperSearch = { maxDepth: 3, ttSize: 4096 };
+const comparePresets = { timeLimit: 40, ttSize: 4096 };
 
 describe('Gatos & Cães AI Engine', () => {
   describe('computeBestMove', () => {
     test('returns a valid move for initial state', () => {
       const state = criarEstadoInicial('vs-computador');
-      const { move, stats } = computeBestMove(state, 3);
+      const { move } = computeBestMove(state, 3, deeperSearch);
 
       expect(move).not.toBeNull();
       expect(move).toHaveProperty('linha');
@@ -21,7 +26,7 @@ describe('Gatos & Cães AI Engine', () => {
 
     test('returns a move from central squares for first cat', () => {
       const state = criarEstadoInicial('vs-computador');
-      const { move } = computeBestMove(state, 3);
+      const { move } = computeBestMove(state, 3, deeperSearch);
 
       // First cat must be placed in central squares (3,3), (3,4), (4,3), (4,4)
       expect(move).not.toBeNull();
@@ -33,7 +38,7 @@ describe('Gatos & Cães AI Engine', () => {
 
     test('works at difficulty level 1', () => {
       const state = criarEstadoInicial('vs-computador');
-      const { move, stats } = computeBestMove(state, 1);
+      const { move, stats } = computeBestMove(state, 1, shallowSearch);
 
       expect(move).not.toBeNull();
       expect(isJogadaValida(state, move!)).toBe(true);
@@ -43,7 +48,7 @@ describe('Gatos & Cães AI Engine', () => {
 
     test('works at difficulty level 2', () => {
       const state = criarEstadoInicial('vs-computador');
-      const { move, stats } = computeBestMove(state, 2);
+      const { move, stats } = computeBestMove(state, 2, deeperSearch);
 
       expect(move).not.toBeNull();
       expect(isJogadaValida(state, move!)).toBe(true);
@@ -64,8 +69,8 @@ describe('Gatos & Cães AI Engine', () => {
     test('higher difficulty searches deeper', () => {
       const state = criarEstadoInicial('vs-computador');
 
-      const result1 = computeBestMove(state, 1);
-      const result2 = computeBestMove(state, 2);
+      const result1 = computeBestMove(state, 1, comparePresets);
+      const result2 = computeBestMove(state, 2, comparePresets);
 
       // Higher difficulty should search more nodes (usually)
       // Note: At the start, this might not always be true due to early cutoffs
@@ -94,7 +99,7 @@ describe('Gatos & Cães AI Engine', () => {
       // First dog outside center
       state = colocarPeca(state, { linha: 0, coluna: 0 });
 
-      const { move, stats } = computeBestMove(state, 3);
+      const { move } = computeBestMove(state, 3, deeperSearch);
 
       expect(move).not.toBeNull();
       expect(isJogadaValida(state, move!)).toBe(true);
@@ -140,7 +145,7 @@ describe('Gatos & Cães AI Engine', () => {
   describe('search statistics', () => {
     test('reports meaningful statistics', () => {
       const state = criarEstadoInicial('vs-computador');
-      const { stats } = computeBestMove(state, 3);
+      const { stats } = computeBestMove(state, 3, deeperSearch);
 
       expect(stats).toHaveProperty('nodes');
       expect(stats).toHaveProperty('ttHits');
@@ -162,7 +167,7 @@ describe('Gatos & Cães AI Engine', () => {
       state = colocarPeca(state, { linha: 3, coluna: 4 });
       state = colocarPeca(state, { linha: 0, coluna: 7 });
 
-      const { stats } = computeBestMove(state, 2);
+      const { stats } = computeBestMove(state, 2, deeperSearch);
 
       // After several moves, we should see some TT activity
       expect(stats.ttProbes).toBeGreaterThan(0);
@@ -178,7 +183,7 @@ describe('Gatos & Cães AI Engine', () => {
       for (let i = 0; i < 4; i++) {
         if (state.estado !== 'a-jogar') break;
 
-        const { move } = computeBestMove(state, 1);
+        const { move } = computeBestMove(state, 1, shallowSearch);
         if (!move) break;
 
         expect(isJogadaValida(state, move)).toBe(true);
@@ -193,8 +198,8 @@ describe('Gatos & Cães AI Engine', () => {
       let state = criarEstadoInicial('vs-computador');
 
       // Just verify both difficulties can play through a game
-      const easyResult = computeBestMove(state, 1);
-      const normalResult = computeBestMove(state, 2);
+      const easyResult = computeBestMove(state, 1, comparePresets);
+      const normalResult = computeBestMove(state, 2, comparePresets);
 
       expect(easyResult.move).not.toBeNull();
       expect(normalResult.move).not.toBeNull();

@@ -1,4 +1,4 @@
-use quelhas_core::{apply_move, extract_runs, Occupancy, Run, BOARD_SIZE};
+use quelhas_core::{apply_move, extract_runs_into, playable_mask, Occupancy, Run, BOARD_SIZE, MAX_RUNS};
 
 /// Turn capacities of today's runs without interference. Shared runs can be
 /// split or removed. protected_min alone is an unavoidable lower bound on work.
@@ -11,42 +11,47 @@ pub struct Metrics {
     pub protected_min: i32,
 }
 
-fn playable_mask(runs: &[Run]) -> Occupancy {
-    let mut mask = Occupancy::default();
-    for run in runs {
-        let delta = if run.orient == 0 { BOARD_SIZE } else { 1 };
-        for offset in 0..run.len as usize {
-            mask.set(run.start as usize + offset * delta);
-        }
+const VERTICAL_RUNS: [u128; BOARD_SIZE + 1] = {
+    let mut masks = [0; BOARD_SIZE + 1];
+    let mut length = 1;
+    while length <= BOARD_SIZE {
+        masks[length] = masks[length - 1] | (1 << ((length - 1) * BOARD_SIZE));
+        length += 1;
     }
-    mask
-}
+    masks
+};
 
-fn count_turns(runs: &[Run], opponent_mask: Occupancy) -> Metrics {
+fn count_turns(runs: &[Run], opponent_mask: u128) -> Metrics {
     let mut counts = Metrics::default();
     for run in runs {
         counts.min += 1;
-        counts.max += run.len as i32 / 2;
-        let delta = if run.orient == 0 { BOARD_SIZE } else { 1 };
-        let protected = |offset: usize| !opponent_mask.is_set(run.start as usize + offset * delta);
-        if (0..run.len as usize).all(protected) {
+        let max = i32::from(run.len) / 2;
+        counts.max += max;
+        let (cells, step) = if run.orient == 0 {
+            (VERTICAL_RUNS[run.len as usize], BOARD_SIZE)
+        } else {
+            ((1u128 << run.len) - 1, 1)
+        };
+        let overlap = (cells << run.start) & opponent_mask;
+        if overlap == 0 {
             counts.min_excl += 1;
-            counts.max_excl += run.len as i32 / 2;
-        }
-        if (1..run.len as usize).any(|offset| protected(offset - 1) && protected(offset)) {
+            counts.max_excl += max;
             counts.protected_min += 1;
+        } else {
+            let protected = (cells << run.start) & !overlap;
+            if protected & (protected >> step) != 0 {
+                counts.protected_min += 1;
+            }
         }
     }
     counts
 }
 
 pub fn analyze_turn_counts(occ: Occupancy) -> [Metrics; 2] {
-    let vertical = extract_runs(occ, 0);
-    let horizontal = extract_runs(occ, 1);
-    [
-        count_turns(&vertical, playable_mask(&horizontal)),
-        count_turns(&horizontal, playable_mask(&vertical)),
-    ]
+    let mut storage = [Run::default(); MAX_RUNS];
+    let vertical = count_turns(extract_runs_into(occ, 0, &mut storage), playable_mask(occ, 1));
+    let horizontal = count_turns(extract_runs_into(occ, 1, &mut storage), playable_mask(occ, 0));
+    [vertical, horizontal]
 }
 
 pub fn tempo_outcome(my: Metrics, opp: Metrics) -> Option<bool> {
@@ -72,8 +77,10 @@ pub fn tempo_outcome(my: Metrics, opp: Metrics) -> Option<bool> {
 
 pub fn evaluate_misere(occ: Occupancy, side_to_move: u8) -> i32 {
     let counts = analyze_turn_counts(occ);
-    let my = counts[side_to_move as usize];
-    let opp = counts[(1 - side_to_move) as usize];
+    evaluate_counts(counts[side_to_move as usize], counts[(1 - side_to_move) as usize])
+}
+
+fn evaluate_counts(my: Metrics, opp: Metrics) -> i32 {
     if let Some(win) = tempo_outcome(my, opp) {
         return if win { 90_000 } else { -90_000 };
     }
@@ -92,8 +99,10 @@ pub fn evaluate_search_leaf(occ: Occupancy, side_to_move: u8) -> i32 {
 pub fn cheap_move_score(occ: Occupancy, mv: u16, side_to_move: u8) -> i32 {
     let child = apply_move(occ, mv);
     let opp = 1 - side_to_move;
-    if extract_runs(child, opp).is_empty() {
+    let counts = analyze_turn_counts(child);
+    let theirs = counts[opp as usize];
+    if theirs.max == 0 {
         return -1_000_000;
     }
-    -evaluate_search_leaf(child, opp)
+    -evaluate_counts(theirs, counts[side_to_move as usize])
 }

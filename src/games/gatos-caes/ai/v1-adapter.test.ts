@@ -32,7 +32,7 @@ describe('GatosCaesV1Adapter', () => {
     const adapter = new GatosCaesV1Adapter();
     const state = criarEstadoInicial('vs-computador');
 
-    const response = await adapter.compute(makeRequest(state));
+    const response = await adapter.compute(makeRequest(state, { timeBudgetMs: 20 }));
 
     expect(response.gameId).toBe('gatos-caes');
     expect(response.bestMove).not.toBeNull();

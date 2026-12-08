@@ -1,12 +1,6 @@
-import { selectReviewPattern } from '../../../ai-core/review-patterns';
-import { normalizeAIResponseV1 } from '../../../ai-core/v1-contract';
-import type {
-  AIRequestV1,
-  AIResponseV1,
-  AIMoveCandidate,
-  AICriticalThreat,
-  AIPedagogyV1,
-} from '../../../ai-core';
+import { completeV1Response } from '../../atari-go/ai/v1-response';
+import { ClientV1Adapter } from '../../../ai-core/v1-adapter-shared';
+import type { AIRequestV1, AIResponseV1, AIMoveCandidate, AICriticalThreat, AIPedagogyV1 } from '../../../ai-core';
 import { getDifficultyProfile, type ExtendedDifficultyLevel } from '../../../ai-core/difficulty';
 import type { QuelhasState, Segmento } from '../types';
 import { QuelhasAIClient } from './ai-client';
@@ -29,19 +23,9 @@ const LEVEL_MAP: Record<ExtendedDifficultyLevel, AIDifficulty> = {
   6: 'master',
 };
 
-export class QuelhasV1Adapter {
-  private readonly client: AnalysisClient;
-  private readonly ownsClient: boolean;
-
+export class QuelhasV1Adapter extends ClientV1Adapter<AnalysisClient> {
   constructor(options: QuelhasV1AdapterOptions = {}) {
-    if (options.client) {
-      this.client = options.client;
-      this.ownsClient = false;
-      return;
-    }
-
-    this.client = new QuelhasAIClient();
-    this.ownsClient = true;
+    super(options.client, () => new QuelhasAIClient());
   }
 
   async compute(
@@ -68,17 +52,12 @@ export class QuelhasV1Adapter {
     const criticalThreats = buildCriticalThreats(request.state, topMoves);
     const pedagogy = buildPedagogy(request.state, topMoves);
 
-    return normalizeAIResponseV1({
-      version: '1.0',
-      requestId: request.requestId,
-      gameId: 'quelhas',
-      mode: request.mode,
+    return completeV1Response(request, 'quelhas', {
       bestMove,
       topMoves,
       explainText: explanation?.explanation ?? 'Sem jogadas válidas: nesta posição ganhas, porque o adversário foi o último a jogar.',
       confidence: topMoves[0]?.confidence ?? 0.48,
       criticalThreats,
-      reviewPatternId: selectReviewPattern('quelhas', { criticalThreats }).id,
       pedagogy,
       stats: {
         elapsedMs: metrics.lastTimeMs,
@@ -92,16 +71,6 @@ export class QuelhasV1Adapter {
           ? ['A análise desta dica usou o fallback TypeScript.']
           : undefined,
     });
-  }
-
-  cancel(): void {
-    this.client.cancel();
-  }
-
-  terminate(): void {
-    if (this.ownsClient) {
-      this.client.terminate();
-    }
   }
 }
 

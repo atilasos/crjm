@@ -1,10 +1,10 @@
 //! Search engine: negamax with alpha-beta, iterative deepening, TT
 
-use crate::bitboard::{apply_move, count_moves, generate_moves, Side};
+use crate::bitboard::{apply_move, generate_moves_bb, Side};
 use crate::eval::{evaluate, score_move_for_ordering, INF, MATE_SCORE};
 use crate::tt::{TTFlag, TranspositionTable};
 use crate::zobrist::ZobristKeys;
-use js_sys::Date;
+use crate::now;
 
 /// Search result
 pub struct SearchResult {
@@ -16,34 +16,21 @@ pub struct SearchResult {
     pub tt_probes: u64,
 }
 
-/// Killer moves storage (2 per ply)
-struct KillerMoves {
-    moves: [[Option<u8>; 2]; 64],
-}
+type Killers = [[Option<u8>; 2]; 64];
 
-impl KillerMoves {
-    fn new() -> Self {
-        KillerMoves {
-            moves: [[None; 2]; 64],
-        }
+fn rank_moves(
+    mut moves: u64,
+    buffer: &mut [(u8, i32)],
+    mut priority: impl FnMut(u8) -> i32,
+) -> &[(u8, i32)] {
+    let moves_to_rank = &mut buffer[..moves.count_ones() as usize];
+    for entry in &mut *moves_to_rank {
+        let mv = moves.trailing_zeros() as u8;
+        moves &= moves - 1;
+        *entry = (mv, priority(mv));
     }
-
-    fn add(&mut self, ply: usize, mv: u8) {
-        if ply < 64 {
-            if self.moves[ply][0] != Some(mv) {
-                self.moves[ply][1] = self.moves[ply][0];
-                self.moves[ply][0] = Some(mv);
-            }
-        }
-    }
-
-    fn is_killer(&self, ply: usize, mv: u8) -> bool {
-        if ply < 64 {
-            self.moves[ply][0] == Some(mv) || self.moves[ply][1] == Some(mv)
-        } else {
-            false
-        }
-    }
+    moves_to_rank.sort_unstable_by_key(|&(mv, score)| (std::cmp::Reverse(score), mv));
+    moves_to_rank
 }
 
 /// Searcher state
@@ -54,7 +41,7 @@ pub struct Searcher<'a> {
     deadline: f64,
     max_depth: u32,
     nodes: u64,
-    killers: KillerMoves,
+    killers: Killers,
     aborted: bool,
 }
 
@@ -74,7 +61,7 @@ impl<'a> Searcher<'a> {
             deadline,
             max_depth,
             nodes: 0,
-            killers: KillerMoves::new(),
+            killers: [[None; 2]; 64],
             aborted: false,
         }
     }
@@ -83,7 +70,7 @@ impl<'a> Searcher<'a> {
     #[inline]
     fn check_time(&mut self) -> bool {
         if self.nodes & 1023 == 0 {
-            let current = Date::now();
+            let current = now();
             if current >= self.deadline {
                 self.aborted = true;
                 return true;
@@ -159,38 +146,26 @@ impl<'a> Searcher<'a> {
         depth: u32,
         root_moves: &mut Vec<(u8, i32)>,
     ) -> i32 {
-        let moves = generate_moves(occupied, side);
+        let moves = generate_moves_bb(occupied, side);
+        if moves == 0 { return -MATE_SCORE; }
 
-        if moves.is_empty() {
-            return -MATE_SCORE;
+        let mut previous_rank = [0; 64];
+        for (i, &(mv, _)) in root_moves.iter().enumerate() {
+            previous_rank[mv as usize] = 1000000 - i as i32 * 1000;
         }
-
-        // Score and sort moves
-        let mut scored_moves: Vec<(u8, i32)> = moves
-            .iter()
-            .map(|&mv| (mv, score_move_for_ordering(occupied, mv, side)))
-            .collect();
-
-        // Use previous iteration ordering if available
-        if !root_moves.is_empty() {
-            for (i, (mv, _)) in root_moves.iter().enumerate() {
-                if let Some(pos) = scored_moves.iter().position(|(m, _)| m == mv) {
-                    scored_moves[pos].1 += 1000000 - (i as i32 * 1000);
-                }
-            }
-        }
-
-        scored_moves.sort_by(|a, b| b.1.cmp(&a.1));
+        let mut buffer = [(0, 0); 56];
+        let scored_moves = rank_moves(moves, &mut buffer, |mv| {
+            previous_rank[mv as usize] + score_move_for_ordering(occupied, mv, side)
+        });
 
         let mut alpha = -INF;
         let beta = INF;
-        let mut best_move = scored_moves[0].0;
-
+        let root_hash = self.zobrist.hash(occupied, side);
         root_moves.clear();
 
-        for (mv, _) in &scored_moves {
-            let new_occupied = apply_move(occupied, *mv, side);
-            let hash = self.zobrist.hash(new_occupied, side.opposite());
+        for &(mv, _) in scored_moves.iter() {
+            let new_occupied = apply_move(occupied, mv, side);
+            let hash = self.zobrist.update_hash(root_hash, mv, side);
 
             let score = -self.negamax(
                 new_occupied,
@@ -206,12 +181,8 @@ impl<'a> Searcher<'a> {
                 return alpha;
             }
 
-            root_moves.push((*mv, score));
-
-            if score > alpha {
-                alpha = score;
-                best_move = *mv;
-            }
+            root_moves.push((mv, score));
+            alpha = alpha.max(score);
         }
 
         // Sort root_moves by score for next iteration
@@ -237,9 +208,8 @@ impl<'a> Searcher<'a> {
             return 0;
         }
 
-        // Terminal check
-        let my_moves = count_moves(occupied, side);
-        if my_moves == 0 {
+        let moves = generate_moves_bb(occupied, side);
+        if moves == 0 {
             return -MATE_SCORE + ply as i32;
         }
 
@@ -248,36 +218,30 @@ impl<'a> Searcher<'a> {
             return evaluate(occupied, side);
         }
 
-        // TT probe
         let tt_move = self.tt.get_tt_move(hash);
-        if let Some(entry) = self.tt.probe(hash) {
-            if entry.depth >= depth as u8 {
-                let score = entry.score as i32;
-                match entry.flag {
-                    TTFlag::Exact => return score,
-                    TTFlag::Lower => {
-                        if score >= beta {
-                            return score;
-                        }
-                    }
-                    TTFlag::Upper => {
-                        if score <= alpha {
-                            return score;
-                        }
-                    }
-                }
+        if let Some(entry) = self.tt.probe(hash).filter(|entry| entry.depth >= depth as u8) {
+            let score = i32::from(entry.score);
+            match entry.flag {
+                TTFlag::Exact => return score,
+                TTFlag::Lower if score >= beta => return score,
+                TTFlag::Upper if score <= alpha => return score,
+                _ => {}
             }
         }
 
-        // Generate and order moves
-        let moves = generate_moves(occupied, side);
-        let ordered_moves = self.order_moves(occupied, &moves, side, tt_move, ply as usize);
+        let mut buffer = [(0, 0); 56];
+        let killers = self.killers.get(ply as usize).copied().unwrap_or_default();
+        let ordered_moves = rank_moves(moves, &mut buffer, |mv| {
+            let score = i32::from(tt_move == Some(mv)) * 10_000_000
+                + i32::from(killers.contains(&Some(mv))) * 1_000_000;
+            if score == 0 { score_move_for_ordering(occupied, mv, side) } else { score }
+        });
 
         let mut best_move = None;
         let mut best_score = -INF;
         let original_alpha = alpha;
 
-        for mv in ordered_moves {
+        for &(mv, _) in ordered_moves {
             let new_occupied = apply_move(occupied, mv, side);
             let new_hash = self.zobrist.update_hash(hash, mv, side);
 
@@ -305,8 +269,11 @@ impl<'a> Searcher<'a> {
             }
 
             if alpha >= beta {
-                // Beta cutoff - update killers
-                self.killers.add(ply as usize, mv);
+                if let Some(killers) = self.killers.get_mut(ply as usize) {
+                    if killers[0] != Some(mv) {
+                        *killers = [Some(mv), killers[0]];
+                    }
+                }
                 break;
             }
         }
@@ -330,43 +297,6 @@ impl<'a> Searcher<'a> {
         );
 
         best_score
-    }
-
-    /// Order moves for better pruning
-    fn order_moves(
-        &self,
-        occupied: u64,
-        moves: &[u8],
-        side: Side,
-        tt_move: Option<u8>,
-        ply: usize,
-    ) -> Vec<u8> {
-        let mut scored: Vec<(u8, i32)> = moves
-            .iter()
-            .map(|&mv| {
-                let mut score = 0i32;
-
-                // TT move gets highest priority
-                if tt_move == Some(mv) {
-                    score += 10_000_000;
-                }
-
-                // Killer moves get high priority
-                if self.killers.is_killer(ply, mv) {
-                    score += 1_000_000;
-                }
-
-                // Otherwise use heuristic
-                if score == 0 {
-                    score = score_move_for_ordering(occupied, mv, side);
-                }
-
-                (mv, score)
-            })
-            .collect();
-
-        scored.sort_by(|a, b| b.1.cmp(&a.1));
-        scored.into_iter().map(|(mv, _)| mv).collect()
     }
 }
 

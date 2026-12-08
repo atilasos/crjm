@@ -1,5 +1,5 @@
 use super::board::{take_point, Board, CELLS};
-use super::rules::{Groups, State};
+use super::rules::{Group, Groups, State};
 
 fn group_value(liberties: u32, size: u32) -> i32 {
     // A group with two liberties can be put in atari on the very next turn.
@@ -8,7 +8,7 @@ fn group_value(liberties: u32, size: u32) -> i32 {
     LIBERTY_VALUE[liberties.min(8) as usize] + 8 * size.min(5) as i32
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Default)]
 pub struct Candidate {
     pub point: u8,
     pub score: i32,
@@ -19,28 +19,10 @@ fn advanced_group_value(liberties: u32, size: u32) -> i32 {
     LIBERTY[liberties.min(10) as usize] + 11 * size.min(6) as i32
 }
 
-pub fn evaluate(state: State, board: &Board) -> i32 {
-    let own = state.stones(state.to_play);
-    let enemy = state.stones(state.to_play.other());
-    let empty = state.empty();
-    let mut score = 0;
-    for (stones, sign) in [(own, 1), (enemy, -1)] {
-        for group in Groups::new(stones, empty) {
-            score += sign
-                * advanced_group_value(group.liberties.count_ones(), group.stones.count_ones());
-        }
-        let mut points = stones;
-        while points != 0 {
-            let at = take_point(&mut points) as usize;
-            score += sign
-                * (board.position_value[at]
-                    + 10 * (board.diagonals[at] & points).count_ones() as i32);
-        }
-    }
-    score
-}
-
-pub fn rank_moves(state: State, mut moves: u128, board: &Board, basic: bool) -> Vec<Candidate> {
+pub fn rank_moves<'a>(
+    state: State, mut moves: u128, board: &Board, basic: bool, limit: usize,
+    ranked: &'a mut [Candidate; CELLS],
+) -> &'a mut [Candidate] {
     let own = state.stones(state.to_play);
     let enemy = state.stones(state.to_play.other());
     let empty = state.empty();
@@ -51,16 +33,18 @@ pub fn rank_moves(state: State, mut moves: u128, board: &Board, basic: bool) -> 
     };
     let diagonal_weight = if basic { 12 } else { 10 };
     let mut group_at = [0; CELLS];
-    let mut groups = Vec::new();
+    let mut groups = [(Group { stones: 0, liberties: 0 }, 0); CELLS];
+    let mut group_count = 0;
     let mut score = 0;
     for group in Groups::new(own, empty) {
         let value = group_value(group.liberties.count_ones(), group.stones.count_ones());
         score += value;
         let mut stones = group.stones;
         while stones != 0 {
-            group_at[take_point(&mut stones) as usize] = groups.len();
+            group_at[take_point(&mut stones) as usize] = group_count;
         }
-        groups.push((group, value));
+        groups[group_count] = (group, value);
+        group_count += 1;
     }
 
     let mut pressure = [0; CELLS];
@@ -92,7 +76,7 @@ pub fn rank_moves(state: State, mut moves: u128, board: &Board, basic: bool) -> 
         }
     }
 
-    let mut ranked = Vec::with_capacity(moves.count_ones() as usize);
+    let mut length = 0;
     while moves != 0 {
         let point = take_point(&mut moves);
         let idx = point as usize;
@@ -114,11 +98,15 @@ pub fn rank_moves(state: State, mut moves: u128, board: &Board, basic: bool) -> 
         // Diagonal support leaves two ways to connect and room to spread.
         let diagonals = board.diagonals[idx];
         delta += diagonal_weight * (diagonals & own).count_ones() as i32;
-        ranked.push(Candidate {
-            point,
-            score: score + delta,
-        });
+        ranked[length] = Candidate { point, score: score + delta };
+        length += 1;
     }
-    ranked.sort_unstable_by_key(|candidate| (std::cmp::Reverse(candidate.score), candidate.point));
-    ranked
+    let order = |candidate: &Candidate| (std::cmp::Reverse(candidate.score), candidate.point);
+    let limit = limit.min(length);
+    if limit < length {
+        ranked[..length].select_nth_unstable_by_key(limit, order);
+    }
+    let best = &mut ranked[..limit];
+    best.sort_unstable_by_key(order);
+    best
 }

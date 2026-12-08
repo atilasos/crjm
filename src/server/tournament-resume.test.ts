@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -6,11 +6,12 @@ import type { ClientMessage, ServerMessage } from '../tournament/protocol';
 import type { TournamentExport } from './tournament-engine';
 import { criarEstadoInicial, colocarPeca, getJogadasValidas } from '../games/faisca/logic';
 import { toNetworkFaiscaMove } from '../tournament/game-protocol';
-import { TournamentWebSocketClient } from '../tournament/TournamentWebSocketClient';
+import { recoveryTiming, TournamentWebSocketClient } from '../tournament/TournamentWebSocketClient';
 
 /** Real WebSocket client that keeps every message for later assertions. */
 class Participant {
   messages: ServerMessage[] = [];
+  private readonly pending = new Set<() => void>();
   /** Tudo o que foi recebido, mesmo depois de `next()` consumir (para verificar fugas). */
   all: ServerMessage[] = [];
   constructor(readonly socket: WebSocket) {
@@ -18,16 +19,27 @@ class Participant {
       const message = JSON.parse(String(event.data)) as ServerMessage;
       this.messages.push(message);
       this.all.push(message);
+      for (const receive of this.pending) receive();
     });
   }
   send(message: ClientMessage) { this.socket.send(JSON.stringify(message)); }
   async next<T extends ServerMessage['type']>(type: T, accept: (message: Extract<ServerMessage, { type: T }>) => boolean = () => true): Promise<Extract<ServerMessage, { type: T }>> {
-    for (let attempt = 0; attempt < 300; attempt++) {
-      const index = this.messages.findIndex(message => message.type === type && accept(message as Extract<ServerMessage, { type: T }>));
-      if (index >= 0) return this.messages.splice(index, 1)[0] as Extract<ServerMessage, { type: T }>;
-      await Bun.sleep(10);
-    }
-    throw new Error(`No ${type} received; recent: ${this.messages.slice(-5).map(m => m.type)}`);
+    return new Promise((resolve, reject) => {
+      const receive = () => {
+        const index = this.messages.findIndex(message =>
+          message.type === type && accept(message as Extract<ServerMessage, { type: T }>));
+        if (index < 0) return;
+        clearTimeout(timeout);
+        this.pending.delete(receive);
+        resolve(this.messages.splice(index, 1)[0] as Extract<ServerMessage, { type: T }>);
+      };
+      const timeout = setTimeout(() => {
+        this.pending.delete(receive);
+        reject(new Error(`No ${type} received; recent: ${this.messages.slice(-5).map(m => m.type)}`));
+      }, 3000);
+      this.pending.add(receive);
+      receive();
+    });
   }
 }
 
@@ -178,6 +190,8 @@ test('o cliente do aluno volta a entrar sozinho com o código depois de o tornei
     stdout: 'ignore', stderr: 'pipe',
   });
   const client = new TournamentWebSocketClient();
+  const baseDelay = recoveryTiming.baseDelayMs;
+  recoveryTiming.baseDelayMs = 25;
   async function api(path: string, body?: unknown) {
     const response = await fetch(`${base}/api/${path}`, {
       method: body === undefined ? 'GET' : 'POST',
@@ -208,6 +222,7 @@ test('o cliente do aluno volta a entrar sozinho com o código depois de o tornei
     expect(state[0].players.find((p: { id: string }) => p.id === created.players[0].id).isConnected).toBe(true);
   } finally {
     client.disconnect();
+    recoveryTiming.baseDelayMs = baseDelay;
     server.kill();
     await server.exited;
     await rm(directory, { recursive: true, force: true });
@@ -261,32 +276,67 @@ async function startServer() {
   };
 }
 
-test('servidor reiniciado durante vários segundos e torneio restaurado depois: o aluno volta sozinho', async () => {
+test('servidor reiniciado após uma tentativa sem ligação e torneio restaurado depois: o aluno volta sozinho', async () => {
   const server = await startServer();
   const client = new TournamentWebSocketClient();
+  const timing = { ...recoveryTiming };
+  recoveryTiming.baseDelayMs = 15;
+  const firstRefusalRetried = Promise.withResolvers<void>();
+  let autoRejoins = 0;
+  const realSend = WebSocket.prototype.send;
+  const send = spyOn(WebSocket.prototype, 'send').mockImplementation(new Proxy(realSend, {
+    apply(target, socket, args) {
+      const result = Reflect.apply(target, socket, args);
+      if (typeof args[0] === 'string') {
+        const message = JSON.parse(args[0]);
+        if (message.type === 'rejoin_tournament' && message.auto && ++autoRejoins === 2) {
+          firstRefusalRetried.resolve();
+        }
+      }
+      return result;
+    },
+  }));
   try {
     const created = await server.api('tournaments/faisca/create-with-players', { players: [{ name: 'Ana' }, { name: 'Beto' }] });
     const welcomes: string[] = [];
-    client.setEventHandlers({ onMessage: message => { if (message.type === 'welcome') welcomes.push(message.playerId); } });
+    const retryFailed = Promise.withResolvers<void>();
+    let drops = 0;
+    client.setEventHandlers({
+      onMessage: message => { if (message.type === 'welcome') welcomes.push(message.playerId); },
+      onConnectionStatusChange: (_status, reason) => {
+        if (reason?.includes('Ligação perdida') && ++drops === 2) retryFailed.resolve();
+      },
+    });
     await client.rejoin(server.base, created.players[0].reconnectionCode);
     for (let i = 0; i < 100 && welcomes.length < 1; i++) await Bun.sleep(20);
     const snapshot = await server.api('tournaments/faisca/export');
 
     await server.stop();
-    await Bun.sleep(2500); // mais do que a primeira tentativa (1 s)
+    await Promise.race([
+      retryFailed.promise,
+      Bun.sleep(2000).then(() => { throw new Error('O cliente não tentou voltar enquanto o servidor estava desligado'); }),
+    ]);
     await server.restart();
-    await Bun.sleep(1500); // o código é recusado enquanto o professor ainda não restaurou
+    recoveryTiming.maxDelayMs = 30;
+    // The restarted server refuses the first submitted code. Wait until the
+    // client retries on its own before restoring the tournament.
+    await Promise.race([
+      firstRefusalRetried.promise,
+      Bun.sleep(2000).then(() => { throw new Error('O cliente não voltou a tentar após a primeira recusa'); }),
+    ]);
     await server.api('tournaments/faisca/import', snapshot);
 
     for (let i = 0; i < 1000 && welcomes.length < 2; i++) await Bun.sleep(20);
     expect(welcomes).toEqual([created.players[0].id, created.players[0].id]);
   } finally {
     client.disconnect();
+    send.mockRestore();
+    Object.assign(recoveryTiming, timing);
     await server.cleanup();
   }
 }, 40000);
 
-test('reentrada automática de outro dispositivo não tira o lugar; o mesmo dispositivo volta sempre', async () => {
+test.concurrent('reentrada automática de outro dispositivo não tira o lugar; o mesmo dispositivo volta sempre', async () => {
   const server = await startServer();
   const sockets: Participant[] = [];
   async function connect() {
@@ -320,7 +370,7 @@ test('reentrada automática de outro dispositivo não tira o lugar; o mesmo disp
   }
 }, 30000);
 
-test('importar recusa tabuleiro adulterado ou lugares impossíveis sem tocar no torneio em curso', async () => {
+test.concurrent('importar recusa tabuleiro adulterado ou lugares impossíveis sem tocar no torneio em curso', async () => {
   const server = await startServer();
   const sockets: Participant[] = [];
   async function connect() {
@@ -371,7 +421,7 @@ test('importar recusa tabuleiro adulterado ou lugares impossíveis sem tocar no 
   }
 }, 30000);
 
-test('importar recusa um jogo não suportado e um tabuleiro de Y sem uma casa', async () => {
+test.concurrent('importar recusa um jogo não suportado e um tabuleiro de Y sem uma casa', async () => {
   const server = await startServer();
   const sockets: Participant[] = [];
   try {

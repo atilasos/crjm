@@ -42,7 +42,7 @@ DOCKER="docker run --rm --runtime=nvidia --gpus all \
 No host (bun), gerar 500 jogos aleatórios com seed determinístico:
 
 ```bash
-cd /home/proteu/crjm && bun scripts/atari-go-dump-traces.ts --games 500
+(o antigo `scripts/atari-go-dump-traces.ts` vive no histórico git)
 ```
 
 Validar `rules.py` contra os traces (zero divergências ou falha com detalhe):
@@ -200,7 +200,7 @@ docker run -d --name crjm-qz-serve --restart no \
   -w /workspace/training pytorch/pytorch:2.7.1-cuda12.8-cudnn9-runtime \
   bash -lc "pip install -q fastapi 'uvicorn[standard]' && python -m quelhas.serve"
 
-bun scripts/quelhas-arena.ts --games 40 --budget 2000
+(a antiga arena `scripts/quelhas-arena.ts` vive no histórico git)
 ```
 
 ## 8. Testar a robustez dos workers

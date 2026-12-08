@@ -1,4 +1,4 @@
-use super::board::{adjacent, take_point, Board, FULL_MASK};
+use super::board::{adjacent, take_point, two_empty_neighbours, Board, FULL_MASK};
 
 const STONE_RESERVE: u32 = 40;
 
@@ -204,17 +204,16 @@ impl Turn {
         };
         let empty = state.empty();
         let own = state.stones(state.to_play);
-        let mut safe = 0;
+        let mut safe = candidates & two_empty_neighbours(empty);
+        candidates ^= safe;
         while candidates != 0 {
             let point = take_point(&mut candidates);
             let bit = 1u128 << point;
             let neighbours = board.neigh[point as usize];
             let after = empty ^ bit;
-            let mut liberties = neighbours & after;
-            if liberties.count_ones() < 2 && neighbours & own != 0 {
-                liberties |= adjacent(connected(own | bit, bit)) & after;
-            }
-            if liberties.count_ones() >= 2 {
+            if neighbours & own != 0
+                && (adjacent(connected(own | bit, bit)) & after).count_ones() >= 2
+            {
                 safe |= bit;
             }
         }

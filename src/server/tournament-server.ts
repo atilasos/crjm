@@ -1,28 +1,12 @@
+import type { ServerWebSocket } from 'bun';
 import { isIntegrationPreview } from '../games/catalog';
 import { isLocale, localeOrDefault } from '../i18n/locale';
-/**
- * Servidor de torneios WebSocket usando Bun.
- *
- * Para executar:
- *   bun run src/server/tournament-server.ts
- *
- * Para expor via túnel (ngrok ou cloudflare):
- *   ngrok http 4000
- *   -- ou --
- *   cloudflared tunnel --url http://localhost:4000
- */
-
-import type { ServerWebSocket } from 'bun';
-import type {
-  ClientMessage,
-  ServerMessage,
-  GameId,
-} from '../tournament/protocol';
+import type { ClientMessage, ServerMessage, GameId } from '../tournament/protocol';
 import {
   createTournament,
   addPlayer,
+  allMatches,
   removePlayer,
-  updatePlayerConnection,
   startTournament,
   setPlayerReady,
   startGame,
@@ -47,7 +31,6 @@ import {
   computeStandings,
   type MatchOutcome,
   type Tournament,
-  type TournamentPlayer,
   type TournamentMatch,
   type TournamentExport,
 } from './tournament-engine';
@@ -65,25 +48,13 @@ import { adminChallengeHeaders, adminSessionCookie, isAdminAuthorized } from './
 import { ClassStore } from './class-store';
 import { requiredRouteCapture } from './route-captures';
 
-// ============================================================================
-// Configuração
-// ============================================================================
-
 const PORT = parseInt(process.env.PORT || '4000', 10);
 const adminKeyFromEnv = process.env.ADMIN_KEY?.trim();
-
 if (!adminKeyFromEnv) {
   throw new Error('ADMIN_KEY must be set before starting the tournament server');
 }
-
 const ADMIN_KEY = adminKeyFromEnv;
-
-const CLASS_STORE_PATH = process.env.CLASS_STORE_PATH || 'data/classes.json';
-const classStore = new ClassStore(CLASS_STORE_PATH);
-
-// ============================================================================
-// Estado global do servidor
-// ============================================================================
+const classStore = new ClassStore(process.env.CLASS_STORE_PATH || 'data/classes.json');
 
 interface ClientData {
   playerId: string | null;
@@ -92,17 +63,15 @@ interface ClientData {
   /** Identificador da sessão do cliente que ocupa o lugar (para reentradas automáticas). */
   deviceId?: string;
 }
+type Socket = ServerWebSocket<ClientData>;
+type Seat = 'player1' | 'player2';
 
-// Mapa de torneios ativos (por jogo, só um torneio por jogo de cada vez)
+/** Um torneio por jogo de cada vez. */
 const tournaments = new Map<GameId, Tournament>();
+const playerSockets = new Map<string, Socket>();
+/** Conexões de espectadores/admin que recebem updates. */
+const spectatorSockets = new Set<Socket>();
 
-// Mapa de sockets por playerId
-const playerSockets = new Map<string, ServerWebSocket<ClientData>>();
-
-// Set de conexões de espectadores/admin (conexões anónimas que querem receber updates)
-const spectatorSockets = new Set<ServerWebSocket<ClientData>>();
-
-// Log de eventos
 interface LogEntry {
   timestamp: Date;
   type: 'info' | 'game' | 'match' | 'error';
@@ -116,31 +85,11 @@ const eventLog: LogEntry[] = [];
 function log(entry: Omit<LogEntry, 'timestamp'>): void {
   const fullEntry = { ...entry, timestamp: new Date() };
   eventLog.push(fullEntry);
-
-  // Manter só os últimos 1000 eventos
-  if (eventLog.length > 1000) {
-    eventLog.shift();
-  }
-
+  if (eventLog.length > 1000) eventLog.shift(); // só os últimos 1000 eventos
   console.log(`[${fullEntry.type.toUpperCase()}] ${fullEntry.message}`);
 }
 
-// ============================================================================
-// Funções de comunicação
-// ============================================================================
-
-function sendToPlayer(playerId: string, message: ServerMessage): void {
-  const socket = playerSockets.get(playerId);
-  if (socket) {
-    try {
-      socket.send(JSON.stringify(message));
-    } catch (e) {
-      console.error(`Erro ao enviar mensagem para ${playerId}:`, e);
-    }
-  }
-}
-
-function sendToSocket(socket: ServerWebSocket<ClientData>, message: ServerMessage): void {
+function sendToSocket(socket: Socket, message: ServerMessage): void {
   try {
     socket.send(JSON.stringify(message));
   } catch (e) {
@@ -148,94 +97,90 @@ function sendToSocket(socket: ServerWebSocket<ClientData>, message: ServerMessag
   }
 }
 
-function sendActiveGamesListToSocket(socket: ServerWebSocket<ClientData>, tournament: Tournament): void {
-  const activeMatches = getActiveMatchesWithGameState(tournament);
-
-  const games = activeMatches.map(({ match }) => {
-    let bracket: 'winners' | 'losers' | 'grandFinal' | 'grandFinalReset' = match.bracket;
-    if (tournament.grandFinal?.id === match.id) bracket = 'grandFinal';
-    if (tournament.grandFinalReset?.id === match.id) bracket = 'grandFinalReset';
-
-    return {
-      gameId: tournament.gameId,
-      matchId: match.id,
-      bracket,
-      round: match.round,
-      player1Name: match.player1?.name || 'TBD',
-      player2Name: match.player2?.name || 'TBD',
-      score: match.score,
-      gameNumber: match.currentGame,
-    };
-  });
-
-  sendToSocket(socket, {
-    type: 'active_games_list',
-    gameId: tournament.gameId,
-    games,
-  });
+function sendToPlayer(playerId: string, message: ServerMessage): void {
+  const socket = playerSockets.get(playerId);
+  if (socket) sendToSocket(socket, message);
 }
 
-function sendSpectatorGameStateToSocket(socket: ServerWebSocket<ClientData>, tournament: Tournament, match: TournamentMatch): void {
-  if (!match.gameState || match.phase !== 'playing') return;
+const sendError = (socket: Socket, code: string, message: string) => sendToSocket(socket, { type: 'error', code, message });
+const sendInfo = (target: Socket | string, message: string) =>
+  typeof target === 'string' ? sendToPlayer(target, { type: 'info', message }) : sendToSocket(target, { type: 'info', message });
 
-  let bracket: 'winners' | 'losers' | 'grandFinal' | 'grandFinalReset' = match.bracket;
-  if (tournament.grandFinal?.id === match.id) bracket = 'grandFinal';
-  if (tournament.grandFinalReset?.id === match.id) bracket = 'grandFinalReset';
+const newSocketId = () => `${Date.now()}-${Math.random()}`;
+const opponentOf = (match: TournamentMatch, playerId: string) =>
+  match.player1?.id === playerId ? match.player2?.id : match.player1?.id;
+const seatOf = (match: TournamentMatch, playerId: string | undefined): Seat => (match.player1?.id === playerId ? 'player1' : 'player2');
 
-  sendToSocket(socket, {
-    type: 'spectator_game_state',
-    gameId: tournament.gameId,
-    matchId: match.id,
-    gameNumber: match.currentGame,
-    gameState: match.gameState,
-    bracket,
-    round: match.round,
-    player1Name: match.player1?.name || 'TBD',
-    player2Name: match.player2?.name || 'TBD',
-    score: match.score,
-    whoseTurn: match.whoseTurn,
-  });
+function bracketOf(tournament: Tournament, match: TournamentMatch) {
+  if (tournament.grandFinalReset?.id === match.id) return 'grandFinalReset' as const;
+  if (tournament.grandFinal?.id === match.id) return 'grandFinal' as const;
+  return match.bracket;
+}
+
+const matchSummary = (tournament: Tournament, match: TournamentMatch) => ({
+  gameId: tournament.gameId, matchId: match.id, gameNumber: match.currentGame,
+  bracket: bracketOf(tournament, match), round: match.round,
+  player1Name: match.player1?.name || 'TBD', player2Name: match.player2?.name || 'TBD', score: match.score,
+});
+
+function activeGamesList(tournament: Tournament): ServerMessage {
+  return {
+    type: 'active_games_list', gameId: tournament.gameId,
+    games: getActiveMatchesWithGameState(tournament).map(({ match }) => matchSummary(tournament, match)),
+  };
+}
+
+function spectatorState(tournament: Tournament, match: TournamentMatch): ServerMessage | null {
+  if (!match.gameState || match.phase !== 'playing') return null;
+  return {
+    type: 'spectator_game_state', ...matchSummary(tournament, match),
+    gameState: match.gameState, whoseTurn: match.whoseTurn,
+  };
 }
 
 function broadcastToTournament(tournament: Tournament, message: ServerMessage): void {
+  for (const player of tournament.players) if (player.isConnected) sendToPlayer(player.id, message);
+}
+
+/** Sockets ligados de jogadores do torneio (exceto `skip`) e depois espectadores/admin. */
+function* audience(tournament: Tournament, skip: (playerId: string) => boolean = () => false): Generator<Socket> {
   for (const player of tournament.players) {
-    if (player.isConnected) {
-      sendToPlayer(player.id, message);
-    }
+    const socket = player.isConnected && !skip(player.id) ? playerSockets.get(player.id) : undefined;
+    if (socket) yield socket;
   }
+  yield* spectatorSockets;
 }
 
 function broadcastTournamentState(tournament: Tournament): void {
-  const state = toTournamentState(tournament);
-  broadcastToTournament(tournament, {
-    type: 'tournament_state_update',
-    ...state,
-  });
-
-  // Também envia a lista de jogos activos para espectadores
-  broadcastActiveGamesList(tournament);
+  broadcastToTournament(tournament, { type: 'tournament_state_update', ...toTournamentState(tournament) });
+  const list = activeGamesList(tournament);
+  for (const socket of audience(tournament)) sendToSocket(socket, list);
 }
+
+/** Estado de um jogo para todos (exceto os do próprio match, que já recebem game_state_update). */
+function broadcastSpectatorGameState(tournament: Tournament, match: TournamentMatch): void {
+  const message = spectatorState(tournament, match);
+  if (!message) return;
+  const inMatch = (id: string) => id === match.player1?.id || id === match.player2?.id;
+  for (const socket of audience(tournament, inMatch)) sendToSocket(socket, message);
+}
+
+/** Envia `build(seat, playerId, opponentName)` a cada lugar ocupado do confronto. */
+function toSeats(match: TournamentMatch, build: (seat: Seat, opponentName: string | undefined) => ServerMessage | ServerMessage[]): void {
+  for (const [seat, player, opponent] of [['player1', match.player1, match.player2], ['player2', match.player2, match.player1]] as const) {
+    if (!player) continue;
+    const messages = build(seat, opponent?.name);
+    for (const message of Array.isArray(messages) ? messages : [messages]) sendToPlayer(player.id, message);
+  }
+}
+
+const matchAssigned = (match: TournamentMatch, yourRole: Seat, opponentName: string): ServerMessage =>
+  ({ type: 'match_assigned', match: toProtocolMatch(match), yourRole, opponentName });
 
 /** Envia match_assigned aos dois jogadores de cada novo confronto. */
 function dispatchMatches(matches: TournamentMatch[]): void {
   for (const match of matches) {
-    if (match.phase === 'finished') continue;
-    if (match.player1) {
-      sendToPlayer(match.player1.id, {
-        type: 'match_assigned',
-        match: toProtocolMatch(match),
-        yourRole: 'player1',
-        opponentName: match.player2?.name || 'A aguardar adversário...',
-      });
-    }
-    if (match.player2) {
-      sendToPlayer(match.player2.id, {
-        type: 'match_assigned',
-        match: toProtocolMatch(match),
-        yourRole: 'player2',
-        opponentName: match.player1?.name || 'A aguardar adversário...',
-      });
-    }
+    if (match.phase !== 'finished') toSeats(match, (seat, opp) => matchAssigned(match, seat, opp || 'A aguardar adversário...'));
   }
 }
 
@@ -251,125 +196,22 @@ function readyStateMessage(match: TournamentMatch, reset = false): ServerMessage
 }
 
 /** Diz aos dois jogadores quem já está pronto para o próximo jogo. */
-function sendReadyState(match: TournamentMatch): void {
-  const message = readyStateMessage(match);
-  if (match.player1) sendToPlayer(match.player1.id, message);
-  if (match.player2) sendToPlayer(match.player2.id, message);
-}
+const sendReadyState = (match: TournamentMatch, reset = false) => toSeats(match, () => readyStateMessage(match, reset));
 
-/** Envia a lista de jogos em curso para todos os jogadores e espectadores */
-function broadcastActiveGamesList(tournament: Tournament): void {
-  // Enviar para jogadores do torneio
-  for (const player of tournament.players) {
-    if (player.isConnected) {
-      const socket = playerSockets.get(player.id);
-      if (socket) {
-        sendActiveGamesListToSocket(socket, tournament);
-      }
-    }
-  }
+const gameStateUpdate = (match: TournamentMatch, yourTurn: boolean, extra: { lastMove?: unknown } = {}): ServerMessage => ({
+  type: 'game_state_update', matchId: match.id, gameNumber: match.currentGame, gameState: match.gameState, yourTurn, ...extra,
+});
 
-  // Enviar também para espectadores/admin
-  for (const socket of spectatorSockets) {
-    sendActiveGamesListToSocket(socket, tournament);
-  }
-}
-
-/** Envia o estado de um jogo específico para todos os jogadores e espectadores */
-function broadcastSpectatorGameState(tournament: Tournament, match: TournamentMatch): void {
-  if (!match.gameState || match.phase !== 'playing') return;
-
-  let bracket: 'winners' | 'losers' | 'grandFinal' | 'grandFinalReset' = match.bracket;
-  if (tournament.grandFinal?.id === match.id) bracket = 'grandFinal';
-  if (tournament.grandFinalReset?.id === match.id) bracket = 'grandFinalReset';
-
-  // Envia para todos os jogadores conectados (exceto os do próprio match que já recebem game_state_update)
-  for (const player of tournament.players) {
-    if (player.isConnected && player.id !== match.player1?.id && player.id !== match.player2?.id) {
-      const socket = playerSockets.get(player.id);
-      if (socket) {
-        sendSpectatorGameStateToSocket(socket, tournament, match);
-      }
-    }
-  }
-
-  // Enviar também para espectadores/admin
-  for (const socket of spectatorSockets) {
-    sendSpectatorGameStateToSocket(socket, tournament, match);
-  }
-}
-
-// ============================================================================
-// Handlers de mensagens
-// ============================================================================
-
-function handleJoinTournament(
-  socket: ServerWebSocket<ClientData>,
-  gameId: GameId,
-  playerName: string,
-  classId?: string,
-  deviceId?: string
-): void {
-  // Verificar se o jogo é suportado
-  if (!isGameSupported(gameId)) {
-    sendToSocket(socket, {
-      type: 'error',
-      code: 'UNSUPPORTED_GAME',
-      message: `O jogo ${gameId} ainda não é suportado no modo campeonato.`,
-    });
-    return;
-  }
-
-  // Obter ou criar torneio para este jogo
-  let tournament = tournaments.get(gameId);
-
-  if (!tournament) {
-    tournament = createTournament(gameId);
-    tournaments.set(gameId, tournament);
-    log({
-      type: 'info',
-      tournamentId: tournament.id,
-      message: `Novo torneio criado para ${gameId}`,
-    });
-  }
-
-  // Verificar se o torneio ainda aceita inscrições
-  if (tournament.phase !== 'registration') {
-    sendToSocket(socket, {
-      type: 'error',
-      code: 'REGISTRATION_CLOSED',
-      message: 'As inscrições para este torneio já estão fechadas.',
-    });
-    return;
-  }
-
-  // Adicionar jogador
-  const socketId = `${Date.now()}-${Math.random()}`;
-  const player = addPlayer(tournament, playerName, classId, socketId);
-
-  if (!player) {
-    sendToSocket(socket, {
-      type: 'error',
-      code: 'JOIN_FAILED',
-      message: 'Não foi possível entrar no torneio.',
-    });
-    return;
-  }
-
-  // Associar socket ao jogador (e remover do set de espectadores)
-  socket.data.playerId = player.id;
+/** Associa o socket ao jogador (e remove-o dos espectadores). */
+function bindSocket(socket: Socket, playerId: string, tournamentId: string, deviceId?: string): void {
+  socket.data.playerId = playerId;
   socket.data.deviceId = deviceId;
-  socket.data.tournamentId = tournament.id;
-  playerSockets.set(player.id, socket);
+  socket.data.tournamentId = tournamentId;
+  playerSockets.set(playerId, socket);
   spectatorSockets.delete(socket);
+}
 
-  log({
-    type: 'info',
-    tournamentId: tournament.id,
-    message: `Jogador ${playerName} (${player.id}) inscrito`,
-  });
-
-  // Enviar welcome ao jogador
+function welcome(socket: Socket, tournament: Tournament, player: { id: string; name: string; reconnectionCode: string }): void {
   sendToSocket(socket, {
     type: 'welcome',
     playerId: player.id,
@@ -378,290 +220,137 @@ function handleJoinTournament(
     tournamentState: toTournamentState(tournament),
     reconnectionCode: player.reconnectionCode,
   });
-
-  // Notificar todos os outros jogadores
-  broadcastTournamentState(tournament);
-
-  sendToSocket(socket, {
-    type: 'info',
-    message: `Bem-vindo ao campeonato de ${gameId}! O teu código de reconexão é: ${player.reconnectionCode}`,
-  });
 }
 
-function handleRejoinTournament(
-  socket: ServerWebSocket<ClientData>,
-  reconnectionCode: string,
-  automatic = false,
-  deviceId?: string
-): void {
+function handleJoinTournament(socket: Socket, gameId: GameId, playerName: string, classId?: string, deviceId?: string): void {
+  if (!isGameSupported(gameId)) {
+    return sendError(socket, 'UNSUPPORTED_GAME', `O jogo ${gameId} ainda não é suportado no modo campeonato.`);
+  }
+
+  let tournament = tournaments.get(gameId);
+  if (!tournament) {
+    tournament = createTournament(gameId);
+    tournaments.set(gameId, tournament);
+    log({ type: 'info', tournamentId: tournament.id, message: `Novo torneio criado para ${gameId}` });
+  }
+
+  if (tournament.phase !== 'registration') {
+    return sendError(socket, 'REGISTRATION_CLOSED', 'As inscrições para este torneio já estão fechadas.');
+  }
+
+  const player = addPlayer(tournament, playerName, classId, newSocketId());
+  if (!player) return sendError(socket, 'JOIN_FAILED', 'Não foi possível entrar no torneio.');
+
+  bindSocket(socket, player.id, tournament.id, deviceId);
+  log({ type: 'info', tournamentId: tournament.id, message: `Jogador ${playerName} (${player.id}) inscrito` });
+  welcome(socket, tournament, player);
+  broadcastTournamentState(tournament);
+  sendInfo(socket, `Bem-vindo ao campeonato de ${gameId}! O teu código de reconexão é: ${player.reconnectionCode}`);
+}
+
+function handleRejoinTournament(socket: Socket, reconnectionCode: string, automatic = false, deviceId?: string): void {
   const normalizedCode = reconnectionCode.toUpperCase().trim();
 
-  // Procurar jogador em todos os torneios
-  let foundTournament: Tournament | null = null;
-  let foundPlayer: TournamentPlayer | null = null;
-
-  for (const tournament of tournaments.values()) {
-    const player = findPlayerByCode(tournament, normalizedCode);
-    if (player) {
-      foundTournament = tournament;
-      foundPlayer = player;
-      break;
-    }
+  let tournament: Tournament | undefined;
+  let player: ReturnType<typeof findPlayerByCode> = null;
+  for (const t of tournaments.values()) {
+    player = findPlayerByCode(t, normalizedCode);
+    if (player) { tournament = t; break; }
   }
 
-  if (!foundTournament || !foundPlayer) {
-    sendToSocket(socket, {
-      type: 'error',
-      code: 'INVALID_CODE',
-      message: 'Código de reconexão inválido.',
-    });
-    return;
-  }
+  if (!tournament || !player) return sendError(socket, 'INVALID_CODE', 'Código de reconexão inválido.');
+  if (player.status === 'eliminated') return sendError(socket, 'PLAYER_ELIMINATED', 'Este jogador foi eliminado do torneio.');
 
-  // Verificar se o jogador foi eliminado
-  if (foundPlayer.status === 'eliminated') {
-    sendToSocket(socket, {
-      type: 'error',
-      code: 'PLAYER_ELIMINATED',
-      message: 'Este jogador foi eliminado do torneio.',
-    });
-    return;
-  }
-
-  // Verificar se já está conectado (evitar duplicados)
-  // Mas primeiro limpar socket antigo se existir (evita race condition)
-  const existingSocket = playerSockets.get(foundPlayer.id);
+  const existingSocket = playerSockets.get(player.id);
   // Um tablet antigo que recupera a rede não tira o lugar ao dispositivo que o aluno está a usar.
   // O mesmo dispositivo pode sempre voltar (a ligação antiga pode estar morta sem o servidor saber).
   const otherDevice = !deviceId || existingSocket?.data.deviceId !== deviceId;
   if (automatic && existingSocket && existingSocket !== socket && existingSocket.readyState === 1 && otherDevice) {
-    sendToSocket(socket, {
-      type: 'error',
-      code: 'SEAT_TAKEN',
-      message: 'Este código está a ser usado noutro dispositivo.',
-    });
-    return;
+    return sendError(socket, 'SEAT_TAKEN', 'Este código está a ser usado noutro dispositivo.');
   }
   if (existingSocket) {
-    // Fechar socket antigo se ainda existir
-    try {
-      existingSocket.close(4001, 'Reconexão de outro dispositivo');
-    } catch {
-      // Ignorar erros ao fechar socket
-    }
-    playerSockets.delete(foundPlayer.id);
+    try { existingSocket.close(4001, 'Reconexão de outro dispositivo'); } catch { /* já fechado */ }
+    playerSockets.delete(player.id);
   }
 
-  // Resetar estado de conexão antes de reativar
-  foundPlayer.isConnected = false;
+  player.isConnected = false;
+  const reactivated = reactivatePlayer(tournament, player.id, newSocketId());
+  const resumedMatchId = reactivated.resumedMatchId ?? findActiveMatchForPlayer(tournament, player.id)?.id ?? null;
 
-  // Reativar jogador
-  const socketId = `${Date.now()}-${Math.random()}`;
-  const reactivated = reactivatePlayer(foundTournament, foundPlayer.id, socketId);
-  const resumedMatchId = reactivated.resumedMatchId
-    ?? findActiveMatchForPlayer(foundTournament, foundPlayer.id)?.id
-    ?? null;
+  bindSocket(socket, player.id, tournament.id, deviceId);
+  log({ type: 'info', tournamentId: tournament.id, message: `Jogador ${player.name} reconectou usando código ${normalizedCode}` });
+  welcome(socket, tournament, player);
 
-  // Associar socket ao jogador (e remover do set de espectadores)
-  socket.data.playerId = foundPlayer.id;
-  socket.data.deviceId = deviceId;
-  socket.data.tournamentId = foundTournament.id;
-  playerSockets.set(foundPlayer.id, socket);
-  spectatorSockets.delete(socket);
+  const match = resumedMatchId ? tournament.matchById.get(resumedMatchId) : undefined;
+  if (!resumedMatchId) {
+    sendInfo(socket, 'Voltaste ao campeonato! A aguardar próximo match...');
+  } else if (match) {
+    const opponentId = opponentOf(match, player.id);
+    const opponent = opponentId ? tournament.playerById.get(opponentId) : null;
+    const mySeat = seatOf(match, player.id);
+    const playing = match.phase === 'playing' && match.gameState;
 
-  log({
-    type: 'info',
-    tournamentId: foundTournament.id,
-    message: `Jogador ${foundPlayer.name} reconectou usando código ${normalizedCode}`,
-  });
+    if (!(opponent?.isConnected && playerSockets.has(opponentId!))) {
+      // reactivatePlayer retomou o match: voltar a pausá-lo até o adversário regressar.
+      match.isPaused = true;
+      match.pausedAt = new Date();
+      match.pausedByPlayerId = opponentId ?? null;
+      // A pausa fica registada em quem falta, não em quem já voltou.
+      if (opponent && opponent.status !== 'eliminated') opponent.suspendedMatchId = resumedMatchId;
 
-  // Enviar welcome
-  sendToSocket(socket, {
-    type: 'welcome',
-    playerId: foundPlayer.id,
-    playerName: foundPlayer.name,
-    tournamentId: foundTournament.id,
-    tournamentState: toTournamentState(foundTournament),
-    reconnectionCode: foundPlayer.reconnectionCode,
-  });
+      sendInfo(socket, 'Voltaste ao campeonato! O teu adversário ainda não está conectado. A aguardar...');
+      sendToSocket(socket, matchAssigned(match, mySeat, opponent?.name ?? 'Adversário desconectado'));
+      // Recovery also returns the board while waiting for the other device.
+      if (playing) sendToSocket(socket, gameStateUpdate(match, false));
+      log({ type: 'match', tournamentId: tournament.id, matchId: resumedMatchId, message: `${player.name} voltou mas adversário ainda está desconectado` });
+    } else {
+      // Ambos ligados: retomar sempre (ex.: depois de importar, nenhum tinha a pausa registada).
+      resumeMatch(tournament, match.id);
+      player.suspendedMatchId = null;
+      if (opponent.suspendedMatchId === match.id) opponent.suspendedMatchId = null;
 
-  // Se tinha match pausado, verificar se pode retomar
-  if (resumedMatchId) {
-    const match = foundTournament.matchById.get(resumedMatchId);
-    if (match) {
-      const opponentId = match.player1?.id === foundPlayer.id
-        ? match.player2?.id
-        : match.player1?.id;
+      sendInfo(socket, 'Voltaste ao teu match! O jogo vai continuar.');
+      sendInfo(opponentId!, `O teu adversário ${player.name} voltou! O jogo vai continuar.`);
+      sendToSocket(socket, matchAssigned(match, mySeat, opponent.name || ''));
+      sendToPlayer(opponentId!, matchAssigned(match, seatOf(match, opponentId), player.name));
 
-      const opponent = opponentId ? foundTournament.playerById.get(opponentId) : null;
-      const opponentConnected = opponent?.isConnected && playerSockets.has(opponentId!);
-
-      if (!opponentConnected) {
-        // Oponente não está conectado - manter match pausado e notificar
-        // Re-pausar o match (porque reactivatePlayer o retomou)
-        match.isPaused = true;
-        match.pausedAt = new Date();
-        match.pausedByPlayerId = opponentId ?? null;
-        // A pausa fica registada em quem falta, não em quem já voltou.
-        if (opponent && opponent.status !== 'eliminated') opponent.suspendedMatchId = resumedMatchId;
-
-        sendToSocket(socket, {
-          type: 'info',
-          message: 'Voltaste ao campeonato! O teu adversário ainda não está conectado. A aguardar...',
-        });
-
-        // Re-enviar match assignment para o jogador
-        sendToSocket(socket, {
-          type: 'match_assigned',
-          match: toProtocolMatch(match),
-          yourRole: match.player1?.id === foundPlayer.id ? 'player1' : 'player2',
-          opponentName: opponent?.name ?? 'Adversário desconectado',
-        });
-
-        // Recovery also returns the board while waiting for the other device.
-        if (match.phase === 'playing' && match.gameState) {
-          sendToSocket(socket, {
-            type: 'game_state_update',
-            matchId: resumedMatchId,
-            gameNumber: match.currentGame,
-            gameState: match.gameState,
-            yourTurn: false,
-          });
-        }
-
-        log({
-          type: 'match',
-          tournamentId: foundTournament.id,
-          matchId: resumedMatchId,
-          message: `${foundPlayer.name} voltou mas adversário ainda está desconectado`,
-        });
-      } else {
-        // Ambos ligados: retomar sempre (ex.: depois de importar, nenhum tinha a pausa registada).
-        resumeMatch(foundTournament, match.id);
-        foundPlayer.suspendedMatchId = null;
-        const opponentPlayer = opponentId ? foundTournament.playerById.get(opponentId) : null;
-        if (opponentPlayer?.suspendedMatchId === match.id) opponentPlayer.suspendedMatchId = null;
-
-        sendToSocket(socket, {
-          type: 'info',
-          message: 'Voltaste ao teu match! O jogo vai continuar.',
-        });
-
-        sendToPlayer(opponentId!, {
-          type: 'info',
-          message: `O teu adversário ${foundPlayer.name} voltou! O jogo vai continuar.`,
-        });
-
-        // Re-enviar match assignment para ambos
-        sendToSocket(socket, {
-          type: 'match_assigned',
-          match: toProtocolMatch(match),
-          yourRole: match.player1?.id === foundPlayer.id ? 'player1' : 'player2',
-          opponentName: opponent?.name || '',
-        });
-
-        sendToPlayer(opponentId!, {
-          type: 'match_assigned',
-          match: toProtocolMatch(match),
-          yourRole: match.player1?.id === opponentId ? 'player1' : 'player2',
-          opponentName: foundPlayer.name,
-        });
-
-        // Se o match estava em playing, enviar o estado atual do jogo
-        if (match.phase === 'playing' && match.gameState) {
-          const isP1 = match.player1?.id === foundPlayer.id;
-          const isMyTurn = match.whoseTurn === (isP1 ? 'player1' : 'player2');
-          sendToSocket(socket, {
-            type: 'game_state_update',
-            matchId: resumedMatchId,
-            gameNumber: match.currentGame,
-            gameState: match.gameState,
-            yourTurn: isMyTurn,
-          });
-
-          // Enviar estado também para o oponente
-          const isOpponentP1 = match.player1?.id === opponentId;
-          const isOpponentTurn = match.whoseTurn === (isOpponentP1 ? 'player1' : 'player2');
-          sendToPlayer(opponentId!, {
-            type: 'game_state_update',
-            matchId: resumedMatchId,
-            gameNumber: match.currentGame,
-            gameState: match.gameState,
-            yourTurn: isOpponentTurn,
-          });
-        }
-
-        log({
-          type: 'match',
-          tournamentId: foundTournament.id,
-          matchId: resumedMatchId,
-          message: `Match retomado após reconexão de ${foundPlayer.name}`,
-        });
-
-        // Se os dois já tinham carregado em «Estou pronto» durante a pausa, o jogo arranca agora.
-        if (!startGameIfReady(foundTournament, match)) sendReadyState(match);
+      if (playing) {
+        sendToSocket(socket, gameStateUpdate(match, match.whoseTurn === mySeat));
+        sendToPlayer(opponentId!, gameStateUpdate(match, match.whoseTurn === seatOf(match, opponentId)));
       }
+
+      log({ type: 'match', tournamentId: tournament.id, matchId: resumedMatchId, message: `Match retomado após reconexão de ${player.name}` });
+      // Se os dois já tinham carregado em «Estou pronto» durante a pausa, o jogo arranca agora.
+      if (!startGameIfReady(tournament, match)) sendReadyState(match);
     }
-  } else {
-    sendToSocket(socket, {
-      type: 'info',
-      message: 'Voltaste ao campeonato! A aguardar próximo match...',
-    });
   }
 
   // Voltar a estar ligado pode desbloquear um emparelhamento (idempotente).
-  dispatchMatches(scheduleMatches(foundTournament));
-
-  // Notificar todos os jogadores da atualização
-  broadcastTournamentState(foundTournament);
+  dispatchMatches(scheduleMatches(tournament));
+  broadcastTournamentState(tournament);
 }
 
-function handleReadyForMatch(
-  socket: ServerWebSocket<ClientData>,
-  matchId: string,
-  gameNumber?: number
-): void {
+/** Encontra o confronto de um jogador inscrito, ou responde com o erro adequado. */
+function findOwnMatch(socket: Socket, matchId: string): { tournament: Tournament; match: TournamentMatch; playerId: string } | null {
   const playerId = socket.data.playerId;
-  if (!playerId) {
-    sendToSocket(socket, {
-      type: 'error',
-      code: 'NOT_IN_TOURNAMENT',
-      message: 'Não estás inscrito num torneio.',
-    });
-    return;
-  }
-
-  // Encontrar o torneio do jogador
-  let tournament: Tournament | null = null;
-  let match: TournamentMatch | null = null;
-
-  for (const t of tournaments.values()) {
-    const m = t.matchById.get(matchId);
-    if (m) {
-      tournament = t;
-      match = m;
-      break;
+  if (!playerId) { sendError(socket, 'NOT_IN_TOURNAMENT', 'Não estás inscrito num torneio.'); return null; }
+  for (const tournament of tournaments.values()) {
+    const match = tournament.matchById.get(matchId);
+    if (!match) continue;
+    if (match.player1?.id !== playerId && match.player2?.id !== playerId) {
+      sendError(socket, 'NOT_YOUR_MATCH', 'Este match não é teu.');
+      return null;
     }
+    return { tournament, match, playerId };
   }
+  sendError(socket, 'INVALID_MATCH', 'Match não encontrado.');
+  return null;
+}
 
-  if (!tournament || !match) {
-    sendToSocket(socket, {
-      type: 'error',
-      code: 'INVALID_MATCH',
-      message: 'Match não encontrado.',
-    });
-    return;
-  }
-
-  // Verificar se o jogador pertence a este match
-  if (match.player1?.id !== playerId && match.player2?.id !== playerId) {
-    sendToSocket(socket, {
-      type: 'error',
-      code: 'NOT_YOUR_MATCH',
-      message: 'Este match não é teu.',
-    });
-    return;
-  }
+function handleReadyForMatch(socket: Socket, matchId: string, gameNumber?: number): void {
+  const found = findOwnMatch(socket, matchId);
+  if (!found) return;
+  const { tournament, match, playerId } = found;
 
   // Depois de o jogo começar, cliques atrasados são ignorados em silêncio.
   if (match.phase !== 'waiting') return;
@@ -669,26 +358,15 @@ function handleReadyForMatch(
   // Pedido sem número (cliente antigo) ou de outro jogo: não conta; ressincronizar quem clicou.
   if (gameNumber !== match.currentGame) {
     sendToSocket(socket, readyStateMessage(match, true));
-    if (gameNumber === undefined) {
-      sendToSocket(socket, { type: 'info', message: 'Atualiza a página para continuar.' });
-    }
+    if (gameNumber === undefined) sendInfo(socket, 'Atualiza a página para continuar.');
     return;
   }
 
-  // Marcar jogador como pronto (idempotente)
   const { match: updatedMatch, changed } = setPlayerReady(tournament, matchId, playerId);
   if (!updatedMatch) return;
-
-  if (!changed) {
-    // Clique repetido: o cliente pode ter perdido a confirmação; reenviar só a quem clicou.
-    sendToSocket(socket, readyStateMessage(updatedMatch));
-    return;
-  }
-
-  if (!startGameIfReady(tournament, updatedMatch)) {
-    // Ambos veem quem já está pronto.
-    sendReadyState(updatedMatch);
-  }
+  // Clique repetido: o cliente pode ter perdido a confirmação; reenviar só a quem clicou.
+  if (!changed) return sendToSocket(socket, readyStateMessage(updatedMatch));
+  if (!startGameIfReady(tournament, updatedMatch)) sendReadyState(updatedMatch);
 }
 
 /**
@@ -702,302 +380,87 @@ function startGameIfReady(tournament: Tournament, match: TournamentMatch): boole
   const gameState = createGameState(tournament.gameId);
   if (!gameState) {
     log({ type: 'error', tournamentId: tournament.id, matchId: match.id, message: 'Erro ao criar estado do jogo.' });
-    const error: ServerMessage = { type: 'error', code: 'GAME_ERROR', message: 'Erro ao criar estado do jogo.' };
-    sendToPlayer(match.player1.id, error);
-    sendToPlayer(match.player2.id, error);
+    toSeats(match, () => ({ type: 'error', code: 'GAME_ERROR', message: 'Erro ao criar estado do jogo.' }));
     return true; // não reenviar «à espera»: o professor tem de reiniciar o jogo
   }
 
   startGame(match, gameState);
+  log({ type: 'game', tournamentId: tournament.id, matchId: match.id, message: `Jogo ${match.currentGame} iniciado: ${match.player1.name} vs ${match.player2.name}` });
 
-  log({
-    type: 'game',
-    tournamentId: tournament.id,
-    matchId: match.id,
-    message: `Jogo ${match.currentGame} iniciado: ${match.player1.name} vs ${match.player2.name}`,
-  });
-
-  const p1Start = match.whoStartsCurrentGame === 'player1';
-  sendToPlayer(match.player1.id, {
+  toSeats(match, (seat) => ({
     type: 'game_start',
     matchId: match.id,
     gameNumber: match.currentGame,
-    youStart: p1Start,
+    youStart: match.whoStartsCurrentGame === seat,
     initialState: gameState,
-    yourRole: 'player1',
-  });
-  sendToPlayer(match.player2.id, {
-    type: 'game_start',
-    matchId: match.id,
-    gameNumber: match.currentGame,
-    youStart: !p1Start,
-    initialState: gameState,
-    yourRole: 'player2',
-  });
-
+    yourRole: seat,
+  }));
   broadcastSpectatorGameState(tournament, match);
   broadcastTournamentState(tournament);
   return true;
 }
 
-function handleSubmitMove(
-  socket: ServerWebSocket<ClientData>,
-  matchId: string,
-  gameNumber: number,
-  move: unknown
-): void {
-  const playerId = socket.data.playerId;
-  if (!playerId) {
-    sendToSocket(socket, {
-      type: 'error',
-      code: 'NOT_IN_TOURNAMENT',
-      message: 'Não estás inscrito num torneio.',
-    });
-    return;
-  }
+function handleSubmitMove(socket: Socket, matchId: string, gameNumber: number, move: unknown): void {
+  const found = findOwnMatch(socket, matchId);
+  if (!found) return;
+  const { tournament, match, playerId } = found;
+  const { gameId } = tournament;
+  const mySeat = seatOf(match, playerId);
 
-  // Encontrar o torneio e match
-  let tournament: Tournament | null = null;
-  let match: TournamentMatch | null = null;
-
-  for (const t of tournaments.values()) {
-    const m = t.matchById.get(matchId);
-    if (m) {
-      tournament = t;
-      match = m;
-      break;
-    }
-  }
-
-  if (!tournament || !match) {
-    sendToSocket(socket, {
-      type: 'error',
-      code: 'INVALID_MATCH',
-      message: 'Match não encontrado.',
-    });
-    return;
-  }
-
-  // Verificar se é a vez deste jogador
-  const isPlayer1 = match.player1?.id === playerId;
-  const isPlayer2 = match.player2?.id === playerId;
-
-  if (!isPlayer1 && !isPlayer2) {
-    sendToSocket(socket, {
-      type: 'error',
-      code: 'NOT_YOUR_MATCH',
-      message: 'Este match não é teu.',
-    });
-    return;
-  }
-
-  if (match.phase !== 'playing' || match.isPaused) {
-    sendToSocket(socket, { type: 'error', code: 'MATCH_NOT_PLAYING', message: 'A partida não está em curso.' });
-    return;
-  }
-
-  const expectedTurn = match.whoseTurn;
-  const actualTurn = isPlayer1 ? 'player1' : 'player2';
-
-  if (expectedTurn !== actualTurn) {
-    sendToSocket(socket, {
-      type: 'error',
-      code: 'NOT_YOUR_TURN',
-      message: 'Não é a tua vez.',
-    });
-    return;
-  }
-
-  // Verificar número do jogo
-  if (match.currentGame !== gameNumber) {
-    sendToSocket(socket, {
-      type: 'error',
-      code: 'WRONG_GAME',
-      message: 'Número de jogo incorreto.',
-    });
-    return;
-  }
-
-  // Validar e aplicar jogada
+  if (match.phase !== 'playing' || match.isPaused) return sendError(socket, 'MATCH_NOT_PLAYING', 'A partida não está em curso.');
+  if (match.whoseTurn !== mySeat) return sendError(socket, 'NOT_YOUR_TURN', 'Não é a tua vez.');
+  if (match.currentGame !== gameNumber) return sendError(socket, 'WRONG_GAME', 'Número de jogo incorreto.');
   const gameState = match.gameState;
-  if (!gameState) {
-    sendToSocket(socket, {
-      type: 'error',
-      code: 'NO_GAME_STATE',
-      message: 'Jogo não iniciado.',
-    });
+  if (!gameState) return sendError(socket, 'NO_GAME_STATE', 'Jogo não iniciado.');
+  if (!isValidGameMove(gameId, gameState as any, move)) return sendError(socket, 'INVALID_MOVE', 'Jogada inválida.');
+  const newState = applyGameMove(gameId, gameState as any, move);
+  if (!newState) return sendError(socket, 'MOVE_FAILED', 'Erro ao aplicar jogada.');
+
+  // whoStartsCurrentGame indica que lugar joga como jogador1 neste jogo (alterna a cada jogo).
+  const seatOfJogador = (jogador: unknown): Seat =>
+    (jogador === 'jogador1') === (match.whoStartsCurrentGame === 'player1') ? 'player1' : 'player2';
+
+  recordMove(match, playerId, move, newState, seatOfJogador(getCurrentGamePlayer(gameId, newState as any)));
+  log({ type: 'game', tournamentId: tournament.id, matchId: match.id, message: `Jogada de ${match[mySeat]?.name}`, data: move });
+
+  if (!isGameFinished(gameId, newState)) {
+    toSeats(match, (seat) => gameStateUpdate(match, match.whoseTurn === seat, { lastMove: move }));
+    broadcastSpectatorGameState(tournament, match);
     return;
   }
 
-  if (!isValidGameMove(tournament.gameId, gameState as any, move)) {
-    sendToSocket(socket, {
-      type: 'error',
-      code: 'INVALID_MOVE',
-      message: 'Jogada inválida.',
-    });
-    return;
-  }
+  const winnerRole = seatOfJogador(getGameWinner(gameId, newState));
+  const winnerId = match[winnerRole]!.id;
+  // Preserve the final board and game number before endGame prepares the next game.
+  const completedGame = { ...match, whoseTurn: null };
+  const { matchEnded, matchWinnerId } = endGame(match, winnerId);
+  broadcastSpectatorGameState(tournament, completedGame);
+  log({ type: 'game', tournamentId: tournament.id, matchId: match.id, message: `Jogo ${gameNumber} terminou. Vencedor: ${match[winnerRole]?.name}` });
 
-  const newState = applyGameMove(tournament.gameId, gameState as any, move);
-  if (!newState) {
-    sendToSocket(socket, {
-      type: 'error',
-      code: 'MOVE_FAILED',
-      message: 'Erro ao aplicar jogada.',
-    });
-    return;
-  }
+  const matchScore = { ...match.score };
+  toSeats(match, () => ({ type: 'game_end', matchId, gameNumber, winnerId, winnerRole, isDraw: false, finalState: newState, matchScore }));
 
-  // Determinar quem é o próximo jogador baseado na lógica do jogo
-  const nextJogador = getCurrentGamePlayer(tournament.gameId, newState as any);
-  const isP1Jogador1 = match.whoStartsCurrentGame === 'player1';
-  const nextTurn: 'player1' | 'player2' = nextJogador === 'jogador1'
-    ? (isP1Jogador1 ? 'player1' : 'player2')
-    : (isP1Jogador1 ? 'player2' : 'player1');
-
-  // Registar a jogada
-  recordMove(match, playerId, move, newState, nextTurn);
-
-  log({
-    type: 'game',
-    tournamentId: tournament.id,
-    matchId: match.id,
-    message: `Jogada de ${isPlayer1 ? match.player1?.name : match.player2?.name}`,
-    data: move,
-  });
-
-  // Verificar se o jogo acabou
-  if (isGameFinished(tournament.gameId, newState)) {
-    const winner = getGameWinner(tournament.gameId, newState);
-
-    // CORREÇÃO: Mapear jogador1/jogador2 (papel no jogo) para player1/player2 (seat no match)
-    // whoStartsCurrentGame indica qual seat está a jogar como jogador1 neste jogo
-    // Jogo 1: player1 = jogador1, Jogo 2: player2 = jogador1, Jogo 3: player1 = jogador1
-    const isPlayer1AsJogador1 = match.whoStartsCurrentGame === 'player1';
-    const winnerId = winner === 'jogador1'
-      ? (isPlayer1AsJogador1 ? match.player1!.id : match.player2!.id)
-      : (isPlayer1AsJogador1 ? match.player2!.id : match.player1!.id);
-
-    // Determinar o winnerRole (seat) para enviar aos clientes
-    const winnerRole: 'player1' | 'player2' = winnerId === match.player1!.id ? 'player1' : 'player2';
-
-    // Preserve the final board and game number before endGame prepares the next game.
-    const completedGame = { ...match, whoseTurn: null };
-    // Terminar o jogo
-    const { matchEnded, matchWinnerId } = endGame(match, winnerId);
-    broadcastSpectatorGameState(tournament, completedGame);
-
-    // Obter o nome do vencedor corretamente
-    const winnerName = winnerId === match.player1!.id ? match.player1?.name : match.player2?.name;
-
+  if (matchEnded && matchWinnerId) {
+    const winner = tournament.playerById.get(matchWinnerId)!;
+    const loser = tournament.playerById.get(opponentOf(match, matchWinnerId)!)!;
     log({
-      type: 'game',
+      type: 'match',
       tournamentId: tournament.id,
       matchId: match.id,
-      message: `Jogo ${gameNumber} terminou. Vencedor: ${winnerName}`,
+      message: `Match terminou: ${winner.name} vence ${loser.name} (${match.score.player1Wins}-${match.score.player2Wins})`,
     });
-
-    // Criar cópia do score para enviar (evitar problemas de referência)
-    const scoreToSend = {
-      player1Wins: match.score.player1Wins,
-      player2Wins: match.score.player2Wins
-    };
-
-    // Notificar fim do jogo com campos completos
-    sendToPlayer(match.player1!.id, {
-      type: 'game_end',
-      matchId,
-      gameNumber,
-      winnerId,
-      winnerRole,
-      isDraw: false,
-      finalState: newState,
-      matchScore: scoreToSend,
-    });
-
-    sendToPlayer(match.player2!.id, {
-      type: 'game_end',
-      matchId,
-      gameNumber,
-      winnerId,
-      winnerRole,
-      isDraw: false,
-      finalState: newState,
-      matchScore: scoreToSend,
-    });
-
-    // Se o match terminou
-    if (matchEnded && matchWinnerId) {
-      handleMatchEnd(tournament, match, matchWinnerId);
-    } else {
-      // Match continua, aguardar ready para próximo jogo
-      broadcastTournamentState(tournament);
-
-      sendToPlayer(match.player1!.id, {
-        type: 'info',
-        message: `Prepara-te para o jogo ${match.currentGame}!`,
-      });
-      sendToPlayer(match.player2!.id, {
-        type: 'info',
-        message: `Prepara-te para o jogo ${match.currentGame}!`,
-      });
-    }
+    announceMatchOutcome(tournament, match, matchWinnerId, processMatchResult(tournament, match.id, matchWinnerId));
   } else {
-    // Jogo continua, enviar atualização
-    const isP1Turn = match.whoseTurn === 'player1';
-
-    sendToPlayer(match.player1!.id, {
-      type: 'game_state_update',
-      matchId,
-      gameNumber,
-      gameState: newState,
-      yourTurn: isP1Turn,
-      lastMove: move,
-    });
-
-    sendToPlayer(match.player2!.id, {
-      type: 'game_state_update',
-      matchId,
-      gameNumber,
-      gameState: newState,
-      yourTurn: !isP1Turn,
-      lastMove: move,
-    });
-
-    // Broadcast para espectadores
-    broadcastSpectatorGameState(tournament, match);
+    // Match continua, aguardar ready para próximo jogo
+    broadcastTournamentState(tournament);
+    toSeats(match, () => ({ type: 'info', message: `Prepara-te para o jogo ${match.currentGame}!` }));
   }
-}
-
-function handleMatchEnd(
-  tournament: Tournament,
-  match: TournamentMatch,
-  winnerId: string
-): void {
-  const loserId = match.player1!.id === winnerId ? match.player2!.id : match.player1!.id;
-  const winner = tournament.playerById.get(winnerId)!;
-  const loser = tournament.playerById.get(loserId)!;
-
-  log({
-    type: 'match',
-    tournamentId: tournament.id,
-    matchId: match.id,
-    message: `Match terminou: ${winner.name} vence ${loser.name} (${match.score.player1Wins}-${match.score.player2Wins})`,
-  });
-
-  // Processar resultado no motor de torneios
-  const result = processMatchResult(tournament, match.id, winnerId);
-  announceMatchOutcome(tournament, match, winnerId, result);
 }
 
 /** Anuncia o campeão e a classificação final a todos. */
 function announceTournamentEnd(tournament: Tournament): void {
   const champion = tournament.championId ? tournament.playerById.get(tournament.championId) : null;
-  log({
-    type: 'info',
-    tournamentId: tournament.id,
-    message: `Torneio terminado! Campeão: ${champion?.name ?? '—'}`,
-  });
+  log({ type: 'info', tournamentId: tournament.id, message: `Torneio terminado! Campeão: ${champion?.name ?? '—'}` });
   broadcastTournamentState(tournament);
   if (!champion) return;
   broadcastToTournament(tournament, {
@@ -1010,179 +473,93 @@ function announceTournamentEnd(tournament: Tournament): void {
 }
 
 /** Notifica o fim de um confronto já processado pelo motor. */
-function announceMatchOutcome(
-  tournament: Tournament,
-  match: TournamentMatch,
-  winnerId: string,
-  result: MatchOutcome
-): void {
-  const loserId = match.player1!.id === winnerId ? match.player2!.id : match.player1!.id;
+function announceMatchOutcome(tournament: Tournament, match: TournamentMatch, winnerId: string, result: MatchOutcome): void {
+  const loserId = opponentOf(match, winnerId)!;
   const winner = tournament.playerById.get(winnerId)!;
   const loser = tournament.playerById.get(loserId)!;
 
-  // Determinar próximo bracket para cada jogador
   const goesToReset = result.isGrandFinal && !result.isTournamentEnd;
   const winnerNextBracket = result.isTournamentEnd ? 'champion'
     : goesToReset ? 'grandFinalReset'
     : (match.bracket === 'winners' ? 'winners' : 'losers');
-  const loserNextBracket = loser.status === 'eliminated' ? 'eliminated'
-    : goesToReset ? 'grandFinalReset'
-    : 'losers';
+  const loserNextBracket = loser.status === 'eliminated' ? 'eliminated' : goesToReset ? 'grandFinalReset' : 'losers';
 
-  // Notificar jogadores
-  sendToPlayer(winnerId, {
-    type: 'match_end',
-    matchId: match.id,
-    winnerId,
-    winnerName: winner.name,
-    finalScore: match.score,
-    youWon: true,
-    nextBracket: winnerNextBracket,
-    eliminatedFromTournament: false,
-  });
+  const base = { type: 'match_end', matchId: match.id, winnerId, winnerName: winner.name, finalScore: match.score } as const;
+  sendToPlayer(winnerId, { ...base, youWon: true, nextBracket: winnerNextBracket, eliminatedFromTournament: false });
+  sendToPlayer(loserId, { ...base, youWon: false, nextBracket: loserNextBracket, eliminatedFromTournament: loserNextBracket === 'eliminated' });
 
-  sendToPlayer(loserId, {
-    type: 'match_end',
-    matchId: match.id,
-    winnerId,
-    winnerName: winner.name,
-    finalScore: match.score,
-    youWon: false,
-    nextBracket: loserNextBracket,
-    eliminatedFromTournament: loserNextBracket === 'eliminated',
-  });
-
-  // Se o torneio terminou
   if (result.isTournamentEnd) {
     announceTournamentEnd(tournament);
   } else {
-    // Notificar novos matches se foram criados
     dispatchMatches(result.newMatches);
     broadcastTournamentState(tournament);
   }
 }
 
-function handleLeaveTournament(socket: ServerWebSocket<ClientData>): void {
+const tournamentOfPlayer = (playerId: string) =>
+  [...tournaments.values()].find((t) => t.playerById.has(playerId));
+
+function handleLeaveTournament(socket: Socket): void {
   const playerId = socket.data.playerId;
   if (!playerId) return;
 
-  // Encontrar torneio do jogador
-  for (const tournament of tournaments.values()) {
-    const player = tournament.playerById.get(playerId);
-    if (player) {
-      if (tournament.phase === 'registration') {
-        // Pode sair normalmente
-        removePlayer(tournament, playerId);
-        log({
-          type: 'info',
-          tournamentId: tournament.id,
-          message: `Jogador ${player.name} saiu do torneio`,
-        });
-        broadcastTournamentState(tournament);
-      } else if (tournament.phase === 'running') {
-        // Sair a meio fica como desligado: o confronto pausa até voltar
-        // (ou até o professor o eliminar no painel).
-        const { pausedMatchId } = handlePlayerDisconnect(tournament, playerId);
-        notifyOpponentOfPause(tournament, pausedMatchId, player.id, player.name);
-        broadcastTournamentState(tournament);
-      }
-      break;
+  const tournament = tournamentOfPlayer(playerId);
+  const player = tournament?.playerById.get(playerId);
+  if (tournament && player) {
+    if (tournament.phase === 'registration') {
+      removePlayer(tournament, playerId);
+      log({ type: 'info', tournamentId: tournament.id, message: `Jogador ${player.name} saiu do torneio` });
+      broadcastTournamentState(tournament);
+    } else if (tournament.phase === 'running') {
+      // Sair a meio fica como desligado: o confronto pausa até voltar (ou até o professor o eliminar).
+      const { pausedMatchId } = handlePlayerDisconnect(tournament, playerId);
+      notifyOpponentOfPause(tournament, pausedMatchId, player.id, player.name);
+      broadcastTournamentState(tournament);
     }
   }
 
-  // Limpar estado
   playerSockets.delete(playerId);
   socket.data.playerId = null;
   socket.data.tournamentId = null;
-
-  sendToSocket(socket, {
-    type: 'info',
-    message: 'Saíste do campeonato.',
-  });
+  sendInfo(socket, 'Saíste do campeonato.');
 }
 
-// ============================================================================
-// Handler principal de mensagens
-// ============================================================================
-
-function handleMessage(
-  socket: ServerWebSocket<ClientData>,
-  rawMessage: string
-): void {
+function handleMessage(socket: Socket, rawMessage: string): void {
   let message: ClientMessage;
-
   try {
     message = JSON.parse(rawMessage);
   } catch {
-    sendToSocket(socket, {
-      type: 'error',
-      code: 'PARSE_ERROR',
-      message: 'Mensagem inválida.',
-    });
-    return;
+    return sendError(socket, 'PARSE_ERROR', 'Mensagem inválida.');
   }
 
   switch (message.type) {
     case 'join_tournament':
-      handleJoinTournament(
-        socket,
-        message.gameId,
-        message.playerName,
-        message.classId,
-        message.deviceId
-      );
-      break;
-
+      return handleJoinTournament(socket, message.gameId, message.playerName, message.classId, message.deviceId);
     case 'rejoin_tournament':
-      handleRejoinTournament(socket, message.reconnectionCode, message.auto === true, message.deviceId);
-      break;
-
+      return handleRejoinTournament(socket, message.reconnectionCode, message.auto === true, message.deviceId);
     case 'ready_for_match':
       // Clientes antigos podem não enviar o número do jogo.
-      handleReadyForMatch(socket, message.matchId, (message as { gameNumber?: number }).gameNumber);
-      break;
-
+      return handleReadyForMatch(socket, message.matchId, (message as { gameNumber?: number }).gameNumber);
     case 'submit_move':
-      handleSubmitMove(socket, message.matchId, message.gameNumber, message.move);
-      break;
-
+      return handleSubmitMove(socket, message.matchId, message.gameNumber, message.move);
     case 'leave_tournament':
-      handleLeaveTournament(socket);
-      break;
-
+      return handleLeaveTournament(socket);
     default:
-      sendToSocket(socket, {
-        type: 'error',
-        code: 'UNKNOWN_MESSAGE',
-        message: 'Tipo de mensagem desconhecido.',
-      });
+      return sendError(socket, 'UNKNOWN_MESSAGE', 'Tipo de mensagem desconhecido.');
   }
 }
 
-// ============================================================================
-// Handlers de conexão
-// ============================================================================
-
-function handleOpen(socket: ServerWebSocket<ClientData>): void {
-  log({
-    type: 'info',
-    message: 'Nova conexão WebSocket',
-  });
-
-  if (socket.data.isPrivilegedSpectator) {
-    spectatorSockets.add(socket);
-  }
-
-  // Enviar lista de jogos activos imediatamente
-  if (socket.data.isPrivilegedSpectator) {
-    for (const tournament of tournaments.values()) {
-      if (tournament.phase === 'running') {
-        sendActiveGamesListToSocket(socket, tournament);
-        const activeMatches = getActiveMatchesWithGameState(tournament);
-        for (const { match } of activeMatches) {
-          sendSpectatorGameStateToSocket(socket, tournament, match);
-        }
-      }
+function handleOpen(socket: Socket): void {
+  log({ type: 'info', message: 'Nova conexão WebSocket' });
+  if (!socket.data.isPrivilegedSpectator) return;
+  spectatorSockets.add(socket);
+  // Enviar lista de jogos ativos imediatamente
+  for (const tournament of tournaments.values()) {
+    if (tournament.phase !== 'running') continue;
+    sendToSocket(socket, activeGamesList(tournament));
+    for (const { match } of getActiveMatchesWithGameState(tournament)) {
+      const message = spectatorState(tournament, match);
+      if (message) sendToSocket(socket, message);
     }
   }
 }
@@ -1219,12 +596,7 @@ function hasSameShape(gameId: GameId, state: unknown): boolean {
  * continuar: tabuleiro reconhecido, por acabar e com a vez coerente com quem começou.
  */
 function findUnplayableGame(tournament: Tournament): string | null {
-  const matches = [
-    ...tournament.winnersMatches, ...tournament.losersMatches,
-    ...(tournament.grandFinal ? [tournament.grandFinal] : []),
-    ...(tournament.grandFinalReset ? [tournament.grandFinalReset] : []),
-  ];
-  for (const match of matches) {
+  for (const match of allMatches(tournament)) {
     if (match.phase !== 'playing') continue;
     const label = `Ficheiro de torneio inválido: confronto #${match.matchNumber}`;
     try {
@@ -1243,970 +615,373 @@ function findUnplayableGame(tournament: Tournament): string | null {
 }
 
 /** Avisa o adversário de que o confronto ficou em pausa. */
-function notifyOpponentOfPause(tournament: Tournament, pausedMatchId: string | null, playerId: string, playerName: string): void {
-  if (!pausedMatchId) return;
-  const match = tournament.matchById.get(pausedMatchId);
+function notifyOpponentOfPause(
+  tournament: Tournament,
+  pausedMatchId: string | null,
+  playerId: string,
+  playerName: string,
+  suspended = false,
+): void {
+  const match = pausedMatchId ? tournament.matchById.get(pausedMatchId) : undefined;
   if (!match) return;
-  const opponentId = match.player1?.id === playerId ? match.player2?.id : match.player1?.id;
+  const opponentId = opponentOf(match, playerId);
   if (opponentId) {
-    sendToPlayer(opponentId, {
-      type: 'info',
-      message: `O teu adversário ${playerName} desconectou. O jogo está pausado. A aguardar reconexão...`,
-    });
-    // A pausa limpou a prontidão de um jogo por começar.
-    if (match.phase === 'waiting') sendToPlayer(opponentId, readyStateMessage(match, true));
+    const reason = suspended ? 'foi suspenso. O jogo está pausado.' : 'desconectou. O jogo está pausado. A aguardar reconexão...';
+    sendInfo(opponentId, `O teu adversário ${playerName} ${reason}`);
   }
-  log({
-    type: 'match',
-    tournamentId: tournament.id,
-    matchId: pausedMatchId,
+  if (match.phase === 'waiting') {
+    if (suspended) sendReadyState(match, true);
+    else if (opponentId) sendToPlayer(opponentId, readyStateMessage(match, true));
+  }
+  if (!suspended) log({
+    type: 'match', tournamentId: tournament.id, matchId: match.id,
     message: `Match pausado devido a desconexão de ${playerName}`,
   });
 }
 
-function handleClose(socket: ServerWebSocket<ClientData>): void {
-  // Remover do set de espectadores
+function handleClose(socket: Socket): void {
   spectatorSockets.delete(socket);
-
   const playerId = socket.data.playerId;
-
   // A replaced connection may close after its successor has already rejoined.
-  if (playerId && playerSockets.get(playerId) !== socket) return;
+  if (!playerId || playerSockets.get(playerId) !== socket) return;
 
-  if (playerId) {
-    // Encontrar torneio e marcar jogador como suspenso (pode reconectar)
-    for (const tournament of tournaments.values()) {
-      const player = tournament.playerById.get(playerId);
-      if (player) {
-        log({
-          type: 'info',
-          tournamentId: tournament.id,
-          message: `Jogador ${player.name} desconectou`,
-        });
-
-        // Suspender jogador (pausa match em vez de forfeit imediato)
-        const { pausedMatchId } = handlePlayerDisconnect(tournament, playerId);
-
-        notifyOpponentOfPause(tournament, pausedMatchId, playerId, player.name);
-
-        // Atualizar estado para todos
-        broadcastTournamentState(tournament);
-        break;
-      }
-    }
-
-    playerSockets.delete(playerId);
+  const tournament = tournamentOfPlayer(playerId);
+  const player = tournament?.playerById.get(playerId);
+  if (tournament && player) {
+    log({ type: 'info', tournamentId: tournament.id, message: `Jogador ${player.name} desconectou` });
+    // Suspender jogador (pausa match em vez de forfeit imediato)
+    const { pausedMatchId } = handlePlayerDisconnect(tournament, playerId);
+    notifyOpponentOfPause(tournament, pausedMatchId, playerId, player.name);
+    broadcastTournamentState(tournament);
   }
+  playerSockets.delete(playerId);
 }
 
-// ============================================================================
-// API HTTP de administração
-// ============================================================================
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+};
+const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
+  Response.json(body, { status, headers: { ...CORS, ...headers } });
+const fail = (error: string, status: number, extra: Record<string, unknown> = {}) => json({ error, ...extra }, status);
+const details = (e: unknown) => (e instanceof Error ? e.message : 'Unknown error');
 
-async function handleHttpRequest(req: Request): Promise<Response> {
-  const url = new URL(req.url);
-  const authHeader = req.headers.get('Authorization');
-  const cookieHeader = req.headers.get('cookie');
+class HttpError extends Error {
+  constructor(readonly response: Response) { super('http'); }
+}
+/** Lança uma resposta de erro a partir de um handler. */
+const reject = (error: string, status: number, extra?: Record<string, unknown>): never => { throw new HttpError(fail(error, status, extra)); };
 
-  // CORS headers
-  const corsHeaders = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-  };
+function adminHtml(body: string): Response {
+  const headers = new Headers({ 'Content-Type': 'text/html; charset=utf-8', ...CORS });
+  headers.append('Set-Cookie', adminSessionCookie(ADMIN_KEY));
+  return new Response(body, { headers });
+}
 
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
-  }
+interface RouteContext { req: Request; url: URL; params: string[] }
+interface Route {
+  method?: string;
+  path: string | RegExp;
+  /** `json`/`page`: exige admin; ausente: público. */
+  admin?: 'json' | 'page';
+  /** Resposta quando o handler falha (ex.: corpo JSON inválido). */
+  onError?: (e: unknown) => Response;
+  handle: (ctx: RouteContext) => Response | Promise<Response>;
+}
 
-  // Health check
-  if (url.pathname === '/health') {
-    return Response.json(
-      {
-        status: 'ok',
-        tournaments: Array.from(tournaments.entries()).map(([gameId, t]) => ({
-          gameId,
-          id: t.id,
-          phase: t.phase,
-          playerCount: t.players.length,
-        })),
-      },
-      { headers: corsHeaders }
-    );
-  }
+const invalidRequest = (e: unknown) => fail('Invalid request data', 400, { details: details(e) });
 
-  if (url.pathname === '/favicon.ico') {
-    return new Response(null, { status: 204, headers: corsHeaders });
-  }
+const tournamentOf = (gameId: string) => tournaments.get(gameId as GameId) ?? reject('Tournament not found', 404);
+const playerOf = (tournament: Tournament, playerId: string) => tournament.playerById.get(playerId) ?? reject('Player not found', 404);
+const matchOf = (tournament: Tournament, matchId: string) => tournament.matchById.get(matchId) ?? reject('Match not found', 404);
+const stringArray = (value: unknown): value is string[] => Array.isArray(value) && value.every((s) => typeof s === 'string');
 
-  // Admin page
-  if (url.pathname === '/' || url.pathname === '/admin') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return new Response('Admin authentication required', {
-        status: 401,
-        headers: adminChallengeHeaders(corsHeaders),
-      });
-    }
-
-    const headers = new Headers({
-      'Content-Type': 'text/html; charset=utf-8',
-      ...corsHeaders,
-    });
-    headers.append('Set-Cookie', adminSessionCookie(ADMIN_KEY));
-
-    return new Response(getAdminPageHtml(isIntegrationPreview(url.search), localeOrDefault(url.searchParams.get('lang'))), {
-      headers,
-    });
-  }
-
-  // Admin spectator page
-  if (url.pathname === '/admin/spectator') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return new Response('Admin authentication required', {
-        status: 401,
-        headers: adminChallengeHeaders(corsHeaders),
-      });
-    }
-
-    try {
-      const distPath = './dist/admin/spectator.html';
-      const file = Bun.file(distPath);
-      if (await file.exists()) {
-        const headers = new Headers({
-          'Content-Type': 'text/html; charset=utf-8',
-          ...corsHeaders,
-        });
-        headers.append('Set-Cookie', adminSessionCookie(ADMIN_KEY));
-        return new Response(await file.text(), {
-          headers,
-        });
-      }
-
-      return new Response('Admin spectator assets missing. Run bun run build before starting the tournament server.', {
-        status: 500,
-        headers: corsHeaders,
-      });
-    } catch (e) {
-      return new Response('Error loading admin spectator page', { status: 500 });
-    }
-  }
-
-  // Listar torneios
-  if (url.pathname === '/api/tournaments') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
-
-    return Response.json(
-      Array.from(tournaments.entries()).map(([gameId, t]) => ({
-        gameId,
-        id: t.id,
-        phase: t.phase,
-        players: t.players.map(p => ({
-          id: p.id,
-          name: p.name,
-          classId: p.classId,
-          losses: p.losses,
-          isConnected: p.isConnected,
-          status: p.status,
-          reconnectionCode: p.reconnectionCode,
-        })),
-        state: toTournamentState(t),
-        standings: computeStandings(t),
-      })),
-      { headers: corsHeaders }
-    );
-  }
-
-  // Iniciar torneio (requer admin key)
-  if (url.pathname.startsWith('/api/tournaments/') && url.pathname.endsWith('/start') && req.method === 'POST') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
-
-    const gameId = url.pathname.split('/')[3] as GameId;
-    const tournament = tournaments.get(gameId);
-
-    if (!tournament) {
-      return Response.json({ error: 'Tournament not found' }, { status: 404, headers: corsHeaders });
-    }
-
-    if (tournament.players.length < 2) {
-      return Response.json({ error: 'Need at least 2 players' }, { status: 400, headers: corsHeaders });
-    }
-
-    const started = startTournament(tournament);
-    if (!started) {
-      return Response.json({ error: 'Could not start tournament' }, { status: 400, headers: corsHeaders });
-    }
-
-    log({
-      type: 'info',
-      tournamentId: tournament.id,
-      message: `Torneio iniciado pelo administrador com ${tournament.players.length} jogadores`,
-    });
-
-    // Notificar todos os jogadores
+/** Reinício pedido pelo professor: avisa os dois lugares e reenvia o confronto. */
+function restartRoute(restart: typeof restartCurrentGame, logLabel: string, logSuffix: string, info: string, message: string): Route['handle'] {
+  return ({ params: [gameId, matchId] }) => {
+    const tournament = tournamentOf(gameId!);
+    const match = matchOf(tournament, matchId!);
+    const result = restart(tournament, matchId!);
+    if (!result.success) return json({ error: result.error }, 400);
+    log({ type: 'match', tournamentId: tournament.id, matchId, message: `${logLabel} (${match.player1?.name} vs ${match.player2?.name}${logSuffix})` });
+    toSeats(match, (seat, opp) => [{ type: 'info', message: info }, matchAssigned(match, seat, opp || 'TBD')]);
     broadcastTournamentState(tournament);
-    broadcastToTournament(tournament, {
-      type: 'info',
-      message: `O campeonato começou com ${tournament.players.length} jogadores!`,
-    });
+    return json({ success: true, message });
+  };
+}
 
+const PLAYER_ROUTE = (action: string) => new RegExp(`^/api/tournaments/([^/]+)/players/([^/]+)/${action}$`);
+const TOURNAMENT_ROUTE = (action: string) => new RegExp(`^/api/tournaments/([^/]+)/${action}$`);
+
+type Handler = Route['handle'];
+type ErrorHandler = Route['onError'];
+
+const adminApi = (method: string | undefined, path: Route['path'], handle: Handler, onError?: ErrorHandler): Route =>
+  ({ method, path, admin: 'json', handle, onError });
+const adminPage = (path: Route['path'], handle: Handler, onError?: ErrorHandler): Route =>
+  ({ path, admin: 'page', handle, onError });
+const publicRoute = (method: string | undefined, path: Route['path'], handle: Handler, onError?: ErrorHandler): Route =>
+  ({ method, path, handle, onError });
+
+const routes: Route[] = [
+  publicRoute(undefined, '/health', () => json({
+    status: 'ok',
+    tournaments: [...tournaments.entries()].map(([gameId, t]) => ({ gameId, id: t.id, phase: t.phase, playerCount: t.players.length })),
+  })),
+  publicRoute(undefined, '/favicon.ico', () => new Response(null, { status: 204, headers: CORS })),
+  adminPage(/^\/(?:admin)?$/, ({ url }) => adminHtml(getAdminPageHtml(isIntegrationPreview(url.search), localeOrDefault(url.searchParams.get('lang'))))),
+  adminPage('/admin/spectator', async () => {
+    const file = Bun.file('./dist/admin/spectator.html');
+    if (await file.exists()) return adminHtml(await file.text());
+    return new Response('Admin spectator assets missing. Run bun run build before starting the tournament server.', { status: 500, headers: CORS });
+  }, () => new Response('Error loading admin spectator page', { status: 500 })),
+  adminApi(undefined, '/api/tournaments', () => json([...tournaments.entries()].map(([gameId, t]) => ({
+    gameId,
+    id: t.id,
+    phase: t.phase,
+    players: t.players.map(p => ({
+      id: p.id, name: p.name, classId: p.classId, losses: p.losses,
+      isConnected: p.isConnected, status: p.status, reconnectionCode: p.reconnectionCode,
+    })),
+    state: toTournamentState(t),
+    standings: computeStandings(t),
+  })))),
+  adminApi('POST', TOURNAMENT_ROUTE('start'), ({ params: [gameId] }) => {
+    const tournament = tournamentOf(gameId!);
+    if (tournament.players.length < 2) return fail('Need at least 2 players', 400);
+    if (!startTournament(tournament)) return fail('Could not start tournament', 400);
+    log({ type: 'info', tournamentId: tournament.id, message: `Torneio iniciado pelo administrador com ${tournament.players.length} jogadores` });
+    broadcastTournamentState(tournament);
+    broadcastToTournament(tournament, { type: 'info', message: `O campeonato começou com ${tournament.players.length} jogadores!` });
     // Enviar os primeiros confrontos (os emparelhamentos seguintes são dinâmicos)
     dispatchMatches([...tournament.winnersMatches, ...tournament.losersMatches]);
+    return json({ success: true, state: toTournamentState(tournament) });
+  }),
+  adminApi('POST', TOURNAMENT_ROUTE('reset'), ({ params: [gameId] }) => {
+    tournaments.delete(gameId as GameId);
+    log({ type: 'info', message: `Torneio de ${gameId} reiniciado pelo administrador` });
+    return json({ success: true });
+  }),
+  adminApi('POST', PLAYER_ROUTE('eliminate'), ({ params: [gameId, playerId] }) => {
+    const tournament = tournamentOf(gameId!);
+    const player = playerOf(tournament, playerId!);
+    if (player.status === 'eliminated') return fail('Player already eliminated', 400);
+    if (tournament.phase !== 'running') return fail('Tournament is not running', 409);
 
-    return Response.json({ success: true, state: toTournamentState(tournament) }, { headers: corsHeaders });
-  }
-
-  // Reset torneio (requer admin key)
-  if (url.pathname.startsWith('/api/tournaments/') && url.pathname.endsWith('/reset') && req.method === 'POST') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
-
-    const gameId = url.pathname.split('/')[3] as GameId;
-    tournaments.delete(gameId);
-
-    log({
-      type: 'info',
-      message: `Torneio de ${gameId} reiniciado pelo administrador`,
-    });
-
-    return Response.json({ success: true }, { headers: corsHeaders });
-  }
-
-  // Eliminar jogador (requer admin key)
-  // POST /api/tournaments/:gameId/players/:playerId/eliminate
-  const eliminateMatch = url.pathname.match(/^\/api\/tournaments\/([^/]+)\/players\/([^/]+)\/eliminate$/);
-  if (eliminateMatch && req.method === 'POST') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
-
-    const gameId = eliminateMatch[1] as GameId;
-    const playerId = requiredRouteCapture(eliminateMatch, 2);
-    const tournament = tournaments.get(gameId);
-
-    if (!tournament) {
-      return Response.json({ error: 'Tournament not found' }, { status: 404, headers: corsHeaders });
-    }
-
-    const player = tournament.playerById.get(playerId);
-    if (!player) {
-      return Response.json({ error: 'Player not found' }, { status: 404, headers: corsHeaders });
-    }
-
-    if (player.status === 'eliminated') {
-      return Response.json({ error: 'Player already eliminated' }, { status: 400, headers: corsHeaders });
-    }
-
-    if (tournament.phase !== 'running') {
-      return Response.json({ error: 'Tournament is not running' }, { status: 409, headers: corsHeaders });
-    }
-
-    // Eliminar jogador: o adversário do confronto em curso vence por falta.
-    const elimination = eliminatePlayer(tournament, playerId);
-    const forfeitedMatchIds = elimination.endedMatches.map(match => match.id);
-
-    log({
-      type: 'info',
-      tournamentId: tournament.id,
-      message: `Jogador ${player.name} eliminado pelo administrador`,
-    });
+    // O adversário do confronto em curso vence por falta.
+    const elimination = eliminatePlayer(tournament, playerId!);
+    log({ type: 'info', tournamentId: tournament.id, message: `Jogador ${player.name} eliminado pelo administrador` });
 
     // O motor já processou os resultados; aqui só se notifica.
     for (const match of elimination.endedMatches) {
-      if (match.winnerId) {
-        announceMatchOutcome(tournament, match, match.winnerId, {
-          affectedPlayerIds: [],
-          newMatches: elimination.newMatches,
-          isGrandFinal: match === tournament.grandFinal || match === tournament.grandFinalReset,
-          isTournamentEnd: elimination.isTournamentEnd,
-        });
-      }
+      if (!match.winnerId) continue;
+      announceMatchOutcome(tournament, match, match.winnerId, {
+        affectedPlayerIds: [],
+        newMatches: elimination.newMatches,
+        isGrandFinal: match === tournament.grandFinal || match === tournament.grandFinalReset,
+        isTournamentEnd: elimination.isTournamentEnd,
+      });
     }
     if (elimination.endedMatches.length === 0) {
       // Estava à espera: avisar diretamente (o ecrã de eliminação vem pelo estado do torneio).
-      sendToPlayer(playerId, { type: 'info', message: 'Foste eliminado do campeonato pelo professor.' });
+      sendInfo(playerId!, 'Foste eliminado do campeonato pelo professor.');
       dispatchMatches(elimination.newMatches);
       if (elimination.isTournamentEnd) announceTournamentEnd(tournament);
     }
-
     broadcastTournamentState(tournament);
+    return json({ success: true, forfeitedMatchIds: elimination.endedMatches.map(match => match.id) });
+  }),
+  adminApi('POST', PLAYER_ROUTE('suspend'), ({ params: [gameId, playerId] }) => {
+    const tournament = tournamentOf(gameId!);
+    const player = playerOf(tournament, playerId!);
+    if (player.status === 'suspended') return fail('Player already suspended', 400);
+    if (player.status === 'eliminated') return fail('Cannot suspend eliminated player', 400);
 
-    return Response.json({ success: true, forfeitedMatchIds }, { headers: corsHeaders });
-  }
+    const { pausedMatchId } = suspendPlayer(tournament, playerId!);
+    log({ type: 'info', tournamentId: tournament.id, message: `Jogador ${player.name} suspenso pelo administrador` });
 
-  // Suspender jogador manualmente (requer admin key)
-  // POST /api/tournaments/:gameId/players/:playerId/suspend
-  const suspendMatch = url.pathname.match(/^\/api\/tournaments\/([^/]+)\/players\/([^/]+)\/suspend$/);
-  if (suspendMatch && req.method === 'POST') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
-
-    const gameId = suspendMatch[1] as GameId;
-    const playerId = requiredRouteCapture(suspendMatch, 2);
-    const tournament = tournaments.get(gameId);
-
-    if (!tournament) {
-      return Response.json({ error: 'Tournament not found' }, { status: 404, headers: corsHeaders });
-    }
-
-    const player = tournament.playerById.get(playerId);
-    if (!player) {
-      return Response.json({ error: 'Player not found' }, { status: 404, headers: corsHeaders });
-    }
-
-    if (player.status === 'suspended') {
-      return Response.json({ error: 'Player already suspended' }, { status: 400, headers: corsHeaders });
-    }
-
-    if (player.status === 'eliminated') {
-      return Response.json({ error: 'Cannot suspend eliminated player' }, { status: 400, headers: corsHeaders });
-    }
-
-    // Suspender jogador
-    const { pausedMatchId } = suspendPlayer(tournament, playerId);
-
-    log({
-      type: 'info',
-      tournamentId: tournament.id,
-      message: `Jogador ${player.name} suspenso pelo administrador`,
-    });
-
-    // Notificar oponente se tinha match em curso
-    if (pausedMatchId) {
-      const match = tournament.matchById.get(pausedMatchId);
-      if (match) {
-        const opponentId = match.player1?.id === playerId
-          ? match.player2?.id
-          : match.player1?.id;
-
-        if (opponentId) {
-          sendToPlayer(opponentId, {
-            type: 'info',
-            message: `O teu adversário ${player.name} foi suspenso. O jogo está pausado.`,
-          });
-        }
-        // A pausa anulou o «pronto» de um jogo por começar: os dois voltam a ver o botão.
-        if (match.phase === 'waiting') {
-          if (match.player1) sendToPlayer(match.player1.id, readyStateMessage(match, true));
-          if (match.player2) sendToPlayer(match.player2.id, readyStateMessage(match, true));
-        }
-      }
-    }
-
+    notifyOpponentOfPause(tournament, pausedMatchId, player.id, player.name, true);
     broadcastTournamentState(tournament);
-
-    return Response.json({ success: true, pausedMatchId }, { headers: corsHeaders });
-  }
-
-  // Obter código de reconexão de um jogador (requer admin key)
-  // GET /api/tournaments/:gameId/players/:playerId/code
-  const codeMatch = url.pathname.match(/^\/api\/tournaments\/([^/]+)\/players\/([^/]+)\/code$/);
-  if (codeMatch && req.method === 'GET') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
-
-    const gameId = codeMatch[1] as GameId;
-    const playerId = requiredRouteCapture(codeMatch, 2);
-    const tournament = tournaments.get(gameId);
-
-    if (!tournament) {
-      return Response.json({ error: 'Tournament not found' }, { status: 404, headers: corsHeaders });
-    }
-
-    const player = tournament.playerById.get(playerId);
-    if (!player) {
-      return Response.json({ error: 'Player not found' }, { status: 404, headers: corsHeaders });
-    }
-
-    return Response.json({
-      playerId: player.id,
-      playerName: player.name,
-      reconnectionCode: player.reconnectionCode,
-      status: player.status,
-    }, { headers: corsHeaders });
-  }
-
-  // Exportar torneio (requer admin key)
-  // GET /api/tournaments/:gameId/export
-  const exportMatch = url.pathname.match(/^\/api\/tournaments\/([^/]+)\/export$/);
-  if (exportMatch && req.method === 'GET') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
-
-    const gameId = exportMatch[1] as GameId;
-    const tournament = tournaments.get(gameId);
-
-    if (!tournament) {
-      return Response.json({ error: 'Tournament not found' }, { status: 404, headers: corsHeaders });
-    }
-
+    return json({ success: true, pausedMatchId });
+  }),
+  adminApi('GET', PLAYER_ROUTE('code'), ({ params: [gameId, playerId] }) => {
+    const player = playerOf(tournamentOf(gameId!), playerId!);
+    return json({ playerId: player.id, playerName: player.name, reconnectionCode: player.reconnectionCode, status: player.status });
+  }),
+  adminApi('GET', TOURNAMENT_ROUTE('export'), ({ params: [gameId] }) => {
+    const tournament = tournamentOf(gameId!);
     const exported = exportTournament(tournament);
-
-    log({
-      type: 'info',
-      tournamentId: tournament.id,
-      message: `Torneio exportado pelo administrador`,
+    log({ type: 'info', tournamentId: tournament.id, message: `Torneio exportado pelo administrador` });
+    return json(exported, 200, {
+      'Content-Disposition': `attachment; filename="torneio-${gameId}-${new Date().toISOString().split('T')[0]}.json"`,
     });
+  }),
+  adminApi('POST', TOURNAMENT_ROUTE('import'), async ({ req, params: [gameId] }) => {
+    const body = await req.json() as TournamentExport;
+    if (body.gameId !== gameId) return fail('Game ID mismatch', 400, { expected: gameId, received: body.gameId });
+    if (body.version !== 2) return fail('Unsupported export version', 400, { version: body.version });
+    if (!isGameSupported(gameId as GameId)) return fail('Unsupported game', 400, { gameId });
 
-    return Response.json(exported, {
-      headers: {
-        ...corsHeaders,
-        'Content-Disposition': `attachment; filename="torneio-${gameId}-${new Date().toISOString().split('T')[0]}.json"`,
-      },
-    });
-  }
+    // Validar a estrutura antes de tocar no torneio em curso
+    const imported = importTournament(body);
+    const unplayable = findUnplayableGame(imported);
+    if (unplayable) return fail('Invalid import data', 400, { details: unplayable });
 
-  // Importar torneio (requer admin key)
-  // POST /api/tournaments/:gameId/import
-  const importMatch = url.pathname.match(/^\/api\/tournaments\/([^/]+)\/import$/);
-  if (importMatch && req.method === 'POST') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
+    const previous = tournaments.get(gameId as GameId);
+    tournaments.set(gameId as GameId, imported);
+
+    // Ligações abertas ao torneio substituído deixam de valer: cada aluno volta a entrar
+    // com o seu código (até lá, os confrontos importados ficam em pausa).
+    for (const id of new Set([...(previous?.players ?? []).map(p => p.id), ...imported.players.map(p => p.id)])) {
+      const stale = playerSockets.get(id);
+      if (!stale) continue;
+      playerSockets.delete(id);
+      stale.data.playerId = null;
+      stale.data.tournamentId = null;
+      sendInfo(stale, 'O torneio foi restaurado pelo professor. A voltar a entrar…');
+      try { stale.close(4000, 'Torneio restaurado'); } catch { /* já fechado */ }
     }
 
-    const gameId = importMatch[1] as GameId;
-
-    try {
-      const body = await req.json() as TournamentExport;
-
-      // Validar que o gameId corresponde
-      if (body.gameId !== gameId) {
-        return Response.json({
-          error: 'Game ID mismatch',
-          expected: gameId,
-          received: body.gameId,
-        }, { status: 400, headers: corsHeaders });
-      }
-
-      // Validar versão
-      if (body.version !== 2) {
-        return Response.json({
-          error: 'Unsupported export version',
-          version: body.version,
-        }, { status: 400, headers: corsHeaders });
-      }
-
-      if (!isGameSupported(gameId)) {
-        return Response.json({ error: 'Unsupported game', gameId }, { status: 400, headers: corsHeaders });
-      }
-
-      // Importar o torneio (valida a estrutura antes de tocar no torneio em curso)
-      const imported = importTournament(body);
-      const unplayable = findUnplayableGame(imported);
-      if (unplayable) {
-        return Response.json({ error: 'Invalid import data', details: unplayable }, { status: 400, headers: corsHeaders });
-      }
-
-      // Substituir o torneio existente (ou adicionar se não existir)
-      const previous = tournaments.get(gameId);
-      tournaments.set(gameId, imported);
-
-      // Ligações abertas ao torneio substituído deixam de valer: cada aluno volta a entrar
-      // com o seu código (até lá, os confrontos importados ficam em pausa).
-      const affectedIds = new Set([
-        ...(previous?.players ?? []).map(p => p.id),
-        ...imported.players.map(p => p.id),
-      ]);
-      for (const id of affectedIds) {
-        const stale = playerSockets.get(id);
-        if (!stale) continue;
-        playerSockets.delete(id);
-        stale.data.playerId = null;
-        stale.data.tournamentId = null;
-        sendToSocket(stale, { type: 'info', message: 'O torneio foi restaurado pelo professor. A voltar a entrar…' });
-        try { stale.close(4000, 'Torneio restaurado'); } catch { /* já fechado */ }
-      }
-
-      log({
-        type: 'info',
-        tournamentId: imported.id,
-        message: `Torneio importado pelo administrador com ${imported.players.length} jogadores`,
-      });
-
-      // Notificar jogadores conectados (se houver)
-      // Neste ponto, todos os jogadores estão marcados como desconectados
-      // Eles precisarão reconectar usando os seus códigos de reconexão
-
-      return Response.json({
-        success: true,
-        tournamentId: imported.id,
-        players: imported.players.length,
-        phase: imported.phase,
-      }, { headers: corsHeaders });
-    } catch (e) {
-      return Response.json({
-        error: 'Invalid import data',
-        details: e instanceof Error ? e.message : 'Unknown error',
-      }, { status: 400, headers: corsHeaders });
-    }
-  }
-
-  // Create tournament with pre-registered players (requer admin key)
-  // POST /api/tournaments/:gameId/create-with-players
-  const createWithPlayersMatch = url.pathname.match(/^\/api\/tournaments\/([^/]+)\/create-with-players$/);
-  if (createWithPlayersMatch && req.method === 'POST') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
+    log({ type: 'info', tournamentId: imported.id, message: `Torneio importado pelo administrador com ${imported.players.length} jogadores` });
+    return json({ success: true, tournamentId: imported.id, players: imported.players.length, phase: imported.phase });
+  }, (e) => fail('Invalid import data', 400, { details: details(e) })),
+  adminApi('POST', TOURNAMENT_ROUTE('create-with-players'), async ({ req, params: [gameId] }) => {
+    if (!isGameSupported(gameId as GameId)) return fail('Unsupported game', 400, { gameId });
+    const body = await req.json() as { players: Array<{ name: string; classId?: string }> };
+    if (!body.players || !Array.isArray(body.players) || body.players.length === 0) {
+      return fail('Players array is required and must not be empty', 400);
     }
 
-    const gameId = createWithPlayersMatch[1] as GameId;
+    const tournament = createTournament(gameId as GameId);
+    tournaments.set(gameId as GameId, tournament);
 
-    // Verificar se o jogo é suportado
-    if (!isGameSupported(gameId)) {
-      return Response.json({
-        error: 'Unsupported game',
-        gameId,
-      }, { status: 400, headers: corsHeaders });
+    const players: Array<{ id: string; name: string; classId?: string; reconnectionCode: string }> = [];
+    for (const playerData of body.players) {
+      if (!playerData.name || typeof playerData.name !== 'string') continue;
+      const player = addPlayer(tournament, playerData.name.trim(), playerData.classId?.trim());
+      if (!player) continue;
+      // Desconectado até entrar com o código
+      player.isConnected = false;
+      player.socketId = null;
+      players.push({ id: player.id, name: player.name, classId: player.classId, reconnectionCode: player.reconnectionCode });
     }
 
-    try {
-      const body = await req.json() as { players: Array<{ name: string; classId?: string }> };
+    log({ type: 'info', tournamentId: tournament.id, message: `Torneio criado pelo administrador com ${players.length} jogadores pré-registados` });
+    return json({ success: true, tournamentId: tournament.id, gameId, players, phase: tournament.phase });
+  }, invalidRequest),
+  adminApi(undefined, '/api/logs', () => json(eventLog)),
+  adminApi('POST', /^\/api\/tournaments\/([^/]+)\/matches\/([^/]+)\/restart-game$/, restartRoute(restartCurrentGame, 'Jogo atual reiniciado pelo administrador', '',
+    'O jogo foi reiniciado pelo administrador. Clica em "Estou pronto" para recomeçar.', 'Jogo reiniciado')),
+  adminApi('POST', /^\/api\/tournaments\/([^/]+)\/matches\/([^/]+)\/restart-match$/, restartRoute(restartMatch, 'Match reiniciado pelo administrador', ', score resetado para 0-0',
+    'O match foi reiniciado pelo administrador. Score volta a 0-0. Clica em "Estou pronto" para recomeçar.', 'Match reiniciado (0-0)')),
 
-      if (!body.players || !Array.isArray(body.players) || body.players.length === 0) {
-        return Response.json({
-          error: 'Players array is required and must not be empty',
-        }, { status: 400, headers: corsHeaders });
-      }
-
-      // Remover torneio existente (se houver)
-      tournaments.delete(gameId);
-
-      // Criar novo torneio
-      const tournament = createTournament(gameId);
-      tournaments.set(gameId, tournament);
-
-      // Adicionar todos os jogadores
-      const addedPlayers: Array<{ id: string; name: string; classId?: string; reconnectionCode: string }> = [];
-
-      for (const playerData of body.players) {
-        if (!playerData.name || typeof playerData.name !== 'string') {
-          continue; // Skip invalid entries
-        }
-
-        const player = addPlayer(tournament, playerData.name.trim(), playerData.classId?.trim());
-        if (player) {
-          // Marcar como desconectado (aguardando conexão via código)
-          player.isConnected = false;
-          player.socketId = null;
-
-          addedPlayers.push({
-            id: player.id,
-            name: player.name,
-            classId: player.classId,
-            reconnectionCode: player.reconnectionCode,
-          });
-        }
-      }
-
-      log({
-        type: 'info',
-        tournamentId: tournament.id,
-        message: `Torneio criado pelo administrador com ${addedPlayers.length} jogadores pré-registados`,
-      });
-
-      return Response.json({
-        success: true,
-        tournamentId: tournament.id,
-        gameId,
-        players: addedPlayers,
-        phase: tournament.phase,
-      }, { headers: corsHeaders });
-    } catch (e) {
-      return Response.json({
-        error: 'Invalid request data',
-        details: e instanceof Error ? e.message : 'Unknown error',
-      }, { status: 400, headers: corsHeaders });
-    }
-  }
-
-  // Logs
-  if (url.pathname === '/api/logs') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
-
-    return Response.json(eventLog, { headers: corsHeaders });
-  }
-
-  // Reiniciar apenas o jogo atual de um match (requer admin key)
-  // POST /api/tournaments/:gameId/matches/:matchId/restart-game
-  const restartGameMatch = url.pathname.match(/^\/api\/tournaments\/([^/]+)\/matches\/([^/]+)\/restart-game$/);
-  if (restartGameMatch && req.method === 'POST') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
-
-    const gameId = restartGameMatch[1] as GameId;
-    const matchId = requiredRouteCapture(restartGameMatch, 2);
-    const tournament = tournaments.get(gameId);
-
-    if (!tournament) {
-      return Response.json({ error: 'Tournament not found' }, { status: 404, headers: corsHeaders });
-    }
-
-    const match = tournament.matchById.get(matchId);
-    if (!match) {
-      return Response.json({ error: 'Match not found' }, { status: 404, headers: corsHeaders });
-    }
-
-    const result = restartCurrentGame(tournament, matchId);
-    if (!result.success) {
-      return Response.json({ error: result.error }, { status: 400, headers: corsHeaders });
-    }
-
-    log({
-      type: 'match',
-      tournamentId: tournament.id,
-      matchId: matchId,
-      message: `Jogo atual reiniciado pelo administrador (${match.player1?.name} vs ${match.player2?.name})`,
-    });
-
-    // Notificar jogadores do match e enviar match_assigned para atualizar o estado
-    if (match.player1) {
-      sendToPlayer(match.player1.id, {
-        type: 'info',
-        message: 'O jogo foi reiniciado pelo administrador. Clica em "Estou pronto" para recomeçar.',
-      });
-      sendToPlayer(match.player1.id, {
-        type: 'match_assigned',
-        match: toProtocolMatch(match),
-        yourRole: 'player1',
-        opponentName: match.player2?.name || 'TBD',
-      });
-    }
-    if (match.player2) {
-      sendToPlayer(match.player2.id, {
-        type: 'info',
-        message: 'O jogo foi reiniciado pelo administrador. Clica em "Estou pronto" para recomeçar.',
-      });
-      sendToPlayer(match.player2.id, {
-        type: 'match_assigned',
-        match: toProtocolMatch(match),
-        yourRole: 'player2',
-        opponentName: match.player1?.name || 'TBD',
-      });
-    }
-
-    broadcastTournamentState(tournament);
-
-    return Response.json({ success: true, message: 'Jogo reiniciado' }, { headers: corsHeaders });
-  }
-
-  // Reiniciar um match completo (requer admin key)
-  // POST /api/tournaments/:gameId/matches/:matchId/restart-match
-  const restartMatchPattern = url.pathname.match(/^\/api\/tournaments\/([^/]+)\/matches\/([^/]+)\/restart-match$/);
-  if (restartMatchPattern && req.method === 'POST') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
-
-    const gameId = restartMatchPattern[1] as GameId;
-    const matchId = requiredRouteCapture(restartMatchPattern, 2);
-    const tournament = tournaments.get(gameId);
-
-    if (!tournament) {
-      return Response.json({ error: 'Tournament not found' }, { status: 404, headers: corsHeaders });
-    }
-
-    const match = tournament.matchById.get(matchId);
-    if (!match) {
-      return Response.json({ error: 'Match not found' }, { status: 404, headers: corsHeaders });
-    }
-
-    const result = restartMatch(tournament, matchId);
-    if (!result.success) {
-      return Response.json({ error: result.error }, { status: 400, headers: corsHeaders });
-    }
-
-    log({
-      type: 'match',
-      tournamentId: tournament.id,
-      matchId: matchId,
-      message: `Match reiniciado pelo administrador (${match.player1?.name} vs ${match.player2?.name}, score resetado para 0-0)`,
-    });
-
-    // Notificar jogadores do match
-    if (match.player1) {
-      sendToPlayer(match.player1.id, {
-        type: 'info',
-        message: 'O match foi reiniciado pelo administrador. Score volta a 0-0. Clica em "Estou pronto" para recomeçar.',
-      });
-      sendToPlayer(match.player1.id, {
-        type: 'match_assigned',
-        match: toProtocolMatch(match),
-        yourRole: 'player1',
-        opponentName: match.player2?.name || 'TBD',
-      });
-    }
-    if (match.player2) {
-      sendToPlayer(match.player2.id, {
-        type: 'info',
-        message: 'O match foi reiniciado pelo administrador. Score volta a 0-0. Clica em "Estou pronto" para recomeçar.',
-      });
-      sendToPlayer(match.player2.id, {
-        type: 'match_assigned',
-        match: toProtocolMatch(match),
-        yourRole: 'player2',
-        opponentName: match.player1?.name || 'TBD',
-      });
-    }
-
-    broadcastTournamentState(tournament);
-
-    return Response.json({ success: true, message: 'Match reiniciado (0-0)' }, { headers: corsHeaders });
-  }
-
-  // ============================================================================
-  // API de turmas e login de alunos
-  // ============================================================================
-
-  // Listar turmas (requer admin key)
-  if (url.pathname === '/api/classes' && req.method === 'GET') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
-
-    return Response.json({ classes: classStore.listClasses() }, { headers: corsHeaders });
-  }
-
-  // Criar turma (requer admin key)
-  // POST /api/classes  body: { name: string, students: string[] }
-  if (url.pathname === '/api/classes' && req.method === 'POST') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
-
-    try {
-      const body = await req.json() as { name?: unknown; students?: unknown };
-
-      if (typeof body.name !== 'string' || !body.name.trim()) {
-        return Response.json({ error: 'Nome da turma é obrigatório' }, { status: 400, headers: corsHeaders });
-      }
-
-      if (!Array.isArray(body.students) || !body.students.every((s) => typeof s === 'string')) {
-        return Response.json({ error: 'Lista de alunos inválida' }, { status: 400, headers: corsHeaders });
-      }
-
-      const schoolClass = classStore.createClass(body.name, body.students as string[]);
-
-      log({
-        type: 'info',
-        message: `Turma "${schoolClass.name}" criada pelo administrador com ${schoolClass.students.length} alunos`,
-      });
-
-      return Response.json({ class: schoolClass }, { status: 201, headers: corsHeaders });
-    } catch (e) {
-      return Response.json({
-        error: 'Invalid request data',
-        details: e instanceof Error ? e.message : 'Unknown error',
-      }, { status: 400, headers: corsHeaders });
-    }
-  }
-
-  // Eliminar turma (requer admin key)
-  // DELETE /api/classes/:id
-  const deleteClassMatch = url.pathname.match(/^\/api\/classes\/([^/]+)$/);
-  if (deleteClassMatch && req.method === 'DELETE') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
-
-    const classId = requiredRouteCapture(deleteClassMatch, 1);
-    const removed = classStore.deleteClass(classId);
-    if (!removed) {
-      return Response.json({ error: 'Turma não encontrada' }, { status: 404, headers: corsHeaders });
-    }
-
+  // Turmas e login de alunos
+  adminApi('GET', '/api/classes', () => json({ classes: classStore.listClasses() })),
+  adminApi('POST', '/api/classes', async ({ req }) => {
+    const body = await req.json() as { name?: unknown; students?: unknown };
+    if (typeof body.name !== 'string' || !body.name.trim()) return fail('Nome da turma é obrigatório', 400);
+    if (!stringArray(body.students)) return fail('Lista de alunos inválida', 400);
+    const schoolClass = classStore.createClass(body.name, body.students);
+    log({ type: 'info', message: `Turma "${schoolClass.name}" criada pelo administrador com ${schoolClass.students.length} alunos` });
+    return json({ class: schoolClass }, 201);
+  }, invalidRequest),
+  adminApi('DELETE', /^\/api\/classes\/([^/]+)$/, ({ params: [classId] }) => {
+    if (!classStore.deleteClass(classId!)) return fail('Turma não encontrada', 404);
     log({ type: 'info', message: `Turma ${classId} eliminada pelo administrador` });
-
-    return Response.json({ ok: true }, { headers: corsHeaders });
-  }
-
-  // Adicionar alunos a uma turma (requer admin key)
-  // POST /api/classes/:id/students  body: { names: string[] }
-  const addStudentsMatch = url.pathname.match(/^\/api\/classes\/([^/]+)\/students$/);
-  if (addStudentsMatch && req.method === 'POST') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
-
-    const classId = requiredRouteCapture(addStudentsMatch, 1);
-
-    try {
-      const body = await req.json() as { names?: unknown };
-
-      if (!Array.isArray(body.names) || !body.names.every((n) => typeof n === 'string')) {
-        return Response.json({ error: 'Lista de alunos inválida' }, { status: 400, headers: corsHeaders });
-      }
-
-      const students = classStore.addStudents(classId, body.names as string[]);
-      if (!students) {
-        return Response.json({ error: 'Turma não encontrada' }, { status: 404, headers: corsHeaders });
-      }
-
-      log({
-        type: 'info',
-        message: `${students.length} aluno(s) adicionado(s) à turma ${classId} pelo administrador`,
-      });
-
-      return Response.json({ students }, { headers: corsHeaders });
-    } catch (e) {
-      return Response.json({
-        error: 'Invalid request data',
-        details: e instanceof Error ? e.message : 'Unknown error',
-      }, { status: 400, headers: corsHeaders });
-    }
-  }
-
-  // Remover aluno de uma turma (requer admin key)
-  // DELETE /api/classes/:id/students/:studentId
-  const removeStudentMatch = url.pathname.match(/^\/api\/classes\/([^/]+)\/students\/([^/]+)$/);
-  if (removeStudentMatch && req.method === 'DELETE') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
-
-    const classId = requiredRouteCapture(removeStudentMatch, 1);
-    const studentId = requiredRouteCapture(removeStudentMatch, 2);
-    const removed = classStore.removeStudent(classId, studentId);
-    if (!removed) {
-      return Response.json({ error: 'Turma ou aluno não encontrado' }, { status: 404, headers: corsHeaders });
-    }
-
+    return json({ ok: true });
+  }),
+  adminApi('POST', /^\/api\/classes\/([^/]+)\/students$/, async ({ req, params: [classId] }) => {
+    const body = await req.json() as { names?: unknown };
+    if (!stringArray(body.names)) return fail('Lista de alunos inválida', 400);
+    const students = classStore.addStudents(classId!, body.names);
+    if (!students) return fail('Turma não encontrada', 404);
+    log({ type: 'info', message: `${students.length} aluno(s) adicionado(s) à turma ${classId} pelo administrador` });
+    return json({ students });
+  }, invalidRequest),
+  adminApi('DELETE', /^\/api\/classes\/([^/]+)\/students\/([^/]+)$/, ({ params: [classId, studentId] }) => {
+    if (!classStore.removeStudent(classId!, studentId!)) return fail('Turma ou aluno não encontrado', 404);
     log({ type: 'info', message: `Aluno ${studentId} removido da turma ${classId} pelo administrador` });
-
-    return Response.json({ ok: true }, { headers: corsHeaders });
-  }
-
+    return json({ ok: true });
+  }),
   // The pupil's existing login code authorizes their language preference only.
-  if (url.pathname === '/api/student/locale' && req.method === 'POST') {
-    try {
-      const body: unknown = await req.json();
-      if (!body || typeof body !== 'object' || !('code' in body) ||
-          typeof body.code !== 'string' || !('locale' in body) || !isLocale(body.locale)) {
-        return Response.json({ error: 'invalid_locale_request' }, { status: 400, headers: corsHeaders });
-      }
-      if (!classStore.setStudentLocale(body.code, body.locale)) {
-        return Response.json({ error: 'codigo_invalido' }, { status: 404, headers: corsHeaders });
-      }
-      return Response.json({ locale: body.locale }, { headers: corsHeaders });
-    } catch {
-      return Response.json({ error: 'invalid_locale_request' }, { status: 400, headers: corsHeaders });
+  publicRoute('POST', '/api/student/locale', async ({ req }) => {
+    const body: unknown = await req.json();
+    if (!body || typeof body !== 'object' || !('code' in body) ||
+        typeof body.code !== 'string' || !('locale' in body) || !isLocale(body.locale)) {
+      return fail('invalid_locale_request', 400);
     }
-  }
-
+    if (!classStore.setStudentLocale(body.code, body.locale)) return fail('codigo_invalido', 404);
+    return json({ locale: body.locale });
+  }, () => fail('invalid_locale_request', 400)),
   // Login de aluno via código (sem autenticação)
-  // POST /api/login  body: { code: string }
-  if (url.pathname === '/api/login' && req.method === 'POST') {
+  publicRoute('POST', '/api/login', async ({ req }) => {
+    const body = await req.json() as { code?: unknown };
+    if (typeof body.code !== 'string' || !body.code.trim()) return fail('codigo_invalido', 400);
+    const result = classStore.findByCode(body.code);
+    if (!result) return fail('codigo_invalido', 404);
+    return json({
+      student: { id: result.student.id, name: result.student.name, locale: localeOrDefault(result.student.locale) },
+      class: { id: result.schoolClass.id, name: result.schoolClass.name },
+    });
+  }, () => fail('codigo_invalido', 400)),
+];
+
+const STATIC_TYPES: Record<string, string> = { js: 'application/javascript', css: 'text/css', svg: 'image/svg+xml' };
+
+async function handleHttpRequest(req: Request): Promise<Response> {
+  if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+  const url = new URL(req.url);
+
+  for (const route of routes) {
+    if (route.method && route.method !== req.method) continue;
+    const match = typeof route.path === 'string' ? null : url.pathname.match(route.path);
+    if (!match && route.path !== url.pathname) continue;
+
+    if (route.admin && !isAdminAuthorized(req.headers.get('Authorization'), ADMIN_KEY, req.headers.get('cookie'))) {
+      const headers = adminChallengeHeaders(CORS);
+      return route.admin === 'page'
+        ? new Response('Admin authentication required', { status: 401, headers })
+        : Response.json({ error: 'Unauthorized' }, { status: 401, headers });
+    }
+    const params = match ? match.slice(1).map((_, index) => requiredRouteCapture(match, index + 1)) : [];
     try {
-      const body = await req.json() as { code?: unknown };
-
-      if (typeof body.code !== 'string' || !body.code.trim()) {
-        return Response.json({ error: 'codigo_invalido' }, { status: 400, headers: corsHeaders });
-      }
-
-      const result = classStore.findByCode(body.code);
-      if (!result) {
-        return Response.json({ error: 'codigo_invalido' }, { status: 404, headers: corsHeaders });
-      }
-
-      return Response.json({
-        student: { id: result.student.id, name: result.student.name, locale: localeOrDefault(result.student.locale) },
-        class: { id: result.schoolClass.id, name: result.schoolClass.name },
-      }, { headers: corsHeaders });
+      return await route.handle({ req, url, params });
     } catch (e) {
-      return Response.json({ error: 'codigo_invalido' }, { status: 400, headers: corsHeaders });
+      if (e instanceof HttpError) return e.response;
+      if (route.onError) return route.onError(e);
+      throw e;
     }
   }
 
-  // Serve static files from dist/ for admin spectator page
-  if (
-    url.pathname.endsWith('.js') ||
-    url.pathname.endsWith('.css') ||
-    url.pathname.endsWith('.svg')
-  ) {
-    const filePath = `./dist${url.pathname}`;
-    const file = Bun.file(filePath);
-
-    if (await file.exists()) {
-      const contentType = url.pathname.endsWith('.js') ? 'application/javascript'
-        : url.pathname.endsWith('.css') ? 'text/css'
-        : url.pathname.endsWith('.svg') ? 'image/svg+xml'
-        : 'application/octet-stream';
-
-      return new Response(await file.arrayBuffer(), {
-        headers: {
-          'Content-Type': contentType,
-          ...corsHeaders,
-        },
-      });
-    }
+  // Ficheiros estáticos de dist/ para a página de espectador
+  const contentType = STATIC_TYPES[url.pathname.split('.').pop() ?? ''];
+  const file = contentType ? Bun.file(`./dist${url.pathname}`) : null;
+  if (file && await file.exists()) {
+    return new Response(await file.arrayBuffer(), { headers: { 'Content-Type': contentType!, ...CORS } });
   }
-
-  return new Response('Not Found', { status: 404, headers: corsHeaders });
+  return new Response('Not Found', { status: 404, headers: CORS });
 }
 
-// ============================================================================
-// Iniciar servidor
-// ============================================================================
-
-console.log(`
-╔══════════════════════════════════════════════════════════════╗
-║           Servidor de Torneios - Jogos Matemáticos           ║
-╠══════════════════════════════════════════════════════════════╣
-║  WebSocket: ws://localhost:${PORT}/ws                          ║
-║  API HTTP:  http://localhost:${PORT}                           ║
-║  Admin Key: ${ADMIN_KEY.substring(0, 4)}...                                           ║
-╠══════════════════════════════════════════════════════════════╣
-║  Endpoints:                                                  ║
-║    GET  /health           - Estado do servidor               ║
-║    GET  /api/tournaments  - Listar torneios                  ║
-║    POST /api/tournaments/:gameId/start - Iniciar torneio     ║
-║    POST /api/tournaments/:gameId/reset - Reiniciar torneio   ║
-║    GET  /api/logs         - Ver logs de eventos              ║
-╚══════════════════════════════════════════════════════════════╝
-`);
+console.log(`Servidor de Torneios em http://localhost:${PORT} (WebSocket /ws)`);
 
 const server = Bun.serve<ClientData>({
   port: PORT,
   fetch(req, server) {
-    const url = new URL(req.url);
-
-    // Upgrade para WebSocket se for /ws
-    if (url.pathname === '/ws') {
-      const upgraded = server.upgrade(req, {
-        data: {
-          playerId: null,
-          tournamentId: null,
-          isPrivilegedSpectator: isAdminAuthorized(req.headers.get('Authorization'), ADMIN_KEY, req.headers.get('cookie')),
-        },
-      });
-
-      if (upgraded) {
-        return undefined;
-      }
-
-      return new Response('WebSocket upgrade failed', { status: 500 });
-    }
-
-    // Caso contrário, tratar como HTTP
-    return handleHttpRequest(req);
+    if (new URL(req.url).pathname !== '/ws') return handleHttpRequest(req);
+    const upgraded = server.upgrade(req, {
+      data: {
+        playerId: null,
+        tournamentId: null,
+        isPrivilegedSpectator: isAdminAuthorized(req.headers.get('Authorization'), ADMIN_KEY, req.headers.get('cookie')),
+      },
+    });
+    return upgraded ? undefined : new Response('WebSocket upgrade failed', { status: 500 });
   },
   websocket: {
     open: handleOpen,
     message(ws, message) {
-      if (typeof message === 'string') {
-        handleMessage(ws, message);
-      } else {
-        handleMessage(ws, new TextDecoder().decode(message));
-      }
+      handleMessage(ws, typeof message === 'string' ? message : new TextDecoder().decode(message));
     },
     close: handleClose,
   },

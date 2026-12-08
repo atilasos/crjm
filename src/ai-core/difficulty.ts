@@ -1,120 +1,44 @@
 import type { DifficultyLevel, GameId } from './types';
 
-/**
- * Nível estendido: o 6 («Mestre», rede neuronal no servidor) só está
- * disponível nos jogos listados em MAX_DIFFICULTY_LEVEL_BY_GAME.
- * O contrato V1 (AIRequestV1.level) mantém-se em 1..5.
- */
 export type ExtendedDifficultyLevel = DifficultyLevel | 6;
-
 export interface DifficultyProfile {
-  level: ExtendedDifficultyLevel;
-  label: string;
-  timeBudgetMs: number;
-  searchIntensity: number;
-  randomness: number;
-  autoHintLevel: 'H0' | 'H1' | 'H2' | 'H3';
+  level: ExtendedDifficultyLevel; label: string; timeBudgetMs: number;
+  searchIntensity: number; randomness: number; autoHintLevel: 'H0' | 'H1' | 'H2' | 'H3';
 }
 
-export const DIFFICULTY_PROFILES: Record<ExtendedDifficultyLevel, DifficultyProfile> = {
-  1: {
-    level: 1,
-    label: 'Explorar',
-    timeBudgetMs: 100,
-    searchIntensity: 0.35,
-    randomness: 0.3,
-    autoHintLevel: 'H3',
-  },
-  2: {
-    level: 2,
-    label: 'Praticar',
-    timeBudgetMs: 250,
-    searchIntensity: 0.5,
-    randomness: 0.22,
-    autoHintLevel: 'H2',
-  },
-  3: {
-    level: 3,
-    label: 'Desafiar',
-    timeBudgetMs: 500,
-    searchIntensity: 0.7,
-    randomness: 0.12,
-    autoHintLevel: 'H2',
-  },
-  4: {
-    level: 4,
-    label: 'Competir',
-    timeBudgetMs: 1000,
-    searchIntensity: 0.88,
-    randomness: 0.05,
-    autoHintLevel: 'H1',
-  },
-  5: {
-    level: 5,
-    label: 'Dominar',
-    timeBudgetMs: 2000,
-    searchIntensity: 1,
-    randomness: 0,
-    autoHintLevel: 'H1',
-  },
-  6: {
-    level: 6,
-    label: 'Mestre',
-    timeBudgetMs: 2000,
-    searchIntensity: 1,
-    randomness: 0,
-    autoHintLevel: 'H1',
-  },
-};
+const SPECS: ReadonlyArray<[ExtendedDifficultyLevel, string, number, number, number, DifficultyProfile['autoHintLevel']]> = [
+  [1, 'Explorar', 100, 0.35, 0.3, 'H3'],
+  [2, 'Praticar', 250, 0.5, 0.22, 'H2'],
+  [3, 'Desafiar', 500, 0.7, 0.12, 'H2'],
+  [4, 'Competir', 1000, 0.88, 0.05, 'H1'],
+  [5, 'Dominar', 2000, 1, 0, 'H1'],
+  [6, 'Mestre', 2000, 1, 0, 'H1'],
+];
+
+export const DIFFICULTY_PROFILES = Object.fromEntries(
+  SPECS.map(([level, label, timeBudgetMs, searchIntensity, randomness, autoHintLevel]) =>
+    [level, { level, label, timeBudgetMs, searchIntensity, randomness, autoHintLevel }]),
+) as Record<ExtendedDifficultyLevel, DifficultyProfile>;
 
 export const DEFAULT_MAX_DIFFICULTY_LEVEL: ExtendedDifficultyLevel = 5;
 export const Y_MAX_DIFFICULTY_LEVEL = 5;
-
-/** Máximo por jogo; o nível 6 (Mestre) usa IA no servidor. */
 export const MAX_DIFFICULTY_LEVEL_BY_GAME: Partial<Record<GameId, ExtendedDifficultyLevel>> = {
-  'atari-go': 6,
-  quelhas: 6,
-  faisca: 2,
-  y: Y_MAX_DIFFICULTY_LEVEL,
+  'atari-go': 6, quelhas: 6, faisca: 2, y: Y_MAX_DIFFICULTY_LEVEL,
 };
 
-export function getMaxDifficultyLevel(gameId?: GameId): ExtendedDifficultyLevel {
-  return (gameId && MAX_DIFFICULTY_LEVEL_BY_GAME[gameId]) || DEFAULT_MAX_DIFFICULTY_LEVEL;
-}
+export const getMaxDifficultyLevel = (gameId?: GameId): ExtendedDifficultyLevel =>
+  (gameId && MAX_DIFFICULTY_LEVEL_BY_GAME[gameId]) || DEFAULT_MAX_DIFFICULTY_LEVEL;
 
-export function clampDifficultyLevel(level: number): DifficultyLevel {
-  const safe = Math.trunc(level);
-  if (safe <= 1) return 1;
-  if (safe >= 5) return 5;
-  return safe as DifficultyLevel;
-}
+export const clampDifficultyLevel = (level: number): DifficultyLevel =>
+  Math.min(5, Math.max(1, Math.trunc(level))) as DifficultyLevel;
 
-export function clampDifficultyLevelForGame(
-  level: number,
-  gameId?: GameId,
-): ExtendedDifficultyLevel {
-  const max = getMaxDifficultyLevel(gameId);
-  const safe = Math.trunc(level);
-  if (safe <= 1) return 1;
-  if (safe >= max) return max;
-  return safe as ExtendedDifficultyLevel;
-}
+export const clampDifficultyLevelForGame = (level: number, gameId?: GameId): ExtendedDifficultyLevel =>
+  Math.min(getMaxDifficultyLevel(gameId), Math.max(1, Math.trunc(level))) as ExtendedDifficultyLevel;
 
-export function getDifficultyProfile(
-  level: number | ExtendedDifficultyLevel,
-  gameId?: GameId,
-): DifficultyProfile {
-  return DIFFICULTY_PROFILES[clampDifficultyLevelForGame(level, gameId)];
-}
+export const getDifficultyProfile = (level: number | ExtendedDifficultyLevel, gameId?: GameId): DifficultyProfile =>
+  DIFFICULTY_PROFILES[clampDifficultyLevelForGame(level, gameId)];
 
-export function withDifficultyOverrides(
-  level: number | ExtendedDifficultyLevel,
-  overrides: Partial<Omit<DifficultyProfile, 'level'>>,
-): DifficultyProfile {
+export function withDifficultyOverrides(level: number | ExtendedDifficultyLevel, overrides: Partial<Omit<DifficultyProfile, 'level'>>): DifficultyProfile {
   const base = getDifficultyProfile(level);
-  return {
-    ...base,
-    ...overrides,
-    level: base.level,
-  };
+  return { ...base, ...overrides, level: base.level };
 }

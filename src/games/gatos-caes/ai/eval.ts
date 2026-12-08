@@ -16,173 +16,40 @@ import { CASAS_CENTRAIS } from '../types';
 const INFINITY = 100000;
 const WIN_SCORE = 50000;
 
-// Adjacency masks for each square (precomputed)
-const ADJACENT_MASKS: bigint[] = [];
+const CENTER_MASK = CASAS_CENTRAIS.reduce((mask, { linha, coluna }) =>
+  mask | (1n << BigInt(linha * 8 + coluna)), 0n);
 
-// Initialize adjacency masks
-function initAdjacentMasks(): void {
-  for (let sq = 0; sq < 64; sq++) {
-    const row = Math.floor(sq / 8);
-    const col = sq % 8;
-    let mask = 0n;
+const FULL = 0xffffffffffffffffn;
+const NOT_LEFT = 0xfefefefefefefefen;
+const NOT_RIGHT = 0x7f7f7f7f7f7f7f7fn;
 
-    // Up
-    if (row > 0) mask |= 1n << BigInt(sq - 8);
-    // Down
-    if (row < 7) mask |= 1n << BigInt(sq + 8);
-    // Left
-    if (col > 0) mask |= 1n << BigInt(sq - 1);
-    // Right
-    if (col < 7) mask |= 1n << BigInt(sq + 1);
-
-    ADJACENT_MASKS.push(mask);
-  }
+function adjacent(bits: bigint): bigint {
+  return (bits << 8n) | (bits >> 8n) | ((bits & NOT_LEFT) >> 1n) | ((bits & NOT_RIGHT) << 1n);
 }
 
-initAdjacentMasks();
+const ADJACENT_MASKS = Array.from({ length: 64 }, (_, square) => FULL & adjacent(1n << BigInt(square)));
 
-/** The mask table is populated for every square on the 8×8 board. */
-function adjacentMask(square: number): bigint {
-  const mask = ADJACENT_MASKS[square];
-  if (mask === undefined) throw new TypeError('Missing adjacency mask for board square.');
-  return mask;
+function legalMask(board: CompactBoard, forGatos: boolean, primeiroGato: boolean, primeiroCao: boolean): bigint {
+  const empty = FULL & ~(board.gatos | board.caes);
+  if (forGatos) return primeiroGato ? empty & ~adjacent(board.caes) : empty & CENTER_MASK;
+  return empty & ~adjacent(board.gatos) & (primeiroCao ? FULL : ~CENTER_MASK);
 }
 
-// Central squares mask
-const CENTER_MASK = CASAS_CENTRAIS.reduce(
-  (acc, pos) => acc | (1n << BigInt(pos.linha * 8 + pos.coluna)),
-  0n
-);
-
-/**
- * Count legal moves for a player
- */
 export function countLegalMoves(
-  board: CompactBoard,
-  forGatos: boolean,
-  primeiroGato: boolean,
-  primeiroCao: boolean
+  board: CompactBoard, forGatos: boolean, primeiroGato: boolean, primeiroCao: boolean,
 ): number {
-  const occupied = board.gatos | board.caes;
-
-  if (forGatos) {
-    // First gato: only central squares
-    if (!primeiroGato) {
-      const available = CENTER_MASK & ~occupied;
-      return popcount(available);
-    }
-
-    // Normal gato moves: empty squares not adjacent to any cao
-    let count = 0;
-    let empty = ~occupied & 0xFFFFFFFFFFFFFFFFn;
-
-    while (empty !== 0n) {
-      const sq = ctz64(empty);
-      const bit = 1n << BigInt(sq);
-
-      // Check if adjacent to any cao
-      const adjMask = adjacentMask(sq);
-      if ((adjMask & board.caes) === 0n) {
-        count++;
-      }
-
-      empty &= empty - 1n;
-    }
-    return count;
-  } else {
-    // First cao: outside central, not adjacent to gatos
-    if (!primeiroCao) {
-      let count = 0;
-      let empty = ~occupied & ~CENTER_MASK & 0xFFFFFFFFFFFFFFFFn;
-
-      while (empty !== 0n) {
-        const sq = ctz64(empty);
-        const adjMask = adjacentMask(sq);
-        if ((adjMask & board.gatos) === 0n) {
-          count++;
-        }
-        empty &= empty - 1n;
-      }
-      return count;
-    }
-
-    // Normal cao moves: empty squares not adjacent to any gato
-    let count = 0;
-    let empty = ~occupied & 0xFFFFFFFFFFFFFFFFn;
-
-    while (empty !== 0n) {
-      const sq = ctz64(empty);
-      const adjMask = adjacentMask(sq);
-      if ((adjMask & board.gatos) === 0n) {
-        count++;
-      }
-      empty &= empty - 1n;
-    }
-    return count;
-  }
+  return popcount(legalMask(board, forGatos, primeiroGato, primeiroCao));
 }
 
-/**
- * Generate all legal moves as packed integers
- */
 export function generateMoves(
-  board: CompactBoard,
-  forGatos: boolean,
-  primeiroGato: boolean,
-  primeiroCao: boolean
+  board: CompactBoard, forGatos: boolean, primeiroGato: boolean, primeiroCao: boolean,
 ): number[] {
-  const occupied = board.gatos | board.caes;
   const moves: number[] = [];
-
-  if (forGatos) {
-    if (!primeiroGato) {
-      // First gato: only central squares
-      let available = CENTER_MASK & ~occupied;
-      while (available !== 0n) {
-        const sq = ctz64(available);
-        moves.push(sq);
-        available &= available - 1n;
-      }
-      return moves;
-    }
-
-    // Normal gato moves
-    let empty = ~occupied & 0xFFFFFFFFFFFFFFFFn;
-    while (empty !== 0n) {
-      const sq = ctz64(empty);
-      const adjMask = adjacentMask(sq);
-      if ((adjMask & board.caes) === 0n) {
-        moves.push(sq);
-      }
-      empty &= empty - 1n;
-    }
-  } else {
-    if (!primeiroCao) {
-      // First cao: outside central, not adjacent to gatos
-      let empty = ~occupied & ~CENTER_MASK & 0xFFFFFFFFFFFFFFFFn;
-      while (empty !== 0n) {
-        const sq = ctz64(empty);
-        const adjMask = adjacentMask(sq);
-        if ((adjMask & board.gatos) === 0n) {
-          moves.push(sq);
-        }
-        empty &= empty - 1n;
-      }
-      return moves;
-    }
-
-    // Normal cao moves
-    let empty = ~occupied & 0xFFFFFFFFFFFFFFFFn;
-    while (empty !== 0n) {
-      const sq = ctz64(empty);
-      const adjMask = adjacentMask(sq);
-      if ((adjMask & board.gatos) === 0n) {
-        moves.push(sq);
-      }
-      empty &= empty - 1n;
-    }
+  let mask = legalMask(board, forGatos, primeiroGato, primeiroCao);
+  while (mask !== 0n) {
+    moves.push(ctz64(mask));
+    mask &= mask - 1n;
   }
-
   return moves;
 }
 
@@ -196,167 +63,54 @@ export function evaluate(board: CompactBoard): number {
   const isGatosMove = board.sideToMove === 'jogador1';
 
   // Count moves for both sides
-  const myMoves = countLegalMoves(
-    board,
-    isGatosMove,
-    board.primeiroGatoColocado,
-    board.primeiroCaoColocado
-  );
-  const oppMoves = countLegalMoves(
-    board,
-    !isGatosMove,
-    board.primeiroGatoColocado,
-    board.primeiroCaoColocado
-  );
+  const empty = FULL & ~(board.gatos | board.caes);
+  const own = isGatosMove ? board.gatos : board.caes;
+  const enemy = isGatosMove ? board.caes : board.gatos;
+  const ownTerritory = empty & ~adjacent(enemy);
+  const enemyTerritory = empty & ~adjacent(own);
+  const myMoves = isGatosMove
+    ? popcount(board.primeiroGatoColocado ? ownTerritory : empty & CENTER_MASK)
+    : popcount(board.primeiroCaoColocado ? ownTerritory : ownTerritory & ~CENTER_MASK);
+  if (myMoves === 0) return -WIN_SCORE;
+  const oppMoves = isGatosMove
+    ? popcount(board.primeiroCaoColocado ? enemyTerritory : enemyTerritory & ~CENTER_MASK)
+    : popcount(board.primeiroGatoColocado ? enemyTerritory : empty & CENTER_MASK);
 
-  // Terminal detection
-  if (myMoves === 0) {
-    // I have no moves, I lose
-    return -WIN_SCORE;
-  }
-  if (oppMoves === 0) {
-    // After my move, if opponent has no moves, I might win
-    // But this is checked after the move, so here opponent still has moves
-  }
-
-  let score = 0;
-
-  // Phase detection (0 = opening, 1 = endgame)
-  const totalPieces = popcount(board.gatos) + popcount(board.caes);
-  const phase = Math.min(totalPieces / 30, 1);
-
-  // --- Mobility ---
-  // More moves = more options = generally better
-  // Weight increases in endgame
+  const phase = Math.min((popcount(board.gatos) + popcount(board.caes)) / 30, 1);
   const mobilityWeight = 100 + Math.floor(phase * 150);
-  score += (myMoves - oppMoves) * mobilityWeight;
-
-  // --- Territory Control ---
-  // Count squares that only I can reach (not blocked by opponent's pieces)
-  const myExclusive = countExclusiveTerritory(board, isGatosMove);
-  const oppExclusive = countExclusiveTerritory(board, !isGatosMove);
-  score += (myExclusive - oppExclusive) * 50;
-
-  // --- Center Control (early game) ---
-  if (phase < 0.3) {
-    const myCenterControl = popcount(
-      (isGatosMove ? board.gatos : board.caes) & CENTER_MASK
-    );
-    const oppCenterControl = popcount(
-      (isGatosMove ? board.caes : board.gatos) & CENTER_MASK
-    );
-    score += (myCenterControl - oppCenterControl) * 30;
-  }
-
-  // --- Parity consideration for endgame ---
-  // In endgame, having the right parity (even/odd moves remaining) matters
-  if (phase > 0.7) {
-    // If total remaining moves is odd, and it's my turn, I might get last move
-    const totalMoves = myMoves + oppMoves;
-    const parityBonus = totalMoves % 2 === 1 ? 20 : -20;
-    score += parityBonus;
-  }
-
-  // --- Safe moves (squares with 2+ escape routes) ---
-  const mySafeMoves = countSafeMoves(board, isGatosMove);
-  const oppSafeMoves = countSafeMoves(board, !isGatosMove);
-  score += (mySafeMoves - oppSafeMoves) * 40;
+  let score = (myMoves - oppMoves) * mobilityWeight;
+  score += (popcount(ownTerritory & ~enemyTerritory) - popcount(enemyTerritory & ~ownTerritory)) * 50;
+  if (phase < 0.3) score += (popcount(own & CENTER_MASK) - popcount(enemy & CENTER_MASK)) * 30;
+  if (phase > 0.7) score += (myMoves + oppMoves) % 2 ? 20 : -20;
+  score += (countSafeMoves(ownTerritory) - countSafeMoves(enemyTerritory)) * 40;
 
   return score;
 }
 
-/**
- * Count squares that only the specified player can reach
- */
-function countExclusiveTerritory(board: CompactBoard, forGatos: boolean): number {
-  const occupied = board.gatos | board.caes;
-  const blockedByOpp = forGatos ? board.caes : board.gatos;
-  let count = 0;
-
-  let empty = ~occupied & 0xFFFFFFFFFFFFFFFFn;
-  while (empty !== 0n) {
-    const sq = ctz64(empty);
-    const adjMask = adjacentMask(sq);
-
-    // Check if blocked for opponent but not for us
-    const blockedForOpp = (adjMask & (forGatos ? board.gatos : board.caes)) !== 0n;
-    const blockedForUs = (adjMask & blockedByOpp) !== 0n;
-
-    if (blockedForOpp && !blockedForUs) {
-      count++;
-    }
-
-    empty &= empty - 1n;
-  }
-
-  return count;
+// A legal cell is safe when at least two of its neighbors are also legal.
+function countSafeMoves(legal: bigint): number {
+  const up = legal << 8n;
+  const down = legal >> 8n;
+  const left = (legal & NOT_RIGHT) << 1n;
+  const right = (legal & NOT_LEFT) >> 1n;
+  return popcount(legal & ((up & down) | (left & right) | ((up | down) & (left | right))));
 }
 
-/**
- * Count "safe" moves - squares where we can play and still have options
- */
-function countSafeMoves(board: CompactBoard, forGatos: boolean): number {
-  const occupied = board.gatos | board.caes;
-  const blockedBy = forGatos ? board.caes : board.gatos;
-  let count = 0;
-
-  let empty = ~occupied & 0xFFFFFFFFFFFFFFFFn;
-  while (empty !== 0n) {
-    const sq = ctz64(empty);
-    const adjMask = adjacentMask(sq);
-
-    // Is this square legal for us?
-    if ((adjMask & blockedBy) === 0n) {
-      // Count how many adjacent empty squares we could still reach after
-      let neighbors = adjMask & ~occupied & ~(1n << BigInt(sq));
-      let safeNeighbors = 0;
-
-      while (neighbors !== 0n) {
-        const nsq = ctz64(neighbors);
-        const nAdjMask = adjacentMask(nsq);
-        // After placing our piece at sq, is nsq still legal?
-        // For gatos: nsq can't be adj to caes (unchanged) or our new piece (doesn't matter)
-        // The key is whether it's adj to opponent
-        if ((nAdjMask & blockedBy) === 0n) {
-          safeNeighbors++;
-        }
-        neighbors &= neighbors - 1n;
-      }
-
-      if (safeNeighbors >= 2) {
-        count++;
-      }
-    }
-
-    empty &= empty - 1n;
-  }
-
-  return count;
-}
-
-/**
- * Count trailing zeros (position of lowest set bit)
- */
 function ctz64(n: bigint): number {
-  if (n === 0n) return 64;
-  let count = 0;
-  while ((n & 1n) === 0n) {
-    n >>= 1n;
-    count++;
-  }
-  return count;
+  const low = Number(n & 0xffffffffn);
+  if (low) return 31 - Math.clz32(low & -low);
+  const high = Number(n >> 32n);
+  return high ? 63 - Math.clz32(high & -high) : 64;
 }
 
-/**
- * Population count (number of set bits)
- */
+function popcount32(n: number): number {
+  n -= (n >>> 1) & 0x55555555;
+  n = (n & 0x33333333) + ((n >>> 2) & 0x33333333);
+  return Math.imul((n + (n >>> 4)) & 0x0f0f0f0f, 0x01010101) >>> 24;
+}
+
 function popcount(n: bigint): number {
-  let count = 0;
-  while (n !== 0n) {
-    count++;
-    n &= n - 1n;
-  }
-  return count;
+  return popcount32(Number(n & 0xffffffffn)) + popcount32(Number(n >> 32n));
 }
 
 export { INFINITY, WIN_SCORE, ADJACENT_MASKS, popcount, ctz64 };

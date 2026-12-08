@@ -3,32 +3,25 @@ import {
   criarEstadoInicial,
   getCorJogador,
   jogadaComputador,
-  podeColocar,
   podeSubstituir,
   verificarVitoria,
 } from '../logic';
 import type { NexState, Posicao } from '../types';
 import type { AIDifficulty, NexAiAction, NexPackedState } from './types';
 
-function resolveCurrentPlayer(toPlay: 0 | 1, swapEfetuado: boolean): 'jogador1' | 'jogador2' {
-  if (!swapEfetuado) {
-    return toPlay === 0 ? 'jogador1' : 'jogador2';
-  }
-  return toPlay === 0 ? 'jogador2' : 'jogador1';
-}
+const CELL_TYPES = ['vazia', 'preta', 'branca', 'neutra'] as const;
 
 export function unpackPackedState(packed: NexPackedState): NexState {
   const swapDisponivel = (packed.flags & 1) !== 0;
   const swapEfetuado = (packed.flags & 2) !== 0;
   const primeiraJogada = (packed.flags & 4) !== 0;
-  const jogadorAtual = resolveCurrentPlayer(packed.toPlay, swapEfetuado);
+  const jogadorAtual = (packed.toPlay === 0) !== swapEfetuado ? 'jogador1' : 'jogador2';
   const state = criarEstadoInicial('vs-computador');
 
   for (let x = 0; x < packed.board.length / 11; x++) {
     for (let y = 0; y < 11; y++) {
       const cell = packed.board[x * 11 + y];
-      state.tabuleiro[x]![y] =
-        cell === 1 ? 'preta' : cell === 2 ? 'branca' : cell === 3 ? 'neutra' : 'vazia';
+      state.tabuleiro[x]![y] = CELL_TYPES[cell ?? 0] ?? 'vazia';
     }
   }
 
@@ -77,19 +70,12 @@ export function inferAction(before: NexState, after: NexState): NexAiAction | nu
     return after.swapEfetuado ? { type: 'swap' } : { type: 'recusar_swap' };
   }
 
-  const diff = collectDifferences(before, after);
-  if (diff.ownAdded.length === 1 && diff.neutralAdded.length === 1) {
-    const own = diff.ownAdded[0];
-    const neutral = diff.neutralAdded[0];
-    if (!own || !neutral) return null;
-    return { type: 'colocar', own, neutral };
+  const { ownAdded, neutralAdded, neutralToOwn, ownToNeutral } = collectDifferences(before, after);
+  if (ownAdded.length === 1 && neutralAdded.length === 1) {
+    return { type: 'colocar', own: ownAdded[0]!, neutral: neutralAdded[0]! };
   }
-
-  if (diff.neutralToOwn.length === 2 && diff.ownToNeutral.length === 1) {
-    const [n1, n2] = diff.neutralToOwn;
-    const sacrifice = diff.ownToNeutral[0];
-    if (!n1 || !n2 || !sacrifice) return null;
-    return { type: 'substituir', n1, n2, sacrifice };
+  if (neutralToOwn.length === 2 && ownToNeutral.length === 1) {
+    return { type: 'substituir', n1: neutralToOwn[0]!, n2: neutralToOwn[1]!, sacrifice: ownToNeutral[0]! };
   }
 
   return null;
@@ -123,7 +109,14 @@ export function chooseFallbackActionFromState(
   }
 
   const directions = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]] as const;
+  const ownPotential = new Float64Array(121);
+  const opponentPotential = new Float64Array(121);
+  ownPotential.fill(NaN);
+  opponentPotential.fill(NaN);
   const potential = (pos: Posicao, target: 'own' | 'opponent'): number => {
+    const cache = target === 'own' ? ownPotential : opponentPotential;
+    const index = pos.x * 11 + pos.y;
+    if (!Number.isNaN(cache[index]!)) return cache[index]!;
     const targetColor = target === 'own' ? cor : corAdversaria;
     let score = 8 - (Math.abs(pos.x - 5) + Math.abs(pos.y - 5)) * 0.35;
     if (targetColor === 'preta' && (pos.y === 0 || pos.y === 10)) score += 3;
@@ -133,6 +126,7 @@ export function chooseFallbackActionFromState(
       if (cell === targetColor) score += 5;
       else if (cell === 'neutra') score += 1.5;
     }
+    cache[index] = score;
     return score;
   };
 
@@ -150,38 +144,38 @@ export function chooseFallbackActionFromState(
   const neutralCandidates = [...vazias]
     .sort((a, b) => potential(b, 'opponent') - potential(a, 'opponent'))
     .slice(0, Math.max(tuning.candidates + 1, 2));
+  const otherCell = (own: Posicao) =>
+    neutralCandidates.find(candidate => !samePos(candidate, own)) ?? vazias.find(candidate => !samePos(candidate, own));
   const scored: Array<{ action: NexAiAction; score: number }> = [];
 
-  if (podeColocar(state.tabuleiro)) {
+  const board = state.tabuleiro.map((row) => [...row]);
+  if (vazias.length >= 2) {
     // Tactical safety comes before heuristic pruning: a forced connection can
     // sit outside the positional shortlist.
     for (const own of vazias) {
       if (Date.now() >= deadline) break;
-      const winBoard = state.tabuleiro.map((row) => [...row]);
-      winBoard[own.x]![own.y] = cor;
-      if (!verificarVitoria(winBoard, cor)) continue;
-      const neutral = neutralCandidates.find((candidate) => !samePos(candidate, own))
-        ?? vazias.find((candidate) => !samePos(candidate, own));
+      board[own.x]![own.y] = cor;
+      const wins = verificarVitoria(board, cor);
+      board[own.x]![own.y] = 'vazia';
+      if (!wins) continue;
+      const neutral = otherCell(own);
       if (neutral) return { type: 'colocar', own, neutral };
     }
 
     for (const own of ownCandidates) {
       if (Date.now() >= deadline) break;
-      const winBoard = state.tabuleiro.map((row) => [...row]);
-      winBoard[own.x]![own.y] = cor;
-      if (verificarVitoria(winBoard, cor)) {
-        const neutral = neutralCandidates.find((candidate) => !samePos(candidate, own))
-          ?? vazias.find((candidate) => !samePos(candidate, own));
+      board[own.x]![own.y] = cor;
+      if (verificarVitoria(board, cor)) {
+        const neutral = otherCell(own);
         if (neutral) return { type: 'colocar', own, neutral };
       }
 
+      // Placing a neutral stone preserves both distance fields.
+      const myDistance = calcularDistanciaMinima(board, cor);
+      const opponentDistance = calcularDistanciaMinima(board, corAdversaria);
+      board[own.x]![own.y] = 'vazia';
       for (const neutral of neutralCandidates) {
         if (samePos(own, neutral) || Date.now() >= deadline) continue;
-        const board = state.tabuleiro.map((row) => [...row]);
-        board[own.x]![own.y] = cor;
-        board[neutral.x]![neutral.y] = 'neutra';
-        const myDistance = calcularDistanciaMinima(board, cor);
-        const opponentDistance = calcularDistanciaMinima(board, corAdversaria);
         scored.push({
           action: { type: 'colocar', own, neutral },
           score: (opponentDistance - myDistance) * 12 + potential(own, 'own') + potential(neutral, 'opponent'),
@@ -207,7 +201,6 @@ export function chooseFallbackActionFromState(
           if (Date.now() >= deadline) break;
           const n1 = conversionCandidates[i]!;
           const n2 = conversionCandidates[j]!;
-          const board = state.tabuleiro.map((row) => [...row]);
           board[n1.x]![n1.y] = cor;
           board[n2.x]![n2.y] = cor;
           board[sacrifice.x]![sacrifice.y] = 'neutra';
@@ -219,6 +212,9 @@ export function chooseFallbackActionFromState(
               (calcularDistanciaMinima(board, corAdversaria) - calcularDistanciaMinima(board, cor)) * 12 +
               potential(n1, 'own') + potential(n2, 'own') - potential(sacrifice, 'own'),
           });
+          board[n1.x]![n1.y] = 'neutra';
+          board[n2.x]![n2.y] = 'neutra';
+          board[sacrifice.x]![sacrifice.y] = cor;
         }
       }
     }
@@ -231,12 +227,7 @@ export function chooseFallbackActionFromState(
       proprias.length >= 1 &&
       podeSubstituir(state.tabuleiro, state.jogadorAtual, state.swapEfetuado)
     ) {
-      return {
-        type: 'substituir',
-        n1: neutras[0]!,
-        n2: neutras[1]!,
-        sacrifice: proprias[0]!,
-      };
+      return { type: 'substituir', n1: neutras[0]!, n2: neutras[1]!, sacrifice: proprias[0]! };
     }
     return null;
   }

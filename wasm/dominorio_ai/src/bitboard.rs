@@ -66,20 +66,6 @@ pub fn generate_moves_bb(occupied: u64, side: Side) -> u64 {
     }
 }
 
-/// Generate all valid moves as a vector of anchor indices
-pub fn generate_moves(occupied: u64, side: Side) -> Vec<u8> {
-    let mut moves = Vec::with_capacity(32);
-    let mut bb = generate_moves_bb(occupied, side);
-    
-    while bb != 0 {
-        let sq = bb.trailing_zeros() as u8;
-        moves.push(sq);
-        bb &= bb - 1; // Clear lowest set bit
-    }
-    
-    moves
-}
-
 /// Count the number of legal moves (faster than generating them)
 #[inline]
 pub fn count_moves(occupied: u64, side: Side) -> u32 {
@@ -99,22 +85,10 @@ pub fn apply_move(occupied: u64, anchor: u8, side: Side) -> u64 {
 }
 
 /// Check if a move is valid
-#[inline]
+#[cfg(test)]
 pub fn is_valid_move(occupied: u64, anchor: u8, side: Side) -> bool {
     let moves_bb = generate_moves_bb(occupied, side);
     (moves_bb & (1u64 << anchor)) != 0
-}
-
-/// Convert anchor to row/col
-#[inline]
-pub fn anchor_to_coords(anchor: u8) -> (u8, u8) {
-    (anchor / 8, anchor % 8)
-}
-
-/// Convert row/col to anchor
-#[inline]
-pub fn coords_to_anchor(row: u8, col: u8) -> u8 {
-    row * 8 + col
 }
 
 /// Get the second cell of a domino given the anchor and side

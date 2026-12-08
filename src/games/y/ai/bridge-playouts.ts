@@ -1,15 +1,9 @@
-import { bridges, neighbors, opposite, sideMasks, sideNeighbors, size, type Stone } from './indexed-board';
+import { bridges, neighborCells, neighborOffsets, opposite, sideMasks, sideNeighbors, size, type Stone } from './indexed-board';
 
-interface BridgeReply {
-  a: number;
-  b: number;
-  other: number;
-}
-
-const replies: BridgeReply[][] = Array.from({ length: size }, () => []);
+const replies: number[][] = Array.from({ length: size }, () => []);
 function addBridge(a: number, b: number, first: number, second: number) {
-  replies[first]!.push({ a, b, other: second });
-  replies[second]!.push({ a, b, other: first });
+  replies[first]!.push(a, b, second);
+  replies[second]!.push(a, b, first);
 }
 
 for (let node = 0; node < size; node++) {
@@ -25,6 +19,8 @@ for (let node = 0; node < size; node++) {
   }
 }
 
+const bridgeReplies = replies.map(cells => Uint8Array.from(cells));
+
 export class PlayoutBoard {
   readonly board = new Uint8Array(size);
   readonly played: number[] = [];
@@ -34,6 +30,7 @@ export class PlayoutBoard {
   private rootMask = new Uint8Array(size);
   private available = new Uint8Array(size);
   private slot = new Uint8Array(size);
+  private rootSlot = new Uint8Array(size);
   private length = 0;
 
   constructor(private initial: Uint8Array, private free: readonly number[]) {
@@ -43,6 +40,7 @@ export class PlayoutBoard {
     }
     this.rootParent.set(this.parent);
     this.rootMask.set(this.mask);
+    for (let i = 0; i < free.length; i++) this.rootSlot[free[i]!] = i;
   }
 
   reset() {
@@ -52,7 +50,7 @@ export class PlayoutBoard {
     this.played.length = 0;
     this.available.set(this.free);
     this.length = this.free.length;
-    for (let i = 0; i < this.length; i++) this.slot[this.available[i]!] = i;
+    this.slot.set(this.rootSlot);
   }
 
   play(node: number, color: Stone): boolean {
@@ -74,8 +72,11 @@ export class PlayoutBoard {
 
   repairAt(last: number, color: Stone): number {
     if (last < 0) return -1;
-    for (const { a, b, other } of replies[last]!) {
-      if (!this.board[other] && this.board[a] === color && this.board[b] === color) return other;
+    const alternatives = bridgeReplies[last]!;
+    const board = this.board;
+    for (let i = 0; i < alternatives.length; i += 3) {
+      const other = alternatives[i + 2]!;
+      if (!board[other] && board[alternatives[i]!] === color && board[alternatives[i + 1]!] === color) return other;
     }
     return -1;
   }
@@ -83,7 +84,8 @@ export class PlayoutBoard {
   connectionAt(node: number, color: Stone): number {
     let mask = sideMasks[node]!;
     let connected = 0;
-    for (const next of neighbors[node]!) {
+    for (let i = neighborOffsets[node]!; i < neighborOffsets[node + 1]!; i++) {
+      const next = neighborCells[i]!;
       if (this.board[next] !== color) continue;
       mask |= this.mask[this.find(next)]!;
       connected++;
@@ -103,7 +105,8 @@ export class PlayoutBoard {
     this.board[node] = color;
     this.parent[node] = node;
     let mask = sideMasks[node]!;
-    for (const next of neighbors[node]!) {
+    for (let i = neighborOffsets[node]!; i < neighborOffsets[node + 1]!; i++) {
+      const next = neighborCells[i]!;
       if (this.board[next] !== color) continue;
       const root = this.find(next);
       this.parent[root] = node;
@@ -115,7 +118,8 @@ export class PlayoutBoard {
 
   winsAt(node: number, color: Stone): boolean {
     let mask = sideMasks[node]!;
-    for (const next of neighbors[node]!) {
+    for (let i = neighborOffsets[node]!; i < neighborOffsets[node + 1]!; i++) {
+      const next = neighborCells[i]!;
       if (this.board[next] === color) mask |= this.mask[this.find(next)]!;
     }
     return mask === 7;
@@ -130,15 +134,7 @@ export class PlayoutBoard {
   ): Stone | 0 {
     let guidedMoves = Math.max(0, 9 - this.played.length);
     while (this.length) {
-      let node = -1;
-      if (protectBridges && last >= 0) {
-        for (const { a, b, other } of replies[last]!) {
-          if (!this.board[other] && this.board[a] === color && this.board[b] === color) {
-            node = other;
-            break;
-          }
-        }
-      }
+      let node = protectBridges ? this.repairAt(last, color) : -1;
       if (priorities && this.length <= 18) {
         let block = -1;
         const enemy = opposite(color);

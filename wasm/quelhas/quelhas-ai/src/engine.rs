@@ -1,7 +1,7 @@
 use crate::eval;
 use crate::tt::{TTEntry, TranspositionTable};
 use crate::zobrist::ZobristKeys;
-use quelhas_core::{apply_move, generate_moves_dynamic, EncMove, Occupancy};
+use quelhas_core::{apply_move, generate_moves_dynamic, generate_moves_dynamic_into, playable_mask, EncMove, Occupancy, MAX_MOVES};
 
 pub struct SearchStats {
     pub nodes: u64,
@@ -77,11 +77,15 @@ impl<'a> Searcher<'a> {
         }
         let killers = self.killers[depth];
 
-        moves.sort_by(|a, b| {
-            let pa = self.move_priority(occ, side, depth, *a, tt_best_u16, killers);
-            let pb = self.move_priority(occ, side, depth, *b, tt_best_u16, killers);
-            pb.cmp(&pa)
-        });
+        let mut buffer = [(0, 0, 0); MAX_MOVES];
+        let scored = &mut buffer[..moves.len()];
+        for (index, (&mv, entry)) in moves.iter().zip(scored.iter_mut()).enumerate() {
+            *entry = (self.move_priority(occ, side, depth, mv, tt_best_u16, killers), index, mv);
+        }
+        scored.sort_unstable_by_key(|&(priority, index, _)| (std::cmp::Reverse(priority), index));
+        for (mv, &(_, _, ordered)) in moves.iter_mut().zip(scored.iter()) {
+            *mv = ordered;
+        }
     }
 
     #[inline]
@@ -168,28 +172,8 @@ impl<'a> Searcher<'a> {
                 if Self::time_up(now(), self.deadline_ms) {
                     break;
                 }
-                let child = apply_move(occ, mv);
-                let opp = 1u8 - side;
-
-                let score = if first {
-                    first = false;
-                    -self.negamax(child, opp, depth as i32 - 1, -beta_i, -alpha_i, 1, &now)
-                } else {
-                    let narrow = -self.negamax(
-                        child,
-                        opp,
-                        depth as i32 - 1,
-                        -alpha_i - 1,
-                        -alpha_i,
-                        1,
-                        &now,
-                    );
-                    if narrow > alpha_i && narrow < beta_i {
-                        -self.negamax(child, opp, depth as i32 - 1, -beta_i, -alpha_i, 1, &now)
-                    } else {
-                        narrow
-                    }
-                };
+                let score = self.search_child(occ, mv, side, depth as i32, alpha_i, beta_i, 1, first, &now);
+                first = false;
 
                 if Self::time_up(now(), self.deadline_ms) {
                     break;
@@ -277,6 +261,27 @@ impl<'a> Searcher<'a> {
         }
     }
 
+    fn search_child(
+        &mut self,
+        occ: Occupancy,
+        mv: EncMove,
+        side: u8,
+        depth: i32,
+        alpha: i32,
+        beta: i32,
+        ply: i32,
+        first: bool,
+        now: &impl Fn() -> f64,
+    ) -> i32 {
+        let child = apply_move(occ, mv);
+        let opp = 1 - side;
+        if !first {
+            let narrow = -self.negamax(child, opp, depth - 1, -alpha - 1, -alpha, ply, now);
+            if narrow <= alpha || narrow >= beta || self.aborted { return narrow; }
+        }
+        -self.negamax(child, opp, depth - 1, -beta, -alpha, ply, now)
+    }
+
     fn negamax(
         &mut self,
         occ: Occupancy,
@@ -319,8 +324,7 @@ impl<'a> Searcher<'a> {
             }
         }
 
-        let moves = generate_moves_dynamic(occ, side);
-        if moves.is_empty() {
+        if playable_mask(occ, side) == 0 {
             return MATE - ply;
         }
 
@@ -328,32 +332,22 @@ impl<'a> Searcher<'a> {
             return eval::evaluate_search_leaf(occ, side);
         }
 
-        let mut moves = moves;
-        self.order_moves(occ, side, depth as usize, &mut moves, tt_best);
+        let mut move_buffer = [0; MAX_MOVES];
+        let moves = generate_moves_dynamic_into(occ, side, &mut move_buffer);
+        self.order_moves(occ, side, depth as usize, moves, tt_best);
 
         let alpha_orig = alpha;
         let mut best_score = -INF;
         let mut best_move: EncMove = moves[0];
 
         let mut first = true;
-        for mv in moves {
+        for &mv in moves.iter() {
             if Self::time_up(now(), self.deadline_ms) {
                 self.aborted = true;
                 return 0;
             }
-            let child = apply_move(occ, mv);
-            let opp = 1u8 - side;
-            let score = if first {
-                first = false;
-                -self.negamax(child, opp, depth - 1, -beta, -alpha, ply + 1, now)
-            } else {
-                let narrow = -self.negamax(child, opp, depth - 1, -alpha - 1, -alpha, ply + 1, now);
-                if narrow > alpha && narrow < beta {
-                    -self.negamax(child, opp, depth - 1, -beta, -alpha, ply + 1, now)
-                } else {
-                    narrow
-                }
-            };
+            let score = self.search_child(occ, mv, side, depth, alpha, beta, ply + 1, first, now);
+            first = false;
 
             if self.aborted {
                 return 0;

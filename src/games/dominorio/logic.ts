@@ -1,4 +1,5 @@
 import { boardRow } from '../board-row';
+import { applyMove, boardToBitboard, countMoves } from './ai/bitboard';
 import type { DominorioState, Celula, Posicao, Domino } from './types';
 import type { GameMode, GameStatus, Player } from '../../types';
 
@@ -27,25 +28,15 @@ function getOrientacao(jogador: Player): 'horizontal' | 'vertical' {
 export function calcularJogadasValidas(tabuleiro: Celula[][], jogador: Player): Domino[] {
   const orientacao = getOrientacao(jogador);
   const jogadas: Domino[] = [];
-
-  for (let linha = 0; linha < TAMANHO_TABULEIRO; linha++) {
-    for (let coluna = 0; coluna < TAMANHO_TABULEIRO; coluna++) {
-      const pos1: Posicao = { linha, coluna };
-      
-      if (boardRow(tabuleiro, linha)[coluna] !== 'vazia') continue;
-
-      let pos2: Posicao;
-      
-      if (orientacao === 'vertical') {
-        pos2 = { linha: linha + 1, coluna };
-      } else {
-        pos2 = { linha, coluna: coluna + 1 };
+  const dr = orientacao === 'vertical' ? 1 : 0;
+  const dc = 1 - dr;
+  for (let linha = 0; linha < TAMANHO_TABULEIRO - dr; linha++) {
+    const row = boardRow(tabuleiro, linha);
+    const next = dr ? boardRow(tabuleiro, linha + 1) : row;
+    for (let coluna = 0; coluna < TAMANHO_TABULEIRO - dc; coluna++) {
+      if (row[coluna] === 'vazia' && next[coluna + dc] === 'vazia') {
+        jogadas.push({ pos1: { linha, coluna }, pos2: { linha: linha + dr, coluna: coluna + dc }, orientacao });
       }
-
-      if (!dentroDoTabuleiro(pos2)) continue;
-      if (boardRow(tabuleiro, pos2.linha)[pos2.coluna] !== 'vazia') continue;
-
-      jogadas.push({ pos1, pos2, orientacao });
     }
   }
 
@@ -164,55 +155,25 @@ export function jogadaComputador(state: DominorioState): DominorioState {
   const jogadas = state.jogadasValidas;
   if (jogadas.length === 0) return state;
 
-  // Avaliar cada jogada
-  const jogadasAvaliadas = jogadas.map(jogada => {
-    // Simular a jogada
-    const novoTabuleiro = state.tabuleiro.map(linha => [...linha]);
-    const tipoCelula: Celula = jogada.orientacao === 'vertical' 
-      ? 'ocupada-vertical' 
-      : 'ocupada-horizontal';
-    boardRow(novoTabuleiro, jogada.pos1.linha)[jogada.pos1.coluna] = tipoCelula;
-    boardRow(novoTabuleiro, jogada.pos2.linha)[jogada.pos2.coluna] = tipoCelula;
-
-    // Contar jogadas de cada lado após esta jogada
-    const jogadasAdversario = calcularJogadasValidas(novoTabuleiro, 
-      state.jogadorAtual === 'jogador1' ? 'jogador2' : 'jogador1');
-    const minhasJogadasFuturas = calcularJogadasValidas(novoTabuleiro, state.jogadorAtual);
-
-    let pontuacao = 0;
-
-    // NORMAL PLAY: Queremos ser o último a jogar
-    // Se o adversário ficar sem jogadas, nós ganhamos!
-    if (jogadasAdversario.length === 0) {
-      // Excelente! Nós ganhamos
-      pontuacao = 1000;
-    } else if (minhasJogadasFuturas.length === 0 && jogadasAdversario.length > 0) {
-      // Péssimo! Vamos perder no próximo turno se não tivermos jogadas
-      pontuacao = -500;
-    } else {
-      // Heurística normal play: maximizar nossas jogadas, minimizar as do adversário
-      pontuacao = minhasJogadasFuturas.length - jogadasAdversario.length * 2;
-      
-      // Preferir jogar no centro no início
-      const centroLinha = (jogada.pos1.linha + jogada.pos2.linha) / 2;
-      const centroColuna = (jogada.pos1.coluna + jogada.pos2.coluna) / 2;
-      const distanciaCentro = Math.abs(centroLinha - 3.5) + Math.abs(centroColuna - 3.5);
-      pontuacao -= distanciaCentro * 0.5;
+  const [low, high] = boardToBitboard(state.tabuleiro);
+  const own = state.jogadorAtual === 'jogador1' ? 0 : 1;
+  const opponent = own === 0 ? 1 : 0;
+  let best = jogadas[0]!;
+  let bestScore = -Infinity;
+  for (const move of jogadas) {
+    const anchor = move.pos1.linha * TAMANHO_TABULEIRO + move.pos1.coluna;
+    const [nextLow, nextHigh] = applyMove(low, high, anchor, move.orientacao === 'vertical' ? 0 : 1);
+    const opponentMoves = countMoves(nextLow, nextHigh, opponent);
+    const ownMoves = countMoves(nextLow, nextHigh, own);
+    const row = (move.pos1.linha + move.pos2.linha) / 2;
+    const col = (move.pos1.coluna + move.pos2.coluna) / 2;
+    const distance = Math.abs(row - 3.5) + Math.abs(col - 3.5);
+    const score = (opponentMoves === 0 ? 1000 : !ownMoves ? -500 : ownMoves - opponentMoves * 2 - distance * 0.5)
+      + Math.random() * 3;
+    if (score > bestScore) {
+      best = move;
+      bestScore = score;
     }
-
-    // Adicionar pequena aleatoriedade
-    pontuacao += Math.random() * 3;
-
-    return { jogada, pontuacao };
-  });
-
-  // Ordenar por pontuação
-  jogadasAvaliadas.sort((a, b) => b.pontuacao - a.pontuacao);
-
-  // Escolher a melhor jogada
-  const melhorAvaliacao = jogadasAvaliadas[0];
-  if (melhorAvaliacao === undefined) throw new TypeError('Evaluated move is missing.');
-  const melhorJogada = melhorAvaliacao.jogada;
-
-  return colocarDomino(state, melhorJogada);
+  }
+  return colocarDomino(state, best);
 }

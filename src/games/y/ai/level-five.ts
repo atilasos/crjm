@@ -1,15 +1,14 @@
 import { NOS } from '../board';
-import type { YMove, YState } from '../types';
+import type { YMove } from '../types';
 import { PlayoutBoard } from './bridge-playouts';
 import {
   finalPolicyFeatures, finalPolicyScore, finishFinalPlayout, Y_FINAL_INITIAL_WEIGHTS,
   Y_FINAL_POLICY_FEATURES, type FinalRollout,
 } from './final-policy';
-import { Connections, indexedPosition, opposite, size, stone, type Stone } from './indexed-board';
-import { getYPhase, type YPhase, type YSearchOptions, type YSearchStats } from './level-three';
+import { opposite, size, stone, type Stone } from './indexed-board';
+import { place, searchPosition, searchWork, tacticalRoot, type SearchInput, type YPhase, type YSearchOptions, type YSearchStats } from './search-position';
 import { PositionValue, type YVariant } from './position-value';
 import { searchOpening } from './strategic-opening';
-import { solveTactics } from './tactics';
 import { VirtualConnection } from './virtual-connection';
 
 export const Y_LEVEL_FIVE_VARIANT: YVariant = 'bridges';
@@ -73,44 +72,17 @@ export interface YFinalPolicyTarget {
   visits: number;
 }
 
-export function searchLevelFive({
-  state, seed, deadline, options,
-}: {
-  state: YState;
-  seed: number;
-  deadline: number;
-  options: YFinalSearchOptions;
-}): { move: YMove | null; stats: YSearchStats & { simulations: number } } {
-  const phase = getYPhase(state.colocacoes);
-  const requestedWork = options.workLimit ?? Y_LEVEL_FIVE_WORK_LIMITS[phase];
-  const workLimit = Number.isFinite(requestedWork) ? Math.max(0, Math.floor(requestedWork)) : Y_LEVEL_FIVE_WORK_LIMITS[phase];
-  const stats = { nodes: 0, simulations: 0, phase, workLimit, deadlineReached: false };
+export function searchLevelFive(input: SearchInput<YFinalSearchOptions>): { move: YMove | null; stats: YSearchStats & { simulations: number } } {
+  const { state, seed, options } = input;
+  const work = searchWork(input, Y_LEVEL_FIVE_WORK_LIMITS);
+  const { available, complete } = work;
+  const stats = Object.assign(work.stats, { simulations: 0 });
   if (state.estado !== 'a-jogar') return { move: null, stats };
   const config = options.config ?? Y_FINAL_CONFIG;
-  let randomSeed = seed >>> 0;
-  const random = () => {
-    randomSeed = (Math.imul(randomSeed, 1664525) + 1013904223) >>> 0;
-    return randomSeed / 4294967296;
-  };
-  const board = indexedPosition(state);
-  const free = NOS.flatMap((_, node) => board[node] ? [] : [node]);
-  for (let i = free.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [free[i], free[j]] = [free[j]!, free[i]!];
-  }
-  const place = (node: number): YMove => ({ type: 'place', node: NOS[node]!.id });
+  const root = searchPosition(state, seed);
+  const { board, free, random, color } = root;
   let move = free[0] === undefined ? null : place(free[0]);
-  const available = () => {
-    if (stats.nodes >= workLimit || stats.deadlineReached) return false;
-    stats.deadlineReached = performance.now() >= deadline;
-    return !stats.deadlineReached;
-  };
-  const complete = () => { stats.nodes++; };
-  const completeSimulation = () => {
-    stats.simulations++;
-    complete();
-  };
-  const color = stone(state.cores[state.jogadorAtual]);
+  const completeSimulation = () => { stats.simulations++; complete(); };
   const enemy = opposite(color);
   const variant = options.variant ?? Y_LEVEL_FIVE_VARIANT;
   const guidedPlayouts = variant === 'bridges' && !config.bridgeOnly;
@@ -128,10 +100,8 @@ export function searchLevelFive({
     return { move: action.kind === 'swap' ? { type: 'swap' } : place(action.node), stats };
   }
 
-  const connections = new Connections();
-  const tactical = solveTactics({ board, color, free, connections, available, complete });
-  if (tactical.move !== undefined) return { move: place(tactical.move), stats };
-  const safe = tactical.safe.length ? tactical.safe : free;
+  const { forced, safe } = tacticalRoot(root, work);
+  if (forced !== undefined) return { move: place(forced), stats };
   if (!safe.length) return { move, stats };
   move = place(safe[0]!);
 

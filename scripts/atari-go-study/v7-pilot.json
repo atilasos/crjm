@@ -1,8 +1,0 @@
-{
-  "schema": 1,
-  "source": "5de643fb68adbce3de7232c3907b0b1c370229b23d16192f9288848f7bbad6af",
-  "entry": { "start": 96, "pairs": 96 },
-  "normal": { "start": 192, "pairs": 24 },
-  "slow": { "start": 224, "pairs": 32 },
-  "screen": { "access-candidate": 0.25, "historical-1": 0.60 }
-}

@@ -17,11 +17,6 @@ function dentroDoTabuleiro(pos: Posicao): boolean {
          pos.coluna >= 0 && pos.coluna < TAMANHO_TABULEIRO;
 }
 
-// Verificar se posição é uma casa central
-function isCasaCentral(pos: Posicao): boolean {
-  return CASAS_CENTRAIS.some(c => c.linha === pos.linha && c.coluna === pos.coluna);
-}
-
 // Obter vizinhos ortogonais de uma posição
 function getVizinhosOrtogonais(pos: Posicao): Posicao[] {
   const vizinhos: Posicao[] = [
@@ -33,14 +28,6 @@ function getVizinhosOrtogonais(pos: Posicao): Posicao[] {
   return vizinhos.filter(dentroDoTabuleiro);
 }
 
-// Verificar se colocar uma peça numa posição viola a regra de adjacência
-function violaAdjacencia(tabuleiro: Celula[][], pos: Posicao, tipoPeca: 'gato' | 'cao'): boolean {
-  const tipoProibido = tipoPeca === 'gato' ? 'cao' : 'gato';
-  const vizinhos = getVizinhosOrtogonais(pos);
-  
-  return vizinhos.some(v => boardRow(tabuleiro, v.linha)[v.coluna] === tipoProibido);
-}
-
 // Calcular jogadas válidas para o jogador atual
 export function calcularJogadasValidas(
   tabuleiro: Celula[][], 
@@ -49,7 +36,6 @@ export function calcularJogadasValidas(
   primeiroCaoColocado: boolean
 ): Posicao[] {
   const jogadas: Posicao[] = [];
-  const tipoPeca = jogador === 'jogador1' ? 'gato' : 'cao';
 
   // Primeiro Gato: só nas casas centrais
   if (jogador === 'jogador1' && !primeiroGatoColocado) {
@@ -61,28 +47,18 @@ export function calcularJogadasValidas(
     return jogadas;
   }
 
-  // Primeiro Cão: fora das casas centrais, sem adjacência a gatos
-  if (jogador === 'jogador2' && !primeiroCaoColocado) {
-    for (let linha = 0; linha < TAMANHO_TABULEIRO; linha++) {
-      for (let coluna = 0; coluna < TAMANHO_TABULEIRO; coluna++) {
-        const pos = { linha, coluna };
-        if (boardRow(tabuleiro, linha)[coluna] === 'vazia' &&
-            !isCasaCentral(pos) &&
-            !violaAdjacencia(tabuleiro, pos, 'cao')) {
-          jogadas.push(pos);
-        }
-      }
-    }
-    return jogadas;
-  }
-
-  // Jogadas normais: qualquer casa vazia sem violar adjacência
+  const firstDog = jogador === 'jogador2' && !primeiroCaoColocado;
+  const forbidden = jogador === 'jogador1' ? 'cao' : 'gato';
   for (let linha = 0; linha < TAMANHO_TABULEIRO; linha++) {
+    const cells = boardRow(tabuleiro, linha);
+    const above = linha > 0 ? boardRow(tabuleiro, linha - 1) : undefined;
+    const below = linha + 1 < TAMANHO_TABULEIRO ? boardRow(tabuleiro, linha + 1) : undefined;
     for (let coluna = 0; coluna < TAMANHO_TABULEIRO; coluna++) {
-      if (boardRow(tabuleiro, linha)[coluna] === 'vazia' &&
-          !violaAdjacencia(tabuleiro, { linha, coluna }, tipoPeca)) {
-        jogadas.push({ linha, coluna });
-      }
+      if (cells[coluna] !== 'vazia') continue;
+      if (firstDog && (linha === 3 || linha === 4) && (coluna === 3 || coluna === 4)) continue;
+      if (above?.[coluna] === forbidden || below?.[coluna] === forbidden
+        || cells[coluna - 1] === forbidden || cells[coluna + 1] === forbidden) continue;
+      jogadas.push({ linha, coluna });
     }
   }
 

@@ -28,30 +28,98 @@ function dentroDoTabuleiro(pos: Posicao): boolean {
   return Math.abs(pos.q) <= n && Math.abs(pos.r) <= n && Math.abs(pos.q + pos.r) <= n;
 }
 
+export const produtoPositions: readonly Readonly<Posicao>[] = gerarPosicoesValidas();
+const KEYS = produtoPositions.map(posToKey);
+const INDEX = new Map(KEYS.map((key, index) => [key, index]));
+export const produtoNeighbors: readonly (readonly number[])[] = produtoPositions.map(pos =>
+  getVizinhos(pos).flatMap(neighbor => {
+    const index = INDEX.get(posToKey(neighbor));
+    return index === undefined ? [] : [index];
+  }));
+const positionIndex = Int8Array.from({ length: 81 }, (_, index) =>
+  INDEX.get(posToKey({ q: Math.floor(index / 9) - 4, r: index % 9 - 4 })) ?? -1);
+
+export function produtoCellIndex({ q, r }: Posicao): number {
+  return Number.isInteger(q) && Number.isInteger(r) && Math.abs(q) <= 4 && Math.abs(r) <= 4
+    ? positionIndex[(q + 4) * 9 + r + 4]! : -1;
+}
+
+export function indexedProdutoBoard(board: Record<string, Celula>): Uint8Array {
+  return Uint8Array.from(KEYS, key => {
+    switch (board[key]) {
+      case 'vazia': return 0;
+      case 'preta': return 1;
+      case 'branca': return 2;
+      default: return 3;
+    }
+  });
+}
+
+const visited = new Uint32Array(KEYS.length);
+const queue = new Uint8Array(KEYS.length);
+let stamp = 0;
+
+function startScan(): number {
+  stamp = (stamp + 1) >>> 0;
+  if (stamp === 0) {
+    visited.fill(0);
+    stamp = 1;
+  }
+  return stamp;
+}
+
+function scanGroup(board: Record<string, Celula>, color: Grupo['cor'], index: number, mark: number): number {
+  visited[index] = mark;
+  queue[0] = index;
+  let length = 1;
+  for (let i = 0; i < length; i++) {
+    for (const neighbor of produtoNeighbors[queue[i]!]!) {
+      if (visited[neighbor] === mark || board[KEYS[neighbor]!] !== color) continue;
+      visited[neighbor] = mark;
+      queue[length++] = neighbor;
+    }
+  }
+  return length;
+}
+
 // Criar tabuleiro inicial vazio
 export function criarTabuleiroInicial(): Record<string, Celula> {
   const tabuleiro: Record<string, Celula> = {};
-  const posicoes = gerarPosicoesValidas();
-
-  for (const pos of posicoes) {
-    tabuleiro[posToKey(pos)] = 'vazia';
-  }
+  for (const key of KEYS) tabuleiro[key] = 'vazia';
 
   return tabuleiro;
 }
 
 // Encontrar todos os grupos de uma cor usando flood fill
 export function encontrarGrupos(tabuleiro: Record<string, Celula>, cor: 'preta' | 'branca'): Grupo[] {
+  const groups: Grupo[] = [];
+  const mark = startScan();
+  for (const key of Object.keys(tabuleiro)) {
+    if (tabuleiro[key] !== cor) continue;
+    const index = INDEX.get(key);
+    if (index === undefined) return encontrarGruposEmTabuleiroIrregular(tabuleiro, cor);
+    if (visited[index] === mark) continue;
+    const length = scanGroup(tabuleiro, cor, index, mark);
+    const celulas: Posicao[] = new Array(length);
+    for (let i = 0; i < length; i++) celulas[i] = { ...produtoPositions[queue[i]!]! };
+    groups.push({ cor, celulas });
+  }
+  return groups;
+}
+
+// Accept records containing coordinate keys outside the standard 61 cells.
+function encontrarGruposEmTabuleiroIrregular(tabuleiro: Record<string, Celula>, cor: Grupo['cor']): Grupo[] {
   const grupos: Grupo[] = [];
   const visitadas = new Set<string>();
 
-  for (const [key, celula] of Object.entries(tabuleiro)) {
+  for (const key of Object.keys(tabuleiro)) {
+    const celula = tabuleiro[key];
     if (celula === cor && !visitadas.has(key)) {
       const grupo: Grupo = { cor, celulas: [] };
       const fila: string[] = [key];
 
-      while (fila.length > 0) {
-        const atualKey = fila.shift()!;
+      for (let i = 0; i < fila.length; i++) {
+        const atualKey = fila[i]!;
         if (visitadas.has(atualKey)) continue;
 
         const atualCelula = tabuleiro[atualKey];
@@ -82,45 +150,68 @@ export function encontrarGrupos(tabuleiro: Record<string, Celula>, cor: 'preta' 
 }
 
 // Calcular pontuação de um jogador
-export function calcularPontuacao(tabuleiro: Record<string, Celula>, cor: 'preta' | 'branca'): Pontuacao {
-  const grupos = encontrarGrupos(tabuleiro, cor);
-
-  // Contar total de peças
+export function calcularPontuacao(tabuleiro: Record<string, Celula>, cor: Grupo['cor']): Pontuacao {
+  let maiorGrupo = 0;
+  let segundoMaiorGrupo = 0;
   let totalPecas = 0;
-  for (const [, celula] of Object.entries(tabuleiro)) {
-    if (celula === cor) totalPecas++;
+  const mark = startScan();
+  for (const key of Object.keys(tabuleiro)) {
+    if (tabuleiro[key] !== cor) continue;
+    totalPecas++;
+    const index = INDEX.get(key);
+    if (index === undefined) {
+      const groups = encontrarGruposEmTabuleiroIrregular(tabuleiro, cor);
+      const sizes = groups.map(group => group.celulas.length).sort((a, b) => b - a);
+      const [maiorGrupo = 0, segundoMaiorGrupo = 0] = sizes;
+      totalPecas = Object.keys(tabuleiro).filter(pos => tabuleiro[pos] === cor).length;
+      return { maiorGrupo, segundoMaiorGrupo, produto: maiorGrupo * segundoMaiorGrupo, totalPecas };
+    }
+    if (visited[index] === mark) continue;
+    const length = scanGroup(tabuleiro, cor, index, mark);
+    if (length > maiorGrupo) {
+      segundoMaiorGrupo = maiorGrupo;
+      maiorGrupo = length;
+    } else if (length > segundoMaiorGrupo) {
+      segundoMaiorGrupo = length;
+    }
   }
+  return { maiorGrupo, segundoMaiorGrupo, produto: maiorGrupo * segundoMaiorGrupo, totalPecas };
+}
 
-  if (grupos.length < 2) {
-    // Menos de 2 grupos = pontuação 0
-    return {
-      maiorGrupo: grupos[0]?.celulas.length ?? 0,
-      segundoMaiorGrupo: 0,
-      produto: 0,
-      totalPecas,
-    };
+/** Score a temporary indexed search position without decoding any coordinate keys. */
+export function scoreIndexedProduto(board: Uint8Array, color: 1 | 2): Pontuacao {
+  let maiorGrupo = 0, segundoMaiorGrupo = 0, totalPecas = 0;
+  const mark = startScan();
+  for (let cell = 0; cell < board.length; cell++) {
+    if (board[cell] !== color || visited[cell] === mark) continue;
+    visited[cell] = mark;
+    queue[0] = cell;
+    let length = 1;
+    for (let i = 0; i < length; i++) {
+      for (const neighbor of produtoNeighbors[queue[i]!]!) {
+        if (board[neighbor] !== color || visited[neighbor] === mark) continue;
+        visited[neighbor] = mark;
+        queue[length++] = neighbor;
+      }
+    }
+    totalPecas += length;
+    if (length > maiorGrupo) {
+      segundoMaiorGrupo = maiorGrupo;
+      maiorGrupo = length;
+    } else if (length > segundoMaiorGrupo) {
+      segundoMaiorGrupo = length;
+    }
   }
-
-  // Ordenar grupos por tamanho (decrescente)
-  const tamanhos = grupos.map(g => g.celulas.length).sort((a, b) => b - a);
-
-  const [maiorGrupo = 0, segundoMaiorGrupo = 0] = tamanhos;
-
-  return {
-    maiorGrupo,
-    segundoMaiorGrupo,
-    produto: maiorGrupo * segundoMaiorGrupo,
-    totalPecas,
-  };
+  return { maiorGrupo, segundoMaiorGrupo, produto: maiorGrupo * segundoMaiorGrupo, totalPecas };
 }
 
 // Obter casas vazias
 export function getCasasVazias(tabuleiro: Record<string, Celula>): Posicao[] {
   const vazias: Posicao[] = [];
-  for (const [key, celula] of Object.entries(tabuleiro)) {
-    if (celula === 'vazia') {
-      vazias.push(keyToPos(key));
-    }
+  for (const key of Object.keys(tabuleiro)) {
+    if (tabuleiro[key] !== 'vazia') continue;
+    const index = INDEX.get(key);
+    vazias.push(index === undefined ? keyToPos(key) : { ...produtoPositions[index]! });
   }
   return vazias;
 }
@@ -143,104 +234,46 @@ export function criarEstadoInicial(modo: GameMode): ProdutoState {
   };
 }
 
-// Colocar uma peça (parte de uma jogada de 2 peças ou jogada única na abertura)
-export function colocarPeca(
-  state: ProdutoState,
-  pos: Posicao,
-  cor: 'preta' | 'branca'
-): ProdutoState {
-  const key = posToKey(pos);
-  if (state.tabuleiro[key] !== 'vazia') return state;
-
-  const novoTabuleiro = { ...state.tabuleiro };
-  novoTabuleiro[key] = cor;
-
-  // Se é a primeira jogada (exceção de abertura: apenas 1 peça)
-  if (state.primeiraJogada) {
-    const novasCasasVazias = getCasasVazias(novoTabuleiro);
-    const proximoJogador: Player = 'jogador2';
-
-    return {
-      ...state,
-      tabuleiro: novoTabuleiro,
-      jogadorAtual: proximoJogador,
-      primeiraJogada: false,
-      pontuacaoPretas: calcularPontuacao(novoTabuleiro, 'preta'),
-      pontuacaoBrancas: calcularPontuacao(novoTabuleiro, 'branca'),
-      jogadaEmCurso: { pos1: null, cor1: null },
-      casasVazias: novasCasasVazias,
-    };
-  }
-
-  // Se ainda não colocou a primeira peça desta jogada
-  if (state.jogadaEmCurso.pos1 === null) {
-    return {
-      ...state,
-      tabuleiro: novoTabuleiro,
-      pontuacaoPretas: calcularPontuacao(novoTabuleiro, 'preta'),
-      pontuacaoBrancas: calcularPontuacao(novoTabuleiro, 'branca'),
-      jogadaEmCurso: { pos1: pos, cor1: cor },
-      casasVazias: getCasasVazias(novoTabuleiro),
-    };
-  }
-
-  // Colocou a segunda peça - finalizar turno
-  const novasCasasVazias = getCasasVazias(novoTabuleiro);
-  const proximoJogador: Player = state.jogadorAtual === 'jogador1' ? 'jogador2' : 'jogador1';
-
-  // Verificar fim de jogo (tabuleiro cheio)
-  let novoEstado: GameStatus = 'a-jogar';
-  if (novasCasasVazias.length === 0) {
-    novoEstado = determinarVencedor(novoTabuleiro);
-  }
-
+function boardUpdate(tabuleiro: ProdutoState['tabuleiro']) {
   return {
-    ...state,
-    tabuleiro: novoTabuleiro,
-    jogadorAtual: proximoJogador,
-    estado: novoEstado,
-    pontuacaoPretas: calcularPontuacao(novoTabuleiro, 'preta'),
-    pontuacaoBrancas: calcularPontuacao(novoTabuleiro, 'branca'),
-    jogadaEmCurso: { pos1: null, cor1: null },
-    casasVazias: novasCasasVazias,
+    tabuleiro,
+    pontuacaoPretas: calcularPontuacao(tabuleiro, 'preta'),
+    pontuacaoBrancas: calcularPontuacao(tabuleiro, 'branca'),
+    casasVazias: getCasasVazias(tabuleiro),
   };
 }
 
-// Determinar vencedor no fim do jogo
-function determinarVencedor(tabuleiro: Record<string, Celula>): GameStatus {
-  const pontPretas = calcularPontuacao(tabuleiro, 'preta');
-  const pontBrancas = calcularPontuacao(tabuleiro, 'branca');
+export function colocarPeca(state: ProdutoState, pos: Posicao, cor: 'preta' | 'branca'): ProdutoState {
+  const key = posToKey(pos);
+  if (state.tabuleiro[key] !== 'vazia') return state;
 
-  if (pontPretas.produto > pontBrancas.produto) {
-    return 'vitoria-jogador1';
-  } else if (pontBrancas.produto > pontPretas.produto) {
-    return 'vitoria-jogador2';
-  } else {
-    // Empate no produto - desempate por menor número de peças
-    if (pontPretas.totalPecas < pontBrancas.totalPecas) {
-      return 'vitoria-jogador1';
-    } else if (pontBrancas.totalPecas < pontPretas.totalPecas) {
-      return 'vitoria-jogador2';
-    } else {
-      return 'empate';
-    }
+  const board = boardUpdate({ ...state.tabuleiro, [key]: cor });
+  if (!state.primeiraJogada && state.jogadaEmCurso.pos1 === null) {
+    return { ...state, ...board, jogadaEmCurso: { pos1: pos, cor1: cor } };
   }
+  const jogadorAtual = state.primeiraJogada || state.jogadorAtual === 'jogador1' ? 'jogador2' : 'jogador1';
+  const estado = state.primeiraJogada ? state.estado : board.casasVazias.length
+    ? 'a-jogar'
+    : determinarVencedor(board.pontuacaoPretas, board.pontuacaoBrancas);
+  return {
+    ...state, ...board, jogadorAtual, estado, primeiraJogada: false,
+    jogadaEmCurso: { pos1: null, cor1: null },
+  };
 }
 
-// Cancelar jogada em curso (desfazer primeira peça colocada)
+function determinarVencedor(pretas: Pontuacao, brancas: Pontuacao): GameStatus {
+  const resultado = pretas.produto - brancas.produto || brancas.totalPecas - pretas.totalPecas;
+  if (resultado === 0) return 'empate';
+  return resultado > 0 ? 'vitoria-jogador1' : 'vitoria-jogador2';
+}
+
 export function cancelarJogadaEmCurso(state: ProdutoState): ProdutoState {
-  if (state.jogadaEmCurso.pos1 === null) return state;
-
-  const novoTabuleiro = { ...state.tabuleiro };
-  novoTabuleiro[posToKey(state.jogadaEmCurso.pos1)] = 'vazia';
-
+  const { pos1 } = state.jogadaEmCurso;
+  if (!pos1) return state;
   return {
     ...state,
-    tabuleiro: novoTabuleiro,
-    pontuacaoPretas: calcularPontuacao(novoTabuleiro, 'preta'),
-    pontuacaoBrancas: calcularPontuacao(novoTabuleiro, 'branca'),
+    ...boardUpdate({ ...state.tabuleiro, [posToKey(pos1)]: 'vazia' }),
     jogadaEmCurso: { pos1: null, cor1: null },
-    casasVazias: getCasasVazias(novoTabuleiro),
   };
 }
 

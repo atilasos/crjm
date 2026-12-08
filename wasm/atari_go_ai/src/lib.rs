@@ -51,9 +51,6 @@ pub fn set_position(board: js_sys::Uint8Array, to_play: u8) -> Result<(), JsValu
             _ => return Err(JsValue::from_str("invalid cell value (expected 0/1/2)")),
         }
     }
-    if (black & white) != 0 {
-        return Err(JsValue::from_str("invalid board: overlap"));
-    }
     let side = if to_play == 1 {
         Color::White
     } else {
@@ -75,29 +72,15 @@ pub fn apply_move(idx: i32) -> Result<JsValue, JsValue> {
     }
     ENGINE.with(|e| {
         let mut eng = e.borrow_mut();
-        let Some((next, captured)) = eng.state.apply_move(idx as u8) else {
-            let out = js_sys::Object::new();
-            js_sys::Reflect::set(&out, &JsValue::from_str("ok"), &JsValue::FALSE)?;
-            return Ok(out.into());
-        };
-        let winner = if captured == 0 {
-            0
-        } else {
-            eng.state.to_play as u8 + 1
-        };
-        eng.state = next;
         let out = js_sys::Object::new();
-        js_sys::Reflect::set(&out, &JsValue::from_str("ok"), &JsValue::TRUE)?;
-        js_sys::Reflect::set(
-            &out,
-            &JsValue::from_str("captured"),
-            &JsValue::from_f64(captured as f64),
-        )?;
-        js_sys::Reflect::set(
-            &out,
-            &JsValue::from_str("winner"),
-            &JsValue::from_f64(winner as f64),
-        )?;
+        let result = eng.state.apply_move(idx as u8);
+        set(&out, "ok", &JsValue::from_bool(result.is_some()))?;
+        if let Some((next, captured)) = result {
+            let winner = if captured == 0 { 0 } else { eng.state.to_play as u8 + 1 };
+            eng.state = next;
+            set(&out, "captured", &JsValue::from(captured))?;
+            set(&out, "winner", &JsValue::from(winner))?;
+        }
         Ok(out.into())
     })
 }
@@ -126,34 +109,19 @@ pub fn stats() -> JsValue {
         let eng = e.borrow();
         let s = eng.last_stats;
         let out = js_sys::Object::new();
-        let _ = js_sys::Reflect::set(
-            &out,
-            &JsValue::from_str("nodes"),
-            &JsValue::from_f64(s.nodes as f64),
-        );
-        let _ = js_sys::Reflect::set(
-            &out,
-            &JsValue::from_str("depth"),
-            &JsValue::from_f64(s.depth as f64),
-        );
-        let _ = js_sys::Reflect::set(&out, &JsValue::from_str("ttHits"), &JsValue::from_f64(0.0));
-        let _ = js_sys::Reflect::set(
-            &out,
-            &JsValue::from_str("ttProbes"),
-            &JsValue::from_f64(0.0),
-        );
-        let _ = js_sys::Reflect::set(
-            &out,
-            &JsValue::from_str("cutoffs"),
-            &JsValue::from_f64(s.cutoffs as f64),
-        );
-        let _ = js_sys::Reflect::set(
-            &out,
-            &JsValue::from_str("elapsedMs"),
-            &JsValue::from_f64(s.elapsed_ms as f64),
-        );
+        for (key, value) in [
+            ("nodes", s.nodes as f64), ("depth", s.depth as f64),
+            ("ttHits", 0.0), ("ttProbes", 0.0),
+            ("cutoffs", s.cutoffs as f64), ("elapsedMs", s.elapsed_ms as f64),
+        ] {
+            let _ = set(&out, key, &JsValue::from_f64(value));
+        }
         out.into()
     })
+}
+
+fn set(object: &js_sys::Object, key: &str, value: &JsValue) -> Result<bool, JsValue> {
+    js_sys::Reflect::set(object, &JsValue::from_str(key), value)
 }
 
 #[cfg(test)]

@@ -1,11 +1,4 @@
-//! Dominório (Domineering) AI Engine
-//!
-//! High-performance AI for 8x8 Domineering using:
-//! - Bitboard representation (u64)
-//! - Negamax with alpha-beta pruning
-//! - Iterative deepening with time control
-//! - Zobrist hashing and transposition table
-//! - Move ordering heuristics
+//! Bitboard search for 8×8 Dominório with iterative deepening and a transposition table.
 
 mod bitboard;
 mod engine;
@@ -20,8 +13,15 @@ extern "C" {
     #[wasm_bindgen(js_namespace = console)]
     fn log(s: &str);
     
+    #[cfg(target_arch = "wasm32")]
     #[wasm_bindgen(js_namespace = Date)]
     fn now() -> f64;
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn now() -> f64 {
+    use std::time::{SystemTime, UNIX_EPOCH};
+    SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs_f64() * 1000.0
 }
 
 /// Initialize panic hook for better error messages
@@ -87,16 +87,6 @@ impl DominorioEngine {
         self.search_age = 0;
     }
     
-    /// Search for the best move
-    ///
-    /// # Arguments
-    /// * `occupied_low` - Lower 32 bits of occupied squares
-    /// * `occupied_high` - Upper 32 bits of occupied squares  
-    /// * `side` - Side to move (0 = Vertical, 1 = Horizontal)
-    /// * `time_budget_ms` - Time budget in milliseconds
-    /// * `max_depth` - Maximum search depth
-    /// * `top_n` - Number of top moves for randomization (0 = best only)
-    /// * `score_delta` - Score window for move randomization
     pub fn search(
         &mut self,
         occupied_low: u32,
@@ -107,9 +97,7 @@ impl DominorioEngine {
         top_n: u32,
         score_delta: i32,
     ) -> SearchResult {
-        let occupied = ((occupied_high as u64) << 32) | (occupied_low as u64);
-        let side = if side == 0 { bitboard::Side::Vertical } else { bitboard::Side::Horizontal };
-        
+        let (occupied, side) = decode_position(occupied_low, occupied_high, side);
         self.search_age = self.search_age.wrapping_add(1);
         
         let deadline = now() + time_budget_ms;
@@ -137,8 +125,7 @@ impl DominorioEngine {
     
     /// Get the number of legal moves for a position
     pub fn count_moves(&self, occupied_low: u32, occupied_high: u32, side: u8) -> u32 {
-        let occupied = ((occupied_high as u64) << 32) | (occupied_low as u64);
-        let side = if side == 0 { bitboard::Side::Vertical } else { bitboard::Side::Horizontal };
+        let (occupied, side) = decode_position(occupied_low, occupied_high, side);
         bitboard::count_moves(occupied, side)
     }
     
@@ -149,14 +136,36 @@ impl DominorioEngine {
     
     /// Evaluate position statically
     pub fn evaluate(&self, occupied_low: u32, occupied_high: u32, side: u8) -> i32 {
-        let occupied = ((occupied_high as u64) << 32) | (occupied_low as u64);
-        let side = if side == 0 { bitboard::Side::Vertical } else { bitboard::Side::Horizontal };
+        let (occupied, side) = decode_position(occupied_low, occupied_high, side);
         eval::evaluate(occupied, side)
     }
 }
 
+fn decode_position(low: u32, high: u32, side: u8) -> (u64, bitboard::Side) {
+    let occupied = (u64::from(high) << 32) | u64::from(low);
+    let side = if side == 0 { bitboard::Side::Vertical } else { bitboard::Side::Horizontal };
+    (occupied, side)
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    #[ignore = "fixed-depth release benchmark"]
+    fn bench_release_throughput() {
+        let iterations = 40;
+        let start = std::time::Instant::now();
+        let mut nodes = 0;
+        for _ in 0..iterations {
+            let occupied = 0x0510_001a_3230_7080u64;
+            let mut engine = DominorioEngine::new(14);
+            let result = engine.search(occupied as u32, (occupied >> 32) as u32, 0, f64::INFINITY, 6, 0, 0);
+            assert_eq!(result.depth_reached, 6);
+            nodes += result.nodes_searched;
+        }
+        let elapsed = start.elapsed().as_nanos();
+        println!("throughput\tdominorio depth 6\t{nodes}\t{elapsed}\t{iterations}");
+    }
+
     use super::*;
     
     #[test]

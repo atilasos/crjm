@@ -66,59 +66,73 @@ pub fn apply_move(mut occ: Occupancy, m: EncMove) -> Occupancy {
     occ
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, Default)]
 pub struct Run {
     pub start: u8,
     pub len: u8,
     pub orient: u8,
 }
 
-pub fn extract_runs(occ: Occupancy, orient: u8) -> Vec<Run> {
-    let mut runs = Vec::new();
-    if orient == 0 {
-        for c in 0..BOARD_SIZE {
-            let mut start_row: i32 = -1;
-            for r in 0..=BOARD_SIZE {
-                let idx = r * BOARD_SIZE + c;
-                let empty = r < BOARD_SIZE && !occ.is_set(idx);
-                if empty && start_row == -1 {
-                    start_row = r as i32;
-                } else if !empty && start_row != -1 {
-                    let len = (r as i32 - start_row) as usize;
-                    if len >= MIN_LEN {
-                        runs.push(Run {
-                            start: (start_row as usize * BOARD_SIZE + c) as u8,
-                            len: len as u8,
-                            orient,
-                        });
-                    }
-                    start_row = -1;
-                }
+pub const MAX_RUNS: usize = CELL_COUNT / MIN_LEN;
+pub const MAX_MOVES: usize = BOARD_SIZE * BOARD_SIZE * (BOARD_SIZE - 1) / 2;
+
+pub fn extract_runs_into(occ: Occupancy, orient: u8, runs: &mut [Run; MAX_RUNS]) -> &[Run] {
+    let board = (u128::from(occ.high) << 64) | u128::from(occ.low);
+    let mut count = 0;
+    for line in 0..BOARD_SIZE {
+        let line_mask = (1u16 << BOARD_SIZE) - 1;
+        let occupied = if orient == 0 {
+            let column = board >> line;
+            let mut cells = 0;
+            for row in 0..BOARD_SIZE {
+                cells |= (((column >> (row * BOARD_SIZE)) & 1) as u16) << row;
             }
-        }
-    } else {
-        for r in 0..BOARD_SIZE {
-            let mut start_col: i32 = -1;
-            for c in 0..=BOARD_SIZE {
-                let idx = r * BOARD_SIZE + c;
-                let empty = c < BOARD_SIZE && !occ.is_set(idx);
-                if empty && start_col == -1 {
-                    start_col = c as i32;
-                } else if !empty && start_col != -1 {
-                    let len = (c as i32 - start_col) as usize;
-                    if len >= MIN_LEN {
-                        runs.push(Run {
-                            start: (r * BOARD_SIZE + start_col as usize) as u8,
-                            len: len as u8,
-                            orient,
-                        });
-                    }
-                    start_col = -1;
-                }
+            cells
+        } else {
+            ((board >> (line * BOARD_SIZE)) as u16) & line_mask
+        };
+        let mut empty = !occupied & line_mask;
+        while empty != 0 {
+            let start = empty.trailing_zeros() as usize;
+            let len = (empty >> start).trailing_ones() as usize;
+            empty &= !(((1u16 << len) - 1) << start);
+            if len >= MIN_LEN {
+                runs[count] = Run {
+                    start: if orient == 0 { start * BOARD_SIZE + line } else { line * BOARD_SIZE + start } as u8,
+                    len: len as u8,
+                    orient,
+                };
+                count += 1;
             }
         }
     }
-    runs
+    &runs[..count]
+}
+
+pub fn extract_runs(occ: Occupancy, orient: u8) -> Vec<Run> {
+    extract_runs_into(occ, orient, &mut [Run::default(); MAX_RUNS]).to_vec()
+}
+
+const ROW_ENDS: u128 = {
+    let mut row = 1;
+    let mut mask = 0;
+    while row <= BOARD_SIZE {
+        mask |= 1 << (row * BOARD_SIZE - 1);
+        row += 1;
+    }
+    mask
+};
+
+pub fn playable_mask(occ: Occupancy, orient: u8) -> u128 {
+    let full = (1u128 << CELL_COUNT) - 1;
+    let empty = full & !((u128::from(occ.high) << 64) | u128::from(occ.low));
+    if orient == 0 {
+        let pairs = empty & (empty >> BOARD_SIZE);
+        pairs | (pairs << BOARD_SIZE)
+    } else {
+        let pairs = empty & (empty >> 1) & !ROW_ENDS;
+        pairs | (pairs << 1)
+    }
 }
 
 pub fn estimate_moves_from_runs(runs: &[Run]) -> u32 {
@@ -130,129 +144,114 @@ pub fn estimate_moves_from_runs(runs: &[Run]) -> u32 {
     total
 }
 
-pub fn generate_all_moves(occ: Occupancy, orient: u8) -> Vec<EncMove> {
-    let runs = extract_runs(occ, orient);
-    let delta = if orient == 0 { BOARD_SIZE } else { 1 };
-    let mut moves = Vec::new();
-    for run in runs {
-        let base = run.start as usize;
-        let l = run.len as usize;
-        for len in MIN_LEN..=l {
-            for off in 0..=(l - len) {
-                let start = (base + off * delta) as u8;
-                moves.push(encode_move(start, len as u8, orient));
+#[derive(Clone, Copy)]
+struct Pattern {
+    moves: [u8; 45],
+    count: usize,
+}
+
+impl Pattern {
+    const EMPTY: Self = Self { moves: [0; 45], count: 0 };
+
+    const fn add(&mut self, offset: usize, len: usize) {
+        let mv = (offset | (len << 4)) as u8;
+        let mut i = 0;
+        while i < self.count {
+            if self.moves[i] == mv {
+                return;
+            }
+            i += 1;
+        }
+        self.moves[i] = mv;
+        self.count += 1;
+    }
+}
+
+fn patterns() -> &'static [(Pattern, Pattern); BOARD_SIZE + 1] {
+    use std::sync::OnceLock;
+    static PATTERNS: OnceLock<[(Pattern, Pattern); BOARD_SIZE + 1]> = OnceLock::new();
+    PATTERNS.get_or_init(|| std::array::from_fn(|length| {
+        let mut all = Pattern::EMPTY;
+        for len in MIN_LEN..=length {
+            for offset in 0..=length - len {
+                all.add(offset, len);
             }
         }
+        if length <= 6 {
+            return (all, all);
+        }
+
+        let mut selected = Pattern::EMPTY;
+        for len in [2, 3] {
+            selected.add(0, len);
+            selected.add(length - len, len);
+        }
+        selected.add(0, length);
+        selected.add(0, length - 1);
+        selected.add(1, length - 1);
+
+        // A central split leaves as many playable sub-runs as possible.
+        let mut best = (f64::NEG_INFINITY, 0, MIN_LEN);
+        for len in 2..=4 {
+            let center = (length - len) / 2;
+            for left in center - 1..=center + 1 {
+                let right = length - left - len;
+                let playable = i32::from(left >= 2) + i32::from(right >= 2);
+                let wasted = i32::from(left == 1) + i32::from(right == 1);
+                let score = f64::from(10 * playable - 3 * wasted) - left.abs_diff(right) as f64 * 0.2;
+                if score > best.0 {
+                    best = (score, left, len);
+                }
+            }
+        }
+        selected.add(best.1, best.2);
+        for offset in [0, length / 4, length / 2, 3 * length / 4, length - 2] {
+            for len in 2..=4.min(length - offset) {
+                selected.add(offset, len);
+            }
+        }
+        (all, selected)
+    }))
+}
+
+fn generate_from_runs(runs: &[Run], orient: u8, narrowed: bool, mut emit: impl FnMut(EncMove)) {
+    let step = if orient == 0 { BOARD_SIZE as u8 } else { 1 };
+    let patterns = patterns();
+    for run in runs {
+        let (all, selected) = &patterns[run.len as usize];
+        let pattern = if narrowed { selected } else { all };
+        for &mv in &pattern.moves[..pattern.count] {
+            emit(encode_move(run.start + (mv & 0x0f) * step, mv >> 4, orient));
+        }
     }
+}
+
+fn generate_moves(occ: Occupancy, orient: u8, narrowed: bool) -> Vec<EncMove> {
+    let mut storage = [Run::default(); MAX_RUNS];
+    let mut moves = Vec::new();
+    generate_from_runs(extract_runs_into(occ, orient, &mut storage), orient, narrowed, |mv| moves.push(mv));
     moves
+}
+
+pub fn generate_all_moves(occ: Occupancy, orient: u8) -> Vec<EncMove> {
+    generate_moves(occ, orient, false)
 }
 
 pub fn generate_candidate_moves(occ: Occupancy, orient: u8) -> Vec<EncMove> {
-    let runs = extract_runs(occ, orient);
-    let delta = if orient == 0 { BOARD_SIZE } else { 1 };
+    generate_moves(occ, orient, true)
+}
 
-    let mut moves = Vec::new();
-    let mut seen = std::collections::HashSet::<EncMove>::new();
-
-    let mut add = |start: usize, len: usize| {
-        if len < MIN_LEN {
-            return;
-        }
-        let m = encode_move(start as u8, len as u8, orient);
-        if seen.insert(m) {
-            moves.push(m);
-        }
-    };
-
-    let split_score = |l: usize, offset: usize, len: usize| -> f64 {
-        let left = offset;
-        let right = l - (offset + len);
-        let left_good = if left >= 2 { 1.0 } else { 0.0 };
-        let right_good = if right >= 2 { 1.0 } else { 0.0 };
-        let wasted = (if left == 1 { 1.0 } else { 0.0 }) + (if right == 1 { 1.0 } else { 0.0 });
-        10.0 * (left_good + right_good) - 3.0 * wasted - ((left as f64 - right as f64).abs()) * 0.2
-    };
-
-    for run in runs {
-        let base = run.start as usize;
-        let l = run.len as usize;
-
-        if l <= 6 {
-            for len in MIN_LEN..=l {
-                for off in 0..=(l - len) {
-                    add(base + off * delta, len);
-                }
-            }
-            continue;
-        }
-
-        for len in [2usize, 3usize] {
-            if len > l {
-                continue;
-            }
-            add(base, len);
-            add(base + (l - len) * delta, len);
-        }
-
-        add(base, l);
-        if l >= 3 {
-            add(base, l - 1);
-            add(base + 1 * delta, l - 1);
-        }
-
-        let mut best: Option<(f64, usize, usize)> = None;
-        for len in [2usize, 3usize, 4usize] {
-            if len > l {
-                continue;
-            }
-            let center = (l - len) / 2;
-            for off in [center.saturating_sub(1), center, (center + 1).min(l - len)] {
-                if off > l - len {
-                    continue;
-                }
-                let sc = split_score(l, off, len);
-                if best.is_none() || sc > best.unwrap().0 {
-                    best = Some((sc, off, len));
-                }
-            }
-        }
-        if let Some((_, off, len)) = best {
-            add(base + off * delta, len);
-        }
-
-        let samples = [
-            0usize,
-            l / 4,
-            l / 2,
-            (3 * l) / 4,
-            l.saturating_sub(2),
-        ];
-        for off in samples {
-            for len in [2usize, 3usize, 4usize] {
-                if len > l {
-                    continue;
-                }
-                if off > l - len {
-                    continue;
-                }
-                add(base + off * delta, len);
-            }
-        }
-    }
-
-    moves
+pub fn generate_moves_dynamic_into(occ: Occupancy, orient: u8, moves: &mut [EncMove; MAX_MOVES]) -> &mut [EncMove] {
+    let mut storage = [Run::default(); MAX_RUNS];
+    let runs = extract_runs_into(occ, orient, &mut storage);
+    let mut count = 0;
+    generate_from_runs(runs, orient, estimate_moves_from_runs(runs) > 220, |mv| {
+        moves[count] = mv;
+        count += 1;
+    });
+    &mut moves[..count]
 }
 
 pub fn generate_moves_dynamic(occ: Occupancy, orient: u8) -> Vec<EncMove> {
-    let runs = extract_runs(occ, orient);
-    if runs.is_empty() {
-        return Vec::new();
-    }
-    let est = estimate_moves_from_runs(&runs);
-    if est <= 220 {
-        generate_all_moves(occ, orient)
-    } else {
-        generate_candidate_moves(occ, orient)
-    }
+    generate_moves_dynamic_into(occ, orient, &mut [0; MAX_MOVES]).to_vec()
 }
-

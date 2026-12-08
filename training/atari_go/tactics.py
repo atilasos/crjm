@@ -1,8 +1,4 @@
-"""Bounded capture proofs for inference. Every defender reply is covered.
-
-Attackers are searched along ataris, with optional quiet setup at the root.
-A completed positive proof establishes a win. Missing proofs are inconclusive.
-"""
+"""Bounded capture proofs for inference. Every defender reply is covered."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -25,12 +21,7 @@ def bits(mask: int):
 
 
 def adjacent(stones: int) -> int:
-    return (
-        ((stones & ~LEFT) >> 1)
-        | ((stones & ~RIGHT) << 1)
-        | (stones >> rules.SIZE)
-        | (stones << rules.SIZE)
-    ) & BOARD_MASK
+    return (((stones & ~LEFT) >> 1) | ((stones & ~RIGHT) << 1) | (stones >> rules.SIZE) | (stones << rules.SIZE)) & BOARD_MASK
 
 
 def groups(stones: int, empty: int):
@@ -54,40 +45,36 @@ class Position:
 
     @classmethod
     def from_board(cls, board: np.ndarray, to_play: int, rules_version: str | None):
-        return cls(
-            sum(1 << i for i, cell in enumerate(board.tolist()) if cell == to_play),
-            sum(1 << i for i, cell in enumerate(board.tolist()) if cell == rules.opponent(to_play)),
-            rules_version == rules.CRJM_2027,
-        )
+        cells = board.tolist()
+        opp = rules.opponent(to_play)
+        return cls(sum(1 << i for i, c in enumerate(cells) if c == to_play),
+                   sum(1 << i for i, c in enumerate(cells) if c == opp), rules_version == rules.CRJM_2027)
 
     def moves(self) -> tuple[int, int, int]:
-        """Return masks of legal moves, immediate captures and fresh ataris."""
         if self.reserve and self.own.bit_count() >= rules.STONE_RESERVE:
             return 0, 0, 0
         empty = BOARD_MASK ^ (self.own | self.enemy)
         captures = threats = 0
-        for _, liberties in groups(self.enemy, empty):
-            if liberties.bit_count() == 1:
-                captures |= liberties
-            elif liberties.bit_count() == 2:
-                threats |= liberties
-        legal = empty & adjacent(empty)
-        for _, liberties in groups(self.own, empty):
-            if liberties.bit_count() > 1:
-                legal |= liberties
-        legal |= captures
+        for _, libs in groups(self.enemy, empty):
+            c = libs.bit_count()
+            if c == 1:
+                captures |= libs
+            elif c == 2:
+                threats |= libs
+        legal = (empty & adjacent(empty)) | captures
+        for _, libs in groups(self.own, empty):
+            if libs.bit_count() > 1:
+                legal |= libs
         return legal, captures, threats & legal
 
     def atari_replies(self, legal: int) -> int:
-        """Return replies that fill the last liberty of every endangered group."""
         empty = BOARD_MASK ^ (self.own | self.enemy)
-        for _, liberties in groups(self.own, empty):
-            if liberties.bit_count() == 1:
-                legal &= liberties
+        for _, libs in groups(self.own, empty):
+            if libs.bit_count() == 1:
+                legal &= libs
         return legal
 
     def after(self, move: int):
-        # Only non-capturing moves reach this method.
         return Position(self.enemy, self.own | move, self.reserve)
 
 
@@ -97,9 +84,7 @@ class LimitReached(Exception):
 
 class Reader:
     def __init__(self, deadline: float, node_limit: int):
-        self.deadline = deadline
-        self.node_limit = node_limit
-        self.nodes = 0
+        self.deadline, self.node_limit, self.nodes = deadline, node_limit, 0
         self._moves: dict[Position, tuple[int, int, int]] = {}
         self._proofs: dict[tuple[Position, int, bool], bool] = {}
 
@@ -113,11 +98,9 @@ class Reader:
         if self.nodes > self.node_limit or monotonic() >= self.deadline:
             raise LimitReached
         key = position, depth, attacker
-        if key in self._proofs:
-            return self._proofs[key]
-        result = self._proves(position, depth, attacker)
-        self._proofs[key] = result
-        return result
+        if key not in self._proofs:
+            self._proofs[key] = self._proves(position, depth, attacker)
+        return self._proofs[key]
 
     def _proves(self, position: Position, depth: int, attacker: bool) -> bool:
         legal, captures, threats = self.moves(position)
@@ -128,33 +111,22 @@ class Reader:
         if depth <= (2 if attacker else 1):
             return False
         if attacker:
-            return any(self.proves(position.after(move), depth - 1, False) for move in bits(threats))
-
+            return any(self.proves(position.after(m), depth - 1, False) for m in bits(threats))
         if position.reserve and position.enemy.bit_count() >= rules.STONE_RESERVE:
             return False
-        # A defender capture was already checked above.
-        saving_replies = position.atari_replies(legal)
-        return all(self.proves(position.after(move), depth - 1, True) for move in bits(saving_replies))
+        return all(self.proves(position.after(m), depth - 1, True) for m in bits(position.atari_replies(legal)))
 
 
-def choose(
-    position: Position, safe: list[int], deadline: float, node_limit: int,
-) -> tuple[int | None, int | None, list[int], int]:
-    """Return a proven capture or filter moves with a proven counterattack."""
+def choose(position: Position, safe: list[int], deadline: float, node_limit: int) -> tuple[int | None, int | None, list[int], int]:
     reader = Reader(deadline, node_limit)
     _, _, threats = reader.moves(position)
-    candidates = [move for move in safe if threats & (1 << move)]
-    remaining = list(safe)
+    candidates, remaining = [m for m in safe if threats & (1 << m)], list(safe)
     try:
         for depth in (3, 5, 7):
             for move in candidates:
                 if reader.proves(position.after(1 << move), depth - 1, False):
                     return move, depth, remaining, reader.nodes
-        remaining = [
-            move for move in safe
-            if not reader.proves(position.after(1 << move), 3, True)
-        ]
-        # A quiet first move can set up a fork on the third ply.
+        remaining = [m for m in safe if not reader.proves(position.after(1 << m), 3, True)]
         for move in remaining:
             if not threats & (1 << move) and reader.proves(position.after(1 << move), 4, False):
                 return move, 5, remaining, reader.nodes

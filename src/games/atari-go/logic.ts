@@ -46,69 +46,121 @@ function getCorAdversario(jogador: Player): 'preta' | 'branca' {
   return jogador === 'jogador1' ? 'branca' : 'preta';
 }
 
-// Encontrar o grupo que contém uma pedra específica usando flood fill
+const SIZE = TAMANHO_TABULEIRO;
+const CELLS = SIZE * SIZE;
+const rows = Uint8Array.from({ length: CELLS }, (_, i) => Math.floor(i / SIZE));
+const cols = Uint8Array.from({ length: CELLS }, (_, i) => i % SIZE);
+const neighbors = Array.from({ length: CELLS }, (_, i) => {
+  const row = rows[i]!, col = cols[i]!;
+  const adjacent: number[] = [];
+  if (row > 0) adjacent.push(i - SIZE);
+  if (row + 1 < SIZE) adjacent.push(i + SIZE);
+  if (col > 0) adjacent.push(i - 1);
+  if (col + 1 < SIZE) adjacent.push(i + 1);
+  return adjacent;
+});
+const stones = new Uint8Array(CELLS);
+const liberties = new Uint8Array(CELLS);
+const visited = new Uint32Array(CELLS);
+const groupsSeen = new Uint32Array(CELLS);
+let stamp = 0;
+let libertyCount = 0;
+
+function nextStamp(): number {
+  stamp = (stamp + 1) >>> 0;
+  if (stamp === 0) {
+    visited.fill(0);
+    groupsSeen.fill(0);
+    stamp = 1;
+  }
+  return stamp;
+}
+
+function position(index: number): Posicao {
+  return { linha: rows[index]!, coluna: cols[index]! };
+}
+
+function readCell(board: Celula[][], index: number): Celula | undefined {
+  return boardRow(board, rows[index]!)[cols[index]!];
+}
+
+// The queue also serves as the ordered list of stones in the group.
+function scanGroup(
+  board: Celula[][], start: number, color: Celula | undefined, blocked = -1,
+): number {
+  const mark = nextStamp();
+  visited[start] = mark;
+  stones[0] = start;
+  let length = 1;
+  libertyCount = 0;
+  for (let i = 0; i < length; i++) {
+    for (const next of neighbors[stones[i]!]!) {
+      if (next === blocked || visited[next] === mark) continue;
+      const cell = readCell(board, next);
+      if (cell === color) {
+        visited[next] = mark;
+        stones[length++] = next;
+      } else if (cell === 'vazia') {
+        visited[next] = mark;
+        liberties[libertyCount++] = next;
+      }
+    }
+  }
+  return length;
+}
+
+function groupResult(color: 'preta' | 'branca', length: number, first?: Posicao): Grupo {
+  const pedras: Posicao[] = new Array(length);
+  for (let i = 0; i < length; i++) pedras[i] = i === 0 && first ? first : position(stones[i]!);
+  const liberdades: Posicao[] = new Array(libertyCount);
+  for (let i = 0; i < libertyCount; i++) liberdades[i] = position(liberties[i]!);
+  return { cor: color, pedras, liberdades };
+}
+
+function scanIrregularGroup(board: Celula[][], pos: Posicao, cor: Grupo['cor']): Grupo {
+  const pedras = [pos];
+  const liberdades: Posicao[] = [];
+  const seen = new Set<number>();
+  for (let i = 0; i < pedras.length; i++) {
+    for (const next of getVizinhos(pedras[i]!)) {
+      const index = next.linha * SIZE + next.coluna;
+      if (seen.has(index)) continue;
+      const cell = boardRow(board, next.linha)[next.coluna];
+      if (cell === cor) pedras.push(next);
+      else if (cell === 'vazia') liberdades.push(next);
+      seen.add(index);
+    }
+  }
+  return { cor, pedras, liberdades };
+}
+
 export function encontrarGrupo(tabuleiro: Celula[][], pos: Posicao): Grupo | null {
   const cor = boardRow(tabuleiro, pos.linha)[pos.coluna];
   if (cor === 'vazia') return null;
-
-  const pedras: Posicao[] = [];
-  const liberdades: Posicao[] = [];
-  const visitadas = new Set<string>();
-  const fila: Posicao[] = [pos];
-
-  const posKey = (p: Posicao) => `${p.linha},${p.coluna}`;
-
-  while (fila.length > 0) {
-    const atual = fila.shift()!;
-    const key = posKey(atual);
-    
-    if (visitadas.has(key)) continue;
-    visitadas.add(key);
-
-    const celulaAtual = boardRow(tabuleiro, atual.linha)[atual.coluna];
-    
-    if (celulaAtual === cor) {
-      pedras.push(atual);
-      
-      // Verificar vizinhos
-      for (const vizinho of getVizinhos(atual)) {
-        const vizinhoCelula = boardRow(tabuleiro, vizinho.linha)[vizinho.coluna];
-        const vizinhoKey = posKey(vizinho);
-        
-        if (vizinhoCelula === 'vazia' && !liberdades.some(l => posKey(l) === vizinhoKey)) {
-          liberdades.push(vizinho);
-        } else if (vizinhoCelula === cor && !visitadas.has(vizinhoKey)) {
-          fila.push(vizinho);
-        }
-      }
-    }
+  if (!dentroDoTabuleiro(pos) || !Number.isInteger(pos.coluna)) {
+    return scanIrregularGroup(tabuleiro, pos, cor as Grupo['cor']);
   }
-
-  return { cor: cor as 'preta' | 'branca', pedras, liberdades };
+  return groupResult(cor as Grupo['cor'], scanGroup(tabuleiro, pos.linha * SIZE + pos.coluna, cor), pos);
 }
 
-// Encontrar todos os grupos de uma cor
-export function encontrarTodosGrupos(tabuleiro: Celula[][], cor: 'preta' | 'branca'): Grupo[] {
-  const grupos: Grupo[] = [];
-  const visitadas = new Set<string>();
-  const posKey = (p: Posicao) => `${p.linha},${p.coluna}`;
-
-  for (let linha = 0; linha < TAMANHO_TABULEIRO; linha++) {
-    for (let coluna = 0; coluna < TAMANHO_TABULEIRO; coluna++) {
-      if (boardRow(tabuleiro, linha)[coluna] === cor) {
-        const pos = { linha, coluna };
-        if (!visitadas.has(posKey(pos))) {
-          const grupo = encontrarGrupo(tabuleiro, pos);
-          if (grupo) {
-            grupos.push(grupo);
-            grupo.pedras.forEach(p => visitadas.add(posKey(p)));
-          }
-        }
-      }
+function collectGroups(tabuleiro: Celula[][], cor: Grupo['cor'], atariOnly: boolean): Grupo[] {
+  const groups: Grupo[] = [];
+  const mark = nextStamp();
+  for (let row = 0; row < SIZE; row++) {
+    const cells = boardRow(tabuleiro, row);
+    for (let col = 0; col < SIZE; col++) {
+      const index = row * SIZE + col;
+      if (cells[col] !== cor || groupsSeen[index] === mark) continue;
+      const length = scanGroup(tabuleiro, index, cor);
+      for (let i = 0; i < length; i++) groupsSeen[stones[i]!] = mark;
+      if (!atariOnly || libertyCount === 1) groups.push(groupResult(cor, length));
     }
   }
+  return groups;
+}
 
-  return grupos;
+export function encontrarTodosGrupos(tabuleiro: Celula[][], cor: Grupo['cor']): Grupo[] {
+  return collectGroups(tabuleiro, cor, false);
 }
 
 /** Número de pedras de uma cor no tabuleiro. Antes da primeira captura é igual ao gasto. */
@@ -130,48 +182,37 @@ export function reservaEsgotada(
     contarPedras(tabuleiro, getCorJogador(jogador)) >= PEDRAS_POR_COR;
 }
 
-// Verificar se colocar uma pedra resultaria em captura de grupos adversários
-export function verificarCapturas(tabuleiro: Celula[][], pos: Posicao, corJogador: 'preta' | 'branca'): Posicao[] {
-  const corAdversario = corJogador === 'preta' ? 'branca' : 'preta';
-  const pedrasCapturadas: Posicao[] = [];
-  const verificadas = new Set<string>();
-  const posKey = (p: Posicao) => `${p.linha},${p.coluna}`;
-
-  // Simular colocação da pedra
-  const tabuleiroTemp = tabuleiro.map(linha => [...linha]);
-  boardRow(tabuleiroTemp, pos.linha)[pos.coluna] = corJogador;
-
-  // Verificar grupos adversários adjacentes
-  for (const vizinho of getVizinhos(pos)) {
-    if (boardRow(tabuleiroTemp, vizinho.linha)[vizinho.coluna] === corAdversario) {
-      if (!verificadas.has(posKey(vizinho))) {
-        const grupo = encontrarGrupo(tabuleiroTemp, vizinho);
-        if (grupo && grupo.liberdades.length === 0) {
-          grupo.pedras.forEach(p => {
-            pedrasCapturadas.push(p);
-            verificadas.add(posKey(p));
-          });
+// A placed stone removes one liberty from each adjacent enemy group.
+export function verificarCapturas(tabuleiro: Celula[][], pos: Posicao, corJogador: Grupo['cor']): Posicao[] {
+  const enemy = corJogador === 'preta' ? 'branca' : 'preta';
+  const captured: Posicao[] = [];
+  const index = pos.linha * SIZE + pos.coluna;
+  boardRow(tabuleiro, pos.linha);
+  if (!dentroDoTabuleiro(pos) || !Number.isInteger(pos.coluna)) {
+    const copy = tabuleiro.map(row => [...row]);
+    boardRow(copy, pos.linha)[pos.coluna] = corJogador;
+    for (const next of getVizinhos(pos)) {
+      if (boardRow(copy, next.linha)[next.coluna] !== enemy) continue;
+      const group = encontrarGrupo(copy, next);
+      if (group?.liberdades.length === 0) {
+        for (const stone of group.pedras) {
+          if (!captured.some(item => item.linha === stone.linha && item.coluna === stone.coluna)) captured.push(stone);
         }
       }
     }
+    return captured;
   }
-
-  return pedrasCapturadas;
-}
-
-// Verificar se uma jogada é suicídio (proibido exceto se captura)
-function isSuicidio(tabuleiro: Celula[][], pos: Posicao, corJogador: 'preta' | 'branca'): boolean {
-  // Simular colocação
-  const tabuleiroTemp = tabuleiro.map(linha => [...linha]);
-  boardRow(tabuleiroTemp, pos.linha)[pos.coluna] = corJogador;
-
-  // Verificar se captura algo (se sim, não é suicídio)
-  const capturas = verificarCapturas(tabuleiro, pos, corJogador);
-  if (capturas.length > 0) return false;
-
-  // Verificar se o grupo resultante tem liberdades
-  const grupo = encontrarGrupo(tabuleiroTemp, pos);
-  return grupo !== null && grupo.liberdades.length === 0;
+  const mark = nextStamp();
+  for (const next of neighbors[index]!) {
+    if (groupsSeen[next] === mark || readCell(tabuleiro, next) !== enemy) continue;
+    const length = scanGroup(tabuleiro, next, enemy, index);
+    for (let i = 0; i < length; i++) {
+      const stone = stones[i]!;
+      groupsSeen[stone] = mark;
+      if (libertyCount === 0) captured.push(position(stone));
+    }
+  }
+  return captured;
 }
 
 // Calcular jogadas válidas (sem `rulesVersion`: regras legadas de torneio)
@@ -180,22 +221,35 @@ export function calcularJogadasValidas(
   jogador: Player,
   rulesVersion?: AtariGoRulesVersion,
 ): Posicao[] {
-  const jogadas: Posicao[] = [];
-  const corJogador = getCorJogador(jogador);
-  if (reservaEsgotada(tabuleiro, jogador, rulesVersion)) return jogadas;
+  const moves: Posicao[] = [];
+  if (reservaEsgotada(tabuleiro, jogador, rulesVersion)) return moves;
+  const own = getCorJogador(jogador);
+  for (let row = 0; row < SIZE; row++) {
+    const cells = boardRow(tabuleiro, row);
+    for (let col = 0; col < SIZE; col++) {
+      if (cells[col] !== 'vazia') continue;
+      const up = row > 0 ? boardRow(tabuleiro, row - 1)[col] : undefined;
+      const down = row + 1 < SIZE ? boardRow(tabuleiro, row + 1)[col] : undefined;
+      const left = col > 0 ? cells[col - 1] : undefined;
+      const right = col + 1 < SIZE ? cells[col + 1] : undefined;
+      if (up === 'vazia' || down === 'vazia' || left === 'vazia' || right === 'vazia') {
+        moves.push({ linha: row, coluna: col });
+        continue;
+      }
 
-  for (let linha = 0; linha < TAMANHO_TABULEIRO; linha++) {
-    for (let coluna = 0; coluna < TAMANHO_TABULEIRO; coluna++) {
-      if (boardRow(tabuleiro, linha)[coluna] === 'vazia') {
-        const pos = { linha, coluna };
-        if (!isSuicidio(tabuleiro, pos, corJogador)) {
-          jogadas.push(pos);
+      const index = row * SIZE + col;
+      for (const next of neighbors[index]!) {
+        const color = readCell(tabuleiro, next);
+        if (color === undefined) continue;
+        scanGroup(tabuleiro, next, color, index);
+        if (color === own ? libertyCount > 0 : libertyCount === 0) {
+          moves.push({ linha: row, coluna: col });
+          break;
         }
       }
     }
   }
-
-  return jogadas;
+  return moves;
 }
 
 // Criar estado inicial do jogo. Por omissão usa as regras legadas de torneio;
@@ -298,8 +352,7 @@ export function colocarPedra(state: AtariGoState, pos: Posicao): AtariGoState {
 
 // Encontrar grupos em atari (com apenas 1 liberdade)
 export function encontrarGruposEmAtari(tabuleiro: Celula[][], cor: 'preta' | 'branca'): Grupo[] {
-  const grupos = encontrarTodosGrupos(tabuleiro, cor);
-  return grupos.filter(g => g.liberdades.length === 1);
+  return collectGroups(tabuleiro, cor, true);
 }
 
 // IA do computador para Atari Go
@@ -310,94 +363,44 @@ export function jogadaComputador(state: AtariGoState): AtariGoState {
   const corJogador = getCorJogador(state.jogadorAtual);
   const corAdversario = getCorAdversario(state.jogadorAtual);
 
-  // Avaliar cada jogada
-  const jogadasAvaliadas = jogadas.map(jogada => {
-    let pontuacao = 0;
+  const gruposNossosEmAtari = encontrarGruposEmAtari(state.tabuleiro, corJogador);
 
-    // 1. PRIORIDADE MÁXIMA: Verificar se esta jogada captura (vitória imediata!)
-    const capturas = verificarCapturas(state.tabuleiro, jogada, corJogador);
-    if (capturas.length > 0) {
-      pontuacao = 10000; // Vitória garantida
-      return { jogada, pontuacao };
-    }
-
-    // 2. ALTA PRIORIDADE: Verificar se algum grupo nosso está em atari
-    const gruposNossosEmAtari = encontrarGruposEmAtari(state.tabuleiro, corJogador);
-    for (const grupo of gruposNossosEmAtari) {
-      // Se esta jogada é adjacente ao grupo e aumenta liberdades, é boa
-      const tabuleiroTemp = state.tabuleiro.map(linha => [...linha]);
-      boardRow(tabuleiroTemp, jogada.linha)[jogada.coluna] = corJogador;
-      const primeiraPedra = grupo.pedras[0];
-      if (primeiraPedra === undefined) throw new TypeError('Group stone is missing.');
-      const grupoAtualizado = encontrarGrupo(tabuleiroTemp, primeiraPedra);
-      
-      if (grupoAtualizado && grupoAtualizado.liberdades.length > 1) {
-        // Esta jogada salva um grupo em atari
-        pontuacao += 500;
+  let bestMove = jogadas[0]!;
+  let bestScore = -Infinity;
+  for (const move of jogadas) {
+    let score = 10_000;
+    if (verificarCapturas(state.tabuleiro, move, corJogador).length === 0) {
+      const board = state.tabuleiro.map(row => [...row]);
+      boardRow(board, move.linha)[move.coluna] = corJogador;
+      score = 0;
+      for (const group of gruposNossosEmAtari) {
+        const first = group.pedras[0];
+        if (!first) throw new TypeError('Group stone is missing.');
+        if ((encontrarGrupo(board, first)?.liberdades.length ?? 0) > 1) score += 500;
       }
-    }
-
-    // 3. ALTA PRIORIDADE: Colocar grupos adversários em atari
-    const tabuleiroSimulado = state.tabuleiro.map(linha => [...linha]);
-    boardRow(tabuleiroSimulado, jogada.linha)[jogada.coluna] = corJogador;
-    const gruposAdversariosEmAtari = encontrarGruposEmAtari(tabuleiroSimulado, corAdversario);
-    pontuacao += gruposAdversariosEmAtari.length * 200;
-
-    // 4. Maximizar liberdades dos nossos grupos
-    const grupoNovo = encontrarGrupo(tabuleiroSimulado, jogada);
-    if (grupoNovo) {
-      pontuacao += grupoNovo.liberdades.length * 10;
-    }
-
-    // 5. Minimizar liberdades dos grupos adversários
-    const gruposAdversarios = encontrarTodosGrupos(tabuleiroSimulado, corAdversario);
-    for (const grupo of gruposAdversarios) {
-      // Menos liberdades do adversário = melhor
-      pontuacao += (4 - grupo.liberdades.length) * 5;
-    }
-
-    // 6. Preferir centro no início do jogo
-    const centro = TAMANHO_TABULEIRO / 2;
-    const distanciaCentro = Math.abs(jogada.linha - centro) + Math.abs(jogada.coluna - centro);
-    pontuacao -= distanciaCentro * 2;
-
-    // 7. Conectividade: preferir jogar adjacente às próprias pedras
-    for (const vizinho of getVizinhos(jogada)) {
-      if (boardRow(state.tabuleiro, vizinho.linha)[vizinho.coluna] === corJogador) {
-        pontuacao += 15;
+      score += (encontrarGrupo(board, move)?.liberdades.length ?? 0) * 10;
+      for (const group of encontrarTodosGrupos(board, corAdversario)) {
+        const liberties = group.liberdades.length;
+        score += (4 - liberties) * 5 + (liberties === 1 ? 200 : 0);
       }
-    }
 
-    // 8. Evitar formas más (triângulo vazio, etc.) - simplificado
-    // Penalizar jogadas que criam formas ineficientes
-    let vizinhosVazios = 0;
-    let vizinhosAmigos = 0;
-    for (const vizinho of getVizinhos(jogada)) {
-      if (boardRow(state.tabuleiro, vizinho.linha)[vizinho.coluna] === 'vazia') {
-        vizinhosVazios++;
-      } else if (boardRow(state.tabuleiro, vizinho.linha)[vizinho.coluna] === corJogador) {
-        vizinhosAmigos++;
+      let adjacentEmpty = 0, adjacentOwn = 0;
+      for (const pos of getVizinhos(move)) {
+        const cell = boardRow(state.tabuleiro, pos.linha)[pos.coluna];
+        if (cell === 'vazia') adjacentEmpty++;
+        if (cell === corJogador) adjacentOwn++;
       }
+      const center = TAMANHO_TABULEIRO / 2;
+      score -= (Math.abs(move.linha - center) + Math.abs(move.coluna - center)) * 2;
+      score += adjacentOwn * 15;
+      if (adjacentOwn >= 2 && adjacentEmpty <= 1) score -= 20;
+      score += Math.random() * 5;
     }
-    // Triângulo vazio: muitos vizinhos amigos mas poucos vazios
-    if (vizinhosAmigos >= 2 && vizinhosVazios <= 1) {
-      pontuacao -= 20;
+    if (score > bestScore) {
+      bestScore = score;
+      bestMove = move;
     }
-
-    // Adicionar aleatoriedade
-    pontuacao += Math.random() * 5;
-
-    return { jogada, pontuacao };
-  });
-
-  // Ordenar por pontuação
-  jogadasAvaliadas.sort((a, b) => b.pontuacao - a.pontuacao);
-
-  // Escolher a melhor jogada
-  const melhorAvaliacao = jogadasAvaliadas[0];
-  if (melhorAvaliacao === undefined) throw new TypeError('Evaluated move is missing.');
-  const melhorJogada = melhorAvaliacao.jogada;
-
-  return colocarPedra(state, melhorJogada);
+  }
+  return colocarPedra(state, bestMove);
 }
 

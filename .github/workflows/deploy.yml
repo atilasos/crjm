@@ -57,10 +57,10 @@ jobs:
             ~/.cargo/registry/index/
             ~/.cargo/registry/cache/
             ~/.cargo/git/db/
-            wasm/dominorio_ai/target/
-          key: ${{ runner.os }}-cargo-${{ hashFiles('wasm/**/Cargo.lock') }}
+            wasm/.target-shared/
+          key: ${{ runner.os }}-cargo-shared-${{ hashFiles('wasm/**/Cargo.lock') }}
           restore-keys: |
-            ${{ runner.os }}-cargo-
+            ${{ runner.os }}-cargo-shared-
 
       - name: Install wasm-bindgen-cli
         env:

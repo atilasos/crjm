@@ -12,17 +12,18 @@ function limitItems<T>(items: T[], max: number): T[] {
 }
 
 function normalizeExplainText(text: string): string {
+  const wellFormed = text.toWellFormed();
   // Empty stays empty: each game UI renders `explainText || <localised fallback>`.
-  if (text.length <= AI_RESPONSE_V1_LIMITS.explainText) return text;
+  if (wellFormed.length <= AI_RESPONSE_V1_LIMITS.explainText) return wellFormed;
 
   const maxPrefixLength = AI_RESPONSE_V1_LIMITS.explainText - 1;
-  const trimmed = text.trimStart();
+  const trimmed = wellFormed.trimStart();
   const prefix = trimmed.slice(0, maxPrefixLength);
   const completeWords = /\S/.test(trimmed.charAt(maxPrefixLength))
     ? prefix.replace(/\s+\S*$/, '')
     : prefix;
   // A single word may exceed the budget. Keep its prefix without splitting a surrogate pair.
-  return (completeWords || prefix).trimEnd().replace(/[\uD800-\uDBFF]$/, '') + '…';
+  return (completeWords || prefix).trimEnd().replace(/[\uD800-\uDBFF]$/, '').toWellFormed() + '…';
 }
 
 export function normalizeAIResponseV1<T extends AIResponseV1<unknown, unknown>>(r: T): T {
@@ -62,6 +63,9 @@ export function aiResponseV1Violations(r: AIResponseV1<unknown, unknown>): strin
   }
   if (r.explainText.length > limits.explainText) {
     violations.push(`explainText must contain at most ${limits.explainText} characters`);
+  }
+  if (!r.explainText.isWellFormed()) {
+    violations.push('explainText must contain well-formed UTF-16');
   }
   if ((r.criticalThreats?.length ?? 0) > limits.criticalThreats) {
     violations.push(`criticalThreats must contain at most ${limits.criticalThreats} entries`);

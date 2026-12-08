@@ -14,6 +14,14 @@ pub fn adjacent(bits: u128) -> u128 {
     horizontal(bits) | (bits >> SIZE) | ((bits << SIZE) & FULL_MASK)
 }
 
+pub fn two_empty_neighbours(empty: u128) -> u128 {
+    let left = (empty & !LEFT) >> 1;
+    let right = (empty & !RIGHT) << 1;
+    let above = empty >> SIZE;
+    let below = empty << SIZE;
+    (left & right) | (above & below) | ((left | right) & (above | below))
+}
+
 pub fn take_point(bits: &mut u128) -> u8 {
     let point = bits.trailing_zeros() as u8;
     *bits &= *bits - 1;

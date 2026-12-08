@@ -1,7 +1,7 @@
 import { boardRow } from '../board-row';
 import { 
   type NexState, type Celula, type Posicao, type Acao, type AcaoColocacao, type AcaoSubstituicao, 
-  type AcaoEmCurso, type TipoAcao, LADO_TABULEIRO, posToKey 
+  type AcaoEmCurso, type TipoAcao, LADO_TABULEIRO
 } from './types';
 import type { GameMode, GameStatus, Player } from '../../types';
 
@@ -17,6 +17,27 @@ const DIRECOES_HEX = [
   { dx: 1, dy: -1 },  // Nordeste (diagonal)
   { dx: -1, dy: 1 },  // Sudoeste (diagonal)
 ];
+
+const SIZE = LADO_TABULEIRO;
+const CELLS = SIZE * SIZE;
+const xOf = Uint8Array.from({ length: CELLS }, (_, index) => Math.floor(index / SIZE));
+const yOf = Uint8Array.from({ length: CELLS }, (_, index) => index % SIZE);
+const neighbors = Array.from({ length: CELLS }, (_, index) => {
+  const x = xOf[index]!, y = yOf[index]!;
+  return getVizinhos({ x, y }).map(pos => pos.x * SIZE + pos.y);
+});
+const reached = new Uint32Array(CELLS);
+const queue = new Uint8Array(CELLS);
+let visitStamp = 0;
+
+function startVisit(): number {
+  visitStamp = (visitStamp + 1) >>> 0;
+  if (visitStamp === 0) {
+    reached.fill(0);
+    visitStamp = 1;
+  }
+  return visitStamp;
+}
 
 // Obter vizinhos de uma posição
 function getVizinhos(pos: Posicao): Posicao[] {
@@ -85,54 +106,25 @@ export function getCorJogador(state: NexState, jogador: Player): 'preta' | 'bran
 //   - Preto: conecta Noroeste (y=0) a Sudeste (y=10)
 //   - Branco: conecta Sudoeste (x=0) a Nordeste (x=10)
 export function verificarVitoria(tabuleiro: Celula[][], cor: 'preta' | 'branca'): boolean {
-  const visitadas = new Set<string>();
-  
-  // Determinar margens de início e fim
-  let posicoesInicio: Posicao[];
-  let isMargeFim: (pos: Posicao) => boolean;
-  
-  if (cor === 'preta') {
-    // Preto: conecta Noroeste (y=0) a Sudeste (y=10)
-    posicoesInicio = [];
-    for (let x = 0; x < LADO_TABULEIRO; x++) {
-      if (boardRow(tabuleiro, x)[0] === cor) {
-        posicoesInicio.push({ x, y: 0 });
-      }
-    }
-    isMargeFim = (pos) => pos.y === LADO_TABULEIRO - 1;
-  } else {
-    // Branco: conecta Sudoeste (x=0) a Nordeste (x=10)
-    posicoesInicio = [];
-    for (let y = 0; y < LADO_TABULEIRO; y++) {
-      if (boardRow(tabuleiro, 0)[y] === cor) {
-        posicoesInicio.push({ x: 0, y });
-      }
-    }
-    isMargeFim = (pos) => pos.x === LADO_TABULEIRO - 1;
+  const mark = startVisit();
+  const black = cor === 'preta';
+  const goal = black ? yOf : xOf;
+  let length = 0;
+  for (let i = 0; i < SIZE; i++) {
+    if ((black ? boardRow(tabuleiro, i)[0] : boardRow(tabuleiro, 0)[i]) !== cor) continue;
+    const index = black ? i * SIZE : i;
+    reached[index] = mark;
+    queue[length++] = index;
   }
-  
-  // BFS para verificar conexão
-  const fila: Posicao[] = [...posicoesInicio];
-  for (const pos of posicoesInicio) {
-    visitadas.add(posToKey(pos));
-  }
-  
-  while (fila.length > 0) {
-    const atual = fila.shift()!;
-    
-    if (isMargeFim(atual)) {
-      return true; // Encontrou caminho!
-    }
-    
-    for (const vizinho of getVizinhos(atual)) {
-      const key = posToKey(vizinho);
-      if (!visitadas.has(key) && boardRow(tabuleiro, vizinho.x)[vizinho.y] === cor) {
-        visitadas.add(key);
-        fila.push(vizinho);
-      }
+  for (let i = 0; i < length; i++) {
+    const index = queue[i]!;
+    if (goal[index] === SIZE - 1) return true;
+    for (const next of neighbors[index]!) {
+      if (reached[next] === mark || boardRow(tabuleiro, xOf[next]!)[yOf[next]!] !== cor) continue;
+      reached[next] = mark;
+      queue[length++] = next;
     }
   }
-  
   return false;
 }
 
@@ -228,39 +220,20 @@ export function selecionarTipoAcao(state: NexState, tipo: TipoAcao): NexState {
   };
 }
 
-// Adicionar posição à ação em curso
 export function adicionarPosicaoAcao(state: NexState, pos: Posicao, tipoSelecao: 'propria' | 'neutra'): NexState {
   const acao = state.acaoEmCurso;
-  
   if (acao.tipo === 'colocacao') {
-    if (tipoSelecao === 'propria' && acao.posPropria === null) {
-      return {
-        ...state,
-        acaoEmCurso: { ...acao, posPropria: pos },
-      };
-    } else if (tipoSelecao === 'neutra' && acao.posNeutra === null) {
-      return {
-        ...state,
-        acaoEmCurso: { ...acao, posNeutra: pos },
-      };
-    }
-  } else if (acao.tipo === 'substituicao') {
+    const field = tipoSelecao === 'propria' ? 'posPropria' : 'posNeutra';
+    if (acao[field] === null) return { ...state, acaoEmCurso: { ...acao, [field]: pos } };
+  }
+  if (acao.tipo === 'substituicao') {
     if (tipoSelecao === 'neutra' && acao.neutrasParaProprias.length < 2) {
-      return {
-        ...state,
-        acaoEmCurso: { 
-          ...acao, 
-          neutrasParaProprias: [...acao.neutrasParaProprias, pos] 
-        },
-      };
-    } else if (tipoSelecao === 'propria' && acao.propriaParaNeutra === null) {
-      return {
-        ...state,
-        acaoEmCurso: { ...acao, propriaParaNeutra: pos },
-      };
+      return { ...state, acaoEmCurso: { ...acao, neutrasParaProprias: [...acao.neutrasParaProprias, pos] } };
+    }
+    if (tipoSelecao === 'propria' && acao.propriaParaNeutra === null) {
+      return { ...state, acaoEmCurso: { ...acao, propriaParaNeutra: pos } };
     }
   }
-  
   return state;
 }
 
@@ -297,24 +270,17 @@ export function converterAcaoEmCurso(acao: AcaoEmCurso): Acao | null {
   return null;
 }
 
-// Executar ação completa
-export function executarAcao(state: NexState): NexState {
-  const acao = converterAcaoEmCurso(state.acaoEmCurso);
-  if (!acao) return state;
-  
-  if (acao.tipo === 'colocacao') {
-    return executarColocacao(state, acao);
-  } else {
-    return executarSubstituicao(state, acao);
-  }
+function aplicarAcao(state: NexState, acao: Acao): NexState {
+  return acao.tipo === 'colocacao' ? executarColocacao(state, acao) : executarSubstituicao(state, acao);
 }
 
-// Cancelar ação em curso
+export function executarAcao(state: NexState): NexState {
+  const acao = converterAcaoEmCurso(state.acaoEmCurso);
+  return acao ? aplicarAcao(state, acao) : state;
+}
+
 export function cancelarAcao(state: NexState): NexState {
-  return {
-    ...state,
-    acaoEmCurso: criarAcaoEmCursoVazia(),
-  };
+  return { ...state, acaoEmCurso: criarAcaoEmCursoVazia() };
 }
 
 // Verificar se substituição é possível (existem 2+ neutras e 1+ próprias)
@@ -323,34 +289,26 @@ export function podeSubstituir(tabuleiro: Celula[][], jogador: Player, swapEfetu
     !swapEfetuado
       ? (jogador === 'jogador1' ? 'preta' : 'branca')
       : (jogador === 'jogador1' ? 'branca' : 'preta');
-  let numNeutras = 0;
-  let numProprias = 0;
-  
-  for (let x = 0; x < LADO_TABULEIRO; x++) {
-    const coluna = tabuleiro[x];
-    if (coluna === undefined) throw new TypeError('Nex board column is missing.');
-    for (let y = 0; y < LADO_TABULEIRO; y++) {
-      if (coluna[y] === 'neutra') numNeutras++;
-      if (coluna[y] === corJogador) numProprias++;
+  let neutral = 0;
+  let own = false;
+  let possible = false;
+  for (let x = 0; x < SIZE; x++) {
+    const column = boardRow(tabuleiro, x);
+    if (possible) continue;
+    for (let y = 0; y < SIZE; y++) {
+      const cell = column[y];
+      if (cell === 'neutra') neutral++;
+      else if (cell === corJogador) own = true;
+      if (neutral >= 2 && own) {
+        possible = true;
+        break;
+      }
     }
   }
-  
-  return numNeutras >= 2 && numProprias >= 1;
+  return possible;
 }
 
 // Contar casas vazias
-function contarCasasVazias(tabuleiro: Celula[][]): number {
-  let count = 0;
-  for (let x = 0; x < LADO_TABULEIRO; x++) {
-    const coluna = tabuleiro[x];
-    if (coluna === undefined) throw new TypeError('Nex board column is missing.');
-    for (let y = 0; y < LADO_TABULEIRO; y++) {
-      if (coluna[y] === 'vazia') count++;
-    }
-  }
-  return count;
-}
-
 function getPosicoesComCelula(tabuleiro: Celula[][], celula: Celula): Posicao[] {
   const posicoes: Posicao[] = [];
   for (let x = 0; x < LADO_TABULEIRO; x++) {
@@ -416,85 +374,62 @@ export function resolverFinalRaro(state: NexState): NexState | null {
 
 // Verificar se colocação é possível (2+ casas vazias)
 export function podeColocar(tabuleiro: Celula[][]): boolean {
-  return contarCasasVazias(tabuleiro) >= 2;
+  let empty = 0;
+  for (let x = 0; x < SIZE; x++) {
+    const column = boardRow(tabuleiro, x);
+    if (empty === 2) continue;
+    for (let y = 0; y < SIZE; y++) {
+      if (column[y] === 'vazia' && ++empty === 2) break;
+    }
+  }
+  return empty === 2;
 }
 
-// Calcular distância mínima para conectar (heurística para IA)
+const BUCKETS = 101;
+const heads = new Int16Array(BUCKETS);
+const links = new Int16Array(CELLS);
+
+// Costs depend only on the entered cell. The first relaxation is therefore
+// optimal, so each cell enters the circular priority queue at most once.
 function calcularDistanciaMinima(tabuleiro: Celula[][], cor: 'preta' | 'branca'): number {
-  // Usar BFS com custo para encontrar caminho mínimo
-  // Custo 0 para própria cor, 1 para vazia/neutra, infinito para adversário
-  
-  const custos = new Map<string, number>();
-  const visitadas = new Set<string>();
-  
-  // Determinar margens
-  let posicoesInicio: Posicao[];
-  let isMargeFim: (pos: Posicao) => boolean;
-  
-  if (cor === 'preta') {
-    // Pretas: conecta y=0 (NW) a y=10 (SE)
-    posicoesInicio = [];
-    for (let x = 0; x < LADO_TABULEIRO; x++) {
-      posicoesInicio.push({ x, y: 0 });
-    }
-    isMargeFim = (pos) => pos.y === LADO_TABULEIRO - 1;
-  } else {
-    // Brancas: conecta x=0 (SW) a x=10 (NE)
-    posicoesInicio = [];
-    for (let y = 0; y < LADO_TABULEIRO; y++) {
-      posicoesInicio.push({ x: 0, y });
-    }
-    isMargeFim = (pos) => pos.x === LADO_TABULEIRO - 1;
+  const mark = startVisit();
+  const black = cor === 'preta';
+  const goal = black ? yOf : xOf;
+  heads.fill(-1);
+
+  for (let i = 0; i < SIZE; i++) {
+    const index = black ? i * SIZE : i;
+    const cell = boardRow(tabuleiro, xOf[index]!)[yOf[index]!];
+    const bucket = cell === cor ? 0 : cell === 'vazia' || cell === 'neutra' ? 1 : 100;
+    reached[index] = mark;
+    links[index] = heads[bucket]!;
+    heads[bucket] = index;
   }
-  
-  // Inicializar com posições de início
-  const fila: Array<{ pos: Posicao; custo: number }> = [];
-  for (const pos of posicoesInicio) {
-    const celula = boardRow(tabuleiro, pos.x)[pos.y];
-    let custoInicial = 0;
-    if (celula === cor) custoInicial = 0;
-    else if (celula === 'vazia' || celula === 'neutra') custoInicial = 1;
-    else custoInicial = 100; // Adversário
-    
-    custos.set(posToKey(pos), custoInicial);
-    fila.push({ pos, custo: custoInicial });
-  }
-  
-  // Ordenar por custo
-  fila.sort((a, b) => a.custo - b.custo);
-  
-  while (fila.length > 0) {
-    const { pos, custo } = fila.shift()!;
-    const key = posToKey(pos);
-    
-    if (visitadas.has(key)) continue;
-    visitadas.add(key);
-    
-    if (isMargeFim(pos)) {
-      return custo;
+
+  let pending = SIZE;
+  let distance = 0;
+  let bucket = 0;
+  while (pending) {
+    const index = heads[bucket]!;
+    if (index < 0) {
+      distance++;
+      if (++bucket === BUCKETS) bucket = 0;
+      continue;
     }
-    
-    for (const vizinho of getVizinhos(pos)) {
-      const vizinhoKey = posToKey(vizinho);
-      if (visitadas.has(vizinhoKey)) continue;
-      
-      const celula = boardRow(tabuleiro, vizinho.x)[vizinho.y];
-      let custoPasso = 0;
-      if (celula === cor) custoPasso = 0;
-      else if (celula === 'vazia' || celula === 'neutra') custoPasso = 1;
-      else custoPasso = 100;
-      
-      const novoCusto = custo + custoPasso;
-      const custoAtual = custos.get(vizinhoKey) ?? Infinity;
-      
-      if (novoCusto < custoAtual) {
-        custos.set(vizinhoKey, novoCusto);
-        fila.push({ pos: vizinho, custo: novoCusto });
-        fila.sort((a, b) => a.custo - b.custo);
-      }
+    heads[bucket] = links[index]!;
+    pending--;
+    if (goal[index] === SIZE - 1) return distance;
+    for (const next of neighbors[index]!) {
+      if (reached[next] === mark) continue;
+      const cell = boardRow(tabuleiro, xOf[next]!)[yOf[next]!];
+      let target = bucket + (cell === cor ? 0 : cell === 'vazia' || cell === 'neutra' ? 1 : 100);
+      if (target >= BUCKETS) target -= BUCKETS;
+      reached[next] = mark;
+      links[next] = heads[target]!;
+      heads[target] = next;
+      pending++;
     }
   }
-  
   return Infinity;
 }
 
@@ -530,62 +465,36 @@ export function jogadaComputador(state: NexState): NexState {
     }
   }
   
-  // PRIORIDADE MÁXIMA: Verificar se há jogada vencedora imediata
-  if (podeColocar(state.tabuleiro)) {
+  const tabTemp = state.tabuleiro.map(column => [...column]);
+  if (vazias.length >= 2) {
     for (const posPropria of vazias) {
-      // Simular colocação apenas da peça própria para verificar vitória
-      const tabTemp = state.tabuleiro.map(l => [...l]);
-      boardRow(tabTemp, posPropria.x)[posPropria.y] = corJogador;
-      
-      if (verificarVitoria(tabTemp, corJogador)) {
-        // Encontrar qualquer posição vazia para a neutra
-        for (const posNeutra of vazias) {
-          if (posToKey(posPropria) !== posToKey(posNeutra)) {
-            return executarColocacao(state, {
-              tipo: 'colocacao',
-              posPropria,
-              posNeutra,
-            });
-          }
-        }
+      const col = boardRow(tabTemp, posPropria.x);
+      col[posPropria.y] = corJogador;
+      const isWin = verificarVitoria(tabTemp, corJogador);
+      col[posPropria.y] = 'vazia';
+      if (isWin) {
+        const posNeutra = (vazias[0] === posPropria ? vazias[1] : vazias[0])!;
+        return executarColocacao(state, { tipo: 'colocacao', posPropria, posNeutra });
       }
     }
-  }
-  
-  // Avaliar colocações (com amostragem para performance)
-  if (podeColocar(state.tabuleiro)) {
-    // Amostrar para performance
-    const amostra = vazias.length > 15 
-      ? vazias.filter((_, i) => i % Math.ceil(vazias.length / 15) === 0)
-      : vazias;
-    
-    for (const posPropria of amostra) {
+
+    const step = Math.ceil(vazias.length / 15);
+    const distAdvAntesNeutra = calcularDistanciaMinima(state.tabuleiro, corAdversario);
+    const centro = SIZE / 2;
+    for (let i = 0; i < vazias.length; i += step) {
+      const posPropria = vazias[i]!;
+      const column = boardRow(tabTemp, posPropria.x);
+      column[posPropria.y] = corJogador;
+      // Neutral and empty cells have the same cost for either color.
+      const distMinha = calcularDistanciaMinima(tabTemp, corJogador);
+      const distAdv = calcularDistanciaMinima(tabTemp, corAdversario);
+      column[posPropria.y] = 'vazia';
+      const distCentro = Math.abs(posPropria.x - centro) + Math.abs(posPropria.y - centro);
+      const base = (distAdv - distMinha) * 10 - distCentro * 0.5 + (distAdv > distAdvAntesNeutra ? 5 : 0);
+
       for (const posNeutra of vazias) {
-        if (posToKey(posPropria) === posToKey(posNeutra)) continue;
-        
-        // Simular
-        const tabTemp = state.tabuleiro.map(l => [...l]);
-        boardRow(tabTemp, posPropria.x)[posPropria.y] = corJogador;
-        boardRow(tabTemp, posNeutra.x)[posNeutra.y] = 'neutra';
-        
-        const distMinha = calcularDistanciaMinima(tabTemp, corJogador);
-        const distAdv = calcularDistanciaMinima(tabTemp, corAdversario);
-        
-        let pontuacao = (distAdv - distMinha) * 10;
-        
-        // Bónus por jogar no centro no início
-        const centro = LADO_TABULEIRO / 2;
-        const distCentro = Math.abs(posPropria.x - centro) + Math.abs(posPropria.y - centro);
-        pontuacao -= distCentro * 0.5;
-        
-        // Usar neutra para bloquear adversário
-        const distAdvAntesNeutra = calcularDistanciaMinima(state.tabuleiro, corAdversario);
-        if (distAdv > distAdvAntesNeutra) {
-          pontuacao += 5; // Bom bloqueio
-        }
-        
-        pontuacao += Math.random() * 2;
-        
+        if (posPropria === posNeutra) continue;
+        const pontuacao = base + Math.random() * 2;
         if (pontuacao > melhorPontuacao) {
           melhorPontuacao = pontuacao;
           melhorAcao = { tipo: 'colocacao', posPropria, posNeutra };
@@ -593,7 +502,7 @@ export function jogadaComputador(state: NexState): NexState {
       }
     }
   }
-  
+
   // Avaliar substituições (se disponível e melhor que colocação)
   if (podeSubstituir(state.tabuleiro, state.jogadorAtual, state.swapEfetuado) && melhorPontuacao < 9000) {
     const neutras: Posicao[] = [];
@@ -606,16 +515,16 @@ export function jogadaComputador(state: NexState): NexState {
       }
     }
     
+    const sacrifices = proprias.slice(0, 5);
     // Amostrar combinações
     for (const [i, n1] of neutras.entries()) {
       if (i >= 10) break;
       for (const [j, n2] of neutras.entries()) {
         if (j >= 10) break;
         if (j <= i) continue;
-        for (const propria of proprias.slice(0, 5)) {
+        for (const propria of sacrifices) {
           
           // Simular
-          const tabTemp = state.tabuleiro.map(l => [...l]);
           boardRow(tabTemp, n1.x)[n1.y] = corJogador;
           boardRow(tabTemp, n2.x)[n2.y] = corJogador;
           boardRow(tabTemp, propria.x)[propria.y] = 'neutra';
@@ -631,6 +540,9 @@ export function jogadaComputador(state: NexState): NexState {
           
           const distMinha = calcularDistanciaMinima(tabTemp, corJogador);
           const distAdv = calcularDistanciaMinima(tabTemp, corAdversario);
+          boardRow(tabTemp, n1.x)[n1.y] = 'neutra';
+          boardRow(tabTemp, n2.x)[n2.y] = 'neutra';
+          boardRow(tabTemp, propria.x)[propria.y] = corJogador;
           
           let pontuacao = (distAdv - distMinha) * 10 - 2; // Penalidade pequena vs colocação
           pontuacao += Math.random() * 2;

@@ -1,10 +1,4 @@
-/**
- * Quelhas AI Client - inspirado no Dominório:
- * - Worker para não bloquear UI
- * - métricas para display
- * - presets de dificuldade
- */
-
+import { createGameWorker, searchBudget, WorkerRequests } from '../../atari-go/ai/worker-channel';
 import type { QuelhasState, Segmento } from '../types';
 import type { AIRequest, AIResponse, AIDifficulty, AIMetrics } from './types';
 import { DIFFICULTY_PRESETS, INITIAL_METRICS } from './types';
@@ -59,15 +53,7 @@ export interface AIRequestOverrides {
 export class QuelhasAIClient {
   private worker: QuelhasWorkerPort | null = null;
   private isReady = false;
-  private nextId = 1;
-  private pending = new Map<
-    number,
-    {
-      resolve: (m: Segmento | null) => void;
-      reject: (e: Error) => void;
-      runInline: () => Segmento | null;
-    }
-  >();
+  private readonly pending = new WorkerRequests<Extract<AIResponse, { type: 'result' }>, Segmento | null>();
   private currentMetrics: AIMetrics = { ...INITIAL_METRICS };
   private options: AIClientOptions;
 
@@ -78,14 +64,10 @@ export class QuelhasAIClient {
 
   private initWorker(): void {
     try {
-      if (this.options.workerFactory) {
-        this.worker = this.options.workerFactory();
-      } else try {
-        // Public workers have their own cache. Bump this revision when their code changes.
-        this.worker = new Worker(new URL('./ai/quelhas/quelhas.worker.js?v=tempo-20260915', import.meta.url), { type: 'module' });
-      } catch {
-        this.worker = new Worker(new URL('./quelhas.worker.ts', import.meta.url), { type: 'module' });
-      }
+      this.worker = this.options.workerFactory?.() ?? createGameWorker(
+        new URL('./ai/quelhas/quelhas.worker.js?v=perf-20261208', import.meta.url),
+        new URL('./quelhas.worker.ts', import.meta.url),
+      );
       this.worker.onmessage = (event: MessageEvent<AIResponse>) => this.onMessage(event.data);
       this.worker.onerror = () => this.fallbackToInline('worker-error');
       // Considerar pronto imediatamente: o worker sinaliza "ready" cedo e usa TS fallback se o WASM ainda estiver a carregar.
@@ -115,16 +97,7 @@ export class QuelhasAIClient {
     this.worker = null;
     this.isReady = true;
 
-    for (const [id, pending] of this.pending) {
-      this.pending.delete(id);
-      try {
-        pending.resolve(pending.runInline());
-      } catch (error) {
-        pending.reject(error instanceof Error ? error : new Error(String(error)));
-      }
-    }
-
-    // Opcional: manter log só em ambientes com consola
+    this.pending.fallback();
     console.warn?.('[QuelhasAI] Falling back to inline engine:', reason);
     this.options.onReady?.();
   }
@@ -136,39 +109,26 @@ export class QuelhasAIClient {
       return;
     }
 
-    if (msg.type === 'result') {
-      const p = this.pending.get(msg.id);
-      if (!p) return; // pode ter sido cancelado
-      this.pending.delete(msg.id);
+    if (msg.type === 'result') this.pending.receive(msg.id, msg);
+    if (msg.type === 'error') this.pending.reject(msg.id, new Error(msg.message), () => this.publish({ ...INITIAL_METRICS }));
+  }
 
-      this.currentMetrics = {
-        isThinking: false,
-        lastDepth: msg.depthReached,
-        lastNodes: msg.nodesSearched,
-        lastTimeMs: msg.elapsedMs,
-        lastTTHitRate: msg.ttHitRate,
-        lastScore: msg.score,
-        fromBook: msg.fromBook,
-        lastEngine: msg.engine,
-        lastUsedWasm: msg.usedWasm,
-      };
-      this.options.onMetricsUpdate?.(this.currentMetrics);
+  private publish(metrics: AIMetrics): void {
+    this.currentMetrics = metrics;
+    this.options.onMetricsUpdate?.(metrics);
+  }
 
-      p.resolve(msg.bestMove);
-      return;
-    }
-
-    if (msg.type === 'error') {
-      if (msg.id !== undefined) {
-        const p = this.pending.get(msg.id);
-        if (p) {
-          this.pending.delete(msg.id);
-          this.currentMetrics = { ...INITIAL_METRICS };
-          this.options.onMetricsUpdate?.(this.currentMetrics);
-          p.reject(new Error(msg.message));
-        }
-      }
-    }
+  private report(
+    result: ReturnType<typeof searchBestMove>,
+    lastEngine: AIMetrics['lastEngine'],
+    lastUsedWasm: AIMetrics['lastUsedWasm'],
+  ): Segmento | null {
+    this.publish({
+      isThinking: false, lastDepth: result.depthReached, lastNodes: result.nodesSearched,
+      lastTimeMs: result.elapsedMs, lastTTHitRate: result.ttHitRate, lastScore: result.score,
+      fromBook: result.fromBook, lastEngine, lastUsedWasm,
+    });
+    return result.bestMove;
   }
 
   async getBestMove(
@@ -176,78 +136,24 @@ export class QuelhasAIClient {
     difficulty: AIDifficulty = 'hard',
     overrides: AIRequestOverrides = {},
   ): Promise<Segmento | null> {
-    const minhaOrientacao = getOrientacaoJogador(state, state.jogadorAtual);
-    const orientacaoAdv = getOrientacaoJogador(
-      state,
-      state.jogadorAtual === 'jogador1' ? 'jogador2' : 'jogador1'
-    );
-
-    this.currentMetrics = { ...this.currentMetrics, isThinking: true };
-    this.options.onMetricsUpdate?.(this.currentMetrics);
-
+    const { tabuleiro, jogadorAtual } = state;
+    const orientacaoIA = getOrientacaoJogador(state, jogadorAtual);
+    const orientacaoAdv = getOrientacaoJogador(state, jogadorAtual === 'jogador1' ? 'jogador2' : 'jogador1');
     const preset = DIFFICULTY_PRESETS[difficulty];
-    const timeBudgetMs =
-      typeof overrides.timeBudgetMs === 'number' && Number.isFinite(overrides.timeBudgetMs)
-        ? Math.max(1, Math.trunc(overrides.timeBudgetMs))
-        : preset.timeBudgetMs;
+    const timeBudgetMs = searchBudget(overrides.timeBudgetMs, preset.timeBudgetMs);
+    const runInline = () => this.report(
+      searchBestMove(tabuleiro, orientacaoIA, { ...preset, timeBudgetMs }), 'ts-fallback', false,
+    );
+    this.publish({ ...this.currentMetrics, isThinking: true });
 
-    if (!this.worker) {
-      const result = searchBestMove(state.tabuleiro, minhaOrientacao, {
-        ...preset,
-        timeBudgetMs,
-      });
-      this.currentMetrics = {
-        isThinking: false,
-        lastDepth: result.depthReached,
-        lastNodes: result.nodesSearched,
-        lastTimeMs: result.elapsedMs,
-        lastTTHitRate: result.ttHitRate,
-        lastScore: result.score,
-        fromBook: result.fromBook,
-        lastEngine: 'ts-fallback',
-        lastUsedWasm: false,
-      };
-      this.options.onMetricsUpdate?.(this.currentMetrics);
-      return result.bestMove;
-    }
-
-    const id = this.nextId++;
-    const req: AIRequest = {
-      type: 'search',
-      id,
-      tabuleiro: state.tabuleiro,
-      orientacaoIA: minhaOrientacao,
-      orientacaoAdv,
-      timeBudgetMs,
-      difficulty,
-    };
-
-    return new Promise((resolve, reject) => {
-      this.pending.set(id, {
-        resolve,
-        reject,
-        runInline: () => {
-          const result = searchBestMove(state.tabuleiro, minhaOrientacao, {
-            ...preset,
-            timeBudgetMs,
-          });
-          this.currentMetrics = {
-            isThinking: false,
-            lastDepth: result.depthReached,
-            lastNodes: result.nodesSearched,
-            lastTimeMs: result.elapsedMs,
-            lastTTHitRate: result.ttHitRate,
-            lastScore: result.score,
-            fromBook: result.fromBook,
-            lastEngine: 'ts-fallback',
-            lastUsedWasm: false,
-          };
-          this.options.onMetricsUpdate?.(this.currentMetrics);
-          return result.bestMove;
-        },
-      });
-      this.worker!.postMessage(req);
-    });
+    const worker = this.worker;
+    if (!worker) return runInline();
+    return this.pending.send(
+      (id) => worker.postMessage({ type: 'search', id, tabuleiro, orientacaoIA, orientacaoAdv, timeBudgetMs, difficulty }),
+      (msg) => this.report(msg, msg.engine, msg.usedWasm),
+      runInline,
+      () => this.fallbackToInline('worker-post-error'),
+    );
   }
 
   private serverGeneration = 0;
@@ -264,8 +170,7 @@ export class QuelhasAIClient {
     const started = performance.now();
     const solved = trySolveEndgameMove(state.tabuleiro, getOrientacaoJogador(state, state.jogadorAtual), 50);
     if (solved) {
-      this.currentMetrics = { ...INITIAL_METRICS, lastEngine: 'exact-endgame', lastTimeMs: performance.now() - started };
-      this.options.onMetricsUpdate?.(this.currentMetrics);
+      this.publish({ ...INITIAL_METRICS, lastEngine: 'exact-endgame', lastTimeMs: performance.now() - started });
       return solved;
     }
     const controller = new AbortController();
@@ -273,13 +178,7 @@ export class QuelhasAIClient {
     const serverMove = await this.tryServerMove(state, overrides, controller.signal, generation);
     if (generation !== this.serverGeneration) return null;
     if (serverMove) {
-      this.currentMetrics = {
-        ...this.currentMetrics,
-        isThinking: false,
-        lastEngine: 'server-nn',
-        lastUsedWasm: false,
-      };
-      this.options.onMetricsUpdate?.(this.currentMetrics);
+      this.publish({ ...this.currentMetrics, isThinking: false, lastEngine: 'server-nn', lastUsedWasm: false });
       return serverMove;
     }
     return this.getBestMove(state, 'master', overrides);
@@ -354,12 +253,8 @@ export class QuelhasAIClient {
       this.worker?.terminate();
       this.worker = null;
     }
-    for (const [id, p] of this.pending) {
-      this.pending.delete(id);
-      p.reject(new Error('cancelled'));
-    }
-    this.currentMetrics = { ...INITIAL_METRICS };
-    this.options.onMetricsUpdate?.(this.currentMetrics);
+    this.pending.cancel(new Error('cancelled'));
+    this.publish({ ...INITIAL_METRICS });
     if (restartWorker) this.initWorker();
   }
 

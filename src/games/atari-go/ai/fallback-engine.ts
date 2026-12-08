@@ -1,16 +1,19 @@
 import type { DifficultyLevel } from '../../../ai-core/types';
 import {
   calcularJogadasValidas,
+  criarTabuleiroInicial,
   colocarPedra,
   encontrarGrupo,
   encontrarGruposEmAtari,
   reservaEsgotada,
+  verificarCapturas,
 } from '../logic';
 import {
   REGRAS_CRJM_2027,
   type AtariGoRulesVersion,
   type AtariGoState,
   type Celula,
+  TAMANHO_TABULEIRO,
   type Posicao,
 } from '../types';
 import type { AtariGoPackedState } from './types';
@@ -46,12 +49,12 @@ export interface FallbackOptions {
   timeBudgetMs?: number;
 }
 
-function idxToPos(index: number): Posicao {
-  return { linha: Math.floor(index / 9), coluna: index % 9 };
+export function idxToPos(index: number): Posicao {
+  return { linha: Math.floor(index / TAMANHO_TABULEIRO), coluna: index % TAMANHO_TABULEIRO };
 }
 
-function posToIdx(pos: Posicao): number {
-  return pos.linha * 9 + pos.coluna;
+export function posToIdx(pos: Posicao): number {
+  return pos.linha * TAMANHO_TABULEIRO + pos.coluna;
 }
 
 function makeRng(seed: number): () => number {
@@ -87,45 +90,31 @@ function capturePoints(tabuleiro: Celula[][], cor: 'preta' | 'branca'): Set<numb
   return points;
 }
 
-/** Tabuleiro depois de `move` (jogada não capturante: nada é removido). */
-function withStone(tabuleiro: Celula[][], move: Posicao, cor: 'preta' | 'branca'): Celula[][] {
-  const next = tabuleiro.map((row) => [...row]);
-  next[move.linha]![move.coluna] = cor;
-  return next;
-}
-
-/**
- * Depois de `move` (não capturante), o adversário não tem captura imediata?
- * Sob `crjm-2027`, um adversário sem pedras já não pode jogar (empate), logo
- * a jogada também é segura.
- */
-function leavesNoCapture(
-  state: AtariGoState,
-  move: Posicao,
-  ownColor: 'preta' | 'branca',
-): boolean {
-  const after = withStone(state.tabuleiro, move, ownColor);
-  if (encontrarGruposEmAtari(after, ownColor).length === 0) return true;
-  return reservaEsgotada(after, opponent(state.jogadorAtual), state.rulesVersion);
-}
-
-function scoreMove(state: AtariGoState, move: Posicao): { score: number; next: AtariGoState } {
-  const next = colocarPedra(state, move);
-  const ownColor = getColor(state.jogadorAtual);
+function scoreMove(
+  state: AtariGoState, board: Celula[][], move: Posicao, ownColor: 'preta' | 'branca', exhausted: boolean,
+): number {
   const opponentColor = ownColor === 'preta' ? 'branca' : 'preta';
-  const winningStatus = state.jogadorAtual === 'jogador1' ? 'vitoria-jogador1' : 'vitoria-jogador2';
-  if (next.estado === winningStatus) return { score: 100_000, next };
+  if (exhausted || state.tabuleiro[move.linha]?.[move.coluna] !== 'vazia') {
+    // Older callers may have cached a move list for a different position.
+    const next = colocarPedra(state, move);
+    const winningStatus = state.jogadorAtual === 'jogador1' ? 'vitoria-jogador1' : 'vitoria-jogador2';
+    return next.estado === winningStatus ? 100_000 : scorePlacement(next.tabuleiro, move, opponentColor);
+  }
+  if (verificarCapturas(board, move, ownColor).length) return 100_000;
 
-  const ownGroup = encontrarGrupo(next.tabuleiro, move);
-  const opponentAtari = encontrarGruposEmAtari(next.tabuleiro, opponentColor).length;
-  const score =
-    (ownGroup?.liberdades.length ?? 0) * 8 +
-    opponentAtari * 45 -
-    distanceToCenter(move) * 1.5;
-  return { score, next };
+  const row = board[move.linha]!;
+  row[move.coluna] = ownColor;
+  const value = scorePlacement(board, move, opponentColor);
+  row[move.coluna] = 'vazia';
+  return value;
 }
 
-function legalMovesOf(state: AtariGoState): Posicao[] {
+function scorePlacement(board: Celula[][], move: Posicao, opponent: 'preta' | 'branca'): number {
+  return (encontrarGrupo(board, move)?.liberdades.length ?? 0) * 8
+    + encontrarGruposEmAtari(board, opponent).length * 45 - distanceToCenter(move) * 1.5;
+}
+
+export function legalMovesOf(state: AtariGoState): Posicao[] {
   if (state.estado !== 'a-jogar') return [];
   return state.jogadasValidas.length > 0
     ? state.jogadasValidas
@@ -150,35 +139,44 @@ export function chooseFallbackMoveIndex(
     input.jogadasValidas.length > 0 ? input : { ...input, jogadasValidas: legalMoves };
 
   const ownColor = getColor(state.jogadorAtual);
+  const captures = capturePoints(state.tabuleiro, ownColor);
+  let winning = Infinity;
+  for (const move of legalMoves) {
+    const index = posToIdx(move);
+    if (captures.has(index) && index < winning) winning = index;
+  }
+  if (winning < Infinity) return winning;
+
   const legalSorted = [...legalMoves].sort(
     (a, b) => distanceToCenter(a) - distanceToCenter(b) || posToIdx(a) - posToIdx(b),
   );
-
-  // 1. Capturar já (vitória imediata) — sobre TODAS as jogadas legais.
-  const captures = capturePoints(state.tabuleiro, ownColor);
-  const winning = legalSorted.filter((move) => captures.has(posToIdx(move)));
-  if (winning.length > 0) {
-    return posToIdx([...winning].sort((a, b) => posToIdx(a) - posToIdx(b))[0]!);
-  }
-
   // 2/3. Defesa e não oferecer capturas — também sobre TODAS as jogadas legais.
+  const board = state.tabuleiro.map(row => [...row]);
   let candidates = legalSorted;
   if (policy.safety !== 'capture') {
     const ownInAtari = encontrarGruposEmAtari(state.tabuleiro, ownColor).length > 0;
     if (policy.safety === 'avoid' || ownInAtari) {
-      const safe = legalSorted.filter((move) => leavesNoCapture(state, move, ownColor));
+      const enemyExhausted = reservaEsgotada(board, opponent(state.jogadorAtual), state.rulesVersion);
+      const safe = enemyExhausted ? legalSorted : legalSorted.filter(move => {
+        const row = board[move.linha]!;
+        const previous = row[move.coluna]!;
+        row[move.coluna] = ownColor;
+        const answer = encontrarGruposEmAtari(board, ownColor).length === 0;
+        row[move.coluna] = previous;
+        return answer;
+      });
       if (safe.length > 0) candidates = safe;
     }
   }
 
   const budgetMs = Math.max(1, Math.trunc(options.timeBudgetMs ?? 500));
   const deadline = Date.now() + budgetMs;
-  const evaluated: Array<{ move: Posicao; score: number; next: AtariGoState }> = [];
+  const evaluated: Array<{ move: Posicao; score: number }> = [];
+  const ownExhausted = reservaEsgotada(board, state.jogadorAtual, state.rulesVersion);
 
   for (const move of candidates) {
     if (evaluated.length >= policy.evalCap || (evaluated.length > 0 && Date.now() >= deadline)) break;
-    const result = scoreMove(state, move);
-    evaluated.push({ move, score: result.score, next: result.next });
+    evaluated.push({ move, score: scoreMove(state, board, move, ownColor, ownExhausted) });
   }
 
   if (evaluated.length === 0) return posToIdx(candidates[0]!);
@@ -192,9 +190,7 @@ export function chooseFallbackMoveIndex(
 }
 
 export function unpackPackedState(packed: AtariGoPackedState): AtariGoState {
-  const tabuleiro: Celula[][] = Array.from({ length: 9 }, () =>
-    Array.from({ length: 9 }, () => 'vazia' as Celula)
-  );
+  const tabuleiro = criarTabuleiroInicial();
   for (let index = 0; index < packed.board.length; index++) {
     const pos = idxToPos(index);
     const value = packed.board[index];

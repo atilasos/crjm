@@ -65,13 +65,10 @@ impl TranspositionTable {
     
     /// Clear all entries
     pub fn clear(&mut self) {
-        for entry in &mut self.entries {
-            *entry = TTEntry::default();
-        }
-        self.hits = 0;
-        self.probes = 0;
+        self.entries.fill(TTEntry::default());
+        self.reset_stats();
     }
-    
+
     /// Reset statistics
     pub fn reset_stats(&mut self) {
         self.hits = 0;

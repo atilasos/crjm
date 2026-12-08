@@ -1,14 +1,8 @@
-import { selectReviewPattern } from '../../../ai-core/review-patterns';
+import { completeV1Response } from '../../atari-go/ai/v1-response';
 import { normalizeAIResponseV1 } from '../../../ai-core/v1-contract';
-import type {
-  AIRequestV1,
-  AIResponseV1,
-  AIMoveCandidate,
-  AICriticalThreat,
-  AIPedagogyV1,
-  DifficultyLevel,
-} from '../../../ai-core';
+import type { AIRequestV1, AIResponseV1, AIMoveCandidate, AICriticalThreat, AIPedagogyV1, DifficultyLevel } from '../../../ai-core';
 import { getDifficultyProfile } from '../../../ai-core/difficulty';
+import { rankTopMoves } from '../../../ai-core/v1-adapter-shared';
 import { calcularJogadasValidas, colocarPeca } from '../logic';
 import type { GatosCaesState, Posicao } from '../types';
 import { computeMove } from './ai-client';
@@ -47,17 +41,12 @@ export class GatosCaesV1Adapter {
     const topMoves = buildTopMoves(request.state, bestMove, legalMoves);
     const criticalThreats = buildCriticalThreats(request.state, topMoves);
 
-    return normalizeAIResponseV1({
-      version: '1.0',
-      requestId: request.requestId,
-      gameId: 'gatos-caes',
-      mode: request.mode,
+    return completeV1Response(request, 'gatos-caes', {
       bestMove,
       topMoves,
       explainText: buildExplainText(request.state, bestMove, topMoves),
       confidence: topMoves[0]?.confidence ?? 0.5,
       criticalThreats,
-      reviewPatternId: selectReviewPattern('gatos-caes', { criticalThreats }).id,
       pedagogy: buildPedagogy(request.state, legalMoves.length),
       stats: {
         elapsedMs: stats.timeMs,
@@ -111,12 +100,8 @@ function samePos(a: Posicao, b: Posicao): boolean {
   return a.linha === b.linha && a.coluna === b.coluna;
 }
 
-function simulateMove(state: GatosCaesState, move: Posicao): GatosCaesState {
-  return colocarPeca(state, move);
-}
-
 function estimateMoveScore(state: GatosCaesState, move: Posicao): number {
-  const simulated = simulateMove(state, move);
+  const simulated = colocarPeca(state, move);
   if (simulated.estado !== 'a-jogar') {
     return 10_000;
   }
@@ -145,7 +130,7 @@ function edgePenalty(move: Posicao): number {
 }
 
 function buildReason(state: GatosCaesState, move: Posicao): string {
-  const simulated = simulateMove(state, move);
+  const simulated = colocarPeca(state, move);
   if (simulated.estado !== 'a-jogar') {
     return 'Fecha já a partida: o adversário fica sem resposta.';
   }
@@ -158,46 +143,15 @@ function buildReason(state: GatosCaesState, move: Posicao): string {
   return 'Mantém mobilidade tua e limita as respostas do adversário.';
 }
 
-function buildTopMoves(
-  state: GatosCaesState,
-  bestMove: Posicao | null,
-  legalMoves: Posicao[],
-): AIMoveCandidate<Posicao>[] {
-  const ranked = [...legalMoves]
-    .map((move) => ({ move, score: estimateMoveScore(state, move) }))
-    .sort((a, b) => b.score - a.score);
-
-  const selected: Array<{ move: Posicao; score: number }> = [];
-  if (bestMove) {
-    const bestEntry = ranked.find((entry) => samePos(entry.move, bestMove));
-    if (bestEntry) {
-      selected.push(bestEntry);
-    } else {
-      selected.push({ move: bestMove, score: estimateMoveScore(state, bestMove) });
-    }
-  }
-
-  for (const entry of ranked) {
-    if (selected.length >= 3) break;
-    if (selected.some((item) => samePos(item.move, entry.move))) continue;
-    selected.push(entry);
-  }
-
-  const maxScore = selected[0]?.score ?? 1;
-  const minScore = selected[selected.length - 1]?.score ?? maxScore;
-
-  return selected.slice(0, 3).map((entry, index) => ({
-    move: entry.move,
-    rank: (index + 1) as 1 | 2 | 3,
-    score: entry.score,
-    confidence: normalizeConfidence(entry.score, maxScore, minScore),
-    reasonShort: buildReason(state, entry.move),
-  }));
-}
-
-function normalizeConfidence(score: number, max: number, min: number): number {
-  if (max === min) return 0.5;
-  return Number((((score - min) / (max - min)) * 0.5 + 0.45).toFixed(2));
+function buildTopMoves(state: GatosCaesState, bestMove: Posicao | null, legalMoves: Posicao[]): AIMoveCandidate<Posicao>[] {
+  return rankTopMoves({
+    candidates: legalMoves,
+    bestMove,
+    score: (move) => estimateMoveScore(state, move),
+    same: samePos,
+    reason: (move) => buildReason(state, move),
+    floor: 0.45,
+  });
 }
 
 function buildCriticalThreats(
@@ -260,7 +214,7 @@ function buildExplainText(
     return 'Procura a casa que preserve mais respostas do que as que entregas ao adversário.';
   }
 
-  const simulated = simulateMove(state, move);
+  const simulated = colocarPeca(state, move);
   if (simulated.estado !== 'a-jogar') {
     return 'Há uma casa que corta todas as respostas do adversário. Confirma qual fecha o turno sem quebrar a regra de adjacência.';
   }
