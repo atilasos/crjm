@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { auditSystemInvariants } from '../../../scripts/formal-verify';
+import { auditSystemInvariants } from './audit';
 
 const results = await auditSystemInvariants();
 const byId = new Map(results.map(result => [result.id, result]));
