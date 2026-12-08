@@ -1,5 +1,5 @@
 use super::board::Board;
-use super::groups::group_sizes;
+use super::groups::visit_group_sizes;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Winner {
@@ -16,18 +16,16 @@ pub struct Score {
     pub count: u8,
 }
 
-fn top2_from_sizes(mut sizes: Vec<u8>) -> (u8, u8) {
-    if sizes.len() < 2 {
-        let top1 = sizes.pop().unwrap_or(0);
-        return (top1, 0);
-    }
-    sizes.sort_unstable_by(|a, b| b.cmp(a));
-    (sizes[0], sizes[1])
-}
-
 pub fn score_for(mask: u64, board: &Board) -> Score {
-    let sizes = group_sizes(mask, board);
-    let (top1, top2) = top2_from_sizes(sizes);
+    let (mut top1, mut top2) = (0, 0);
+    visit_group_sizes(mask, board, |size| {
+        if size > top1 {
+            top2 = top1;
+            top1 = size;
+        } else if size > top2 {
+            top2 = size;
+        }
+    });
     let product = if top2 == 0 { 0 } else { top1 as u32 * top2 as u32 };
     let count = mask.count_ones() as u8;
     Score {

@@ -1,3 +1,4 @@
+use super::board::CELLS;
 use super::board::{adjacent, take_point, Board};
 use super::eval::{evaluate, rank_moves, Candidate};
 use super::rng::SplitMix64;
@@ -61,7 +62,8 @@ impl<Clock: Fn() -> f64> Search<'_, Clock> {
         let safe = reply.safe_moves(state, self.board);
         // When an atari can be defended, only that group extension can
         // change the outcome. Without atari, check every safe reply.
-        for candidate in rank_moves(state, safe, self.board, false) {
+        let mut buffer = [Candidate::default(); CELLS];
+        for candidate in rank_moves(state, safe, self.board, false, &mut buffer) {
             let next = state.place(candidate.point);
             let attack = self.visit(next)?;
             if self.mate_in_three(next, &attack)?.is_none() {
@@ -151,8 +153,11 @@ impl<Clock: Fn() -> f64> Search<'_, Clock> {
             }
             // After a non-capturing atari, every safe reply must extend at the
             // sole shared liberty. Follow that forced reply across the cutoff.
-            let mut candidates = rank_moves(state, safe, self.board, false);
-            candidates.truncate(tree.width.saturating_sub((ply as usize - 1) * 2).max(7));
+            let mut buffer = [Candidate::default(); CELLS];
+            let candidates = rank_moves(state, safe, self.board, false, &mut buffer);
+            let width = tree.width.saturating_sub((ply as usize - 1) * 2).max(7);
+            let length = candidates.len().min(width);
+            let candidates = &mut candidates[..length];
             if let Some(previous) = cached.and_then(|entry| entry.point) {
                 if let Some(i) = candidates
                     .iter()
@@ -163,7 +168,7 @@ impl<Clock: Fn() -> f64> Search<'_, Clock> {
             }
 
             let mut best = -WIN;
-            for (index, candidate) in candidates.into_iter().enumerate() {
+            for (index, candidate) in candidates.iter().enumerate() {
                 let next = state.place(candidate.point);
                 let next_depth = depth.saturating_sub(1);
                 let score = if index > 0 && next_depth > 0 && beta > alpha + 1 {
@@ -334,7 +339,8 @@ fn select_move(
     } else {
         turn.legal
     };
-    let ranked = rank_moves(state, allowed, search.board, level == 2);
+    let mut buffer = [Candidate::default(); CELLS];
+    let ranked = rank_moves(state, allowed, search.board, level == 2, &mut buffer);
     let mut fallback = ranked[0].point;
     if level == 2 {
         let choices = ranked
@@ -363,7 +369,7 @@ fn select_move(
     // A completed refutation removes a candidate. Keep a safe fallback
     // even when a short deadline interrupts the reading.
     let mut surviving = Vec::with_capacity(ranked.len());
-    for candidate in &ranked {
+    for candidate in ranked.iter() {
         let next = state.place(candidate.point);
         let Some(reply) = search.visit(next) else {
             return Some(fallback);
@@ -427,13 +433,13 @@ fn select_move(
             surviving = defended;
         }
     }
-    choose_quiet_move(state, level, surviving, search)
+    choose_quiet_move(state, level, &mut surviving, search)
 }
 
 fn choose_quiet_move(
     state: State,
     level: u8,
-    mut candidates: Vec<Candidate>,
+    candidates: &mut [Candidate],
     search: &mut Search<'_, impl Fn() -> f64>,
 ) -> Option<u8> {
     let (root_width, width, max_depth) = match level {
@@ -441,7 +447,8 @@ fn choose_quiet_move(
         4 => (42, 16, 7),
         _ => (54, 18, 9),
     };
-    candidates.truncate(root_width);
+    let length = candidates.len().min(root_width);
+    let candidates = &mut candidates[..length];
     let mut tree = QuietTree {
         entries: vec![None; 1 << 16],
         root_stones: (state.black | state.white).count_ones() as i32,

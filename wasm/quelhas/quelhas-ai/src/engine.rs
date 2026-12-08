@@ -1,7 +1,7 @@
 use crate::eval;
 use crate::tt::{TTEntry, TranspositionTable};
 use crate::zobrist::ZobristKeys;
-use quelhas_core::{apply_move, generate_moves_dynamic, EncMove, Occupancy};
+use quelhas_core::{apply_move, generate_moves_dynamic, generate_moves_dynamic_into, playable_mask, EncMove, Occupancy, MAX_MOVES};
 
 pub struct SearchStats {
     pub nodes: u64,
@@ -77,11 +77,15 @@ impl<'a> Searcher<'a> {
         }
         let killers = self.killers[depth];
 
-        moves.sort_by(|a, b| {
-            let pa = self.move_priority(occ, side, depth, *a, tt_best_u16, killers);
-            let pb = self.move_priority(occ, side, depth, *b, tt_best_u16, killers);
-            pb.cmp(&pa)
-        });
+        let mut buffer = [(0, 0, 0); MAX_MOVES];
+        let scored = &mut buffer[..moves.len()];
+        for (index, (&mv, entry)) in moves.iter().zip(scored.iter_mut()).enumerate() {
+            *entry = (self.move_priority(occ, side, depth, mv, tt_best_u16, killers), index, mv);
+        }
+        scored.sort_unstable_by_key(|&(priority, index, _)| (std::cmp::Reverse(priority), index));
+        for (mv, &(_, _, ordered)) in moves.iter_mut().zip(scored.iter()) {
+            *mv = ordered;
+        }
     }
 
     #[inline]
@@ -319,8 +323,7 @@ impl<'a> Searcher<'a> {
             }
         }
 
-        let moves = generate_moves_dynamic(occ, side);
-        if moves.is_empty() {
+        if playable_mask(occ, side) == 0 {
             return MATE - ply;
         }
 
@@ -328,15 +331,16 @@ impl<'a> Searcher<'a> {
             return eval::evaluate_search_leaf(occ, side);
         }
 
-        let mut moves = moves;
-        self.order_moves(occ, side, depth as usize, &mut moves, tt_best);
+        let mut move_buffer = [0; MAX_MOVES];
+        let moves = generate_moves_dynamic_into(occ, side, &mut move_buffer);
+        self.order_moves(occ, side, depth as usize, moves, tt_best);
 
         let alpha_orig = alpha;
         let mut best_score = -INF;
         let mut best_move: EncMove = moves[0];
 
         let mut first = true;
-        for mv in moves {
+        for &mv in moves.iter() {
             if Self::time_up(now(), self.deadline_ms) {
                 self.aborted = true;
                 return 0;

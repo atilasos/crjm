@@ -111,20 +111,64 @@ fn other(color: u8) -> u8 {
     }
 }
 
-fn neighbours(idx: usize, out: &mut [u8; 6]) -> usize {
-    let x = (idx / N) as i32;
-    let y = (idx % N) as i32;
-    let dirs = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, -1), (-1, 1)];
-    let mut k = 0usize;
-    for (dx, dy) in dirs {
-        let nx = x + dx;
-        let ny = y + dy;
-        if nx >= 0 && nx < N as i32 && ny >= 0 && ny < N as i32 {
-            out[k] = (nx as usize * N + ny as usize) as u8;
-            k += 1;
+const DIRECTIONS: [(i32, i32); 6] = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, -1), (-1, 1)];
+const NEIGHBORS: [([u8; 6], usize); NN] = {
+    let mut table = [([0; 6], 0); NN];
+    let mut index = 0;
+    while index < NN {
+        let x = (index / N) as i32;
+        let y = (index % N) as i32;
+        let mut dir = 0;
+        while dir < DIRECTIONS.len() {
+            let (dx, dy) = DIRECTIONS[dir];
+            let (nx, ny) = (x + dx, y + dy);
+            if nx >= 0 && nx < N as i32 && ny >= 0 && ny < N as i32 {
+                table[index].0[table[index].1] = (nx as usize * N + ny as usize) as u8;
+                table[index].1 += 1;
+            }
+            dir += 1;
         }
+        index += 1;
     }
-    k
+    table
+};
+
+fn neighbours(idx: usize, out: &mut [u8; 6]) -> usize {
+    let (cells, count) = NEIGHBORS[idx];
+    *out = cells;
+    count
+}
+
+const START_Y: u128 = {
+    let mut x = 0;
+    let mut mask = 0;
+    while x < N {
+        mask |= 1 << (x * N);
+        x += 1;
+    }
+    mask
+};
+const END_Y: u128 = START_Y << (N - 1);
+const START_X: u128 = (1 << N) - 1;
+const END_X: u128 = START_X << (NN - N);
+
+fn neighboring_bits(bits: u128) -> u128 {
+    let up = bits & !START_Y;
+    let down = bits & !END_Y;
+    (bits << N) | (bits >> N) | (up >> 1) | (down << 1) | (up << (N - 1)) | (down >> (N - 1))
+}
+
+fn flood(bits: u128, mut reached: u128) -> u128 {
+    let mut frontier = reached;
+    while frontier != 0 {
+        frontier = neighboring_bits(frontier) & bits & !reached;
+        reached |= frontier;
+    }
+    reached
+}
+
+fn edges(color: u8) -> (u128, u128) {
+    if color == BLACK { (START_Y, END_Y) } else { (START_X, END_X) }
 }
 
 fn start_edge(color: u8) -> impl Iterator<Item = u8> {
@@ -536,13 +580,13 @@ fn negamax_legacy(
     }
 
     let moves = gen_moves(board, my_color, level);
-    if moves.is_empty() {
+    if moves.len == 0 {
         return eval_advantage(board, my_color);
     }
 
     let mut best_score = i32::MIN / 2;
 
-    for mv in moves {
+    for &mv in moves.as_slice() {
         // Make move
         match mv {
             Action::Place { own, neutral } => make_place(board, my_color, own, neutral),
@@ -658,16 +702,46 @@ fn gen_candidates(board: &[u8; NN]) -> [bool; NN] {
     cand
 }
 
-fn pick_top_k(scored: &mut Vec<(i32, u8)>, k: usize) -> Vec<u8> {
-    scored.sort_by(|a, b| b.0.cmp(&a.0));
-    scored.truncate(k);
-    scored.iter().map(|(_, idx)| *idx).collect()
+struct StackList<T, const C: usize> {
+    items: [T; C],
+    len: usize,
 }
 
-fn gen_moves(board: &[u8; NN], my_color: u8, level: u8) -> Vec<Action> {
-    let mut empties = Vec::new();
-    let mut neutrals = Vec::new();
-    let mut own = Vec::new();
+impl<T: Copy, const C: usize> StackList<T, C> {
+    fn new(fill: T) -> Self {
+        Self { items: [fill; C], len: 0 }
+    }
+
+    fn push(&mut self, value: T) {
+        self.items[self.len] = value;
+        self.len += 1;
+    }
+
+    fn as_slice(&self) -> &[T] {
+        &self.items[..self.len]
+    }
+
+    fn as_mut_slice(&mut self) -> &mut [T] {
+        &mut self.items[..self.len]
+    }
+}
+
+// Candidate scores are emitted in cell order. Sorting by index second
+// preserves stable tie-breaking without stable sort's scratch allocation.
+fn pick_top_k(scored: &mut StackList<(i32, u8), NN>, k: usize) -> impl Iterator<Item = u8> + Clone + '_ {
+    let count = k.min(scored.len);
+    scored.as_mut_slice().sort_unstable_by_key(|&(score, cell)| (std::cmp::Reverse(score), cell));
+    scored.as_slice()[..count].iter().map(|&(_, cell)| cell)
+}
+
+const LEGACY_MOVES: usize = 40 * 18 + 14 * 13 / 2 * 10;
+const ROOT_MOVES: usize = 26 * 7 + 8 * 7 / 2 * 5;
+const INNER_MOVES: usize = 12 * 3 + 4 * 3 / 2 * 3;
+
+fn gen_moves(board: &[u8; NN], my_color: u8, level: u8) -> StackList<Action, LEGACY_MOVES> {
+    let mut empties = StackList::<_, NN>::new(0u8);
+    let mut neutrals = StackList::<_, NN>::new(0u8);
+    let mut own = StackList::<_, NN>::new(0u8);
     for i in 0..NN {
         match board[i] {
             EMPTY => empties.push(i as u8),
@@ -677,10 +751,10 @@ fn gen_moves(board: &[u8; NN], my_color: u8, level: u8) -> Vec<Action> {
         }
     }
 
-    let can_place = empties.len() >= 2;
-    let can_sub = neutrals.len() >= 2 && !own.is_empty();
+    let can_place = empties.len >= 2;
+    let can_sub = neutrals.len >= 2 && own.len != 0;
 
-    let mut moves = Vec::new();
+    let mut moves = StackList::new(Action::Swap);
     if !can_place && !can_sub {
         return moves;
     }
@@ -706,8 +780,8 @@ fn gen_moves(board: &[u8; NN], my_color: u8, level: u8) -> Vec<Action> {
 
     if can_place {
         // Score own placements.
-        let mut scored_own = Vec::new();
-        for &e in &empties {
+        let mut scored_own = StackList::new((0, 0));
+        for &e in empties.as_slice() {
             if !cand_mask[e as usize] && level <= 2 {
                 continue;
             }
@@ -716,14 +790,14 @@ fn gen_moves(board: &[u8; NN], my_color: u8, level: u8) -> Vec<Action> {
             let center = -((x - 5).abs() + (y - 5).abs()) * 2;
             scored_own.push((center, e));
         }
-        let k = k1.min(scored_own.len().max(1));
+        let k = k1.min(scored_own.len.max(1));
         let own_cands = pick_top_k(&mut scored_own, k);
 
         // Precompute "critical" empties for opponent (roughly on shortest corridor).
         let opp = other(my_color);
-        let mut opp_score = vec![(0i32, 0u8); 0];
+        let mut opp_score = StackList::new((0, 0));
         // Cheap: consider empties closer to opponent's end edges using distance after neutral.
-        for &e in &empties {
+        for &e in empties.as_slice() {
             let x = (e as usize / N) as i32;
             let y = (e as usize % N) as i32;
             let edge_bias = if opp == BLACK {
@@ -733,16 +807,15 @@ fn gen_moves(board: &[u8; NN], my_color: u8, level: u8) -> Vec<Action> {
             };
             opp_score.push((edge_bias, e));
         }
-        opp_score.sort_by(|a, b| b.0.cmp(&a.0));
-        if opp_score.len() > 60 {
-            opp_score.truncate(60);
+        let neutral_pool = pick_top_k(&mut opp_score, 60);
+        let mut pool = StackList::<_, NN>::new(0u8);
+        for cell in neutral_pool {
+            pool.push(cell);
         }
-        let neutral_pool: Vec<u8> = opp_score.iter().map(|(_, e)| *e).collect();
-
-        for &o in &own_cands {
+        for o in own_cands {
             // Choose neutral candidates from a pool and rescore with quick deltas.
-            let mut scored_neu = Vec::new();
-            for &n in &neutral_pool {
+            let mut scored_neu = StackList::new((0, 0));
+            for (index, &n) in pool.as_slice().iter().enumerate() {
                 if n == o {
                     continue;
                 }
@@ -750,21 +823,21 @@ fn gen_moves(board: &[u8; NN], my_color: u8, level: u8) -> Vec<Action> {
                 let nx = (n as usize / N) as i32;
                 let ny = (n as usize % N) as i32;
                 let center = (nx - 5).abs() + (ny - 5).abs();
-                scored_neu.push((-(center as i32), n));
+                scored_neu.push((-(center as i32), index as u8));
             }
-            let k = k2.min(scored_neu.len().max(1));
+            let k = k2.min(scored_neu.len.max(1));
             let neu_cands = pick_top_k(&mut scored_neu, k);
 
-            for &n in &neu_cands {
-                moves.push(Action::Place { own: o, neutral: n });
+            for n in neu_cands {
+                moves.push(Action::Place { own: o, neutral: pool.items[n as usize] });
             }
         }
     }
 
     if can_sub {
         let my_d0 = dist_min(board, my_color, 2) as i32;
-        let mut scored_n = Vec::new();
-        for &n in &neutrals {
+        let mut scored_n = StackList::new((0, 0));
+        for &n in neutrals.as_slice() {
             // If converting this neutral helps our distance, prefer it.
             let mut tmp = *board;
             tmp[n as usize] = my_color;
@@ -772,25 +845,23 @@ fn gen_moves(board: &[u8; NN], my_color: u8, level: u8) -> Vec<Action> {
             let gain = my_d0 - my_d;
             scored_n.push((gain, n));
         }
-        let k = top_neutrals.min(scored_n.len().max(1));
+        let k = top_neutrals.min(scored_n.len.max(1));
         let n_cands = pick_top_k(&mut scored_n, k);
 
         // Sacrifice: prefer own pieces far from center.
-        let mut scored_s = Vec::new();
-        for &p in &own {
+        let mut scored_s = StackList::new((0, 0));
+        for &p in own.as_slice() {
             let x = (p as usize / N) as i32;
             let y = (p as usize % N) as i32;
             let d = (x - 5).abs() + (y - 5).abs();
             scored_s.push((d as i32, p));
         }
-        let k = top_sac.min(scored_s.len().max(1));
+        let k = top_sac.min(scored_s.len.max(1));
         let sac_cands = pick_top_k(&mut scored_s, k);
 
-        for i in 0..n_cands.len() {
-            for j in (i + 1)..n_cands.len() {
-                let n1 = n_cands[i];
-                let n2 = n_cands[j];
-                for &s in &sac_cands {
+        for (i, n1) in n_cands.clone().enumerate() {
+            for n2 in n_cands.clone().skip(i + 1) {
+                for s in sac_cands.clone() {
                     moves.push(Action::Substitute { n1, n2, sac: s });
                 }
             }
@@ -987,21 +1058,21 @@ fn adj_counts(board: &[u8; NN], idx: usize, my_color: u8) -> (i32, i32) {
 
 /// Geração de jogadas do motor novo. `wide` alarga os candidatos (usado na raiz);
 /// nos nós internos o conjunto é mais estreito para permitir profundidade 6-8.
-fn gen_moves_new_until(
+fn gen_moves_new_until<const C: usize>(
     board: &[u8; NN],
     my_color: u8,
     wide: bool,
     deadline: f64,
-) -> Option<Vec<Action>> {
+) -> Option<StackList<Action, C>> {
     let (k_own, k_neu, k_sub_n, k_sub_s) = if wide {
         (26usize, 7usize, 8usize, 5usize)
     } else {
         (12usize, 3usize, 4usize, 3usize)
     };
 
-    let mut empties = Vec::new();
-    let mut neutrals = Vec::new();
-    let mut own_cells = Vec::new();
+    let mut empties = StackList::<_, NN>::new(0u8);
+    let mut neutrals = StackList::<_, NN>::new(0u8);
+    let mut own_cells = StackList::<_, NN>::new(0u8);
     for i in 0..NN {
         if i & 31 == 0 && deadline_reached(deadline) {
             return None;
@@ -1014,10 +1085,10 @@ fn gen_moves_new_until(
         }
     }
 
-    let can_place = empties.len() >= 2;
-    let can_sub = neutrals.len() >= 2 && !own_cells.is_empty();
+    let can_place = empties.len >= 2;
+    let can_sub = neutrals.len >= 2 && own_cells.len != 0;
 
-    let mut moves = Vec::new();
+    let mut moves = StackList::new(Action::Swap);
     if !can_place && !can_sub {
         return Some(moves);
     }
@@ -1037,8 +1108,8 @@ fn gen_moves_new_until(
         // Colocações próprias: candidatos a distância <= 2 de qualquer peça,
         // pontuados por centralidade + adjacência (construir ligação / bloquear)
         // + pertença ao caminho mínimo próprio ou do adversário.
-        let mut scored_own: Vec<(i32, u8)> = Vec::new();
-        for &e in &empties {
+        let mut scored_own = StackList::new((0, 0));
+        for &e in empties.as_slice() {
             if deadline_reached(deadline) {
                 return None;
             }
@@ -1059,20 +1130,20 @@ fn gen_moves_new_until(
             }
             scored_own.push((s, e));
         }
-        if scored_own.is_empty() {
-            for &e in &empties {
+        if scored_own.len == 0 {
+            for &e in empties.as_slice() {
                 let idx = e as usize;
                 let x = (idx / N) as i32;
                 let y = (idx % N) as i32;
                 scored_own.push((-((x - 5).abs() + (y - 5).abs()), e));
             }
         }
-        let k = k_own.min(scored_own.len());
+        let k = k_own.min(scored_own.len);
         let own_cands = pick_top_k(&mut scored_own, k);
 
         // Pool de neutras: perto das peças adversárias e do centro (bloqueio).
-        let mut scored_neu: Vec<(i32, u8)> = Vec::new();
-        for &e in &empties {
+        let mut scored_neu = StackList::new((0, 0));
+        for &e in empties.as_slice() {
             if deadline_reached(deadline) {
                 return None;
             }
@@ -1087,15 +1158,15 @@ fn gen_moves_new_until(
             }
             scored_neu.push((s, e));
         }
-        let k = (k_neu + 3).min(scored_neu.len());
+        let k = (k_neu + 3).min(scored_neu.len);
         let pool = pick_top_k(&mut scored_neu, k);
 
-        for &o in &own_cands {
+        for o in own_cands {
             if deadline_reached(deadline) {
                 return None;
             }
             let mut taken = 0usize;
-            for &nu in &pool {
+            for nu in pool.clone() {
                 if nu == o {
                     continue;
                 }
@@ -1113,8 +1184,8 @@ fn gen_moves_new_until(
 
     if can_sub {
         // Neutras a converter: perto das nossas peças (prolonga a ligação).
-        let mut scored_n: Vec<(i32, u8)> = Vec::new();
-        for &nu in &neutrals {
+        let mut scored_n = StackList::new((0, 0));
+        for &nu in neutrals.as_slice() {
             if deadline_reached(deadline) {
                 return None;
             }
@@ -1129,12 +1200,12 @@ fn gen_moves_new_until(
             }
             scored_n.push((s, nu));
         }
-        let k = k_sub_n.min(scored_n.len());
+        let k = k_sub_n.min(scored_n.len);
         let n_cands = pick_top_k(&mut scored_n, k);
 
         // Sacrifício: peça própria longe do centro e pouco ligada.
-        let mut scored_s: Vec<(i32, u8)> = Vec::new();
-        for &p in &own_cells {
+        let mut scored_s = StackList::new((0, 0));
+        for &p in own_cells.as_slice() {
             if deadline_reached(deadline) {
                 return None;
             }
@@ -1145,20 +1216,16 @@ fn gen_moves_new_until(
             let (oa, _) = adj_counts(board, idx, my_color);
             scored_s.push((d * 2 - oa * 3, p));
         }
-        let k = k_sub_s.min(scored_s.len());
+        let k = k_sub_s.min(scored_s.len);
         let sac_cands = pick_top_k(&mut scored_s, k);
 
-        for i in 0..n_cands.len() {
+        for (i, n1) in n_cands.clone().enumerate() {
             if deadline_reached(deadline) {
                 return None;
             }
-            for j in (i + 1)..n_cands.len() {
-                for &s in &sac_cands {
-                    moves.push(Action::Substitute {
-                        n1: n_cands[i],
-                        n2: n_cands[j],
-                        sac: s,
-                    });
+            for n2 in n_cands.clone().skip(i + 1) {
+                for sac in sac_cands.clone() {
+                    moves.push(Action::Substitute { n1, n2, sac });
                 }
             }
         }
@@ -1173,7 +1240,9 @@ fn gen_moves_new_until(
 
 #[cfg(test)]
 fn gen_moves_new(board: &[u8; NN], my_color: u8, wide: bool) -> Vec<Action> {
-    gen_moves_new_until(board, my_color, wide, f64::INFINITY).unwrap_or_default()
+    gen_moves_new_until::<ROOT_MOVES>(board, my_color, wide, f64::INFINITY)
+        .map(|moves| moves.as_slice().to_vec())
+        .unwrap_or_default()
 }
 
 struct SearchCtx<'a> {
@@ -1271,9 +1340,11 @@ fn negamax_tt(
     }
 
     let moves = if let Some(mv) = immediate {
-        vec![mv]
+        let mut moves = StackList::<_, INNER_MOVES>::new(Action::Swap);
+        moves.push(mv);
+        moves
     } else {
-        match gen_moves_new_until(board, my_color, false, ctx.deadline) {
+        match gen_moves_new_until::<INNER_MOVES>(board, my_color, false, ctx.deadline) {
             Some(moves) => moves,
             None => {
                 ctx.aborted = true;
@@ -1281,15 +1352,15 @@ fn negamax_tt(
             }
         }
     };
-    if moves.is_empty() {
+    if moves.len == 0 {
         return eval_fast(board, my_color);
     }
 
     // Move ordering: TT move → killers → history + ordem heurística de geração.
     let side = (my_color - 1) as usize;
-    let mut scored: Vec<(i32, Action)> = Vec::with_capacity(moves.len());
-    let total = moves.len() as i32;
-    for (i, &mv) in moves.iter().enumerate() {
+    let mut scored = StackList::<_, INNER_MOVES>::new((0, 0, Action::Swap));
+    let total = moves.len as i32;
+    for (i, &mv) in moves.as_slice().iter().enumerate() {
         let enc = encode_move(mv);
         let mut s = total - i as i32; // preserva a ordem de geração como base
         if enc == tt_mv {
@@ -1300,13 +1371,13 @@ fn negamax_tt(
             s += 850_000;
         }
         s += ctx.history[side][primary_cell(mv)];
-        scored.push((s, mv));
+        scored.push((s, i, mv));
     }
-    scored.sort_by(|a, b| b.0.cmp(&a.0));
+    scored.as_mut_slice().sort_unstable_by_key(|&(score, index, _)| (std::cmp::Reverse(score), index));
 
     let mut best = -INF;
     let mut best_mv = 0u32;
-    for (move_idx, &(_, mv)) in scored.iter().enumerate() {
+    for (move_idx, &(_, _, mv)) in scored.as_slice().iter().enumerate() {
         let child_hash = hash ^ hash_delta(mv, my_color);
         apply_action(board, my_color, mv);
         // PVS + LMR: primeira jogada com janela completa; as restantes com
@@ -1410,45 +1481,45 @@ fn negamax_tt(
 
 /// Vitória imediata por colocação (partilhado entre motores).
 fn find_immediate_win_until(
-    board: &mut [u8; NN],
+    board: &[u8; NN],
     my_color: u8,
     deadline: f64,
 ) -> Result<Option<Action>, ()> {
-    let mut empties = Vec::new();
-    for i in 0..NN {
+    let mut empties = 0u128;
+    let mut stones = 0u128;
+    for (i, &cell) in board.iter().enumerate() {
         if i & 31 == 0 && deadline_reached(deadline) {
             return Err(());
         }
-        if board[i] == EMPTY {
-            empties.push(i as u8);
+        if cell == EMPTY {
+            empties |= 1 << i;
+        } else if cell == my_color {
+            stones |= 1 << i;
         }
     }
-    if empties.len() < 2 {
+    if empties.count_ones() < 2 {
         return Ok(None);
     }
-    for &e in &empties {
-        if deadline_reached(deadline) {
-            return Err(());
-        }
-        board[e as usize] = my_color;
-        let won = has_win(board, my_color);
-        board[e as usize] = EMPTY;
-        if won {
-            let nu = empties
-                .iter()
-                .find(|&&x| x != e)
-                .copied()
-                .unwrap_or(empties[0]);
-            return Ok(Some(Action::Place {
-                own: e,
-                neutral: nu,
-            }));
-        }
+    let (start, end) = edges(my_color);
+    let from_start = flood(stones, stones & start);
+    let winning = if from_start & end != 0 {
+        empties
+    } else {
+        let from_end = flood(stones, stones & end);
+        empties & (start | neighboring_bits(from_start)) & (end | neighboring_bits(from_end))
+    };
+    if deadline_reached(deadline) {
+        return Err(());
+    }
+    if winning != 0 {
+        let own = winning.trailing_zeros() as u8;
+        let neutral = (empties & !(1 << own)).trailing_zeros() as u8;
+        return Ok(Some(Action::Place { own, neutral }));
     }
     Ok(None)
 }
 
-fn find_immediate_win(board: &mut [u8; NN], my_color: u8) -> Option<Action> {
+fn find_immediate_win(board: &[u8; NN], my_color: u8) -> Option<Action> {
     find_immediate_win_until(board, my_color, f64::INFINITY)
         .ok()
         .flatten()
@@ -1459,56 +1530,64 @@ fn find_immediate_win(board: &mut [u8; NN], my_color: u8) -> Option<Action> {
 /// escolhe um sacrifício que não quebre a vitória. Cobre o caso em que a poda
 /// heurística de candidatos (top-k) excluiria a substituição vencedora.
 fn find_immediate_win_sub_until(
-    board: &mut [u8; NN],
+    board: &[u8; NN],
     my_color: u8,
     deadline: f64,
 ) -> Result<Option<Action>, ()> {
-    let mut neutrals = Vec::new();
-    let mut own_cells = Vec::new();
-    for i in 0..NN {
+    let mut neutrals = StackList::<_, NN>::new(0u8);
+    let mut neutral_bits = 0u128;
+    let mut stones = 0u128;
+    for (i, &cell) in board.iter().enumerate() {
         if i & 31 == 0 && deadline_reached(deadline) {
             return Err(());
         }
-        if board[i] == NEUTRAL {
+        if cell == NEUTRAL {
             neutrals.push(i as u8);
-        } else if board[i] == my_color {
-            own_cells.push(i as u8);
+            neutral_bits |= 1 << i;
+        } else if cell == my_color {
+            stones |= 1 << i;
         }
     }
-    if neutrals.len() < 2 || own_cells.is_empty() {
+    if neutrals.len < 2 || stones == 0 {
         return Ok(None);
     }
 
-    for i in 0..neutrals.len() {
-        for j in (i + 1)..neutrals.len() {
+    let (start, end) = edges(my_color);
+    let reached = flood(stones, stones & start);
+    let frontier = (start | neighboring_bits(reached)) & neutral_bits;
+    // Allow two neutral placements to reject impossible positions cheaply.
+    let first = flood(stones | frontier, reached | frontier);
+    let second_frontier = neighboring_bits(first) & neutral_bits;
+    let second = flood(stones | second_frontier, first | second_frontier);
+    if second & end == 0 {
+        return Ok(None);
+    }
+
+    for (i, &n1) in neutrals.as_slice().iter().enumerate() {
+        for &n2 in &neutrals.as_slice()[i + 1..] {
             if deadline_reached(deadline) {
                 return Err(());
             }
-            let n1 = neutrals[i];
-            let n2 = neutrals[j];
-            board[n1 as usize] = my_color;
-            board[n2 as usize] = my_color;
-            let pair_wins = has_win(board, my_color);
-            if pair_wins {
-                // Sacrifício que preserve a ligação vencedora.
-                for &s in &own_cells {
-                    if deadline_reached(deadline) {
-                        board[n1 as usize] = NEUTRAL;
-                        board[n2 as usize] = NEUTRAL;
-                        return Err(());
-                    }
-                    board[s as usize] = NEUTRAL;
-                    let still_wins = has_win(board, my_color);
-                    board[s as usize] = my_color;
-                    if still_wins {
-                        board[n1 as usize] = NEUTRAL;
-                        board[n2 as usize] = NEUTRAL;
-                        return Ok(Some(Action::Substitute { n1, n2, sac: s }));
-                    }
-                }
+            let pair = (1 << n1) | (1 << n2);
+            if reached & end == 0 && pair & frontier == 0 {
+                continue;
             }
-            board[n1 as usize] = NEUTRAL;
-            board[n2 as usize] = NEUTRAL;
+            let placed = stones | pair;
+            if flood(placed, placed & start) & end == 0 {
+                continue;
+            }
+            let mut sacrifices = stones;
+            while sacrifices != 0 {
+                if deadline_reached(deadline) {
+                    return Err(());
+                }
+                let sac = sacrifices.trailing_zeros() as u8;
+                let left = placed & !(1 << sac);
+                if flood(left, left & start) & end != 0 {
+                    return Ok(Some(Action::Substitute { n1, n2, sac }));
+                }
+                sacrifices &= sacrifices - 1;
+            }
         }
     }
     Ok(None)
@@ -1572,11 +1651,11 @@ fn search_best_id_until(
         return Some((mv, 0));
     }
 
-    let root_moves = match gen_moves_new_until(board, my_color, true, deadline) {
+    let root_moves = match gen_moves_new_until::<ROOT_MOVES>(board, my_color, true, deadline) {
         Some(moves) => moves,
         None => return Some((fallback, 0)),
     };
-    if root_moves.is_empty() {
+    if root_moves.len == 0 {
         return None;
     }
 
@@ -1584,9 +1663,9 @@ fn search_best_id_until(
     let root_hash = full_hash(board, my_color);
 
     // Ordenação inicial por avaliação estática.
-    let mut ordered: Vec<(i32, Action)> = Vec::with_capacity(root_moves.len());
+    let mut ordered: Vec<(i32, Action)> = Vec::with_capacity(root_moves.len);
     let mut best = fallback;
-    for &mv in &root_moves {
+    for &mv in root_moves.as_slice() {
         if deadline_reached(deadline) {
             return Some((best, 0));
         }
@@ -1809,7 +1888,7 @@ fn search_best_legacy(
     }
 
     let moves = gen_moves(board, my_color, level);
-    if moves.is_empty() {
+    if moves.len == 0 {
         return None;
     }
 
@@ -1828,8 +1907,8 @@ fn search_best_legacy(
     let opp = other(my_color);
 
     // Pre-score moves for ordering
-    let mut scored: Vec<(i32, Action)> = Vec::with_capacity(moves.len());
-    for &mv in &moves {
+    let mut scored: Vec<(i32, Action)> = Vec::with_capacity(moves.len);
+    for &mv in moves.as_slice() {
         let mut tmp = *board;
         match mv {
             Action::Place { own, neutral } => make_place(&mut tmp, my_color, own, neutral),
@@ -1842,7 +1921,7 @@ fn search_best_legacy(
     scored.sort_by(|a, b| b.0.cmp(&a.0));
 
     if scored.is_empty() {
-        return Some(moves[0]);
+        return Some(moves.items[0]);
     }
 
     // Easy mode: 1-ply with randomization among near-best moves
@@ -1935,7 +2014,7 @@ fn search_best_legacy(
             best = depth_best;
 
             // Move best to front for next iteration (improves pruning)
-            if let Some(pos) = ordered_moves.iter().position(|m| *m == depth_best) {
+            if let Some(pos) = ordered_moves.as_slice().iter().position(|m| *m == depth_best) {
                 ordered_moves.remove(pos);
                 ordered_moves.insert(0, depth_best);
             }
