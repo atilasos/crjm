@@ -1,35 +1,21 @@
-import { criarEstadoInicial as criarY, aplicarJogada as aplicarY } from '../games/y/logic';
-import type { YState, YMove } from '../games/y/types';
-import { fromNetworkYMove } from '../tournament/game-protocol';
-import { criarEstadoInicial as criarFaisca, colocarPeca as colocarFaisca, isJogadaValida as isFaiscaValida } from '../games/faisca/logic';
-import type { FaiscaState, Jogada as FaiscaMove } from '../games/faisca/types';
-import { fromNetworkFaiscaMove } from '../tournament/game-protocol';
-import { getGame } from '../games/catalog';
 /**
  * Adaptador de jogos para o servidor de torneios.
- * 
+ *
  * Reutiliza a lógica existente de cada jogo para:
  * - Criar estados iniciais
- * - Validar e aplicar jogadas
+ * - Validar e aplicar jogadas (formato local ou de rede)
  * - Detetar fim de jogo e vencedor
  */
-
 import type { GameId } from '../tournament/protocol';
-
-// Importar lógica dos jogos
-import {
-  criarEstadoInicial as criarGatosCaes,
-  colocarPeca as colocarGatosCaes,
-  isJogadaValida as isJogadaValidaGatosCaes,
-} from '../games/gatos-caes/logic';
-
-import {
-  criarEstadoInicial as criarDominorio,
-  colocarDomino as colocarDominorio,
-  isJogadaValida as isJogadaValidaDominorio,
-} from '../games/dominorio/logic';
-
+import { getGame } from '../games/catalog';
+import { fromNetworkFaiscaMove, fromNetworkYMove } from '../tournament/game-protocol';
+import { criarEstadoInicial as criarY, aplicarJogada as aplicarY } from '../games/y/logic';
+import type { YState, YMove } from '../games/y/types';
+import { criarEstadoInicial as criarFaisca, colocarPeca as colocarFaisca, isJogadaValida as isFaiscaValida } from '../games/faisca/logic';
+import type { FaiscaState, Jogada as FaiscaMove } from '../games/faisca/types';
+import { criarEstadoInicial as criarGatosCaes, colocarPeca as colocarGatosCaes, isJogadaValida as isJogadaValidaGatosCaes } from '../games/gatos-caes/logic';
 import type { GatosCaesState, Posicao as GatosCaesPosicao } from '../games/gatos-caes/types';
+import { criarEstadoInicial as criarDominorio, colocarDomino as colocarDominorio, isJogadaValida as isJogadaValidaDominorio } from '../games/dominorio/logic';
 import type { DominorioState, Domino } from '../games/dominorio/types';
 import {
   criarEstadoInicial as criarQuelhas,
@@ -38,30 +24,17 @@ import {
   trocarOrientacoes as trocarOrientacoesQuelhas,
 } from '../games/quelhas/logic';
 import type { QuelhasState, Segmento as QuelhasSegmento } from '../games/quelhas/types';
-
-import {
-  criarEstadoInicial as criarProduto,
-  colocarPeca as colocarProdutoPeca,
-  getCasasVazias as getProdutoVazias,
-} from '../games/produto/logic';
+import { criarEstadoInicial as criarProduto, colocarPeca as colocarProdutoPeca } from '../games/produto/logic';
 import type { ProdutoState, Posicao as ProdutoPosicao } from '../games/produto/types';
-
-import {
-  criarEstadoInicial as criarAtariGo,
-  colocarPedra as colocarAtariGoPedra,
-  isJogadaValida as isJogadaValidaAtariGo,
-} from '../games/atari-go/logic';
+import { criarEstadoInicial as criarAtariGo, colocarPedra as colocarAtariGoPedra, isJogadaValida as isJogadaValidaAtariGo } from '../games/atari-go/logic';
 import type { AtariGoState, Posicao as AtariGoPosicao } from '../games/atari-go/types';
-
 import {
   criarEstadoInicial as criarNex,
   executarAcao as executarNexAcao,
   executarSwap as executarNexSwap,
-  converterAcaoEmCurso as converterNexAcaoEmCurso,
-  isAcaoCompleta as isNexAcaoCompleta,
   getCorJogador as getNexCorJogador,
 } from '../games/nex/logic';
-import type { NexState, Acao as NexAcao, AcaoEmCurso as NexAcaoEmCurso } from '../games/nex/types';
+import type { NexState, Acao as NexAcao, AcaoEmCurso as NexAcaoEmCurso, Posicao as NexPosicao } from '../games/nex/types';
 
 // ============================================================================
 // Tipos
@@ -104,489 +77,247 @@ function defineAdapter(rules: GameRules): GameAdapter {
   };
 }
 
+/** Regras «interpretar → validar → aplicar»; uma jogada só se aplica se for válida. */
+function parsedAdapter<S extends GameState, M>(rules: {
+  create: () => S;
+  parse: (move: unknown, state: S) => M | null;
+  valid: (state: S, move: M) => boolean;
+  apply: (state: S, move: M) => GameState | null;
+}): GameAdapter {
+  return defineAdapter({
+    createInitialState: rules.create,
+    isValidMove(state, raw) {
+      const move = rules.parse(raw, state as S);
+      return move !== null && rules.valid(state as S, move);
+    },
+    applyMove(state, raw) {
+      const move = rules.parse(raw, state as S);
+      return move !== null && rules.valid(state as S, move) ? rules.apply(state as S, move) : null;
+    },
+  });
+}
+
+const isObject = (value: unknown): value is Record<string, any> => Boolean(value) && typeof value === 'object';
+const isCell = (pos: any, a: string, b: string) => pos && typeof pos[a] === 'number' && typeof pos[b] === 'number';
+/** null quando a lógica devolve o mesmo estado (jogada recusada). */
+const changed = <S>(state: S, next: S): S | null => (next === state ? null : next);
+
 // ============================================================================
-// Adaptador para Gatos & Cães
+// Gatos & Cães, Dominório, Atari Go
 // ============================================================================
 
-const gatosCaesAdapter = defineAdapter({
-  createInitialState(): GatosCaesState {
-    return criarGatosCaes('dois-jogadores');
-  },
+const gatosCaesAdapter = parsedAdapter<GatosCaesState, GatosCaesPosicao>({
+  create: () => criarGatosCaes('dois-jogadores'),
+  parse: move => (isCell(move, 'linha', 'coluna') ? move as GatosCaesPosicao : null),
+  valid: isJogadaValidaGatosCaes,
+  apply: colocarGatosCaes,
+});
 
-  applyMove(state: GameState, move: unknown): GatosCaesState | null {
-    const gcState = state as GatosCaesState;
-    const pos = move as GatosCaesPosicao;
+const dominorioAdapter = parsedAdapter<DominorioState, Domino>({
+  create: () => criarDominorio('dois-jogadores'),
+  parse: (move: any) => (move && isCell(move.pos1, 'linha', 'coluna') && isCell(move.pos2, 'linha', 'coluna') ? move as Domino : null),
+  valid: isJogadaValidaDominorio,
+  apply: colocarDominorio,
+});
 
-    if (!this.isValidMove(gcState, pos)) {
-      return null;
-    }
+/** Formato local { linha, coluna } ou de rede { row, col, pass? } (pass não é suportado). */
+function parseAtariGoMove(move: unknown): AtariGoPosicao | null {
+  if (!isObject(move)) return null;
+  if (isCell(move, 'linha', 'coluna')) return { linha: move.linha, coluna: move.coluna };
+  if (isCell(move, 'row', 'col')) return { linha: move.row, coluna: move.col };
+  return null;
+}
 
-    return colocarGatosCaes(gcState, pos);
-  },
-
-  isValidMove(state: GameState, move: unknown): boolean {
-    const gcState = state as GatosCaesState;
-    const pos = move as GatosCaesPosicao;
-
-    // Validação básica de estrutura
-    if (!pos || typeof pos.linha !== 'number' || typeof pos.coluna !== 'number') {
-      return false;
-    }
-
-    return isJogadaValidaGatosCaes(gcState, pos);
-  },
+const atariGoAdapter = parsedAdapter<AtariGoState, AtariGoPosicao>({
+  create: () => criarAtariGo('dois-jogadores'),
+  parse: parseAtariGoMove,
+  valid: isJogadaValidaAtariGo,
+  apply: colocarAtariGoPedra,
 });
 
 // ============================================================================
-// Adaptador para Dominório
+// Quelhas
 // ============================================================================
 
-const dominorioAdapter = defineAdapter({
-  createInitialState(): DominorioState {
-    return criarDominorio('dois-jogadores');
-  },
+type QuelhasParsed = { kind: 'swap' } | { kind: 'segmento'; segmento: QuelhasSegmento };
 
-  applyMove(state: GameState, move: unknown): DominorioState | null {
-    const domState = state as DominorioState;
-    const domino = move as Domino;
-
-    if (!this.isValidMove(domState, domino)) {
-      return null;
-    }
-
-    return colocarDominorio(domState, domino);
-  },
-
-  isValidMove(state: GameState, move: unknown): boolean {
-    const domState = state as DominorioState;
-    const domino = move as Domino;
-
-    // Validação básica de estrutura
-    if (!domino || !domino.pos1 || !domino.pos2) {
-      return false;
-    }
-    if (typeof domino.pos1.linha !== 'number' || typeof domino.pos1.coluna !== 'number') {
-      return false;
-    }
-    if (typeof domino.pos2.linha !== 'number' || typeof domino.pos2.coluna !== 'number') {
-      return false;
-    }
-
-    return isJogadaValidaDominorio(domState, domino);
-  },
-});
-
-// ============================================================================
-// Adaptador para Quelhas
-// ============================================================================
-
-function parseQuelhasMove(move: unknown): { kind: 'swap' } | { kind: 'segmento'; segmento: QuelhasSegmento } | null {
-  if (!move || typeof move !== 'object') return null;
-  const anyMove = move as any;
+function parseQuelhasMove(move: unknown): QuelhasParsed | null {
+  if (!isObject(move)) return null;
 
   // Regra de troca
-  if (anyMove.swap === true) {
-    const cells = anyMove.cells;
-    if (cells == null || (Array.isArray(cells) && cells.length === 0)) {
-      return { kind: 'swap' };
-    }
-    return null;
+  if (move.swap === true) {
+    return move.cells == null || (Array.isArray(move.cells) && move.cells.length === 0) ? { kind: 'swap' } : null;
   }
 
   // Segmento no formato local
-  if (
-    anyMove.inicio &&
-    typeof anyMove.inicio.linha === 'number' &&
-    typeof anyMove.inicio.coluna === 'number' &&
-    typeof anyMove.comprimento === 'number' &&
-    (anyMove.orientacao === 'vertical' || anyMove.orientacao === 'horizontal')
-  ) {
+  if (isCell(move.inicio, 'linha', 'coluna') && typeof move.comprimento === 'number'
+    && (move.orientacao === 'vertical' || move.orientacao === 'horizontal')) {
     return {
       kind: 'segmento',
-      segmento: {
-        inicio: { linha: anyMove.inicio.linha, coluna: anyMove.inicio.coluna },
-        comprimento: anyMove.comprimento,
-        orientacao: anyMove.orientacao,
-      },
+      segmento: { inicio: { linha: move.inicio.linha, coluna: move.inicio.coluna }, comprimento: move.comprimento, orientacao: move.orientacao },
     };
   }
 
-  // Segmento no formato de rede: { cells: [{row,col}, ...] }
-  if (Array.isArray(anyMove.cells) && anyMove.cells.length >= 2) {
-    const cells = anyMove.cells as Array<{ row: unknown; col: unknown }>;
-    const parsed = cells
-      .map(c => ({ row: Number(c?.row), col: Number(c?.col) }))
-      .filter(c => Number.isFinite(c.row) && Number.isFinite(c.col));
+  // Segmento no formato de rede: { cells: [{row,col}, ...] } contíguo numa linha ou coluna
+  if (!Array.isArray(move.cells) || move.cells.length < 2) return null;
+  const cells = (move.cells as Array<{ row: unknown; col: unknown }>)
+    .map(c => ({ row: Number(c?.row), col: Number(c?.col) }))
+    .filter(c => Number.isFinite(c.row) && Number.isFinite(c.col));
+  if (cells.length !== move.cells.length) return null;
 
-    if (parsed.length !== cells.length) return null;
+  const rows = new Set(cells.map(c => c.row));
+  const cols = new Set(cells.map(c => c.col));
+  const orientacao = cols.size === 1 && rows.size >= 2 ? 'vertical' : rows.size === 1 && cols.size >= 2 ? 'horizontal' : null;
+  if (!orientacao) return null;
 
-    const rows = new Set<number>(parsed.map(c => c.row));
-    const cols = new Set<number>(parsed.map(c => c.col));
-
-    let orientacao: 'vertical' | 'horizontal' | null = null;
-    if (rows.size === 1 && cols.size >= 2) orientacao = 'horizontal';
-    if (cols.size === 1 && rows.size >= 2) orientacao = 'vertical';
-    if (!orientacao) return null;
-
-    if (orientacao === 'horizontal') {
-      const rowArr = [...rows];
-      const linha = rowArr[0];
-      if (typeof linha !== 'number') return null;
-
-      const colunas = [...cols].sort((a, b) => a - b);
-      const colunaMin = colunas[0];
-      const colunaMax = colunas[colunas.length - 1];
-      if (typeof colunaMin !== 'number' || typeof colunaMax !== 'number') return null;
-
-      const comprimento = colunaMax - colunaMin + 1;
-      if (comprimento !== parsed.length) return null;
-      const unique = new Set(parsed.map(c => `${c.row},${c.col}`));
-      if (unique.size !== parsed.length) return null;
-      for (let c = colunaMin; c <= colunaMax; c++) {
-        if (!unique.has(`${linha},${c}`)) return null;
-      }
-      return { kind: 'segmento', segmento: { inicio: { linha, coluna: colunaMin }, comprimento, orientacao } };
-    }
-
-    // vertical
-    const colArr = [...cols];
-    const coluna = colArr[0];
-    if (typeof coluna !== 'number') return null;
-
-    const linhas = [...rows].sort((a, b) => a - b);
-    const linhaMin = linhas[0];
-    const linhaMax = linhas[linhas.length - 1];
-    if (typeof linhaMin !== 'number' || typeof linhaMax !== 'number') return null;
-
-    const comprimento = linhaMax - linhaMin + 1;
-    if (comprimento !== parsed.length) return null;
-    const unique = new Set(parsed.map(c => `${c.row},${c.col}`));
-    if (unique.size !== parsed.length) return null;
-    for (let r = linhaMin; r <= linhaMax; r++) {
-      if (!unique.has(`${r},${coluna}`)) return null;
-    }
-    return { kind: 'segmento', segmento: { inicio: { linha: linhaMin, coluna }, comprimento, orientacao } };
-  }
-
-  return null;
+  const positions = [...(orientacao === 'vertical' ? rows : cols)];
+  const min = Math.min(...positions);
+  const comprimento = Math.max(...positions) - min + 1;
+  // Posições únicas e em número igual ao comprimento ⇒ contíguas e sem repetições.
+  if (comprimento !== cells.length || positions.length !== cells.length) return null;
+  const lane = orientacao === 'vertical' ? cells[0]!.col : cells[0]!.row;
+  const inicio = orientacao === 'vertical' ? { linha: min, coluna: lane } : { linha: lane, coluna: min };
+  return { kind: 'segmento', segmento: { inicio, comprimento, orientacao } };
 }
 
-const quelhasAdapter = defineAdapter({
-  createInitialState(): QuelhasState {
-    return criarQuelhas('dois-jogadores');
-  },
-
-  applyMove(state: GameState, move: unknown): QuelhasState | null {
-    const qState = state as QuelhasState;
-    const parsed = parseQuelhasMove(move);
-    if (!parsed) return null;
-
-    if (parsed.kind === 'swap') {
-      const next = trocarOrientacoesQuelhas(qState);
-      return next === qState ? null : next;
-    }
-
-    const next = colocarQuelhasSegmento(qState, parsed.segmento);
-    return next === qState ? null : next;
-  },
-
-  isValidMove(state: GameState, move: unknown): boolean {
-    const qState = state as QuelhasState;
-    const parsed = parseQuelhasMove(move);
-    if (!parsed) return false;
-
-    if (parsed.kind === 'swap') {
-      return qState.estado === 'a-jogar' && qState.trocaDisponivel;
-    }
-
-    return isSegmentoValidoQuelhas(qState, parsed.segmento);
-  },
+const quelhasAdapter = parsedAdapter<QuelhasState, QuelhasParsed>({
+  create: () => criarQuelhas('dois-jogadores'),
+  parse: parseQuelhasMove,
+  valid: (state, move) => (move.kind === 'swap'
+    ? state.estado === 'a-jogar' && state.trocaDisponivel
+    : isSegmentoValidoQuelhas(state, move.segmento)),
+  apply: (state, move) => changed(state, move.kind === 'swap'
+    ? trocarOrientacoesQuelhas(state)
+    : colocarQuelhasSegmento(state, move.segmento)),
 });
 
 // ============================================================================
-// Adaptador para Produto
+// Produto
 // ============================================================================
 
-function parseProdutoMove(move: unknown, state: ProdutoState): Array<{ pos: ProdutoPosicao; cor: 'preta' | 'branca' }> | null {
-  if (!move || typeof move !== 'object') return null;
-  const anyMove = move as any;
+type ProdutoPlacement = { pos: ProdutoPosicao; cor: 'preta' | 'branca' };
+
+function parseProdutoMove(move: unknown, state: ProdutoState): ProdutoPlacement[] | null {
+  if (!isObject(move)) return null;
 
   // 1. Formato local: { pos: { q, r }, cor } ou { q, r, cor }
-  let pPos = anyMove.pos || (typeof anyMove.q === 'number' && typeof anyMove.r === 'number' ? { q: anyMove.q, r: anyMove.r } : null);
-  let pCor = anyMove.cor;
-
-  if (pPos && pCor) {
-    if (pCor === 'preta' || pCor === 'branca') {
-      return [{ pos: pPos, cor: pCor }];
-    }
-  }
+  const pos = move.pos || (isCell(move, 'q', 'r') ? { q: move.q, r: move.r } : null);
+  if (pos && (move.cor === 'preta' || move.cor === 'branca')) return [{ pos, cor: move.cor }];
 
   // 2. Formato de rede: { placements: [{ coord, color }, ...] }
-  if (Array.isArray(anyMove.placements)) {
-    const placements = anyMove.placements;
-    // Se estivermos a enviar placements peça a peça do cliente, ou a jogada completa
-    const result: Array<{ pos: ProdutoPosicao; cor: 'preta' | 'branca' }> = [];
-
-    for (const p of placements) {
-      if (!p || !p.coord || (p.color !== 'black' && p.color !== 'white')) {
-        return null;
-      }
-      result.push({
-        pos: { q: p.coord.q, r: p.coord.r },
-        cor: p.color === 'black' ? 'preta' : 'branca',
-      });
-    }
-
-    if (result.length > 0) {
-      // Se o cliente enviar [pos1, pos2] quando pos1 já está em curso, aplica só a segunda peça.
-      if (state.jogadaEmCurso.pos1 && result.length === 2) {
-        const p1 = result[0];
-        const s1 = state.jogadaEmCurso.pos1;
-        if (p1 && p1.pos.q === s1.q && p1.pos.r === s1.r && result[1]) {
-          return [result[1]];
-        }
-      }
-      return result;
-    }
+  if (!Array.isArray(move.placements)) return null;
+  const result: ProdutoPlacement[] = [];
+  for (const p of move.placements) {
+    if (!p || !p.coord || (p.color !== 'black' && p.color !== 'white')) return null;
+    result.push({ pos: { q: p.coord.q, r: p.coord.r }, cor: p.color === 'black' ? 'preta' : 'branca' });
   }
+  if (result.length === 0) return null;
 
-  return null;
+  // Se o cliente enviar [pos1, pos2] quando pos1 já está em curso, aplica só a segunda peça.
+  const s1 = state.jogadaEmCurso.pos1;
+  const [first, second] = result;
+  if (s1 && result.length === 2 && first && first.pos.q === s1.q && first.pos.r === s1.r && second) return [second];
+  return result;
 }
 
-const produtoAdapter = defineAdapter({
-  createInitialState(): ProdutoState {
-    return criarProduto('dois-jogadores');
-  },
+function isValidProdutoMove(state: ProdutoState, parsed: ProdutoPlacement[]): boolean {
+  if (state.estado !== 'a-jogar' || parsed.length === 0) return false;
+  const maxPlacements = state.primeiraJogada || state.jogadaEmCurso.pos1 ? 1 : Math.min(2, state.casasVazias.length);
+  if (parsed.length > maxPlacements) return false;
 
-  applyMove(state: GameState, move: unknown): ProdutoState | null {
-    let pState = state as ProdutoState;
-    const parsed = parseProdutoMove(move, pState);
+  let tempState = state;
+  for (const item of parsed) {
+    if (!isCell(item.pos, 'q', 'r')) return false;
+    if (item.cor !== 'preta' && item.cor !== 'branca') return false;
+    // Na primeira jogada do jogo, a peça tem de ser da cor do jogador
+    if (state.primeiraJogada && item.cor !== (state.jogadorAtual === 'jogador1' ? 'preta' : 'branca')) return false;
+    if (tempState.tabuleiro[`${item.pos.q},${item.pos.r}`] !== 'vazia') return false;
+    const p1 = tempState.jogadaEmCurso.pos1;
+    if (p1 && p1.q === item.pos.q && p1.r === item.pos.r) return false;
+    tempState = colocarProdutoPeca(tempState, item.pos, item.cor);
+  }
+  return true;
+}
 
-    if (!parsed) return null;
-
-    if (!this.isValidMove(pState, move)) {
-      return null;
-    }
-
-    // Aplicar cada peça
-    let currentState = pState;
-    for (const item of parsed) {
-      currentState = colocarProdutoPeca(currentState, item.pos, item.cor);
-    }
-    return currentState;
-  },
-
-  isValidMove(state: GameState, move: unknown): boolean {
-    const pState = state as ProdutoState;
-    if (pState.estado !== 'a-jogar') return false;
-    const parsed = parseProdutoMove(move, pState);
-
-    if (!parsed || parsed.length === 0) return false;
-    const maxPlacements = pState.primeiraJogada || pState.jogadaEmCurso.pos1
-      ? 1
-      : Math.min(2, pState.casasVazias.length);
-    if (parsed.length > maxPlacements) return false;
-
-    let tempState = pState;
-    for (const item of parsed) {
-      if (!item.pos || typeof item.pos.q !== 'number' || typeof item.pos.r !== 'number') return false;
-      if (item.cor !== 'preta' && item.cor !== 'branca') return false;
-
-      // Na primeira jogada do jogo, a peça tem de ser da cor do jogador
-      if (pState.primeiraJogada) {
-        const corEsperada = pState.jogadorAtual === 'jogador1' ? 'preta' : 'branca';
-        if (item.cor !== corEsperada) return false;
-      }
-
-      const key = `${item.pos.q},${item.pos.r}`;
-      if (tempState.tabuleiro[key] !== 'vazia') return false;
-      // ... rest of the loop
-      if (tempState.jogadaEmCurso.pos1) {
-        const p1 = tempState.jogadaEmCurso.pos1;
-        if (p1.q === item.pos.q && p1.r === item.pos.r) return false;
-      }
-      tempState = colocarProdutoPeca(tempState, item.pos, item.cor);
-    }
-
-    return true;
-  },
+const produtoAdapter = parsedAdapter<ProdutoState, ProdutoPlacement[]>({
+  create: () => criarProduto('dois-jogadores'),
+  parse: parseProdutoMove,
+  valid: isValidProdutoMove,
+  apply: (state, parsed) => parsed.reduce((current, item) => colocarProdutoPeca(current, item.pos, item.cor), state),
 });
 
 // ============================================================================
-// Adaptador para Atari Go
+// Nex
 // ============================================================================
 
-function parseAtariGoMove(move: unknown): AtariGoPosicao | null {
-  if (!move || typeof move !== 'object') return null;
-  const anyMove = move as any;
+type NexSwap = { type: 'swap' };
+const xy = (p: { row: number; col: number }): NexPosicao => ({ x: p.row, y: p.col });
 
-  // 1. Formato local: { linha, coluna }
-  if (typeof anyMove.linha === 'number' && typeof anyMove.coluna === 'number') {
-    return { linha: anyMove.linha, coluna: anyMove.coluna };
+function parseNexMove(move: unknown): NexAcao | NexSwap | null {
+  if (!isObject(move)) return null;
+  // 1. Formato local: { tipo: 'colocacao' | 'substituicao', ... } ou swap
+  if (move.tipo === 'colocacao' || move.tipo === 'substituicao') return move as NexAcao;
+  if (move.tipo === 'swap' || move.type === 'nex_swap' || move.type === 'swap') return { type: 'swap' };
+  // 2. Formato de rede: { type: 'place' | 'convert', ... }
+  if (move.type === 'place') {
+    if (!move.ownPiece || !move.neutralPiece) return null;
+    return { tipo: 'colocacao', posPropria: xy(move.ownPiece), posNeutra: xy(move.neutralPiece) };
   }
-
-  // 2. Formato de rede: { row, col, pass? }
-  if (typeof anyMove.row === 'number' && typeof anyMove.col === 'number') {
-    // Nota: pass não é suportado no logic.ts atual de Atari Go mas o protocolo prevê
-    return { linha: anyMove.row, coluna: anyMove.col };
-  }
-
-  return null;
-}
-
-const atariGoAdapter = defineAdapter({
-  createInitialState(): AtariGoState {
-    return criarAtariGo('dois-jogadores');
-  },
-
-  applyMove(state: GameState, move: unknown): AtariGoState | null {
-    const agState = state as AtariGoState;
-    const parsed = parseAtariGoMove(move);
-
-    if (!parsed || !this.isValidMove(agState, move)) {
-      return null;
-    }
-
-    return colocarAtariGoPedra(agState, parsed);
-  },
-
-  isValidMove(state: GameState, move: unknown): boolean {
-    const agState = state as AtariGoState;
-    const parsed = parseAtariGoMove(move);
-
-    if (!parsed) return false;
-
-    return isJogadaValidaAtariGo(agState, parsed);
-  },
-});
-
-// ============================================================================
-// Adaptador para Nex
-// ============================================================================
-
-function parseNexMove(move: unknown): NexAcao | { type: 'nex_swap' | 'swap' } | null {
-  if (!move || typeof move !== 'object') return null;
-  const anyMove = move as any;
-
-  // 1. Formato local: { tipo: 'colocacao' | 'substituicao', ... } ou { type: 'nex_swap' }
-  if (anyMove.tipo === 'colocacao' || anyMove.tipo === 'substituicao') {
-    return anyMove as NexAcao;
-  }
-  if (anyMove.tipo === 'swap' || anyMove.type === 'nex_swap' || anyMove.type === 'swap') {
-    return { type: 'swap' };
-  }
-
-  // 2. Formato de rede: { type: 'place' | 'convert' | 'swap', ... }
-  if (anyMove.type === 'place') {
-    if (!anyMove.ownPiece || !anyMove.neutralPiece) return null;
-    return {
-      tipo: 'colocacao',
-      posPropria: { x: anyMove.ownPiece.row, y: anyMove.ownPiece.col },
-      posNeutra: { x: anyMove.neutralPiece.row, y: anyMove.neutralPiece.col }
-    };
-  }
-
-  if (anyMove.type === 'convert') {
-    if (!Array.isArray(anyMove.neutralsToConvert) || anyMove.neutralsToConvert.length !== 2 || !anyMove.ownToNeutral) return null;
+  if (move.type === 'convert') {
+    if (!Array.isArray(move.neutralsToConvert) || move.neutralsToConvert.length !== 2 || !move.ownToNeutral) return null;
     return {
       tipo: 'substituicao',
-      neutrasParaProprias: [
-        { x: anyMove.neutralsToConvert[0].row, y: anyMove.neutralsToConvert[0].col },
-        { x: anyMove.neutralsToConvert[1].row, y: anyMove.neutralsToConvert[1].col }
-      ],
-      propriaParaNeutra: { x: anyMove.ownToNeutral.row, y: anyMove.ownToNeutral.col }
+      neutrasParaProprias: [xy(move.neutralsToConvert[0]), xy(move.neutralsToConvert[1])],
+      propriaParaNeutra: xy(move.ownToNeutral),
     };
   }
-
   return null;
+}
+
+function isValidNexMove(state: NexState, move: NexAcao | NexSwap): boolean {
+  if (state.estado !== 'a-jogar') return false;
+  if ('type' in move) return state.swapDisponivel;
+  const cell = (p: NexPosicao | null | undefined) => (p ? state.tabuleiro[p.x]?.[p.y] : undefined);
+
+  if (move.tipo === 'colocacao') {
+    const { posPropria: p, posNeutra: n } = move;
+    if (!p || !n || !state.tabuleiro[p.x] || !state.tabuleiro[n.x]) return false;
+    return cell(p) === 'vazia' && cell(n) === 'vazia' && (p.x !== n.x || p.y !== n.y);
+  }
+  if (move.tipo === 'substituicao') {
+    const { neutrasParaProprias: n2p, propriaParaNeutra: p2n } = move;
+    if (!n2p || n2p.length !== 2 || !p2n) return false;
+    if (n2p[0].x === n2p[1].x && n2p[0].y === n2p[1].y) return false;
+    if (!state.tabuleiro[n2p[0].x] || !state.tabuleiro[n2p[1].x] || !state.tabuleiro[p2n.x]) return false;
+    return cell(n2p[0]) === 'neutra' && cell(n2p[1]) === 'neutra' && cell(p2n) === getNexCorJogador(state, state.jogadorAtual);
+  }
+  return false;
 }
 
 const nexAdapter = defineAdapter({
-  createInitialState(): NexState {
-    return criarNex('dois-jogadores');
-  },
-
-  applyMove(state: GameState, move: unknown): NexState | null {
+  createInitialState: () => criarNex('dois-jogadores'),
+  applyMove(state, raw) {
     const nState = state as NexState;
-    const parsed = parseNexMove(move);
-
-    if (!parsed) return null;
-
-    // Tratamento de Swap
-    if ('type' in parsed && parsed.type === 'swap') {
-      if (!nState.swapDisponivel) return null;
-      return executarNexSwap(nState);
-    }
-
-    // Tratamento de Ação
-    const nAcao = parsed as NexAcao;
-    if (nAcao.tipo === 'colocacao' || nAcao.tipo === 'substituicao') {
-      if (!this.isValidMove(nState, move)) return null;
-      const tempState = { ...nState, acaoEmCurso: nAcao as any };
-      return executarNexAcao(tempState);
-    }
-
-    return null;
+    const move = parseNexMove(raw);
+    if (!move) return null;
+    if ('type' in move) return nState.swapDisponivel ? executarNexSwap(nState) : null;
+    return isValidNexMove(nState, move) ? executarNexAcao({ ...nState, acaoEmCurso: move as any }) : null;
   },
-
-  isValidMove(state: GameState, move: unknown): boolean {
-    const nState = state as NexState;
-    if (nState.estado !== 'a-jogar') return false;
-    const parsed = parseNexMove(move);
-
-    if (!parsed) return false;
-
-    if ('type' in parsed && parsed.type === 'swap') {
-      return nState.swapDisponivel;
-    }
-
-    const nMove = parsed as NexAcao;
-    if (nMove.tipo === 'colocacao') {
-      const posP = nMove.posPropria;
-      const posN = nMove.posNeutra;
-      if (!posP || !posN) return false;
-      const rowP = nState.tabuleiro[posP.x];
-      const rowN = nState.tabuleiro[posN.x];
-      if (!rowP || !rowN) return false;
-
-      return rowP[posP.y] === 'vazia' &&
-        rowN[posN.y] === 'vazia' &&
-        (posP.x !== posN.x || posP.y !== posN.y);
-    }
-
-    if (nMove.tipo === 'substituicao') {
-      const n2p = nMove.neutrasParaProprias;
-      const p2n = nMove.propriaParaNeutra;
-      if (!n2p || n2p.length !== 2 || !p2n) return false;
-      if (n2p[0].x === n2p[1].x && n2p[0].y === n2p[1].y) return false;
-
-      const corJogador = getNexCorJogador(nState, nState.jogadorAtual);
-      const row0 = nState.tabuleiro[n2p[0].x];
-      const row1 = nState.tabuleiro[n2p[1].x];
-      const rowP2N = nState.tabuleiro[p2n.x];
-
-      if (!row0 || !row1 || !rowP2N) return false;
-
-      return row0[n2p[0].y] === 'neutra' &&
-        row1[n2p[1].y] === 'neutra' &&
-        rowP2N[p2n.y] === corJogador;
-    }
-
-    return false;
+  isValidMove(state, raw) {
+    const move = parseNexMove(raw);
+    return move !== null && isValidNexMove(state as NexState, move);
   },
 });
 
 // ============================================================================
-// Mapa de adaptadores
+// Faísca e Y (formato de rede validado em game-protocol)
 // ============================================================================
 
 const faiscaAdapter = defineAdapter({
   createInitialState: criarFaisca,
   applyMove(state, value) {
     const move = fromNetworkFaiscaMove(value);
-    if (!move) return null;
-    const next = colocarFaisca(state as FaiscaState, move);
-    return next === state ? null : next;
+    return move ? changed(state, colocarFaisca(state as FaiscaState, move)) : null;
   },
   isValidMove(state, value) {
     const move = fromNetworkFaiscaMove(value);
@@ -598,22 +329,20 @@ const yAdapter = defineAdapter({
   createInitialState: criarY,
   applyMove(state, value) {
     const move = fromNetworkYMove(value);
-    if (!move || !('cores' in state)) return null;
-    const next = aplicarY(state, move);
-    return next === state ? null : next;
+    return move && 'cores' in state ? changed(state, aplicarY(state, move)) : null;
   },
   isValidMove(state, value) { return this.applyMove(state, value) !== null; },
 });
 
 const adapters: Partial<Record<GameId, GameAdapter>> = {
   'gatos-caes': gatosCaesAdapter,
-  'dominorio': dominorioAdapter,
-  'quelhas': quelhasAdapter,
-  'produto': produtoAdapter,
+  dominorio: dominorioAdapter,
+  quelhas: quelhasAdapter,
+  produto: produtoAdapter,
   'atari-go': atariGoAdapter,
-  'nex': nexAdapter,
-  'faisca': faiscaAdapter,
-  'y': yAdapter,
+  nex: nexAdapter,
+  faisca: faiscaAdapter,
+  y: yAdapter,
 };
 
 // ============================================================================
@@ -628,56 +357,26 @@ export function isGameSupported(gameId: GameId): boolean {
   return getGameAdapter(gameId) !== null;
 }
 
-// ============================================================================
-// Funções de conveniência
-// ============================================================================
-
 export function createGameState(gameId: GameId): GameState | null {
-  const adapter = getGameAdapter(gameId);
-  if (!adapter) return null;
-  return adapter.createInitialState();
+  return getGameAdapter(gameId)?.createInitialState() ?? null;
 }
 
-export function applyGameMove(
-  gameId: GameId,
-  state: GameState,
-  move: unknown
-): GameState | null {
-  const adapter = getGameAdapter(gameId);
-  if (!adapter) return null;
-  return adapter.applyMove(state, move);
+export function applyGameMove(gameId: GameId, state: GameState, move: unknown): GameState | null {
+  return getGameAdapter(gameId)?.applyMove(state, move) ?? null;
 }
 
-export function isValidGameMove(
-  gameId: GameId,
-  state: GameState,
-  move: unknown
-): boolean {
-  const adapter = getGameAdapter(gameId);
-  if (!adapter) return false;
-  return adapter.isValidMove(state, move);
+export function isValidGameMove(gameId: GameId, state: GameState, move: unknown): boolean {
+  return getGameAdapter(gameId)?.isValidMove(state, move) ?? false;
 }
 
 export function isGameFinished(gameId: GameId, state: GameState): boolean {
-  const adapter = getGameAdapter(gameId);
-  if (!adapter) return false;
-  return adapter.isGameOver(state);
+  return getGameAdapter(gameId)?.isGameOver(state) ?? false;
 }
 
-export function getGameWinner(
-  gameId: GameId,
-  state: GameState
-): 'jogador1' | 'jogador2' | null {
-  const adapter = getGameAdapter(gameId);
-  if (!adapter) return null;
-  return adapter.getWinner(state);
+export function getGameWinner(gameId: GameId, state: GameState): 'jogador1' | 'jogador2' | null {
+  return getGameAdapter(gameId)?.getWinner(state) ?? null;
 }
 
-export function getCurrentGamePlayer(
-  gameId: GameId,
-  state: GameState
-): 'jogador1' | 'jogador2' {
-  const adapter = getGameAdapter(gameId);
-  if (!adapter) return 'jogador1';
-  return adapter.getCurrentPlayer(state);
+export function getCurrentGamePlayer(gameId: GameId, state: GameState): 'jogador1' | 'jogador2' {
+  return getGameAdapter(gameId)?.getCurrentPlayer(state) ?? 'jogador1';
 }
