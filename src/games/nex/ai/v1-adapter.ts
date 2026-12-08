@@ -9,6 +9,7 @@ import type {
   DifficultyLevel,
 } from '../../../ai-core';
 import { getDifficultyProfile } from '../../../ai-core/difficulty';
+import { ClientV1Adapter, rankTopMoves } from '../../../ai-core/v1-adapter-shared';
 import {
   calcularDistanciaMinima,
   executarColocacao,
@@ -21,7 +22,6 @@ import {
   verificarVitoria,
 } from '../logic';
 import type { NexState, Posicao } from '../types';
-import { posToKey } from '../types';
 import { NexAIClient } from './ai-client';
 import type { AIDifficulty, NexAiAction } from './types';
 
@@ -37,19 +37,9 @@ const LEVEL_MAP: Record<DifficultyLevel, AIDifficulty> = {
   5: 'champion',
 };
 
-export class NexV1Adapter {
-  private readonly client: NexAIClient;
-  private readonly ownsClient: boolean;
-
+export class NexV1Adapter extends ClientV1Adapter<NexAIClient> {
   constructor(options: NexV1AdapterOptions = {}) {
-    if (options.client) {
-      this.client = options.client;
-      this.ownsClient = false;
-      return;
-    }
-
-    this.client = new NexAIClient();
-    this.ownsClient = true;
+    super(options.client, () => new NexAIClient());
   }
 
   async compute(
@@ -86,61 +76,15 @@ export class NexV1Adapter {
     });
   }
 
-  cancel(): void {
-    this.client.cancel();
-  }
-
-  terminate(): void {
-    if (this.ownsClient) {
-      this.client.terminate();
-    }
-  }
 }
 
 export function mapLevelToNexDifficulty(level: DifficultyLevel): AIDifficulty {
   return LEVEL_MAP[level];
 }
 
-function listEmptyCells(state: NexState): Posicao[] {
-  const empties: Posicao[] = [];
-  for (let x = 0; x < state.tabuleiro.length; x++) {
-    const row = state.tabuleiro[x];
-    if (!row) continue;
-    for (let y = 0; y < row.length; y++) {
-      if (row[y] === 'vazia') {
-        empties.push({ x, y });
-      }
-    }
-  }
-  return empties;
-}
-
-function listNeutralCells(state: NexState): Posicao[] {
+function listCells(state: NexState, value: string): Posicao[] {
   const cells: Posicao[] = [];
-  for (let x = 0; x < state.tabuleiro.length; x++) {
-    const row = state.tabuleiro[x];
-    if (!row) continue;
-    for (let y = 0; y < row.length; y++) {
-      if (row[y] === 'neutra') {
-        cells.push({ x, y });
-      }
-    }
-  }
-  return cells;
-}
-
-function listOwnCells(state: NexState): Posicao[] {
-  const ownColor = getCorJogador(state, state.jogadorAtual);
-  const cells: Posicao[] = [];
-  for (let x = 0; x < state.tabuleiro.length; x++) {
-    const row = state.tabuleiro[x];
-    if (!row) continue;
-    for (let y = 0; y < row.length; y++) {
-      if (row[y] === ownColor) {
-        cells.push({ x, y });
-      }
-    }
-  }
+  state.tabuleiro.forEach((row, x) => row?.forEach((cell, y) => { if (cell === value) cells.push({ x, y }); }));
   return cells;
 }
 
@@ -218,7 +162,7 @@ function buildCandidateActions(state: NexState): NexAiAction[] {
   const candidates: NexAiAction[] = [];
 
   if (podeColocar(state.tabuleiro)) {
-    const empties = sampleByCenter(listEmptyCells(state), 8);
+    const empties = sampleByCenter(listCells(state, 'vazia'), 8);
     for (let i = 0; i < empties.length; i++) {
       const own = empties[i];
       if (!own) continue;
@@ -239,8 +183,8 @@ function buildCandidateActions(state: NexState): NexAiAction[] {
   }
 
   if (podeSubstituir(state.tabuleiro, state.jogadorAtual, state.swapEfetuado)) {
-    const neutrals = sampleByCenter(listNeutralCells(state), 6);
-    const ownCells = sampleByCenter(listOwnCells(state), 4);
+    const neutrals = sampleByCenter(listCells(state, 'neutra'), 6);
+    const ownCells = sampleByCenter(listCells(state, getCorJogador(state, state.jogadorAtual)), 4);
     for (let i = 0; i < neutrals.length; i++) {
       const n1 = neutrals[i];
       if (!n1) continue;
@@ -281,40 +225,15 @@ function buildReason(action: NexAiAction, state: NexState): string {
   return 'Liga a tua rede e usa a neutra para atrasar o melhor caminho adversário.';
 }
 
-function buildTopMoves(
-  state: NexState,
-  bestMove: NexAiAction | null,
-): AIMoveCandidate<NexAiAction>[] {
-  const ranked = buildCandidateActions(state)
-    .map((move) => ({ move, score: estimateActionScore(state, move) }))
-    .sort((a, b) => b.score - a.score);
-
-  const selected: Array<{ move: NexAiAction; score: number }> = [];
-  if (bestMove) {
-    selected.push({ move: bestMove, score: estimateActionScore(state, bestMove) });
-  }
-
-  for (const entry of ranked) {
-    if (selected.length >= 3) break;
-    if (selected.some((candidate) => sameAction(candidate.move, entry.move))) continue;
-    selected.push(entry);
-  }
-
-  const maxScore = selected[0]?.score ?? 1;
-  const minScore = selected[selected.length - 1]?.score ?? maxScore;
-
-  return selected.slice(0, 3).map((entry, index) => ({
-    move: entry.move,
-    rank: (index + 1) as 1 | 2 | 3,
-    score: entry.score,
-    confidence: normalizeConfidence(entry.score, maxScore, minScore),
-    reasonShort: buildReason(entry.move, state),
-  }));
-}
-
-function normalizeConfidence(score: number, max: number, min: number): number {
-  if (max === min) return 0.5;
-  return Number((((score - min) / (max - min)) * 0.5 + 0.42).toFixed(2));
+function buildTopMoves(state: NexState, bestMove: NexAiAction | null): AIMoveCandidate<NexAiAction>[] {
+  return rankTopMoves({
+    candidates: buildCandidateActions(state),
+    bestMove,
+    score: (move) => estimateActionScore(state, move),
+    same: sameAction,
+    reason: (move) => buildReason(move, state),
+    floor: 0.42,
+  });
 }
 
 function buildCriticalThreats(
@@ -393,8 +312,4 @@ function buildExplainText(
     return 'Procura uma substituição que encurte a tua ligação sem abrir de imediato a ponte rival.';
   }
   return 'Procura uma colocação em que a tua peça avance a ligação e a neutra corte a rota rival mais curta.';
-}
-
-function formatPos(pos: Posicao): string {
-  return `(${pos.x + 1},${pos.y + 1})`;
 }

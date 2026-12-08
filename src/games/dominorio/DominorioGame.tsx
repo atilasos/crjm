@@ -1,17 +1,12 @@
-import { ThinkingTutor, useThinkingTutor } from '../../components/tutor/ThinkingTutor';
-import { thinkingTurnKey } from '../../ai-core/thinking-tutor';
 import { useTranslation } from '../../i18n/LanguageProvider';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { GameLayout } from '../../components/GameLayout';
 import { useGamification } from '../../components/gamification/GamificationProvider';
 import { PlayerInfo } from '../../components/PlayerInfo';
 import { TrainingPathCard } from '../../components/TrainingPathCard';
-import { HintLegend } from '../../components/tutor/HintLegend';
-import { TutorContextBar } from '../../components/tutor/TutorContextBar';
 import { WinnerAnnouncement } from '../../components/WinnerAnnouncement';
-import type { AIRequestV1, AIResponseV1, DifficultyLevel } from '../../ai-core';
+import type { AIResponseV1, DifficultyLevel } from '../../ai-core';
 import { getDifficultyProfile } from '../../ai-core/difficulty';
-import { buildTutorContextItems } from '../../ai-core/tutor-context';
 import { selectReviewPattern } from '../../ai-core/review-patterns';
 import type { DominorioState, Posicao, Domino } from './types';
 import {
@@ -31,11 +26,9 @@ import {
   INITIAL_METRICS,
 } from './ai';
 import { withTimeout } from '../../utils/withTimeout';
-import { TutorHintCard } from '../../components/ai/TutorHintCard';
-import { TopMovesRail } from '../../components/ai/TopMovesRail';
 import { QuickReviewSection } from '../../components/game/QuickReviewSection';
-import { CriticalThreatCard } from '../../components/ai/CriticalThreatCard';
-import { startTutorRequest } from '../../components/game/tutor-request';
+import { TutorPanel } from '../../components/game/TutorPanel';
+import { useGameOutcome, useTutorSession } from '../../components/game/useGameSession';
 import {
   buildQuickReviewItems,
   type TutorHintLevel,
@@ -111,28 +104,17 @@ export function DominorioGame({ onVoltar }: DominorioGameProps) {
     acceptDifficultyRecommendation,
     getDifficultyRecommendation,
     recordAdaptiveDecision,
-    recordGameCompleted,
     resetAdaptiveSession,
   } = useGamification();
   const [state, setState] = useState<DominorioState>(() =>
     criarEstadoInicial('vs-computador'),
   );
-  const [mostrarVencedor, setMostrarVencedor] = useState(false);
   const [humanPlayer, setHumanPlayer] = useState<Player>('jogador1');
   const [difficultyLevel, setDifficultyLevel] = useState<DifficultyLevel>(3);
   const difficulty: AIDifficulty = mapLevelToLegacyDifficulty(difficultyLevel);
   const [aiMetrics, setAiMetrics] = useState<AIMetrics>(INITIAL_METRICS);
   const [aiReady, setAiReady] = useState(false);
-  const [tutorResponse, setTutorResponse] =
-    useState<AIResponseV1<Domino, DominorioState> | null>(null);
-  const [tutorLoading, setTutorLoading] = useState(false);
-  const tutorTurn = thinkingTurnKey(state, humanPlayer, difficultyLevel);
-  const thinking = useThinkingTutor(tutorTurn);
   const hintLevel = 'H3' as const;
-  const [tutorPosition, setTutorPosition] = useState<string | null>(null);
-  const showTutorSolution = thinking.showSolution && tutorPosition === tutorTurn && !tutorLoading
-    && state.modo === 'vs-computador' && state.estado === 'a-jogar' && state.jogadorAtual === humanPlayer;
-  const [tutorHistory, setTutorHistory] = useState<AIResponseV1<Domino, DominorioState>[]>([]);
 
   // AI client ref (persistent across renders)
   const aiClientRef = useRef<DominorioAIClient | null>(null);
@@ -145,8 +127,8 @@ export function DominorioGame({ onVoltar }: DominorioGameProps) {
     stableStreak: 0,
     h3Streak: 0,
   });
-  const awardedResultRef = useRef<string | null>(null);
-  const [reviewRewarded, setReviewRewarded] = useState(false);
+  const { showWinner: mostrarVencedor, setShowWinner: setMostrarVencedor, reviewRewarded, setReviewRewarded } =
+    useGameOutcome({ gameId: 'dominorio', state, humanPlayer, level: difficultyLevel });
 
   // Initialize AI client
   useEffect(() => {
@@ -175,55 +157,30 @@ export function DominorioGame({ onVoltar }: DominorioGameProps) {
     state.estado === 'a-jogar' &&
     state.jogadorAtual !== humanPlayer;
 
-  useEffect(() => {
-    if (!tutorAdapterRef.current) return;
-
-    if (state.estado !== 'a-jogar') {
-      // Mantém último payload para facilitar futura revisão pós-jogo (F1.3+).
-      setTutorLoading(false);
-      return;
-    }
-
-    if (isVezDaIA) {
-      setTutorLoading(false);
-      return;
-    }
-
-    const requestId = `dom-tutor-${Date.now()}-${++tutorRequestSeqRef.current}`;
-    const request: AIRequestV1<DominorioState, Domino> = {
+  const tutor = useTutorSession({
+    gameId: 'dominorio',
+    state,
+    humanPlayer,
+    level: difficultyLevel,
+    // Off the human's turn the last payload stays for the post-game review.
+    enabled: state.estado === 'a-jogar' && !isVezDaIA,
+    compute: () => tutorAdapterRef.current?.compute({
       version: '1.0',
-      requestId,
+      requestId: `dom-tutor-${Date.now()}-${++tutorRequestSeqRef.current}`,
       gameId: 'dominorio',
       mode: 'tutor',
       level: difficultyLevel,
       state,
       locale: 'pt-PT',
-    };
-
-    return startTutorRequest({
-      compute: () => tutorAdapterRef.current!.compute(request),
-      cancel: () => tutorAdapterRef.current?.cancel(),
-      setLoading: setTutorLoading,
-      onResponse: (response) => {
-        setTutorResponse(response);
-        setTutorPosition(tutorTurn);
-        setTutorHistory((prev) => [...prev.slice(-11), response]);
-        lastSuggestedMoveRef.current = response.bestMove;
-      },
-      onError: () => {
-        setTutorResponse(null);
-      },
-    });
-  }, [
-    state.tabuleiro,
-    state.jogadorAtual,
-    state.estado,
-    state.modo,
-    state.dominosColocados.length,
-    difficulty,
-    isVezDaIA,
-    tutorTurn,
-  ]);
+    }) ?? null,
+    cancel: () => tutorAdapterRef.current?.cancel(),
+    historySize: 12,
+    onResponse: (response) => {
+      lastSuggestedMoveRef.current = response.bestMove;
+    },
+  });
+  const tutorResponse = tutor.response;
+  const showTutorSolution = tutor.showSolution;
 
   useEffect(() => {
     const currentCount = state.dominosColocados.length;
@@ -296,30 +253,6 @@ export function DominorioGame({ onVoltar }: DominorioGameProps) {
     }
   }, [state.jogadorAtual, state.modo, state.estado, humanPlayer, difficulty, state]);
 
-  // Mostrar anúncio de vencedor quando o jogo termina
-  useEffect(() => {
-    if (state.estado !== 'a-jogar') {
-      setMostrarVencedor(true);
-    }
-  }, [state.estado]);
-
-  useEffect(() => {
-    if (state.estado === 'a-jogar') {
-      awardedResultRef.current = null;
-      setReviewRewarded(false);
-      return;
-    }
-    if (awardedResultRef.current === state.estado) return;
-
-    const humanWon =
-      state.modo === 'vs-computador' &&
-      ((state.estado === 'vitoria-jogador1' && humanPlayer === 'jogador1') ||
-        (state.estado === 'vitoria-jogador2' && humanPlayer === 'jogador2'));
-
-    recordGameCompleted('dominorio', humanWon, state.modo === 'vs-computador' ? difficultyLevel : undefined);
-    awardedResultRef.current = state.estado;
-  }, [difficultyLevel, humanPlayer, recordGameCompleted, state.estado, state.modo]);
-
   const handleMouseEnter = useCallback(
     (pos: Posicao) => {
       if (state.estado !== 'a-jogar') return;
@@ -340,18 +273,18 @@ export function DominorioGame({ onVoltar }: DominorioGameProps) {
 
       const preview = getDominoPreview(state, pos);
       if (preview) {
-        if (tutorResponse && tutorPosition === tutorTurn && !tutorLoading && state.modo === 'vs-computador') {
-          const successful = tutorResponse.topMoves.some(({ move }) => sameMove(move, preview));
+        if (tutor.current && state.modo === 'vs-computador') {
+          const successful = tutor.current.topMoves.some(({ move }) => sameMove(move, preview));
           recordAdaptiveDecision('dominorio', {
             successful,
-            usedHint: thinking.usedHint,
+            usedHint: tutor.thinking.usedHint,
             repeatedError: !successful && hintSignalsRef.current.struggleStreak > 0,
           });
         }
         setState((prev) => colocarDomino(prev, preview));
       }
     },
-    [state, humanPlayer, tutorResponse, recordAdaptiveDecision, thinking.usedHint, tutorPosition, tutorTurn, tutorLoading],
+    [state, humanPlayer, tutor.current, recordAdaptiveDecision, tutor.thinking.usedHint],
   );
 
   const novoJogo = useCallback(() => {
@@ -361,10 +294,7 @@ export function DominorioGame({ onVoltar }: DominorioGameProps) {
     setState(criarEstadoInicial(state.modo));
     setMostrarVencedor(false);
     setAiMetrics(INITIAL_METRICS);
-    setTutorResponse(null);
-    setTutorLoading(false);
-    thinking.reset();
-    setTutorHistory([]);
+    tutor.reset();
     previousMoveCountRef.current = 0;
     lastSuggestedMoveRef.current = null;
     hintSignalsRef.current = { struggleStreak: 0, stableStreak: 0, h3Streak: 0 };
@@ -381,10 +311,7 @@ export function DominorioGame({ onVoltar }: DominorioGameProps) {
     setMostrarVencedor(false);
     setHumanPlayer('jogador1'); // Reset ao trocar modo
     setAiMetrics(INITIAL_METRICS);
-    setTutorResponse(null);
-    setTutorLoading(false);
-    thinking.reset();
-    setTutorHistory([]);
+    tutor.reset();
     previousMoveCountRef.current = 0;
     lastSuggestedMoveRef.current = null;
     hintSignalsRef.current = { struggleStreak: 0, stableStreak: 0, h3Streak: 0 };
@@ -398,10 +325,7 @@ export function DominorioGame({ onVoltar }: DominorioGameProps) {
     setState(criarEstadoInicial('vs-computador'));
     setMostrarVencedor(false);
     setAiMetrics(INITIAL_METRICS);
-    setTutorResponse(null);
-    setTutorLoading(false);
-    thinking.reset();
-    setTutorHistory([]);
+    tutor.reset();
     previousMoveCountRef.current = 0;
     lastSuggestedMoveRef.current = null;
     hintSignalsRef.current = { struggleStreak: 0, stableStreak: 0, h3Streak: 0 };
@@ -458,9 +382,9 @@ export function DominorioGame({ onVoltar }: DominorioGameProps) {
     return classes;
   };
 
-  const criticalThreat = showTutorSolution ? tutorResponse?.criticalThreats?.[0] : undefined;
-  const quickReviewItems = buildQuickReviewItems(tutorHistory);
-  const reviewPattern = selectReviewPattern('dominorio', tutorHistory.at(-1) ?? tutorResponse);
+  const criticalThreat = tutor.criticalThreat;
+  const quickReviewItems = buildQuickReviewItems(tutor.history);
+  const reviewPattern = selectReviewPattern('dominorio', tutor.history.at(-1) ?? tutorResponse);
 
   return (
     <GameLayout titulo="Dominório" regras={REGRAS} onVoltar={onVoltar}>
@@ -554,27 +478,17 @@ export function DominorioGame({ onVoltar }: DominorioGameProps) {
 
         {state.estado === 'a-jogar' && !isVezDaIA && (
           <div className="space-y-3 order-4">
-            <ThinkingTutor gameId="dominorio" tutor={thinking} solutionReady={showTutorSolution}>
-              {showTutorSolution && <>
-                <TutorContextBar items={buildTutorContextItems(tutorResponse)} />
-                <HintLegend showThreat={Boolean(criticalThreat)} showAlternative />
-                <TutorHintCard
-                  game="dominorio"
-                  insight={
-                    tutorResponse?.explainText ||
-                    'Mantém a posição equilibrada e evita reduzir demasiado as opções.'
-                  }
-                  suggestedAction={getSuggestedAction(tutorResponse, hintLevel)}
-                  hintLevel={hintLevel}
-                  errorCode={tutorResponse?.pedagogy?.errorCode}
-                  isLoading={tutorLoading}
-                />
-
-                <TopMovesRail moves={tutorResponse?.topMoves ?? []} isLoading={tutorLoading} formatMove={formatMove} layout="labelled" />
-
-                {criticalThreat && <CriticalThreatCard game="dominorio" threat={criticalThreat} formatMove={formatMove} />}
-              </>}
-            </ThinkingTutor>
+            <TutorPanel
+              game="dominorio"
+              tutor={tutor}
+              response={tutorResponse}
+              loading={tutor.loading}
+              insight="Mantém a posição equilibrada e evita reduzir demasiado as opções."
+              suggestedAction={getSuggestedAction(tutorResponse, hintLevel)}
+              hintLevel={hintLevel}
+              formatMove={formatMove}
+              railLayout="labelled"
+            />
           </div>
         )}
 

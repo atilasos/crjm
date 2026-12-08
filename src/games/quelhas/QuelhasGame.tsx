@@ -1,17 +1,11 @@
-import { ThinkingTutor, useThinkingTutor } from '../../components/tutor/ThinkingTutor';
-import { thinkingTurnKey } from '../../ai-core/thinking-tutor';
 import { useTranslation } from '../../i18n/LanguageProvider';
 import { useState, useEffect, useCallback, useRef } from 'react';
-import type { AIRequestV1, AIResponseV1, DifficultyLevel } from '../../ai-core';
 import { clampDifficultyLevel, getDifficultyProfile , type ExtendedDifficultyLevel } from '../../ai-core/difficulty';
-import { buildTutorContextItems } from '../../ai-core/tutor-context';
 import { selectReviewPattern } from '../../ai-core/review-patterns';
 import { GameLayout } from '../../components/GameLayout';
 import { useGamification } from '../../components/gamification/GamificationProvider';
 import { PlayerInfo } from '../../components/PlayerInfo';
 import { TrainingPathCard } from '../../components/TrainingPathCard';
-import { HintLegend } from '../../components/tutor/HintLegend';
-import { TutorContextBar } from '../../components/tutor/TutorContextBar';
 import { WinnerAnnouncement } from '../../components/WinnerAnnouncement';
 import { EvalChart } from '../../components/EvalChart';
 import { normalizeEngineScore } from '../../ai-core/eval-trace';
@@ -39,11 +33,9 @@ import {
   type AIDifficulty,
   type AIMetrics,
 } from './ai';
-import { TutorHintCard } from '../../components/ai/TutorHintCard';
-import { TopMovesRail } from '../../components/ai/TopMovesRail';
 import { QuickReviewSection } from '../../components/game/QuickReviewSection';
-import { CriticalThreatCard } from '../../components/ai/CriticalThreatCard';
-import { startTutorRequest } from '../../components/game/tutor-request';
+import { TutorPanel } from '../../components/game/TutorPanel';
+import { useGameOutcome, useTutorSession } from '../../components/game/useGameSession';
 import { searchBestMove } from './ai/engine';
 import { withTimeout } from '../../utils/withTimeout';
 
@@ -83,13 +75,11 @@ export function QuelhasGame({ onVoltar }: QuelhasGameProps) {
     acceptDifficultyRecommendation,
     getDifficultyRecommendation,
     recordAdaptiveDecision,
-    recordGameCompleted,
     resetAdaptiveSession,
   } = useGamification();
   const [state, setState] = useState<QuelhasState>(() =>
     criarEstadoInicial('vs-computador')
   );
-  const [mostrarVencedor, setMostrarVencedor] = useState(false);
   const [posicaoInicial, setPosicaoInicial] = useState<Posicao | null>(null);
   const [humanPlayer, setHumanPlayer] = useState<Player>('jogador1');
   const [difficultyLevel, setDifficultyLevel] = useState<ExtendedDifficultyLevel>(3);
@@ -100,22 +90,11 @@ export function QuelhasGame({ onVoltar }: QuelhasGameProps) {
   const [evalTrace, setEvalTrace] = useState<number[]>([]);
   const wasThinkingRef = useRef(false);
   const [aiReady, setAiReady] = useState(false);
-  const [tutorResponse, setTutorResponse] =
-    useState<AIResponseV1<QuelhasState['jogadasValidas'][number], QuelhasState> | null>(null);
-  const [tutorHistory, setTutorHistory] = useState<
-    Array<AIResponseV1<QuelhasState['jogadasValidas'][number], QuelhasState>>
-  >([]);
-  const [tutorLoading, setTutorLoading] = useState(false);
-  const tutorTurn = thinkingTurnKey(state, humanPlayer, difficultyLevel);
-  const thinking = useThinkingTutor(tutorTurn);
   const hintLevel = 'H3' as const;
-  const [tutorPosition, setTutorPosition] = useState<string | null>(null);
-  const showTutorSolution = thinking.showSolution && tutorPosition === tutorTurn && !tutorLoading
-    && state.modo === 'vs-computador' && state.estado === 'a-jogar' && state.jogadorAtual === humanPlayer;
   const aiClientRef = useRef<QuelhasAIClient | null>(null);
   const tutorAdapterRef = useRef<QuelhasV1Adapter | null>(null);
-  const awardedResultRef = useRef<string | null>(null);
-  const [reviewRewarded, setReviewRewarded] = useState(false);
+  const { showWinner: mostrarVencedor, setShowWinner: setMostrarVencedor, reviewRewarded, setReviewRewarded } =
+    useGameOutcome({ gameId: 'quelhas', state, humanPlayer, level: difficultyLevel });
 
   // Inicializar cliente de IA (Worker) uma vez
   useEffect(() => {
@@ -219,21 +198,13 @@ export function QuelhasGame({ onVoltar }: QuelhasGameProps) {
     }
   }, [state.jogadorAtual, state.modo, state.estado, state.trocaDisponivel, humanPlayer, difficulty, difficultyLevel, state]);
 
-  useEffect(() => {
-    if (state.modo !== 'vs-computador') {
-      setTutorLoading(false);
-      return;
-    }
-    if (state.estado !== 'a-jogar' || state.trocaDisponivel || !isVezDoHumano()) {
-      setTutorLoading(false);
-      return;
-    }
-    if (!tutorAdapterRef.current) {
-      return;
-    }
-
-    const adapter = tutorAdapterRef.current;
-    const request: AIRequestV1<QuelhasState, QuelhasState['jogadasValidas'][number]> = {
+  const tutor = useTutorSession({
+    gameId: 'quelhas',
+    state,
+    humanPlayer,
+    level: difficultyLevel,
+    enabled: state.modo === 'vs-computador' && state.estado === 'a-jogar' && !state.trocaDisponivel && isVezDoHumano(),
+    compute: () => tutorAdapterRef.current?.compute({
       version: '1.0',
       requestId: `quelhas-tutor-${Date.now()}`,
       gameId: 'quelhas',
@@ -241,46 +212,11 @@ export function QuelhasGame({ onVoltar }: QuelhasGameProps) {
       level: clampDifficultyLevel(difficultyLevel),
       state,
       locale: 'pt-PT',
-    };
-
-    return startTutorRequest({
-      compute: () => adapter.compute(request),
-      cancel: () => adapter.cancel(),
-      setLoading: setTutorLoading,
-      onResponse: (response) => {
-        setTutorResponse(response);
-        setTutorPosition(tutorTurn);
-        setTutorHistory((prev) => [...prev.slice(-5), response]);
-      },
-      onError: (error) => {
-        console.error('[QuelhasGame] Tutor error:', error);
-      },
-    });
-  }, [difficultyLevel, isVezDoHumano, tutorTurn]);
-
-  // Mostrar anúncio de vencedor quando o jogo termina
-  useEffect(() => {
-    if (state.estado !== 'a-jogar') {
-      setMostrarVencedor(true);
-    }
-  }, [state.estado]);
-
-  useEffect(() => {
-    if (state.estado === 'a-jogar') {
-      awardedResultRef.current = null;
-      setReviewRewarded(false);
-      return;
-    }
-    if (awardedResultRef.current === state.estado) return;
-
-    const humanWon =
-      state.modo === 'vs-computador' &&
-      ((state.estado === 'vitoria-jogador1' && humanPlayer === 'jogador1') ||
-        (state.estado === 'vitoria-jogador2' && humanPlayer === 'jogador2'));
-
-    recordGameCompleted('quelhas', humanWon, state.modo === 'vs-computador' ? difficultyLevel : undefined);
-    awardedResultRef.current = state.estado;
-  }, [difficultyLevel, humanPlayer, recordGameCompleted, state.estado, state.modo]);
+    }) ?? null,
+    cancel: () => tutorAdapterRef.current?.cancel(),
+  });
+  const tutorResponse = tutor.response;
+  const showTutorSolution = tutor.showSolution;
 
   // Limpar posição inicial quando muda o jogador
   useEffect(() => {
@@ -302,12 +238,12 @@ export function QuelhasGame({ onVoltar }: QuelhasGameProps) {
       // Segundo clique: tentar criar segmento
       const segmento = criarSegmentoEntrePosicoes(state, posicaoInicial, pos);
       if (segmento) {
-        if (tutorResponse && tutorPosition === tutorTurn && !tutorLoading && state.modo === 'vs-computador') {
+        if (tutor.current && state.modo === 'vs-computador') {
           recordAdaptiveDecision('quelhas', {
-            successful: tutorResponse.topMoves.some(({ move }) =>
+            successful: tutor.current.topMoves.some(({ move }) =>
               formatSegmento(move) === formatSegmento(segmento)
             ),
-            usedHint: thinking.usedHint,
+            usedHint: tutor.thinking.usedHint,
           });
         }
         setState(prev => colocarSegmento(prev, segmento));
@@ -321,7 +257,7 @@ export function QuelhasGame({ onVoltar }: QuelhasGameProps) {
         }
       }
     }
-  }, [state, posicaoInicial, isVezDoHumano, tutorResponse, recordAdaptiveDecision, thinking.usedHint, tutorPosition, tutorTurn, tutorLoading]);
+  }, [state, posicaoInicial, isVezDoHumano, tutor.current, recordAdaptiveDecision, tutor.thinking.usedHint]);
 
   const handleMouseEnter = useCallback((pos: Posicao, celula: Celula) => {
     if (state.estado !== 'a-jogar') return;
@@ -351,10 +287,7 @@ export function QuelhasGame({ onVoltar }: QuelhasGameProps) {
     setPosicaoInicial(null);
     setAiMetrics(INITIAL_METRICS);
     setEvalTrace([]);
-    setTutorResponse(null);
-    setTutorHistory([]);
-    setTutorLoading(false);
-    thinking.reset();
+    tutor.reset();
     resetAdaptiveSession('quelhas');
   }, [resetAdaptiveSession, state.modo]);
 
@@ -366,10 +299,7 @@ export function QuelhasGame({ onVoltar }: QuelhasGameProps) {
     setPosicaoInicial(null);
     setAiMetrics(INITIAL_METRICS);
     setEvalTrace([]);
-    setTutorResponse(null);
-    setTutorHistory([]);
-    setTutorLoading(false);
-    thinking.reset();
+    tutor.reset();
   }, [state.modo]);
 
   const handleChangeHumanPlayer = useCallback((player: Player) => {
@@ -380,10 +310,7 @@ export function QuelhasGame({ onVoltar }: QuelhasGameProps) {
     setPosicaoInicial(null);
     setAiMetrics(INITIAL_METRICS);
     setEvalTrace([]);
-    setTutorResponse(null);
-    setTutorHistory([]);
-    setTutorLoading(false);
-    thinking.reset();
+    tutor.reset();
   }, []);
 
   const handleChangeDifficulty = useCallback((level: ExtendedDifficultyLevel) => {
@@ -458,9 +385,9 @@ export function QuelhasGame({ onVoltar }: QuelhasGameProps) {
     state.estado === 'a-jogar' &&
     getOrientacaoJogador(state, state.jogadorAtual) === 'horizontal' &&
     (state.modo === 'dois-jogadores' || state.jogadorAtual === humanPlayer);
-  const criticalThreat = showTutorSolution ? tutorResponse?.criticalThreats?.[0] : undefined;
-  const quickReviewItems = buildQuickReviewItems(tutorHistory);
-  const reviewPattern = selectReviewPattern('quelhas', tutorHistory.at(-1) ?? tutorResponse);
+  const criticalThreat = tutor.criticalThreat;
+  const quickReviewItems = buildQuickReviewItems(tutor.history);
+  const reviewPattern = selectReviewPattern('quelhas', tutor.history.at(-1) ?? tutorResponse);
 
   // Determinar nomes dos jogadores baseado nas orientações atuais
   const getNomeJogador = (jogador: 'jogador1' | 'jogador2') => {
@@ -608,27 +535,18 @@ export function QuelhasGame({ onVoltar }: QuelhasGameProps) {
 
         {state.estado === 'a-jogar' && !state.trocaDisponivel && isVezDoHumano() && (
           <div className="order-6 lg:order-none space-y-3">
-            <ThinkingTutor gameId="quelhas" tutor={thinking} solutionReady={showTutorSolution}>
-              {showTutorSolution && <>
-                <TutorContextBar items={buildTutorContextItems(tutorResponse)} />
-                <HintLegend showThreat={Boolean(criticalThreat)} showAlternative={false} />
-                <TutorHintCard
-                  game="quelhas"
-                  insight={
-                    tutorResponse?.explainText ||
-                    'Compara segmentos de comprimentos diferentes e prevê quem ficará sem jogadas primeiro.'
-                  }
-                  suggestedAction="Compara segmentos de comprimentos diferentes e prevê quem ficará sem jogadas primeiro."
-                  hintLevel={hintLevel}
-                  errorCode={tutorResponse?.pedagogy?.errorCode}
-                  isLoading={tutorLoading}
-                />
-
-                <TopMovesRail moves={tutorResponse?.topMoves ?? []} isLoading={tutorLoading} formatMove={formatRailMove} />
-
-                {criticalThreat && <CriticalThreatCard game="quelhas" threat={criticalThreat} formatMove={formatSegmento} />}
-              </>}
-            </ThinkingTutor>
+            <TutorPanel
+              game="quelhas"
+              tutor={tutor}
+              response={tutorResponse}
+              loading={tutor.loading}
+              insight="Compara segmentos de comprimentos diferentes e prevê quem ficará sem jogadas primeiro."
+              suggestedAction="Compara segmentos de comprimentos diferentes e prevê quem ficará sem jogadas primeiro."
+              hintLevel={hintLevel}
+              formatMove={formatRailMove}
+              formatThreat={formatSegmento}
+              showAlternative={false}
+            />
           </div>
         )}
 

@@ -1,17 +1,12 @@
-import { ThinkingTutor, useThinkingTutor } from '../../components/tutor/ThinkingTutor';
-import { thinkingTurnKey } from '../../ai-core/thinking-tutor';
 import { useTranslation } from '../../i18n/LanguageProvider';
 import { useState, useEffect, useCallback, useRef } from 'react';
-import type { AIRequestV1, AIResponseV1, DifficultyLevel } from '../../ai-core';
-import { buildTutorContextItems } from '../../ai-core/tutor-context';
+import type { AIResponseV1, DifficultyLevel } from '../../ai-core';
 import { selectReviewPattern } from '../../ai-core/review-patterns';
 import { GameLayout } from '../../components/GameLayout';
 import { DifficultySelector } from '../../components/DifficultySelector';
 import { useGamification } from '../../components/gamification/GamificationProvider';
 import { PlayerInfo } from '../../components/PlayerInfo';
 import { TrainingPathCard } from '../../components/TrainingPathCard';
-import { HintLegend } from '../../components/tutor/HintLegend';
-import { TutorContextBar } from '../../components/tutor/TutorContextBar';
 import { WinnerAnnouncement } from '../../components/WinnerAnnouncement';
 import { CASAS_CENTRAIS } from './types';
 import type { GatosCaesState, Posicao } from './types';
@@ -29,11 +24,9 @@ import {
   GatosCaesV1Adapter,
   buildQuickReviewItems,
 } from './ai';
-import { TutorHintCard } from '../../components/ai/TutorHintCard';
-import { TopMovesRail } from '../../components/ai/TopMovesRail';
 import { QuickReviewSection } from '../../components/game/QuickReviewSection';
-import { CriticalThreatCard } from '../../components/ai/CriticalThreatCard';
-import { startTutorRequest } from '../../components/game/tutor-request';
+import { TutorPanel } from '../../components/game/TutorPanel';
+import { useGameOutcome, useTutorSession } from '../../components/game/useGameSession';
 
 interface GatosCaesGameProps {
   onVoltar: () => void;
@@ -79,29 +72,18 @@ export function GatosCaesGame({ onVoltar }: GatosCaesGameProps) {
     acceptDifficultyRecommendation,
     getDifficultyRecommendation,
     recordAdaptiveDecision,
-    recordGameCompleted,
     resetAdaptiveSession,
   } = useGamification();
   const [state, setState] = useState<GatosCaesState>(() =>
     criarEstadoInicial('vs-computador')
   );
-  const [mostrarVencedor, setMostrarVencedor] = useState(false);
   const [humanPlayer, setHumanPlayer] = useState<Player>('jogador1');
   const [difficulty, setDifficulty] = useState<DifficultyLevel>(3);
   const [aiThinking, setAiThinking] = useState(false);
-  const [tutorResponse, setTutorResponse] =
-    useState<AIResponseV1<Posicao, GatosCaesState> | null>(null);
-  const [tutorHistory, setTutorHistory] = useState<Array<AIResponseV1<Posicao, GatosCaesState>>>([]);
-  const [tutorLoading, setTutorLoading] = useState(false);
-  const tutorTurn = thinkingTurnKey(state, humanPlayer, difficulty);
-  const thinking = useThinkingTutor(tutorTurn);
   const hintLevel = 'H3' as const;
-  const [tutorPosition, setTutorPosition] = useState<string | null>(null);
-  const showTutorSolution = thinking.showSolution && tutorPosition === tutorTurn && !tutorLoading
-    && state.modo === 'vs-computador' && state.estado === 'a-jogar' && state.jogadorAtual === humanPlayer;
   const tutorAdapterRef = useRef<GatosCaesV1Adapter | null>(null);
-  const awardedResultRef = useRef<string | null>(null);
-  const [reviewRewarded, setReviewRewarded] = useState(false);
+  const { showWinner: mostrarVencedor, setShowWinner: setMostrarVencedor, reviewRewarded, setReviewRewarded } =
+    useGameOutcome({ gameId: 'gatos-caes', state, humanPlayer, level: difficulty });
 
   // Initialize AI on mount
   useEffect(() => {
@@ -169,13 +151,13 @@ export function GatosCaesGame({ onVoltar }: GatosCaesGameProps) {
     state.estado === 'a-jogar' &&
     (state.modo === 'dois-jogadores' || state.jogadorAtual === humanPlayer);
 
-  useEffect(() => {
-    if (state.modo !== 'vs-computador' || !isVezDoHumano || aiThinking || !tutorAdapterRef.current) {
-      setTutorLoading(false);
-      return;
-    }
-
-    const request: AIRequestV1<GatosCaesState, Posicao> = {
+  const tutor = useTutorSession({
+    gameId: 'gatos-caes',
+    state,
+    humanPlayer,
+    level: difficulty,
+    enabled: state.modo === 'vs-computador' && isVezDoHumano && !aiThinking,
+    compute: () => tutorAdapterRef.current?.compute({
       version: '1.0',
       requestId: `gatos-tutor-${Date.now()}`,
       gameId: 'gatos-caes',
@@ -183,72 +165,34 @@ export function GatosCaesGame({ onVoltar }: GatosCaesGameProps) {
       level: difficulty,
       state,
       locale: 'pt-PT',
-    };
-
-    return startTutorRequest({
-      compute: () => tutorAdapterRef.current!.compute(request),
-      cancel: () => tutorAdapterRef.current?.cancel(),
-      setLoading: setTutorLoading,
-      onResponse: (response) => {
-        setTutorResponse(response);
-        setTutorPosition(tutorTurn);
-        setTutorHistory((prev) => [...prev.slice(-5), response]);
-      },
-      onError: (error) => {
-        console.error('[GatosCaes] Tutor error:', error);
-      },
-    });
-  }, [aiThinking, difficulty, isVezDoHumano, state]);
-
-  // Mostrar anúncio de vencedor quando o jogo termina
-  useEffect(() => {
-    if (state.estado !== 'a-jogar') {
-      setMostrarVencedor(true);
-    }
-  }, [state.estado]);
-
-  useEffect(() => {
-    if (state.estado === 'a-jogar') {
-      awardedResultRef.current = null;
-      setReviewRewarded(false);
-      return;
-    }
-    if (awardedResultRef.current === state.estado) return;
-
-    const humanWon =
-      state.modo === 'vs-computador' &&
-      ((state.estado === 'vitoria-jogador1' && humanPlayer === 'jogador1') ||
-        (state.estado === 'vitoria-jogador2' && humanPlayer === 'jogador2'));
-
-    recordGameCompleted('gatos-caes', humanWon, state.modo === 'vs-computador' ? difficulty : undefined);
-    awardedResultRef.current = state.estado;
-  }, [difficulty, humanPlayer, recordGameCompleted, state.estado, state.modo]);
+    }) ?? null,
+    cancel: () => tutorAdapterRef.current?.cancel(),
+  });
+  const tutorResponse = tutor.response;
+  const showTutorSolution = tutor.showSolution;
 
   const handleCellClick = useCallback((pos: Posicao) => {
     if (state.estado !== 'a-jogar') return;
     if (state.modo === 'vs-computador' && state.jogadorAtual !== humanPlayer) return;
 
     if (isJogadaValida(state, pos)) {
-      if (tutorResponse && tutorPosition === tutorTurn && !tutorLoading && state.modo === 'vs-computador') {
-        const successful = tutorResponse.topMoves.some(({ move }) =>
+      if (tutor.current && state.modo === 'vs-computador') {
+        const successful = tutor.current.topMoves.some(({ move }) =>
           move.linha === pos.linha && move.coluna === pos.coluna
         );
         recordAdaptiveDecision('gatos-caes', {
           successful,
-          usedHint: thinking.usedHint,
+          usedHint: tutor.thinking.usedHint,
         });
       }
       setState(prev => colocarPeca(prev, pos));
     }
-  }, [state, humanPlayer, tutorResponse, recordAdaptiveDecision, thinking.usedHint, tutorPosition, tutorTurn, tutorLoading]);
+  }, [state, humanPlayer, tutor.current, recordAdaptiveDecision, tutor.thinking.usedHint]);
 
   const novoJogo = useCallback(() => {
     setState(criarEstadoInicial(state.modo));
     setMostrarVencedor(false);
-    setTutorResponse(null);
-    setTutorHistory([]);
-    setTutorLoading(false);
-    thinking.reset();
+    tutor.reset();
     resetAdaptiveSession('gatos-caes');
   }, [resetAdaptiveSession, state.modo]);
 
@@ -257,20 +201,14 @@ export function GatosCaesGame({ onVoltar }: GatosCaesGameProps) {
     setState(criarEstadoInicial(novoModo));
     setMostrarVencedor(false);
     setHumanPlayer('jogador1'); // Reset ao trocar modo
-    setTutorResponse(null);
-    setTutorHistory([]);
-    setTutorLoading(false);
-    thinking.reset();
+    tutor.reset();
   }, [state.modo]);
 
   const handleChangeHumanPlayer = useCallback((player: Player) => {
     setHumanPlayer(player);
     setState(criarEstadoInicial('vs-computador'));
     setMostrarVencedor(false);
-    setTutorResponse(null);
-    setTutorHistory([]);
-    setTutorLoading(false);
-    thinking.reset();
+    tutor.reset();
   }, []);
 
   // Verificar se é casa central
@@ -326,9 +264,9 @@ export function GatosCaesGame({ onVoltar }: GatosCaesGameProps) {
     state.modo === 'vs-computador' &&
     state.estado === 'a-jogar' &&
     (state.jogadorAtual !== humanPlayer || aiThinking);
-  const criticalThreat = showTutorSolution ? tutorResponse?.criticalThreats?.[0] : undefined;
-  const quickReviewItems = buildQuickReviewItems(tutorHistory);
-  const reviewPattern = selectReviewPattern('gatos-caes', tutorHistory.at(-1) ?? tutorResponse);
+  const criticalThreat = tutor.criticalThreat;
+  const quickReviewItems = buildQuickReviewItems(tutor.history);
+  const reviewPattern = selectReviewPattern('gatos-caes', tutor.history.at(-1) ?? tutorResponse);
   const difficultyRecommendation = getDifficultyRecommendation('gatos-caes', difficulty);
 
   return (
@@ -435,27 +373,19 @@ export function GatosCaesGame({ onVoltar }: GatosCaesGameProps) {
 
         {state.estado === 'a-jogar' && state.modo === 'vs-computador' && isVezDoHumano && (
           <div className="order-3 space-y-3">
-            <ThinkingTutor gameId="gatos-caes" tutor={thinking} solutionReady={showTutorSolution}>
-              {showTutorSolution && <>
-                <TutorContextBar items={buildTutorContextItems(tutorResponse)} />
-                <HintLegend showThreat={Boolean(criticalThreat)} showAlternative={false} />
-                <TutorHintCard
-                  game="gatos-caes"
-                  insight={
-                    tutorResponse?.explainText ||
-                    'Procura uma casa que te deixe várias respostas simples para o turno seguinte.'
-                  }
-                  suggestedAction={getSuggestedAction(tutorResponse, hintLevel)}
-                  hintLevel={hintLevel}
-                  errorCode={tutorResponse?.pedagogy?.errorCode}
-                  isLoading={tutorLoading}
-                />
-
-                <TopMovesRail moves={tutorResponse?.topMoves ?? []} isLoading={tutorLoading} formatMove={formatMove} tone="tinta" />
-
-                {criticalThreat && <CriticalThreatCard game="gatos-caes" threat={criticalThreat} formatMove={formatMove} softLabel />}
-              </>}
-            </ThinkingTutor>
+            <TutorPanel
+              game="gatos-caes"
+              tutor={tutor}
+              response={tutorResponse}
+              loading={tutor.loading}
+              insight="Procura uma casa que te deixe várias respostas simples para o turno seguinte."
+              suggestedAction={getSuggestedAction(tutorResponse, hintLevel)}
+              hintLevel={hintLevel}
+              formatMove={formatMove}
+              showAlternative={false}
+              railTone="tinta"
+              softThreatLabel
+            />
           </div>
         )}
 

@@ -1,4 +1,5 @@
 import { selectReviewPattern } from '../../../ai-core/review-patterns';
+import { ClientV1Adapter } from '../../../ai-core/v1-adapter-shared';
 import { normalizeAIResponseV1 } from '../../../ai-core/v1-contract';
 import type {
   AIRequestV1,
@@ -29,19 +30,9 @@ const LEVEL_MAP: Record<ExtendedDifficultyLevel, AIDifficulty> = {
   6: 'master',
 };
 
-export class QuelhasV1Adapter {
-  private readonly client: AnalysisClient;
-  private readonly ownsClient: boolean;
-
+export class QuelhasV1Adapter extends ClientV1Adapter<AnalysisClient> {
   constructor(options: QuelhasV1AdapterOptions = {}) {
-    if (options.client) {
-      this.client = options.client;
-      this.ownsClient = false;
-      return;
-    }
-
-    this.client = new QuelhasAIClient();
-    this.ownsClient = true;
+    super(options.client, () => new QuelhasAIClient());
   }
 
   async compute(
@@ -94,15 +85,6 @@ export class QuelhasV1Adapter {
     });
   }
 
-  cancel(): void {
-    this.client.cancel();
-  }
-
-  terminate(): void {
-    if (this.ownsClient) {
-      this.client.terminate();
-    }
-  }
 }
 
 export function mapLevelToQuelhasDifficulty(level: ExtendedDifficultyLevel): AIDifficulty {

@@ -1,4 +1,5 @@
 import { selectReviewPattern } from '../../../ai-core/review-patterns';
+import { ClientV1Adapter } from '../../../ai-core/v1-adapter-shared';
 import { normalizeAIResponseV1 } from '../../../ai-core/v1-contract';
 import type {
   AIRequestV1,
@@ -20,19 +21,9 @@ export interface DominorioV1AdapterOptions {
   clientOptions?: AIClientOptions;
 }
 
-export class DominorioV1Adapter {
-  private readonly client: DominorioAIClient;
-  private readonly ownsClient: boolean;
-
+export class DominorioV1Adapter extends ClientV1Adapter<DominorioAIClient> {
   constructor(options: DominorioV1AdapterOptions = {}) {
-    if (options.client) {
-      this.client = options.client;
-      this.ownsClient = false;
-      return;
-    }
-
-    this.client = new DominorioAIClient(options.clientOptions);
-    this.ownsClient = true;
+    super(options.client, () => new DominorioAIClient(options.clientOptions));
   }
 
   async compute(
@@ -84,15 +75,6 @@ export class DominorioV1Adapter {
     });
   }
 
-  cancel(): void {
-    this.client.cancel();
-  }
-
-  terminate(): void {
-    if (this.ownsClient) {
-      this.client.terminate();
-    }
-  }
 }
 
 export async function computeDominorioV1(

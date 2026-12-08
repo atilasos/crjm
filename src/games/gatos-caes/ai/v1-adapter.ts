@@ -9,6 +9,7 @@ import type {
   DifficultyLevel,
 } from '../../../ai-core';
 import { getDifficultyProfile } from '../../../ai-core/difficulty';
+import { rankTopMoves } from '../../../ai-core/v1-adapter-shared';
 import { calcularJogadasValidas, colocarPeca } from '../logic';
 import type { GatosCaesState, Posicao } from '../types';
 import { computeMove } from './ai-client';
@@ -158,46 +159,15 @@ function buildReason(state: GatosCaesState, move: Posicao): string {
   return 'Mantém mobilidade tua e limita as respostas do adversário.';
 }
 
-function buildTopMoves(
-  state: GatosCaesState,
-  bestMove: Posicao | null,
-  legalMoves: Posicao[],
-): AIMoveCandidate<Posicao>[] {
-  const ranked = [...legalMoves]
-    .map((move) => ({ move, score: estimateMoveScore(state, move) }))
-    .sort((a, b) => b.score - a.score);
-
-  const selected: Array<{ move: Posicao; score: number }> = [];
-  if (bestMove) {
-    const bestEntry = ranked.find((entry) => samePos(entry.move, bestMove));
-    if (bestEntry) {
-      selected.push(bestEntry);
-    } else {
-      selected.push({ move: bestMove, score: estimateMoveScore(state, bestMove) });
-    }
-  }
-
-  for (const entry of ranked) {
-    if (selected.length >= 3) break;
-    if (selected.some((item) => samePos(item.move, entry.move))) continue;
-    selected.push(entry);
-  }
-
-  const maxScore = selected[0]?.score ?? 1;
-  const minScore = selected[selected.length - 1]?.score ?? maxScore;
-
-  return selected.slice(0, 3).map((entry, index) => ({
-    move: entry.move,
-    rank: (index + 1) as 1 | 2 | 3,
-    score: entry.score,
-    confidence: normalizeConfidence(entry.score, maxScore, minScore),
-    reasonShort: buildReason(state, entry.move),
-  }));
-}
-
-function normalizeConfidence(score: number, max: number, min: number): number {
-  if (max === min) return 0.5;
-  return Number((((score - min) / (max - min)) * 0.5 + 0.45).toFixed(2));
+function buildTopMoves(state: GatosCaesState, bestMove: Posicao | null, legalMoves: Posicao[]): AIMoveCandidate<Posicao>[] {
+  return rankTopMoves({
+    candidates: legalMoves,
+    bestMove,
+    score: (move) => estimateMoveScore(state, move),
+    same: samePos,
+    reason: (move) => buildReason(state, move),
+    floor: 0.45,
+  });
 }
 
 function buildCriticalThreats(

@@ -1,18 +1,13 @@
-import { ThinkingTutor, useThinkingTutor } from '../../components/tutor/ThinkingTutor';
-import { thinkingTurnKey } from '../../ai-core/thinking-tutor';
 import { useTranslation } from '../../i18n/LanguageProvider';
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import type { AIRequestV1, AIResponseV1, DifficultyLevel } from '../../ai-core';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import type { AIResponseV1, DifficultyLevel } from '../../ai-core';
 import { getDifficultyProfile } from '../../ai-core/difficulty';
-import { buildTutorContextItems } from '../../ai-core/tutor-context';
 import { selectReviewPattern } from '../../ai-core/review-patterns';
 import { GameLayout } from '../../components/GameLayout';
 import { DifficultySelector } from '../../components/DifficultySelector';
 import { useGamification } from '../../components/gamification/GamificationProvider';
 import { PlayerInfo } from '../../components/PlayerInfo';
 import { TrainingPathCard } from '../../components/TrainingPathCard';
-import { HintLegend } from '../../components/tutor/HintLegend';
-import { TutorContextBar } from '../../components/tutor/TutorContextBar';
 import { WinnerAnnouncement } from '../../components/WinnerAnnouncement';
 import { gerarPosicoesValidas, posToKey, LADO_TABULEIRO } from './types';
 import type { ProdutoState, Posicao, JogadaDupla } from './types';
@@ -29,11 +24,9 @@ import { INITIAL_METRICS } from './ai/types';
 import { withTimeout } from '../../utils/withTimeout';
 import { ProdutoV1Adapter, mapLevelToProdutoDifficulty } from './ai/v1-adapter';
 import { buildQuickReviewItems } from './ai/pedagogy-mvp';
-import { TutorHintCard } from '../../components/ai/TutorHintCard';
-import { TopMovesRail } from '../../components/ai/TopMovesRail';
 import { QuickReviewSection } from '../../components/game/QuickReviewSection';
-import { CriticalThreatCard } from '../../components/ai/CriticalThreatCard';
-import { startTutorRequest } from '../../components/game/tutor-request';
+import { TutorPanel } from '../../components/game/TutorPanel';
+import { useGameOutcome, useTutorSession } from '../../components/game/useGameSession';
 
 interface ProdutoGameProps {
   onVoltar: () => void;
@@ -99,32 +92,41 @@ export function ProdutoGame({ onVoltar }: ProdutoGameProps) {
     acceptDifficultyRecommendation,
     getDifficultyRecommendation,
     recordAdaptiveDecision,
-    recordGameCompleted,
     resetAdaptiveSession,
   } = useGamification();
   const [state, setState] = useState<ProdutoState>(() =>
     criarEstadoInicial('vs-computador')
   );
-  const [mostrarVencedor, setMostrarVencedor] = useState(false);
   const [humanPlayer, setHumanPlayer] = useState<Player>('jogador1');
   const [corSelecionada, setCorSelecionada] = useState<'preta' | 'branca'>('preta');
   const [difficultyLevel, setDifficultyLevel] = useState<DifficultyLevel>(3);
   const aiDifficulty: AIDifficulty = mapLevelToProdutoDifficulty(difficultyLevel);
   const [aiMetrics, setAiMetrics] = useState(() => ({ ...INITIAL_METRICS }));
-  const [tutorResponse, setTutorResponse] =
-    useState<AIResponseV1<JogadaDupla, ProdutoState> | null>(null);
-  const [tutorLoading, setTutorLoading] = useState(false);
-  const [tutorHistory, setTutorHistory] = useState<Array<AIResponseV1<JogadaDupla, ProdutoState>>>([]);
-  const tutorTurn = thinkingTurnKey(state, humanPlayer, difficultyLevel);
-  const thinking = useThinkingTutor(tutorTurn);
   const hintLevel = 'H3' as const;
-  const [tutorPosition, setTutorPosition] = useState<string | null>(null);
-  const showTutorSolution = thinking.showSolution && tutorPosition === tutorTurn && !tutorLoading
-    && state.modo === 'vs-computador' && state.estado === 'a-jogar' && state.jogadorAtual === humanPlayer;
-  const [reviewRewarded, setReviewRewarded] = useState(false);
   const aiClientRef = useMemo(() => new ProdutoAIClient({ onMetricsUpdate: setAiMetrics }), []);
   const tutorAdapterRef = useMemo(() => new ProdutoV1Adapter(), []);
-  const awardedResultRef = useRef<string | null>(null);
+  const { showWinner: mostrarVencedor, setShowWinner: setMostrarVencedor, reviewRewarded, setReviewRewarded } =
+    useGameOutcome({ gameId: 'produto', state, humanPlayer, level: difficultyLevel });
+  const tutor = useTutorSession({
+    gameId: 'produto',
+    state,
+    humanPlayer,
+    level: difficultyLevel,
+    enabled: state.modo === 'vs-computador' && state.estado === 'a-jogar' && state.jogadorAtual === humanPlayer,
+    compute: () => tutorAdapterRef.compute({
+      version: '1.0',
+      requestId: `produto-tutor-${Date.now()}`,
+      gameId: 'produto',
+      mode: 'tutor',
+      level: difficultyLevel,
+      state,
+      locale: 'pt-PT',
+    }),
+    cancel: () => tutorAdapterRef.cancel(),
+    historySize: Infinity,
+  });
+  const tutorResponse = tutor.response;
+  const showTutorSolution = tutor.showSolution;
 
   // Gerar posições do tabuleiro uma vez
   const posicoes = useMemo(() => gerarPosicoesValidas(), []);
@@ -187,30 +189,6 @@ export function ProdutoGame({ onVoltar }: ProdutoGameProps) {
     }
   }, [state, humanPlayer, aiDifficulty, difficultyLevel, aiClientRef]);
 
-  // Mostrar anúncio de vencedor quando o jogo termina
-  useEffect(() => {
-    if (state.estado !== 'a-jogar') {
-      setMostrarVencedor(true);
-    }
-  }, [state.estado]);
-
-  useEffect(() => {
-    if (state.estado === 'a-jogar') {
-      awardedResultRef.current = null;
-      setReviewRewarded(false);
-      return;
-    }
-    if (awardedResultRef.current === state.estado) return;
-
-    const humanWon =
-      state.modo === 'vs-computador' &&
-      ((state.estado === 'vitoria-jogador1' && humanPlayer === 'jogador1') ||
-        (state.estado === 'vitoria-jogador2' && humanPlayer === 'jogador2'));
-
-    recordGameCompleted('produto', humanWon, state.modo === 'vs-computador' ? difficultyLevel : undefined);
-    awardedResultRef.current = state.estado;
-  }, [difficultyLevel, humanPlayer, recordGameCompleted, state.estado, state.modo]);
-
   // Atualizar cor selecionada baseado no jogador atual
   useEffect(() => {
     setCorSelecionada(state.jogadorAtual === 'jogador1' ? 'preta' : 'branca');
@@ -222,7 +200,7 @@ export function ProdutoGame({ onVoltar }: ProdutoGameProps) {
     if (state.tabuleiro[posToKey(pos)] !== 'vazia') return;
 
     const finishesTurn = state.primeiraJogada || state.jogadaEmCurso.pos1 !== null;
-    if (finishesTurn && tutorResponse && tutorPosition === tutorTurn && !tutorLoading) {
+    if (finishesTurn && tutor.current) {
       const played: JogadaDupla = state.primeiraJogada
         ? { pos1: pos, cor1: corSelecionada, pos2: null, cor2: null }
         : {
@@ -232,13 +210,13 @@ export function ProdutoGame({ onVoltar }: ProdutoGameProps) {
             cor2: corSelecionada,
           };
       recordAdaptiveDecision('produto', {
-        successful: tutorResponse.topMoves.some(({ move }) => sameProdutoMove(move, played)),
-        usedHint: thinking.usedHint,
+        successful: tutor.current.topMoves.some(({ move }) => sameProdutoMove(move, played)),
+        usedHint: tutor.thinking.usedHint,
       });
     }
 
     setState(prev => colocarPeca(prev, pos, corSelecionada));
-  }, [state, humanPlayer, corSelecionada, tutorResponse, recordAdaptiveDecision, thinking.usedHint, tutorPosition, tutorTurn, tutorLoading]);
+  }, [state, humanPlayer, corSelecionada, tutor.current, recordAdaptiveDecision, tutor.thinking.usedHint]);
 
   const handleCancelar = useCallback(() => {
     setState(prev => cancelarJogadaEmCurso(prev));
@@ -247,10 +225,7 @@ export function ProdutoGame({ onVoltar }: ProdutoGameProps) {
   const novoJogo = useCallback(() => {
     setState(criarEstadoInicial(state.modo));
     setMostrarVencedor(false);
-    setTutorResponse(null);
-    setTutorLoading(false);
-    setTutorHistory([]);
-    thinking.reset();
+    tutor.reset();
     setReviewRewarded(false);
     resetAdaptiveSession('produto');
   }, [resetAdaptiveSession, state.modo]);
@@ -260,10 +235,7 @@ export function ProdutoGame({ onVoltar }: ProdutoGameProps) {
     setState(criarEstadoInicial(novoModo));
     setMostrarVencedor(false);
     setHumanPlayer('jogador1');
-    setTutorResponse(null);
-    setTutorLoading(false);
-    setTutorHistory([]);
-    thinking.reset();
+    tutor.reset();
     setReviewRewarded(false);
   }, [state.modo]);
 
@@ -271,10 +243,7 @@ export function ProdutoGame({ onVoltar }: ProdutoGameProps) {
     setHumanPlayer(player);
     setState(criarEstadoInicial('vs-computador'));
     setMostrarVencedor(false);
-    setTutorResponse(null);
-    setTutorLoading(false);
-    setTutorHistory([]);
-    thinking.reset();
+    tutor.reset();
     setReviewRewarded(false);
   }, []);
 
@@ -285,37 +254,6 @@ export function ProdutoGame({ onVoltar }: ProdutoGameProps) {
   useEffect(() => {
     return () => tutorAdapterRef.terminate();
   }, [tutorAdapterRef]);
-
-  useEffect(() => {
-    if (state.modo !== 'vs-computador' || state.estado !== 'a-jogar' || state.jogadorAtual !== humanPlayer) {
-      setTutorLoading(false);
-      return;
-    }
-
-    const request: AIRequestV1<ProdutoState, JogadaDupla> = {
-      version: '1.0',
-      requestId: `produto-tutor-${Date.now()}`,
-      gameId: 'produto',
-      mode: 'tutor',
-      level: difficultyLevel,
-      state,
-      locale: 'pt-PT',
-    };
-
-    return startTutorRequest({
-      compute: () => tutorAdapterRef.compute(request),
-      cancel: () => tutorAdapterRef.cancel(),
-      setLoading: setTutorLoading,
-      onResponse: (response) => {
-        setTutorResponse(response);
-        setTutorPosition(tutorTurn);
-        setTutorHistory((prev) => [...prev, response]);
-      },
-      onError: (error) => {
-        console.error('[ProdutoGame] Tutor error:', error);
-      },
-    });
-  }, [difficultyLevel, humanPlayer, tutorTurn, tutorAdapterRef]);
 
   // Converter coordenadas axiais para posição no ecrã (pointy-top orientation)
   const hexToPixel = (q: number, r: number, size: number) => {
@@ -400,9 +338,9 @@ export function ProdutoGame({ onVoltar }: ProdutoGameProps) {
     state.modo === 'vs-computador' &&
     state.estado === 'a-jogar' &&
     state.jogadorAtual !== humanPlayer;
-  const criticalThreat = showTutorSolution ? tutorResponse?.criticalThreats?.[0] : undefined;
-  const quickReviewItems = buildQuickReviewItems(tutorHistory);
-  const reviewPattern = selectReviewPattern('produto', tutorHistory.at(-1) ?? tutorResponse);
+  const criticalThreat = tutor.criticalThreat;
+  const quickReviewItems = buildQuickReviewItems(tutor.history);
+  const reviewPattern = selectReviewPattern('produto', tutor.history.at(-1) ?? tutorResponse);
   const difficultyRecommendation = getDifficultyRecommendation('produto', difficultyLevel);
 
   return (
@@ -452,25 +390,16 @@ export function ProdutoGame({ onVoltar }: ProdutoGameProps) {
 
         {state.estado === 'a-jogar' && state.modo === 'vs-computador' && state.jogadorAtual === humanPlayer && (
           <div className="space-y-3 order-4 lg:order-4">
-            <ThinkingTutor gameId="produto" tutor={thinking} solutionReady={showTutorSolution}>
-              {showTutorSolution && <>
-                <TutorContextBar items={buildTutorContextItems(tutorResponse)} />
-                <HintLegend showThreat={Boolean(criticalThreat)} showAlternative />
-                <TutorHintCard
-                  game="produto"
-                  insight={
-                    tutorResponse?.explainText ??
-                    'Procura duas peças que criem grupos teus e, se possível, prejudiquem o produto adversário.'
-                  }
-                  suggestedAction={getSuggestedAction(tutorResponse, hintLevel)}
-                  hintLevel={hintLevel}
-                  errorCode={tutorResponse?.pedagogy?.errorCode}
-                  isLoading={tutorLoading}
-                />
-                <TopMovesRail moves={tutorResponse?.topMoves ?? []} isLoading={tutorLoading} formatMove={formatMove} />
-                {criticalThreat && <CriticalThreatCard game="produto" threat={criticalThreat} formatMove={formatMove} />}
-              </>}
-            </ThinkingTutor>
+            <TutorPanel
+              game="produto"
+              tutor={tutor}
+              response={tutorResponse}
+              loading={tutor.loading}
+              insight="Procura duas peças que criem grupos teus e, se possível, prejudiquem o produto adversário."
+              suggestedAction={getSuggestedAction(tutorResponse, hintLevel)}
+              hintLevel={hintLevel}
+              formatMove={formatMove}
+            />
           </div>
         )}
 

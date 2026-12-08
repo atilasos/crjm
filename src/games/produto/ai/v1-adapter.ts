@@ -9,6 +9,7 @@ import type {
   DifficultyLevel,
 } from '../../../ai-core';
 import { getDifficultyProfile } from '../../../ai-core/difficulty';
+import { ClientV1Adapter, rankTopMoves } from '../../../ai-core/v1-adapter-shared';
 import { calcularPontuacao } from '../logic';
 import type { JogadaDupla, Posicao, ProdutoState } from '../types';
 import { posToKey } from '../types';
@@ -43,19 +44,9 @@ const LEVEL_MAP: Record<DifficultyLevel, AIDifficulty> = {
   5: 'max',
 };
 
-export class ProdutoV1Adapter {
-  private readonly client: ProdutoV1Client;
-  private readonly ownsClient: boolean;
-
+export class ProdutoV1Adapter extends ClientV1Adapter<ProdutoV1Client> {
   constructor(options: ProdutoV1AdapterOptions = {}) {
-    if (options.client) {
-      this.client = options.client;
-      this.ownsClient = false;
-      return;
-    }
-
-    this.client = new ProdutoAIClient();
-    this.ownsClient = true;
+    super(options.client, () => new ProdutoAIClient());
   }
 
   async compute(
@@ -93,15 +84,6 @@ export class ProdutoV1Adapter {
     });
   }
 
-  cancel(): void {
-    this.client.cancel();
-  }
-
-  terminate(): void {
-    if (this.ownsClient) {
-      this.client.terminate();
-    }
-  }
 }
 
 export function mapLevelToProdutoDifficulty(level: DifficultyLevel): AIDifficulty {
@@ -236,40 +218,15 @@ function sameMove(a: JogadaDupla, b: JogadaDupla): boolean {
   );
 }
 
-function buildTopMoves(
-  state: ProdutoState,
-  bestMove: JogadaDupla | null,
-): AIMoveCandidate<JogadaDupla>[] {
-  const ranked = buildCandidateMoves(state)
-    .map((move) => ({ move, score: estimateMoveScore(state, move) }))
-    .sort((a, b) => b.score - a.score);
-
-  const selected: Array<{ move: JogadaDupla; score: number }> = [];
-  if (bestMove) {
-    selected.push({ move: bestMove, score: estimateMoveScore(state, bestMove) });
-  }
-
-  for (const entry of ranked) {
-    if (selected.length >= 3) break;
-    if (selected.some((candidate) => sameMove(candidate.move, entry.move))) continue;
-    selected.push(entry);
-  }
-
-  const maxScore = selected[0]?.score ?? 1;
-  const minScore = selected[selected.length - 1]?.score ?? maxScore;
-
-  return selected.slice(0, 3).map((entry, index) => ({
-    move: entry.move,
-    rank: (index + 1) as 1 | 2 | 3,
-    score: entry.score,
-    confidence: normalizeConfidence(entry.score, maxScore, minScore),
-    reasonShort: buildReason(entry.move, state),
-  }));
-}
-
-function normalizeConfidence(score: number, max: number, min: number): number {
-  if (max === min) return 0.5;
-  return Number((((score - min) / (max - min)) * 0.5 + 0.42).toFixed(2));
+function buildTopMoves(state: ProdutoState, bestMove: JogadaDupla | null): AIMoveCandidate<JogadaDupla>[] {
+  return rankTopMoves({
+    candidates: buildCandidateMoves(state),
+    bestMove,
+    score: (move) => estimateMoveScore(state, move),
+    same: sameMove,
+    reason: (move) => buildReason(move, state),
+    floor: 0.42,
+  });
 }
 
 function buildCriticalThreats(
@@ -351,8 +308,4 @@ function buildExplainText(
   }
 
   return 'Dá prioridade a duas colocações que preservem dois grupos teus em vez de os fundires cedo demais.';
-}
-
-function formatPos(pos: Posicao): string {
-  return `(${pos.q},${pos.r})`;
 }

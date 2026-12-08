@@ -1,11 +1,8 @@
 import { getPuzzlesForGame } from '../../ai-core/puzzles';
 import { BOARD_COLUMNS, formatMove } from './notation';
 import { atariGoWorkerPath } from '../../atari-go-worker-path';
-import { ThinkingTutor, useThinkingTutor } from '../../components/tutor/ThinkingTutor';
-import { thinkingTurnKey } from '../../ai-core/thinking-tutor';
 import { useTranslation } from '../../i18n/LanguageProvider';
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { buildTutorContextItems } from '../../ai-core/tutor-context';
 import { selectReviewPattern } from '../../ai-core/review-patterns';
 import {
   clampDifficultyLevel,
@@ -17,8 +14,6 @@ import { DifficultySelector } from '../../components/DifficultySelector';
 import { useGamification } from '../../components/gamification/GamificationProvider';
 import { PlayerInfo } from '../../components/PlayerInfo';
 import { TrainingPathCard } from '../../components/TrainingPathCard';
-import { HintLegend } from '../../components/tutor/HintLegend';
-import { TutorContextBar } from '../../components/tutor/TutorContextBar';
 import { WinnerAnnouncement } from '../../components/WinnerAnnouncement';
 import type { AIResponseV1, DifficultyLevel } from '../../ai-core';
 import { type AtariGoState, type Posicao, REGRAS_CRJM_2027, TAMANHO_TABULEIRO } from './types';
@@ -43,11 +38,9 @@ import {
 import { INITIAL_METRICS, type AIDifficulty, type AIMetrics } from './ai/types';
 import { decideAiMove, type AiMoveDecision } from './ai/play-move';
 import { LevelCreditTracker } from './ai/level-credit';
-import { TutorHintCard } from '../../components/ai/TutorHintCard';
-import { TopMovesRail } from '../../components/ai/TopMovesRail';
 import { PatternDiscoveredNote, ReviewRewardButton } from '../../components/game/QuickReviewSection';
-import { CriticalThreatCard } from '../../components/ai/CriticalThreatCard';
-import { startTutorRequest } from '../../components/game/tutor-request';
+import { TutorPanel } from '../../components/game/TutorPanel';
+import { useGameOutcome, useTutorSession } from '../../components/game/useGameSession';
 
 interface AtariGoGameProps {
   onVoltar: () => void;
@@ -137,34 +130,45 @@ export function AtariGoGame({ onVoltar }: AtariGoGameProps) {
     acceptDifficultyRecommendation,
     getDifficultyRecommendation,
     recordAdaptiveDecision,
-    recordGameCompleted,
     resetAdaptiveSession,
   } = useGamification();
   const [state, setState] = useState<AtariGoState>(() => novoEstado('vs-computador'));
-  const [mostrarVencedor, setMostrarVencedor] = useState(false);
   const [humanPlayer, setHumanPlayer] = useState<Player>('jogador1');
   const [difficultyLevel, setDifficultyLevel] = useState<ExtendedDifficultyLevel>(3);
   const adaptiveDifficultyLevel: DifficultyLevel = clampDifficultyLevel(difficultyLevel);
   const aiDifficulty: AIDifficulty = mapLevelToLegacyDifficulty(adaptiveDifficultyLevel);
   const [aiMetrics, setAiMetrics] = useState<AIMetrics>({ ...INITIAL_METRICS });
-  const [tutorResponse, setTutorResponse] = useState<AtariGoHintResponse | null>(null);
-  const [tutorLoading, setTutorLoading] = useState(false);
-  const [tutorHistory, setTutorHistory] = useState<Array<AtariGoHintResponse>>([]);
   const [lastAiMove, setLastAiMove] = useState<AiMoveDecision | null>(null);
   const levelCreditRef = useRef(new LevelCreditTracker());
   const aiMoveHistory = useRef<AiMoveDecision[]>([]);
-  const tutorTurn = thinkingTurnKey(state, humanPlayer, difficultyLevel);
-  const thinking = useThinkingTutor(tutorTurn);
   const hintLevel = 'H3' as const;
-  const [tutorPosition, setTutorPosition] = useState<string | null>(null);
-  const showTutorSolution = thinking.showSolution && tutorPosition === tutorTurn && !tutorLoading
-    && state.modo === 'vs-computador' && state.estado === 'a-jogar' && state.jogadorAtual === humanPlayer;
   const aiRef = useRef<AtariGoAIClient | null>(null);
   const tutorAdapterRef = useRef<AtariGoV1Adapter | null>(null);
   const aiTurnRef = useRef(0);
   const tutorRequestSeqRef = useRef(0);
-  const awardedResultRef = useRef<string | null>(null);
-  const [reviewRewarded, setReviewRewarded] = useState(false);
+  const { showWinner: mostrarVencedor, setShowWinner: setMostrarVencedor, reviewRewarded, setReviewRewarded } = useGameOutcome({
+    gameId: 'atari-go',
+    state,
+    humanPlayer,
+    level: difficultyLevel,
+    // Crédito = menor nível efetivamente enfrentado; TS sem prova (assistido) não credita nível.
+    credit: () => levelCreditRef.current.credit(),
+    onRecorded: () => {
+      if (state.modo !== 'vs-computador') return;
+      try {
+        sessionStorage.setItem('crjm.atari-go.last-game', JSON.stringify({
+          rulesVersion: state.rulesVersion,
+          result: state.estado,
+          humanPlayer,
+          creditedLevel: levelCreditRef.current.credit() ?? null,
+          localWorker: atariGoWorkerPath,
+          aiMoves: aiMoveHistory.current,
+        }));
+      } catch {
+        // Browsers with session storage disabled can still record learner progress.
+      }
+    },
+  });
 
   useEffect(() => {
     aiRef.current = new AtariGoAIClient({
@@ -187,50 +191,26 @@ export function AtariGoGame({ onVoltar }: AtariGoGameProps) {
     state.estado === 'a-jogar' &&
     state.jogadorAtual !== humanPlayer;
 
-  useEffect(() => {
-    const adapter = tutorAdapterRef.current;
-    if (!adapter) return;
-
-    if (state.estado !== 'a-jogar') {
-      setTutorLoading(false);
-      return;
-    }
-
-    if (isVezDaIA) {
-      setTutorLoading(false);
-      return;
-    }
-
-    const requestId = `atari-tutor-${Date.now()}-${++tutorRequestSeqRef.current}`;
-    const request: AtariGoTutorRequest = {
+  const tutor = useTutorSession({
+    gameId: 'atari-go',
+    state,
+    humanPlayer,
+    level: difficultyLevel,
+    enabled: state.estado === 'a-jogar' && !isVezDaIA,
+    compute: () => tutorAdapterRef.current?.compute({
       version: '1.0',
-      requestId,
+      requestId: `atari-tutor-${Date.now()}-${++tutorRequestSeqRef.current}`,
       gameId: 'atari-go',
       mode: 'tutor',
       level: difficultyLevel,
       state,
       locale: 'pt-PT',
-    };
-
-    return startTutorRequest({
-      compute: () => adapter.compute(request),
-      cancel: () => adapter.cancel(),
-      setLoading: setTutorLoading,
-      onResponse: (response) => {
-        setTutorResponse(response);
-        setTutorPosition(tutorTurn);
-        setTutorHistory((prev) => [...prev.slice(-11), response]);
-      },
-      onError: () => {
-        setTutorResponse(null);
-      },
-    });
-  }, [
-    state,
-    isVezDaIA,
-    difficultyLevel,
-    tutorTurn,
-  ]);
+    } satisfies AtariGoTutorRequest) ?? null,
+    cancel: () => tutorAdapterRef.current?.cancel(),
+    historySize: 12,
+  });
+  const tutorResponse = tutor.response;
+  const showTutorSolution = tutor.showSolution;
 
   // Efeito para jogada do computador
   useEffect(() => {
@@ -290,67 +270,23 @@ export function AtariGoGame({ onVoltar }: AtariGoGameProps) {
     }
   }, [state, humanPlayer, aiDifficulty, difficultyLevel]);
 
-  // Mostrar anúncio de vencedor quando o jogo termina
-  useEffect(() => {
-    if (state.estado !== 'a-jogar') {
-      setMostrarVencedor(true);
-    }
-  }, [state.estado]);
-
-  useEffect(() => {
-    if (state.estado === 'a-jogar') {
-      awardedResultRef.current = null;
-      setReviewRewarded(false);
-      return;
-    }
-    if (awardedResultRef.current === state.estado) return;
-
-    const humanWon =
-      state.modo === 'vs-computador' &&
-      ((state.estado === 'vitoria-jogador1' && humanPlayer === 'jogador1') ||
-        (state.estado === 'vitoria-jogador2' && humanPlayer === 'jogador2'));
-
-    // Crédito = menor nível efetivamente enfrentado; TS sem prova (assistido) não credita nível.
-    recordGameCompleted(
-      'atari-go',
-      humanWon,
-      state.modo === 'vs-computador' ? levelCreditRef.current.credit() : undefined,
-    );
-    if (state.modo === 'vs-computador') {
-      try {
-        sessionStorage.setItem('crjm.atari-go.last-game', JSON.stringify({
-          rulesVersion: state.rulesVersion,
-          result: state.estado,
-          humanPlayer,
-          creditedLevel: levelCreditRef.current.credit() ?? null,
-          localWorker: atariGoWorkerPath,
-          aiMoves: aiMoveHistory.current,
-        }));
-      } catch {
-        // Browsers with session storage disabled can still record learner progress.
-      }
-    }
-    awardedResultRef.current = state.estado;
-  }, [humanPlayer, recordGameCompleted, state.estado, state.modo, state.rulesVersion]);
-
   const handleCellClick = useCallback((pos: Posicao) => {
     if (state.estado !== 'a-jogar') return;
     if (state.modo === 'vs-computador' && state.jogadorAtual !== humanPlayer) return;
 
     if (isJogadaValida(state, pos)) {
-      if (tutorResponse && !tutorResponse.forcedLoss && tutorPosition === tutorTurn &&
-          !tutorLoading && state.modo === 'vs-computador') {
+      if (tutor.current && !tutor.current.forcedLoss && state.modo === 'vs-computador') {
         recordAdaptiveDecision('atari-go', {
-          successful: tutorResponse.topMoves.some(({ move }) =>
+          successful: tutor.current.topMoves.some(({ move }) =>
             move.linha === pos.linha && move.coluna === pos.coluna
           ),
-          usedHint: thinking.usedHint,
+          usedHint: tutor.thinking.usedHint,
         });
       }
       tutorAdapterRef.current?.cancel();
       setState(prev => colocarPedra(prev, pos));
     }
-  }, [state, humanPlayer, tutorResponse, recordAdaptiveDecision, thinking.usedHint, tutorPosition, tutorTurn, tutorLoading]);
+  }, [state, humanPlayer, tutor.current, recordAdaptiveDecision, tutor.thinking.usedHint]);
 
   const cancelTurn = useCallback(() => {
     aiTurnRef.current++;
@@ -375,10 +311,7 @@ export function AtariGoGame({ onVoltar }: AtariGoGameProps) {
     resetAiProgress();
     setState(novoEstado(state.modo));
     setMostrarVencedor(false);
-    setTutorResponse(null);
-    setTutorLoading(false);
-    setTutorHistory([]);
-    thinking.reset();
+    tutor.reset();
     resetAdaptiveSession('atari-go');
   }, [resetAdaptiveSession, resetAiProgress, state.modo]);
 
@@ -388,10 +321,7 @@ export function AtariGoGame({ onVoltar }: AtariGoGameProps) {
     setState(novoEstado(novoModo));
     setMostrarVencedor(false);
     setHumanPlayer('jogador1');
-    setTutorResponse(null);
-    setTutorLoading(false);
-    setTutorHistory([]);
-    thinking.reset();
+    tutor.reset();
   }, [resetAiProgress, state.modo]);
 
   const handleChangeHumanPlayer = useCallback((player: Player) => {
@@ -399,10 +329,7 @@ export function AtariGoGame({ onVoltar }: AtariGoGameProps) {
     setHumanPlayer(player);
     setState(novoEstado('vs-computador'));
     setMostrarVencedor(false);
-    setTutorResponse(null);
-    setTutorLoading(false);
-    setTutorHistory([]);
-    thinking.reset();
+    tutor.reset();
   }, [resetAiProgress]);
 
   // Verificar se é última jogada
@@ -527,7 +454,7 @@ export function AtariGoGame({ onVoltar }: AtariGoGameProps) {
     );
   };
 
-  const criticalThreat = showTutorSolution ? tutorResponse?.criticalThreats?.[0] : undefined;
+  const criticalThreat = tutor.criticalThreat;
   const engineText = lastAiMove === null
     ? null
     : lastAiMove.assisted
@@ -572,8 +499,8 @@ export function AtariGoGame({ onVoltar }: AtariGoGameProps) {
       ? 'Empate por convenção do programa: o jogador seguinte já gastou as 40 pedras.'
       : 'Empate por convenção do programa: o jogador seguinte não tem nenhuma jogada legal.')
     : null;
-  const postGameTurningPoint = getPostGameTurningPoint(tutorHistory);
-  const reviewPattern = selectReviewPattern('atari-go', tutorHistory.at(-1) ?? tutorResponse);
+  const postGameTurningPoint = getPostGameTurningPoint(tutor.history);
+  const reviewPattern = selectReviewPattern('atari-go', tutor.history.at(-1) ?? tutorResponse);
   const difficultyRecommendation = getDifficultyRecommendation('atari-go', adaptiveDifficultyLevel);
 
   return (
@@ -702,41 +629,25 @@ export function AtariGoGame({ onVoltar }: AtariGoGameProps) {
 
         {state.estado === 'a-jogar' && !isVezDaIA && (
           <div className="order-6 md:order-none space-y-3">
-            <ThinkingTutor
-              gameId="atari-go"
-              tutor={thinking}
-              solutionReady={showTutorSolution}
+            <TutorPanel
+              game="atari-go"
+              tutor={tutor}
+              response={tutorResponse}
+              loading={tutor.loading}
+              insight="Mantém a leitura local de liberdades antes de atacar."
+              suggestedAction={getSuggestedAction(tutorResponse, hintLevel)}
+              hintLevel={hintLevel}
+              formatMove={formatMove}
+              showMoves={!tutorResponse?.forcedLoss}
+              showErrorCode={false}
+              engineNote={hintEngineNote}
+              engineLevel={hintEngine?.effectiveLevel}
               solutionPrompt={showTutorSolution && tutorResponse?.forcedLoss
                 ? 'Observa os grupos que podem ser capturados no próximo turno.'
                 : showTutorSolution && tutorResponse?.bestMoveWinsImmediately
                   ? 'Observa o exemplo e identifica o grupo que será capturado.'
                   : undefined}
-            >
-              {showTutorSolution && <>
-                <TutorContextBar items={buildTutorContextItems(tutorResponse)} />
-                {!tutorResponse?.forcedLoss && (
-                  <HintLegend showThreat={Boolean(criticalThreat?.counterMove)} showAlternative />
-                )}
-                <TutorHintCard
-                  game="atari-go"
-                  insight={
-                    tutorResponse?.explainText ||
-                    'Mantém a leitura local de liberdades antes de atacar.'
-                  }
-                  suggestedAction={getSuggestedAction(tutorResponse, hintLevel)}
-                  hintLevel={hintLevel}
-                  isLoading={tutorLoading}
-                  engineNote={hintEngineNote}
-                  engineLevel={hintEngine?.effectiveLevel}
-                />
-
-                {!tutorResponse?.forcedLoss && (
-                  <TopMovesRail moves={tutorResponse?.topMoves ?? []} isLoading={tutorLoading} formatMove={formatMove} />
-                )}
-
-                {criticalThreat && <CriticalThreatCard game="atari-go" threat={criticalThreat} formatMove={formatMove} />}
-              </>}
-            </ThinkingTutor>
+            />
           </div>
         )}
 

@@ -23,9 +23,11 @@ if (await i18nCheck.exited !== 0) process.exit(1);
 
 const root = process.cwd();
 const WASM_TARGET = "wasm32-unknown-unknown";
+/** One target dir for every crate: wasm-bindgen, syn, proc-macro2 and js-sys compile once, not per crate. */
+const CARGO_TARGET_DIR = process.env.CARGO_TARGET_DIR || path.join(root, "wasm", ".target-shared");
 
 /**
- * One row per Rust engine. `workspace` is where cargo runs (and where `target/` lives);
+ * One row per Rust engine. `workspace` is where cargo runs (all share CARGO_TARGET_DIR);
  * `crate` is the package built; `module` names the .wasm and the wasm-bindgen glue.
  * The pkg lands in src/games/<game>/ai/wasm/pkg and is copied next to dist/ai/<game>/<game>.worker.js.
  */
@@ -44,8 +46,8 @@ const JS_WORKERS = ["y", "faisca", "gatos-caes"] as const;
 const aiDir = (game: string) => path.join(root, "src", "games", game, "ai");
 const pkgDir = (game: string) => path.join(aiDir(game), "wasm", "pkg");
 
-async function run(cmd: string[], cwd = root): Promise<boolean> {
-  const proc = Bun.spawn(cmd, { cwd, stdout: "inherit", stderr: "inherit" });
+async function run(cmd: string[], cwd = root, env?: Record<string, string>): Promise<boolean> {
+  const proc = Bun.spawn(cmd, { cwd, stdout: "inherit", stderr: "inherit", env: env && { ...process.env, ...env } });
   return (await proc.exited) === 0;
 }
 
@@ -107,10 +109,11 @@ async function buildWasmEngine(engine: WasmEngine, toolchain: string): Promise<s
   }
 
   console.log(`🦀 Building ${engine.game} WASM...`);
-  if (!(await run(["cargo", "build", "-p", engine.crate, "--release", "--target", WASM_TARGET], workspace))) {
+  // Builds run in parallel; cargo serialises them on the shared target dir's lock.
+  if (!(await run(["cargo", "build", "-p", engine.crate, "--release", "--target", WASM_TARGET], workspace, { CARGO_TARGET_DIR }))) {
     throw new Error(`${engine.game}: cargo build failed`);
   }
-  const wasmFile = path.join(workspace, "target", WASM_TARGET, "release", `${engine.module}.wasm`);
+  const wasmFile = path.join(CARGO_TARGET_DIR, WASM_TARGET, "release", `${engine.module}.wasm`);
   if (!existsSync(wasmFile)) throw new Error(`${engine.game}: WASM file not found after build`);
 
   await mkdir(outDir, { recursive: true });

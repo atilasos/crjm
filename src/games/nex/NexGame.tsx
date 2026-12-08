@@ -1,18 +1,13 @@
-import { ThinkingTutor, useThinkingTutor } from '../../components/tutor/ThinkingTutor';
-import { thinkingTurnKey } from '../../ai-core/thinking-tutor';
 import { useTranslation } from '../../i18n/LanguageProvider';
 import { useState, useEffect, useCallback, useRef } from 'react';
-import type { AIRequestV1, AIResponseV1, DifficultyLevel } from '../../ai-core';
+import type { AIResponseV1, DifficultyLevel } from '../../ai-core';
 import { getDifficultyProfile } from '../../ai-core/difficulty';
-import { buildTutorContextItems } from '../../ai-core/tutor-context';
 import { selectReviewPattern } from '../../ai-core/review-patterns';
 import { GameLayout } from '../../components/GameLayout';
 import { DifficultySelector } from '../../components/DifficultySelector';
 import { useGamification } from '../../components/gamification/GamificationProvider';
 import { PlayerInfo } from '../../components/PlayerInfo';
 import { TrainingPathCard } from '../../components/TrainingPathCard';
-import { HintLegend } from '../../components/tutor/HintLegend';
-import { TutorContextBar } from '../../components/tutor/TutorContextBar';
 import { WinnerAnnouncement } from '../../components/WinnerAnnouncement';
 import { LADO_TABULEIRO, posToKey } from './types';
 import type { NexState, Posicao, TipoAcao } from './types';
@@ -38,11 +33,9 @@ import { withTimeout } from '../../utils/withTimeout';
 import type { NexAiAction } from './ai/types';
 import { NexV1Adapter, mapLevelToNexDifficulty } from './ai/v1-adapter';
 import { buildQuickReviewItems } from './ai/pedagogy-mvp';
-import { TutorHintCard } from '../../components/ai/TutorHintCard';
-import { TopMovesRail } from '../../components/ai/TopMovesRail';
 import { QuickReviewSection } from '../../components/game/QuickReviewSection';
-import { CriticalThreatCard } from '../../components/ai/CriticalThreatCard';
-import { startTutorRequest } from '../../components/game/tutor-request';
+import { TutorPanel } from '../../components/game/TutorPanel';
+import { useGameOutcome, useTutorSession } from '../../components/game/useGameSession';
 
 interface NexGameProps {
   onVoltar: () => void;
@@ -143,33 +136,22 @@ export function NexGame({ onVoltar }: NexGameProps) {
     acceptDifficultyRecommendation,
     getDifficultyRecommendation,
     recordAdaptiveDecision,
-    recordGameCompleted,
     resetAdaptiveSession,
   } = useGamification();
   const [state, setState] = useState<NexState>(() =>
     criarEstadoInicial('vs-computador')
   );
-  const [mostrarVencedor, setMostrarVencedor] = useState(false);
   const [humanPlayer, setHumanPlayer] = useState<Player>('jogador1');
   const [tipoSelecao, setTipoSelecao] = useState<'propria' | 'neutra'>('propria');
   const [difficultyLevel, setDifficultyLevel] = useState<DifficultyLevel>(3);
   const aiDifficulty: AIDifficulty = mapLevelToNexDifficulty(difficultyLevel);
   const [aiMetrics, setAiMetrics] = useState<AIMetrics>(INITIAL_METRICS);
   const [aiReady, setAiReady] = useState(false);
-  const [tutorResponse, setTutorResponse] =
-    useState<AIResponseV1<NexAiAction, NexState> | null>(null);
-  const [tutorHistory, setTutorHistory] = useState<Array<AIResponseV1<NexAiAction, NexState>>>([]);
-  const [tutorLoading, setTutorLoading] = useState(false);
-  const tutorTurn = thinkingTurnKey(state, humanPlayer, difficultyLevel);
-  const thinking = useThinkingTutor(tutorTurn);
   const hintLevel = 'H3' as const;
-  const [tutorPosition, setTutorPosition] = useState<string | null>(null);
-  const showTutorSolution = thinking.showSolution && tutorPosition === tutorTurn && !tutorLoading
-    && state.modo === 'vs-computador' && state.estado === 'a-jogar' && state.jogadorAtual === humanPlayer;
   const aiClientRef = useRef<NexAIClient | null>(null);
   const tutorAdapterRef = useRef<NexV1Adapter | null>(null);
-  const awardedResultRef = useRef<string | null>(null);
-  const [reviewRewarded, setReviewRewarded] = useState(false);
+  const { showWinner: mostrarVencedor, setShowWinner: setMostrarVencedor, reviewRewarded, setReviewRewarded } =
+    useGameOutcome({ gameId: 'nex', state, humanPlayer, level: difficultyLevel });
 
   // Estado para pan/drag do tabuleiro
   const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
@@ -193,6 +175,27 @@ export function NexGame({ onVoltar }: NexGameProps) {
     tutorAdapterRef.current = adapter;
     return () => adapter.terminate();
   }, []);
+
+  const tutor = useTutorSession({
+    gameId: 'nex',
+    state,
+    humanPlayer,
+    level: difficultyLevel,
+    enabled: state.modo === 'vs-computador' && state.estado === 'a-jogar' && state.jogadorAtual === humanPlayer,
+    compute: () => tutorAdapterRef.current?.compute({
+      version: '1.0',
+      requestId: `nex-tutor-${Date.now()}`,
+      gameId: 'nex',
+      mode: 'tutor',
+      level: difficultyLevel,
+      state,
+      locale: 'pt-PT',
+    }) ?? null,
+    cancel: () => tutorAdapterRef.current?.cancel(),
+    historySize: Infinity,
+  });
+  const tutorResponse = tutor.response;
+  const showTutorSolution = tutor.showSolution;
 
   const aplicarAcaoIA = useCallback((prev: NexState, action: any): NexState => {
     if (!action || typeof action !== 'object') return jogadaComputador(prev);
@@ -290,63 +293,6 @@ export function NexGame({ onVoltar }: NexGameProps) {
     }
   }, [state.swapDisponivel, state.modo, state.jogadorAtual, humanPlayer, aiDifficulty, difficultyLevel, state, aplicarAcaoIA]);
 
-  useEffect(() => {
-    if (!tutorAdapterRef.current) return;
-    if (state.modo !== 'vs-computador' || state.estado !== 'a-jogar' || state.jogadorAtual !== humanPlayer) {
-      setTutorLoading(false);
-      return;
-    }
-
-    const adapter = tutorAdapterRef.current;
-    const request: AIRequestV1<NexState, NexAiAction> = {
-      version: '1.0',
-      requestId: `nex-tutor-${Date.now()}`,
-      gameId: 'nex',
-      mode: 'tutor',
-      level: difficultyLevel,
-      state,
-      locale: 'pt-PT',
-    };
-
-    return startTutorRequest({
-      compute: () => adapter.compute(request),
-      cancel: () => adapter.cancel(),
-      setLoading: setTutorLoading,
-      onResponse: (response) => {
-        setTutorResponse(response);
-        setTutorPosition(tutorTurn);
-        setTutorHistory((prev) => [...prev, response]);
-      },
-      onError: (error) => {
-        console.error('[NexGame] Tutor error:', error);
-      },
-    });
-  }, [difficultyLevel, humanPlayer, tutorTurn]);
-
-  // Mostrar anúncio de vencedor quando o jogo termina
-  useEffect(() => {
-    if (state.estado !== 'a-jogar') {
-      setMostrarVencedor(true);
-    }
-  }, [state.estado]);
-
-  useEffect(() => {
-    if (state.estado === 'a-jogar') {
-      awardedResultRef.current = null;
-      setReviewRewarded(false);
-      return;
-    }
-    if (awardedResultRef.current === state.estado) return;
-
-    const humanWon =
-      state.modo === 'vs-computador' &&
-      ((state.estado === 'vitoria-jogador1' && humanPlayer === 'jogador1') ||
-        (state.estado === 'vitoria-jogador2' && humanPlayer === 'jogador2'));
-
-    recordGameCompleted('nex', humanWon, state.modo === 'vs-computador' ? difficultyLevel : undefined);
-    awardedResultRef.current = state.estado;
-  }, [difficultyLevel, humanPlayer, recordGameCompleted, state.estado, state.modo]);
-
   const handleCellClick = useCallback((pos: Posicao) => {
     if (state.estado !== 'a-jogar') return;
     if (state.modo === 'vs-computador' && state.jogadorAtual !== humanPlayer) return;
@@ -391,10 +337,10 @@ export function NexGame({ onVoltar }: NexGameProps) {
               sacrifice: acao.propriaParaNeutra!,
             }
           : null;
-      if (played && tutorResponse && tutorPosition === tutorTurn && !tutorLoading) {
+      if (played && tutor.current) {
         recordAdaptiveDecision('nex', {
-          successful: tutorResponse.topMoves.some(({ move }) => sameNexAction(move, played)),
-          usedHint: thinking.usedHint,
+          successful: tutor.current.topMoves.some(({ move }) => sameNexAction(move, played)),
+          usedHint: tutor.thinking.usedHint,
         });
       }
       const timer = setTimeout(() => {
@@ -402,7 +348,7 @@ export function NexGame({ onVoltar }: NexGameProps) {
       }, 300);
       return () => clearTimeout(timer);
     }
-  }, [state.acaoEmCurso, tutorResponse, recordAdaptiveDecision, thinking.usedHint, tutorPosition, tutorTurn, tutorLoading]);
+  }, [state.acaoEmCurso, tutor.current, recordAdaptiveDecision, tutor.thinking.usedHint]);
 
   const handleSelectTipoAcao = useCallback((tipo: TipoAcao) => {
     setState(prev => selecionarTipoAcao(prev, tipo));
@@ -415,34 +361,31 @@ export function NexGame({ onVoltar }: NexGameProps) {
   }, []);
 
   const handleSwap = useCallback(() => {
-    if (tutorResponse && tutorPosition === tutorTurn && !tutorLoading && state.modo === 'vs-computador') {
+    if (tutor.current && state.modo === 'vs-computador') {
       recordAdaptiveDecision('nex', {
-        successful: tutorResponse.topMoves.some(({ move }) => move.type === 'swap'),
-        usedHint: thinking.usedHint,
+        successful: tutor.current.topMoves.some(({ move }) => move.type === 'swap'),
+        usedHint: tutor.thinking.usedHint,
       });
     }
     setState(prev => executarSwap(prev));
-  }, [tutorResponse, recordAdaptiveDecision, thinking.usedHint, tutorPosition, tutorTurn, tutorLoading]);
+  }, [tutor.current, recordAdaptiveDecision, tutor.thinking.usedHint]);
 
   const handleRecusarSwap = useCallback(() => {
-    if (tutorResponse && tutorPosition === tutorTurn && !tutorLoading && state.modo === 'vs-computador') {
+    if (tutor.current && state.modo === 'vs-computador') {
       recordAdaptiveDecision('nex', {
-        successful: tutorResponse.topMoves.some(({ move }) => move.type === 'recusar_swap'),
-        usedHint: thinking.usedHint,
+        successful: tutor.current.topMoves.some(({ move }) => move.type === 'recusar_swap'),
+        usedHint: tutor.thinking.usedHint,
       });
     }
     setState(prev => recusarSwap(prev));
-  }, [tutorResponse, recordAdaptiveDecision, thinking.usedHint, tutorPosition, tutorTurn, tutorLoading]);
+  }, [tutor.current, recordAdaptiveDecision, tutor.thinking.usedHint]);
 
   const novoJogo = useCallback(() => {
     aiClientRef.current?.cancel();
     setState(criarEstadoInicial(state.modo));
     setMostrarVencedor(false);
     setAiMetrics(INITIAL_METRICS);
-    setTutorResponse(null);
-    setTutorHistory([]);
-    setTutorLoading(false);
-    thinking.reset();
+    tutor.reset();
     resetAdaptiveSession('nex');
   }, [resetAdaptiveSession, state.modo]);
 
@@ -453,10 +396,7 @@ export function NexGame({ onVoltar }: NexGameProps) {
     setMostrarVencedor(false);
     setHumanPlayer('jogador1');
     setAiMetrics(INITIAL_METRICS);
-    setTutorResponse(null);
-    setTutorHistory([]);
-    setTutorLoading(false);
-    thinking.reset();
+    tutor.reset();
   }, [state.modo]);
 
   const handleChangeHumanPlayer = useCallback((player: Player) => {
@@ -465,10 +405,7 @@ export function NexGame({ onVoltar }: NexGameProps) {
     setState(criarEstadoInicial('vs-computador'));
     setMostrarVencedor(false);
     setAiMetrics(INITIAL_METRICS);
-    setTutorResponse(null);
-    setTutorHistory([]);
-    setTutorLoading(false);
-    thinking.reset();
+    tutor.reset();
   }, []);
 
   // Handlers para pan/drag do tabuleiro
@@ -637,9 +574,9 @@ export function NexGame({ onVoltar }: NexGameProps) {
   const isVezDoHumano = state.modo === 'dois-jogadores' || state.jogadorAtual === humanPlayer;
   const podeFazerColocacao = podeColocar(state.tabuleiro);
   const podeFazerSubstituicao = podeSubstituir(state.tabuleiro, state.jogadorAtual, state.swapEfetuado);
-  const criticalThreat = showTutorSolution ? tutorResponse?.criticalThreats?.[0] : undefined;
-  const quickReviewItems = buildQuickReviewItems(tutorHistory);
-  const reviewPattern = selectReviewPattern('nex', tutorHistory.at(-1) ?? tutorResponse);
+  const criticalThreat = tutor.criticalThreat;
+  const quickReviewItems = buildQuickReviewItems(tutor.history);
+  const reviewPattern = selectReviewPattern('nex', tutor.history.at(-1) ?? tutorResponse);
   const difficultyRecommendation = getDifficultyRecommendation('nex', difficultyLevel);
 
   // Determinar o que está em falta na ação
@@ -685,25 +622,17 @@ export function NexGame({ onVoltar }: NexGameProps) {
 
         {state.estado === 'a-jogar' && state.modo === 'vs-computador' && state.jogadorAtual === humanPlayer && (
           <div className="order-4 lg:order-none space-y-3">
-            <ThinkingTutor gameId="nex" tutor={thinking} solutionReady={showTutorSolution}>
-              {showTutorSolution && <>
-                <TutorContextBar items={buildTutorContextItems(tutorResponse)} />
-                <HintLegend showThreat={Boolean(criticalThreat)} showAlternative />
-                <TutorHintCard
-                  game="nex"
-                  insight={
-                    tutorResponse?.explainText ??
-                    'Compara a tua distância de ligação com a do adversário e usa a neutra como bloqueio ativo.'
-                  }
-                  suggestedAction={getSuggestedAction(tutorResponse, hintLevel)}
-                  hintLevel={hintLevel}
-                  errorCode={tutorResponse?.pedagogy?.errorCode}
-                  isLoading={tutorLoading}
-                />
-                <TopMovesRail moves={tutorResponse?.topMoves ?? []} isLoading={tutorLoading} formatMove={formatRailMove} />
-                {criticalThreat && <CriticalThreatCard game="nex" threat={criticalThreat} formatMove={formatAction} />}
-              </>}
-            </ThinkingTutor>
+            <TutorPanel
+              game="nex"
+              tutor={tutor}
+              response={tutorResponse}
+              loading={tutor.loading}
+              insight="Compara a tua distância de ligação com a do adversário e usa a neutra como bloqueio ativo."
+              suggestedAction={getSuggestedAction(tutorResponse, hintLevel)}
+              hintLevel={hintLevel}
+              formatMove={formatRailMove}
+              formatThreat={formatAction}
+            />
           </div>
         )}
 
