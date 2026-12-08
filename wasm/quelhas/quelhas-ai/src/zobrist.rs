@@ -29,14 +29,16 @@ impl ZobristKeys {
 
     #[inline]
     pub fn hash(&self, occ: Occupancy, side_to_move: u8) -> u64 {
-        let mut h = 0u64;
-        for idx in 0..CELL_COUNT {
-            if occ.is_set(idx) {
-                h ^= self.squares[idx];
-            }
+        let mut h = if side_to_move == 0 { 0 } else { self.side };
+        let mut low = occ.low;
+        while low != 0 {
+            h ^= self.squares[low.trailing_zeros() as usize];
+            low &= low - 1;
         }
-        if side_to_move != 0 {
-            h ^= self.side;
+        let mut high = occ.high & ((1 << (CELL_COUNT - 64)) - 1);
+        while high != 0 {
+            h ^= self.squares[64 + high.trailing_zeros() as usize];
+            high &= high - 1;
         }
         h
     }

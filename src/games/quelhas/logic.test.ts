@@ -14,7 +14,6 @@ import {
   isPosicaoInicioValida,
   calcularIntervalosJogadas,
   avaliarPosicaoMisere,
-  jogadaComputador,
   // Novas funções de métricas
   extrairBlocos,
   classificarBlocos,
@@ -24,6 +23,21 @@ import {
   gerarCandidatos,
 } from "./logic";
 import type { Celula } from "./types";
+
+// Keep the full default search budget in each case. Each engine runs in a
+// separate Bun process so the three independent positions can finish together.
+async function playWithDefaultBudget(state: ReturnType<typeof criarEstadoInicial>) {
+  const child = Bun.spawn([process.execPath, '-e', `
+    import { jogadaComputador } from ${JSON.stringify(import.meta.resolve('./logic'))};
+    const state = await Bun.stdin.json();
+    const start = Date.now();
+    const next = jogadaComputador(state);
+    console.log(JSON.stringify({ state: next, duration: Date.now() - start }));
+  `], { stdin: new Blob([JSON.stringify(state)]), stdout: 'pipe', stderr: 'inherit' });
+  const result = await new Response(child.stdout).json();
+  if (await child.exited !== 0) throw new Error('Quelhas search process failed');
+  return result as { state: ReturnType<typeof criarEstadoInicial>; duration: number };
+}
 
 describe("Quelhas - Tabuleiro Inicial", () => {
   test("deve criar tabuleiro 10x10", () => {
@@ -514,27 +528,6 @@ describe("Quelhas - IA Misère Comportamento", () => {
     expect(['a-jogar', 'vitoria-jogador1', 'vitoria-jogador2']).toContain(estado.estado);
   });
 
-  test("jogadaComputador deve retornar estado válido", () => {
-    let estado = criarEstadoInicial('vs-computador');
-    
-    // Simular primeira jogada do humano
-    const jogadaHumano = estado.jogadasValidas[0];
-    assert.ok(jogadaHumano);
-    estado = colocarSegmento(estado, jogadaHumano);
-    
-    // Recusar troca para simplificar
-    if (estado.trocaDisponivel) {
-      estado = recusarTroca(estado);
-    }
-    
-    // Agora é a vez da IA
-    const estadoAposIA = jogadaComputador(estado);
-    
-    // Verificar que a IA fez uma jogada válida
-    expect(estadoAposIA.jogadorAtual).toBe('jogador1'); // Volta para jogador1
-    expect(estadoAposIA.estado).toBe('a-jogar'); // Jogo continua (início, muitas jogadas)
-  });
-
   test("IA deve fazer jogada mesmo com poucas opções", () => {
     // Criar tabuleiro quase cheio
     const tabuleiro: Celula[][] = criarTabuleiroInicial();
@@ -905,7 +898,28 @@ describe("Quelhas - Geração de Candidatos", () => {
 });
 
 describe("Quelhas - IA Forte (Alpha-Beta)", () => {
-  test("IA nunca deve deixar adversário sem jogadas quando há alternativas", () => {
+  test.concurrent("jogadaComputador deve retornar estado válido", async () => {
+    let estado = criarEstadoInicial('vs-computador');
+
+    // Simular primeira jogada do humano
+    const jogadaHumano = estado.jogadasValidas[0];
+    assert.ok(jogadaHumano);
+    estado = colocarSegmento(estado, jogadaHumano);
+
+    // Recusar troca para simplificar
+    if (estado.trocaDisponivel) {
+      estado = recusarTroca(estado);
+    }
+
+    // Agora é a vez da IA
+    const { state: estadoAposIA } = await playWithDefaultBudget(estado);
+
+    // Verificar que a IA fez uma jogada válida
+    expect(estadoAposIA.jogadorAtual).toBe('jogador1'); // Volta para jogador1
+    expect(estadoAposIA.estado).toBe('a-jogar'); // Jogo continua (início, muitas jogadas)
+  });
+
+  test.concurrent("IA nunca deve deixar adversário sem jogadas quando há alternativas", async () => {
     // Criar cenário onde há múltiplas opções
     let estado = criarEstadoInicial('vs-computador');
     
@@ -922,7 +936,7 @@ describe("Quelhas - IA Forte (Alpha-Beta)", () => {
     
     if (estado.estado === 'a-jogar' && estado.jogadasValidas.length > 1) {
       // Deixar IA jogar
-      const estadoAposIA = jogadaComputador(estado);
+      const { state: estadoAposIA } = await playWithDefaultBudget(estado);
       
       // Verificar que adversário tem jogadas (a menos que não haja alternativa)
       const jogadasAdv = estadoAposIA.jogadasValidas;
@@ -934,12 +948,10 @@ describe("Quelhas - IA Forte (Alpha-Beta)", () => {
     }
   });
 
-  test("jogadaComputador deve completar em tempo razoável", () => {
+  test.concurrent("jogadaComputador deve completar em tempo razoável", async () => {
     const estado = criarEstadoInicial('vs-computador');
     
-    const inicio = Date.now();
-    const estadoApos = jogadaComputador(estado);
-    const duracao = Date.now() - inicio;
+    const { state: estadoApos, duration: duracao } = await playWithDefaultBudget(estado);
     
     // Deve completar em menos de 4 segundos (margem sobre os 2.5s target)
     expect(duracao).toBeLessThan(4000);

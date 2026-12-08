@@ -31,6 +31,12 @@ const arrows: Arrow[][] = Array.from({ length: 30 }, (_, from) => {
 });
 const destinationMasks = arrows.map(list => ([1, 2, 3] as const).map(distance =>
   list.filter(arrow => arrow.move.distancia === distance).reduce((mask, arrow) => mask | arrow.bit, 0)));
+const reserveKinds = Uint8Array.from({ length: 512 }, (_, reserve) =>
+  Number(!!(reserve & 7)) | (Number(!!(reserve & 56)) << 1) | (Number(!!(reserve & 448)) << 2));
+const destinationsByKind = destinationMasks.map(masks =>
+  Int32Array.from({ length: 8 }, (_, kinds) => masks.reduce((result, mask, index) =>
+    result | (kinds & (1 << index) ? mask : 0), 0)));
+const varietyByKind = Uint8Array.of(0, 1, 1, 2, 1, 2, 2, 3);
 function countBits(value: number): number {
   value -= (value >>> 1) & 0x55555555;
   value = (value & 0x33333333) + ((value >>> 2) & 0x33333333);
@@ -40,22 +46,23 @@ function packReserve(reserve: Record<Distancia, number>): number {
   return reserve[1] | (reserve[2] << 3) | (reserve[3] << 6);
 }
 function destinations(cell: number, reserve: number): number {
-  const masks = destinationMasks[cell]!;
-  return ((reserve & 7) ? masks[0]! : 0)
-    | ((reserve & 56) ? masks[1]! : 0) | ((reserve & 448) ? masks[2]! : 0);
+  return destinationsByKind[cell]![reserveKinds[reserve]!]!;
 }
 function mobility(occupied: number, cell: number, reserve: number): number {
   return countBits(destinations(cell, reserve) & ~occupied);
 }
 function variety(reserve: number): number {
-  return Number((reserve & 7) > 0) + Number((reserve & 56) > 0) + Number((reserve & 448) > 0);
+  return varietyByKind[reserveKinds[reserve]!]!;
 }
 interface Entry { depth: number; value: number; bound: 'exact' | 'lower' | 'upper'; best: number }
 interface RankedArrow { arrow: Arrow; replies: number; priority: number }
 
 /** Resource-constrained path search. Old arrows' owners/orientations do not affect
  * future moves; occupancy, target and the two inventories do. See the research note. */
-export function computeFaisca(request: AIRequestV1<FaiscaState, Jogada>): AIResponseV1<Jogada> {
+export function computeFaisca(
+  request: AIRequestV1<FaiscaState, Jogada>,
+  { maxDepth = Infinity }: { maxDepth?: number } = {},
+): AIResponseV1<Jogada> {
   const start = performance.now();
   const level: FaiscaLevel = request.level === 1 ? 1 : 2;
   const requestedBudget = request.timeBudgetMs ?? FAISCA_DIFFICULTIES[level].timeBudgetMs;
@@ -115,8 +122,12 @@ export function computeFaisca(request: AIRequestV1<FaiscaState, Jogada>): AIResp
         if (replies === 0) return WIN - ply - 1;
         const priority = -32 * replies + 3 * variety(own - arrow.cost);
         if (priority > bestPriority) bestPriority = priority;
-        const order = priority + (arrow.to === cached?.best ? 1000 : 0);
         let index = count++;
+        if (remaining === 0) {
+          legal[index] = arrow;
+          continue;
+        }
+        const order = priority + (arrow.to === cached?.best ? 1000 : 0);
         while (index > 0 && ordered[index - 1]! < order) {
           ordered[index] = ordered[index - 1]!;
           legal[index] = legal[index - 1]!;
@@ -162,8 +173,8 @@ export function computeFaisca(request: AIRequestV1<FaiscaState, Jogada>): AIResp
       depth = 1;
     } else {
       // At least one destination must remain empty, so at most empty - 1 moves.
-      const maxDepth = countBits(FULL_BOARD & ~occupied) - 1;
-      for (let limit = 1; limit <= maxDepth; limit++) {
+      const depthLimit = Math.min(maxDepth, countBits(FULL_BOARD & ~occupied) - 1);
+      for (let limit = 1; limit <= depthLimit; limit++) {
         let candidate = roots[0]!, score = -Infinity;
         try {
           for (const entry of roots) {

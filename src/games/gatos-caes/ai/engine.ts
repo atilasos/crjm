@@ -6,11 +6,14 @@ import { boardRow } from '../../board-row';
  * transposition table, killer moves, and history heuristic.
  */
 
-import { type CompactBoard, type Move, type SearchStats, type AIConfig, TTFlag, DIFFICULTY_CONFIGS } from './types';
+import { type CompactBoard, type SearchStats, type AIConfig, TTFlag, DIFFICULTY_CONFIGS } from './types';
 import { TranspositionTable, computeHash, hashAfterMove } from './tt';
-import { evaluate, generateMoves, countLegalMoves, INFINITY, WIN_SCORE, ADJACENT_MASKS, popcount, ctz64 } from './eval';
-import type { GatosCaesState, Posicao, Celula } from '../types';
-import type { Player } from '../../../types';
+import { evaluate, generateMoves, countLegalMoves, INFINITY, WIN_SCORE } from './eval';
+import type { GatosCaesState, Posicao } from '../types';
+
+const squareBits = Array.from({ length: 64 }, (_, square) => 1n << BigInt(square));
+const centerBonus = squareBits.map((_, square) =>
+  (7 - Math.abs((square >>> 3) - 3.5) - Math.abs((square & 7) - 3.5)) * 10);
 
 // Search state
 let tt: TranspositionTable;
@@ -56,7 +59,7 @@ export function toCompactBoard(state: GatosCaesState): CompactBoard {
  * Make a move on the compact board (returns new board)
  */
 function makeMove(board: CompactBoard, move: number): CompactBoard {
-  const bit = 1n << BigInt(move);
+  const bit = squareBits[move]!;
   const isGatosMove = board.sideToMove === 'jogador1';
 
   return {
@@ -93,17 +96,8 @@ function scoreMoveForOrdering(
     if (killerMoves[depth][1] === move) return 800000;
   }
 
-  // History heuristic
   const colorIdx = board.sideToMove === 'jogador1' ? 0 : 1;
-  const historyScore = historyTable[colorIdx]?.[move] ?? 0;
-
-  // Center preference (squares closer to center)
-  const row = Math.floor(move / 8);
-  const col = move % 8;
-  const centerDist = Math.abs(row - 3.5) + Math.abs(col - 3.5);
-  const centerBonus = (7 - centerDist) * 10;
-
-  return historyScore + centerBonus;
+  return (historyTable[colorIdx]?.[move] ?? 0) + centerBonus[move]!;
 }
 
 /**
@@ -115,10 +109,10 @@ function orderMoves(
   depth: number,
   ttBestMove: number | null
 ): number[] {
-  return moves
-    .map(move => ({ move, score: scoreMoveForOrdering(board, move, depth, ttBestMove) }))
-    .sort((a, b) => b.score - a.score)
-    .map(x => x.move);
+  const ranked = moves.map(move => scoreMoveForOrdering(board, move, depth, ttBestMove) * 64 + 63 - move);
+  ranked.sort((a, b) => b - a);
+  for (let i = 0; i < ranked.length; i++) ranked[i] = 63 - (ranked[i]! & 63);
+  return ranked;
 }
 
 /**
@@ -165,11 +159,7 @@ function negamax(
   ply: number
 ): number {
   if (shouldAbort()) return 0;
-
   nodes++;
-
-  // Check time periodically
-  if ((nodes & 4095) === 0 && shouldAbort()) return 0;
 
   const isGatosMove = board.sideToMove === 'jogador1';
 
@@ -212,21 +202,7 @@ function negamax(
   for (const move of orderedMoves) {
     const newBoard = makeMove(board, move);
 
-    // Check if opponent has no moves after this (immediate win)
-    const oppMoves = countLegalMoves(
-      newBoard,
-      newBoard.sideToMove === 'jogador1',
-      newBoard.primeiroGatoColocado,
-      newBoard.primeiroCaoColocado
-    );
-
-    let score: number;
-    if (oppMoves === 0) {
-      // Opponent can't move, we win!
-      score = WIN_SCORE - ply - 1;
-    } else {
-      score = -negamax(newBoard, hashAfterMove(hash, move, isGatosMove), depth - 1, -beta, -alpha, ply + 1);
-    }
+    const score = -negamax(newBoard, hashAfterMove(hash, move, isGatosMove), depth - 1, -beta, -alpha, ply + 1);
 
     if (shouldAbort()) return bestScore !== -INFINITY ? bestScore : 0;
 
@@ -307,20 +283,7 @@ function iterativeDeepening(
     for (const move of orderedMoves) {
       const newBoard = makeMove(board, move);
 
-      // Check for immediate win
-      const oppMoves = countLegalMoves(
-        newBoard,
-        newBoard.sideToMove === 'jogador1',
-        newBoard.primeiroGatoColocado,
-        newBoard.primeiroCaoColocado
-      );
-
-      let score: number;
-      if (oppMoves === 0) {
-        score = WIN_SCORE - 1;
-      } else {
-        score = -negamax(newBoard, hashAfterMove(hash, move, isGatosMove), depth - 1, -beta, -alpha, 1);
-      }
+      const score = -negamax(newBoard, hashAfterMove(hash, move, isGatosMove), depth - 1, -beta, -alpha, 1);
 
       if (shouldAbort()) break;
 

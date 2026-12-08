@@ -335,18 +335,6 @@ export function podeSubstituir(tabuleiro: Celula[][], jogador: Player, swapEfetu
 }
 
 // Contar casas vazias
-function contarCasasVazias(tabuleiro: Celula[][]): number {
-  let count = 0;
-  for (let x = 0; x < LADO_TABULEIRO; x++) {
-    const coluna = tabuleiro[x];
-    if (coluna === undefined) throw new TypeError('Nex board column is missing.');
-    for (let y = 0; y < LADO_TABULEIRO; y++) {
-      if (coluna[y] === 'vazia') count++;
-    }
-  }
-  return count;
-}
-
 function getPosicoesComCelula(tabuleiro: Celula[][], celula: Celula): Posicao[] {
   const posicoes: Posicao[] = [];
   for (let x = 0; x < LADO_TABULEIRO; x++) {

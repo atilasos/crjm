@@ -151,115 +151,68 @@ function estimateMoveCountFromRuns(runs: Run[]): number {
   return total;
 }
 
-function generateAllMoves(occ: Occ, orient: 0 | 1): EncMove[] {
-  const runs = extractRuns(occ, orient);
+const runMoves = Array.from({ length: BOARD_SIZE + 1 }, (_, length) => {
+  const all: number[] = [];
+  const add = (offset: number, len: number) => all.push(offset | (len << 7));
+  for (let len = MIN_LEN; len <= length; len++) {
+    for (let offset = 0; offset <= length - len; offset++) add(offset, len);
+  }
+  if (length <= 6) return { all, candidates: all };
+
+  const candidates = new Set<number>();
+  const include = (off: number, len: number) => candidates.add(off | (len << 7));
+  for (const len of [2, 3]) {
+    include(0, len);
+    include(length - len, len);
+  }
+  include(0, length);
+  include(0, length - 1);
+  include(1, length - 1);
+
+  let split = 0;
+  let best = -Infinity;
+  for (const len of [2, 3, 4]) {
+    const center = (length - len) >> 1;
+    for (let off = center - 1; off <= center + 1; off++) {
+      const right = length - off - len;
+      if (off < 0 || right < 0) continue;
+      const score = 10 * (Number(off >= 2) + Number(right >= 2))
+        - 3 * (Number(off === 1) + Number(right === 1)) - Math.abs(off - right) * 0.2;
+      if (score > best) { best = score; split = off | (len << 7); }
+    }
+  }
+  candidates.add(split);
+  for (const off of [0, length >> 2, length >> 1, (3 * length) >> 2, length - 2]) {
+    for (const len of [2, 3, 4]) {
+      if (off + len <= length) include(off, len);
+    }
+  }
+  return { all, candidates: [...candidates] };
+});
+
+function movesForRuns(runs: Run[], orient: 0 | 1, narrowed: boolean): EncMove[] {
   const moves: EncMove[] = [];
-  const delta = orient === 0 ? BOARD_SIZE : 1;
-  for (const run of runs) {
-    const base = run.start;
-    const L = run.len;
-    for (let len = MIN_LEN; len <= L; len++) {
-      for (let off = 0; off <= L - len; off++) {
-        moves.push(encMove(base + off * delta, len, orient));
-      }
+  const step = orient === 0 ? BOARD_SIZE : 1;
+  for (const { start, len } of runs) {
+    const pattern = runMoves[len]!;
+    for (const move of narrowed ? pattern.candidates : pattern.all) {
+      moves.push(encMove(start + (move & 0x7f) * step, move >>> 7, orient));
     }
   }
   return moves;
 }
 
+function generateAllMoves(occ: Occ, orient: 0 | 1): EncMove[] {
+  return movesForRuns(extractRuns(occ, orient), orient, false);
+}
+
 function generateCandidateMoves(occ: Occ, orient: 0 | 1): EncMove[] {
-  const runs = extractRuns(occ, orient);
-  const moves: EncMove[] = [];
-  const seen = new Set<number>();
-  const delta = orient === 0 ? BOARD_SIZE : 1;
-
-  const add = (start: number, len: number) => {
-    if (len < MIN_LEN) return;
-    const m = encMove(start, len, orient);
-    if (!seen.has(m)) {
-      seen.add(m);
-      moves.push(m);
-    }
-  };
-
-  const splitScore = (L: number, offset: number, len: number): number => {
-    const left = offset;
-    const right = L - (offset + len);
-    const leftGood = left >= 2 ? 1 : 0;
-    const rightGood = right >= 2 ? 1 : 0;
-    const wasted = (left === 1 ? 1 : 0) + (right === 1 ? 1 : 0);
-    return 10 * (leftGood + rightGood) - 3 * wasted - Math.abs(left - right) * 0.2;
-  };
-
-  for (const run of runs) {
-    const base = run.start;
-    const L = run.len;
-
-    if (L <= 6) {
-      for (let len = MIN_LEN; len <= L; len++) {
-        for (let off = 0; off <= L - len; off++) {
-          add(base + off * delta, len);
-        }
-      }
-      continue;
-    }
-
-    // Extremidades: 2 e 3 em ambas as pontas
-    for (const len of [2, 3]) {
-      if (len > L) continue;
-      add(base, len);
-      add(base + (L - len) * delta, len);
-    }
-
-    // Longos: L e L-1 (pos 0 e 1)
-    add(base, L);
-    if (L - 1 >= 2) {
-      add(base, L - 1);
-      add(base + 1 * delta, L - 1);
-    }
-
-    // Split central: escolher (off,len) em len ∈ {2,3,4}
-    let best: { score: number; off: number; len: number } | null = null;
-    for (const len of [2, 3, 4]) {
-      if (len > L) continue;
-      const center = Math.floor((L - len) / 2);
-      const offs = [center - 1, center, center + 1].filter(o => o >= 0 && o <= L - len);
-      for (const off of offs) {
-        const score = splitScore(L, off, len);
-        if (!best || score > best.score) best = { score, off, len };
-      }
-    }
-    if (best) add(base + best.off * delta, best.len);
-
-    // Amostras (quartis + centro) com len=2..4
-    const samples = new Set<number>([
-      0,
-      Math.floor(L / 4),
-      Math.floor(L / 2),
-      Math.floor((3 * L) / 4),
-      L - 2,
-    ]);
-    for (const off of samples) {
-      for (const len of [2, 3, 4]) {
-        if (len > L) continue;
-        if (off < 0 || off > L - len) continue;
-        add(base + off * delta, len);
-      }
-    }
-  }
-
-  return moves;
+  return movesForRuns(extractRuns(occ, orient), orient, true);
 }
 
 function generateMovesDynamic(occ: Occ, orient: 0 | 1): EncMove[] {
   const runs = extractRuns(occ, orient);
-  if (runs.length === 0) return [];
-  const est = estimateMoveCountFromRuns(runs);
-  // Se o branching for pequeno, gerar tudo para não perder táticas.
-  if (est <= 220) {
-    return generateAllMoves(occ, orient);
-  }
-  return generateCandidateMoves(occ, orient);
+  return movesForRuns(runs, orient, estimateMoveCountFromRuns(runs) > 220);
 }
 
 export type TurnCounts = {
@@ -271,44 +224,48 @@ export type TurnCounts = {
   protectedMin: number;
 };
 
-function countTurns(runs: Run[], oppPlayableMask: Occ): TurnCounts {
-  const counts: TurnCounts = { min: 0, max: 0, minExcl: 0, maxExcl: 0, protectedMin: 0 };
-  for (const run of runs) {
-    counts.min++;
-    counts.max += Math.floor(run.len / 2);
-    const mask = segmentMasks[encMove(run.start, run.len, run.orient)]!;
-    const sharedLow = oppPlayableMask.low & mask.low;
-    const sharedHigh = oppPlayableMask.high & mask.high;
-    if (sharedLow === 0n && sharedHigh === 0n) {
+const lineTurnCounts = lineRuns.map(runs => ({
+  runs: runs.map(({ start, len }) => ({ mask: ((1 << len) - 1) << start, turns: len >> 1 })),
+  max: runs.reduce((total, { len }) => total + (len >> 1), 0),
+}));
+
+function addLine(counts: TurnCounts, occupied: number, opponent: number): void {
+  const { runs, max } = lineTurnCounts[occupied]!;
+  counts.min += runs.length;
+  counts.max += max;
+  for (const { mask, turns } of runs) {
+    const shared = mask & opponent;
+    if (shared === 0) {
       counts.minExcl++;
-      counts.maxExcl += Math.floor(run.len / 2);
+      counts.maxExcl += turns;
       counts.protectedMin++;
     } else {
-      const step = run.orient === 0 ? BOARD_SIZE : 1;
-      const available = ((mask.high ^ sharedHigh) << 64n) | (mask.low ^ sharedLow);
-      if ((available & (available >> BigInt(step))) !== 0n) counts.protectedMin++;
+      const available = mask ^ shared;
+      if (available & (available >>> 1)) counts.protectedMin++;
     }
   }
-  return counts;
 }
 
 function analyzeOccupancy(occ: Occ): { vertical: TurnCounts; horizontal: TurnCounts } {
   const rows = unpackRows(occ);
-  const vertical = extractRuns(occ, 0, rows);
-  const horizontal = extractRuns(occ, 1, rows);
-  const maskV: Occ = { low: 0n, high: 0n };
-  const maskH: Occ = { low: 0n, high: 0n };
-  for (const run of vertical) {
-    const mask = segmentMasks[encMove(run.start, run.len, run.orient)]!;
-    maskV.low |= mask.low;
-    maskV.high |= mask.high;
+  const horizontal: TurnCounts = { min: 0, max: 0, minExcl: 0, maxExcl: 0, protectedMin: 0 };
+  const vertical: TurnCounts = { ...horizontal };
+  const horizontalPlayable = rows.map(row => {
+    const empty = ROW_MASK ^ row;
+    return empty & ((empty << 1) | (empty >>> 1));
+  });
+  for (let line = 0; line < BOARD_SIZE; line++) {
+    const adjacentRows = ROW_MASK ^ ((rows[line - 1] ?? ROW_MASK) & (rows[line + 1] ?? ROW_MASK));
+    addLine(horizontal, rows[line]!, adjacentRows & ~rows[line]!);
+
+    let column = 0, opponent = 0;
+    for (let row = 0; row < BOARD_SIZE; row++) {
+      column |= ((rows[row]! >>> line) & 1) << row;
+      opponent |= ((horizontalPlayable[row]! >>> line) & 1) << row;
+    }
+    addLine(vertical, column, opponent);
   }
-  for (const run of horizontal) {
-    const mask = segmentMasks[encMove(run.start, run.len, run.orient)]!;
-    maskH.low |= mask.low;
-    maskH.high |= mask.high;
-  }
-  return { vertical: countTurns(vertical, maskH), horizontal: countTurns(horizontal, maskV) };
+  return { vertical, horizontal };
 }
 
 /** Min/max turns to exhaust today's runs without interference, not legal placements.
@@ -330,10 +287,11 @@ function tempoOutcome(my: TurnCounts, opp: TurnCounts): boolean | null {
   return null;
 }
 
-function evaluateMisere(occ: Occ, sideToMove: 0 | 1): number {
+function evaluateMisere(occ: Occ, sideToMove: 0 | 1, leaf = false): number {
   const counts = analyzeOccupancy(occ);
   const my = sideToMove === 0 ? counts.vertical : counts.horizontal;
   const opp = sideToMove === 0 ? counts.horizontal : counts.vertical;
+  if (leaf && my.max === 0) return 100_000;
   const outcome = tempoOutcome(my, opp);
   if (outcome !== null) return outcome ? 90_000 : -90_000;
   // Positive means favourable for the player to move. Exhausting one's own
@@ -343,10 +301,6 @@ function evaluateMisere(occ: Occ, sideToMove: 0 | 1): number {
     + (opp.max - my.max) * 40
     + (opp.protectedMin - my.protectedMin) * 160
     + ((my.max - my.min) - (opp.max - opp.min)) * 20;
-}
-
-function evaluateSearchLeaf(occ: Occ, sideToMove: 0 | 1): number {
-  return evaluateMisere(occ, sideToMove);
 }
 
 function hashStringToU32(str: string): number {
@@ -371,10 +325,8 @@ function makeRng(seed: number): () => number {
 function cheapMoveScore(occ: Occ, m: EncMove, side: 0 | 1): number {
   const opp = (1 - side) as 0 | 1;
   const next = applyMove(occ, m);
-  const oppMoves = generateMovesDynamic(next, opp);
-  if (oppMoves.length === 0) return -1e9;
-
-  const s = evaluateSearchLeaf(next, opp); // perspectiva do adversário a jogar
+  const s = evaluateMisere(next, opp, true);
+  if (s === 100_000) return -1e9; // perspectiva do adversário a jogar
   return -s;
 }
 
@@ -394,7 +346,7 @@ function rolloutWinForRoot(occAfterRoot: Occ, sideRoot: 0 | 1, rng: () => number
   }
 
   // fallback por avaliação
-  const evalSide = evaluateSearchLeaf(occ, side);
+  const evalSide = evaluateMisere(occ, side);
   return side === sideRoot ? evalSide >= 0 : evalSide < 0;
 }
 
@@ -514,13 +466,12 @@ function negamax(
   const ttRes = probeTT(key, depth, alpha, beta, stats);
   if (ttRes.hit) return { score: ttRes.score!, bestMove: ttRes.best ?? -1 };
 
+  if (depth === 0) {
+    return { score: evaluateMisere(occ, side, true), bestMove: -1 };
+  }
   const moves = generateMovesDynamic(occ, side);
   if (moves.length === 0) {
     return { score: 100000 + depth, bestMove: -1 };
-  }
-
-  if (depth === 0) {
-    return { score: evaluateSearchLeaf(occ, side), bestMove: -1 };
   }
 
   const ordered = orderMoves(occ, side, depth, moves, ttRes.best);

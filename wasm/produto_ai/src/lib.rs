@@ -134,6 +134,28 @@ pub fn explain_last() -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    #[ignore = "fixed-depth release benchmark"]
+    fn bench_release_throughput() {
+        let iterations = 8;
+        let start = std::time::Instant::now();
+        let mut nodes = 0;
+        for _ in 0..iterations {
+            let state = StateView {
+                black: 0x0010_1082_3000_1483,
+                white: 0x1104_8200_0830_0024,
+                player_to_move: Stone::Black,
+                first_move: false,
+            };
+            let config = AiConfig { difficulty: 3, time_ms: 100, candidate_k: 12, endgame_empty_n: 0, seed: 41 };
+            let (_, stats) = crate::core::ai::choose_move_with_stats(state, config, board(), || 0.0);
+            assert!(stats.depth >= 2);
+            nodes += stats.nodes + stats.rollouts;
+        }
+        let elapsed = start.elapsed().as_nanos();
+        println!("throughput\tproduto depth 3\t{nodes}\t{elapsed}\t{iterations}");
+    }
+
     use super::*;
     use crate::core::board::FULL_MASK;
     use crate::core::movegen::Stone;

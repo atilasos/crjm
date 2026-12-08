@@ -1,4 +1,5 @@
 import { boardRow } from '../board-row';
+import { applyMove, boardToBitboard, countMoves } from './ai/bitboard';
 import type { DominorioState, Celula, Posicao, Domino } from './types';
 import type { GameMode, GameStatus, Player } from '../../types';
 
@@ -154,34 +155,28 @@ export function jogadaComputador(state: DominorioState): DominorioState {
   const jogadas = state.jogadasValidas;
   if (jogadas.length === 0) return state;
 
-  // Avaliar cada jogada
+  const [low, high] = boardToBitboard(state.tabuleiro);
+  const own = state.jogadorAtual === 'jogador1' ? 0 : 1;
+  const opponent = own === 0 ? 1 : 0;
   const jogadasAvaliadas = jogadas.map(jogada => {
-    // Simular a jogada
-    const novoTabuleiro = state.tabuleiro.map(linha => [...linha]);
-    const tipoCelula: Celula = jogada.orientacao === 'vertical' 
-      ? 'ocupada-vertical' 
-      : 'ocupada-horizontal';
-    boardRow(novoTabuleiro, jogada.pos1.linha)[jogada.pos1.coluna] = tipoCelula;
-    boardRow(novoTabuleiro, jogada.pos2.linha)[jogada.pos2.coluna] = tipoCelula;
-
-    // Contar jogadas de cada lado após esta jogada
-    const jogadasAdversario = calcularJogadasValidas(novoTabuleiro, 
-      state.jogadorAtual === 'jogador1' ? 'jogador2' : 'jogador1');
-    const minhasJogadasFuturas = calcularJogadasValidas(novoTabuleiro, state.jogadorAtual);
+    const anchor = jogada.pos1.linha * TAMANHO_TABULEIRO + jogada.pos1.coluna;
+    const [nextLow, nextHigh] = applyMove(low, high, anchor, jogada.orientacao === 'vertical' ? 0 : 1);
+    const jogadasAdversario = countMoves(nextLow, nextHigh, opponent);
+    const minhasJogadasFuturas = countMoves(nextLow, nextHigh, own);
 
     let pontuacao = 0;
 
     // NORMAL PLAY: Queremos ser o último a jogar
     // Se o adversário ficar sem jogadas, nós ganhamos!
-    if (jogadasAdversario.length === 0) {
+    if (jogadasAdversario === 0) {
       // Excelente! Nós ganhamos
       pontuacao = 1000;
-    } else if (minhasJogadasFuturas.length === 0 && jogadasAdversario.length > 0) {
+    } else if (minhasJogadasFuturas === 0 && jogadasAdversario > 0) {
       // Péssimo! Vamos perder no próximo turno se não tivermos jogadas
       pontuacao = -500;
     } else {
       // Heurística normal play: maximizar nossas jogadas, minimizar as do adversário
-      pontuacao = minhasJogadasFuturas.length - jogadasAdversario.length * 2;
+      pontuacao = minhasJogadasFuturas - jogadasAdversario * 2;
       
       // Preferir jogar no centro no início
       const centroLinha = (jogada.pos1.linha + jogada.pos2.linha) / 2;

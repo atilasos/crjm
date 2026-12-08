@@ -1,6 +1,6 @@
 //! Search engine: negamax with alpha-beta, iterative deepening, TT
 
-use crate::bitboard::{apply_move, count_moves, generate_moves, generate_moves_bb, Side};
+use crate::bitboard::{apply_move, count_moves, generate_moves_bb, Side};
 use crate::eval::{evaluate, score_move_for_ordering, INF, MATE_SCORE};
 use crate::tt::{TTFlag, TranspositionTable};
 use crate::zobrist::ZobristKeys;
@@ -159,38 +159,31 @@ impl<'a> Searcher<'a> {
         depth: u32,
         root_moves: &mut Vec<(u8, i32)>,
     ) -> i32 {
-        let moves = generate_moves(occupied, side);
+        let mut moves = generate_moves_bb(occupied, side);
+        if moves == 0 { return -MATE_SCORE; }
 
-        if moves.is_empty() {
-            return -MATE_SCORE;
+        let mut previous_rank = [0; 64];
+        for (i, &(mv, _)) in root_moves.iter().enumerate() {
+            previous_rank[mv as usize] = 1000000 - i as i32 * 1000;
         }
-
-        // Score and sort moves
-        let mut scored_moves: Vec<(u8, i32)> = moves
-            .iter()
-            .map(|&mv| (mv, score_move_for_ordering(occupied, mv, side)))
-            .collect();
-
-        // Use previous iteration ordering if available
-        if !root_moves.is_empty() {
-            for (i, (mv, _)) in root_moves.iter().enumerate() {
-                if let Some(pos) = scored_moves.iter().position(|(m, _)| m == mv) {
-                    scored_moves[pos].1 += 1000000 - (i as i32 * 1000);
-                }
-            }
+        let mut buffer = [(0, 0); 56];
+        let count = moves.count_ones() as usize;
+        let scored_moves = &mut buffer[..count];
+        for (mv, priority) in scored_moves.iter_mut() {
+            *mv = moves.trailing_zeros() as u8;
+            moves &= moves - 1;
+            *priority = previous_rank[*mv as usize] + score_move_for_ordering(occupied, *mv, side);
         }
-
-        scored_moves.sort_by(|a, b| b.1.cmp(&a.1));
+        scored_moves.sort_unstable_by_key(|&(mv, score)| (std::cmp::Reverse(score), mv));
 
         let mut alpha = -INF;
         let beta = INF;
-        let mut best_move = scored_moves[0].0;
-
+        let root_hash = self.zobrist.hash(occupied, side);
         root_moves.clear();
 
-        for (mv, _) in &scored_moves {
-            let new_occupied = apply_move(occupied, *mv, side);
-            let hash = self.zobrist.hash(new_occupied, side.opposite());
+        for &(mv, _) in scored_moves.iter() {
+            let new_occupied = apply_move(occupied, mv, side);
+            let hash = self.zobrist.update_hash(root_hash, mv, side);
 
             let score = -self.negamax(
                 new_occupied,
@@ -206,12 +199,8 @@ impl<'a> Searcher<'a> {
                 return alpha;
             }
 
-            root_moves.push((*mv, score));
-
-            if score > alpha {
-                alpha = score;
-                best_move = *mv;
-            }
+            root_moves.push((mv, score));
+            alpha = alpha.max(score);
         }
 
         // Sort root_moves by score for next iteration

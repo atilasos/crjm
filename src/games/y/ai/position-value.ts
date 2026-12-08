@@ -1,16 +1,18 @@
-import { bridges, neighbors, opposite, sideMasks, sideNeighbors, sideNodes, size, type Stone } from './indexed-board';
+import { bridges, neighborCells, neighborOffsets, opposite, sideMasks, sideNeighbors, sideNodes, size, type Stone } from './indexed-board';
 
 export type YVariant = 'distance' | 'bridges';
 
 const emptyCost = 16;
 const unreachable = 512;
+const bridgeCapacity = Math.max(...bridges.map(list => list.length));
 
 export class PositionValue {
   private distances = sideNodes.map(() => new Int16Array(size));
   private queue = new Uint8Array(size);
   private queued = new Uint8Array(size);
   private costs = new Int16Array(size);
-  private activeBridges = neighbors.map(() => [] as number[]);
+  private activeBridges = new Uint8Array(size * bridgeCapacity);
+  private bridgeLengths = new Uint8Array(size);
   private breachedBridge = new Uint8Array(size);
 
   constructor(private board: Uint8Array, private variant: YVariant) {}
@@ -21,11 +23,11 @@ export class PositionValue {
 
   /** For every meeting point, sum the shortest routes to all three edges. */
   private connection(color: Stone): number {
-    const { board, costs, activeBridges } = this;
+    const { board, costs, activeBridges, bridgeLengths } = this;
+    bridgeLengths.fill(0);
     const enemy = opposite(color);
     for (let node = 0; node < size; node++) {
       costs[node] = board[node] === color ? 0 : board[node] === enemy ? unreachable : emptyCost;
-      activeBridges[node]!.length = 0;
     }
 
     let bridgeCount = 0;
@@ -33,7 +35,8 @@ export class PositionValue {
       if (board[node] !== color) continue;
       for (const { end, first, second } of bridges[node]!) {
         if (board[end] !== color || board[first] || board[second]) continue;
-        activeBridges[node]!.push(end);
+        activeBridges[node * bridgeCapacity + bridgeLengths[node]!] = end;
+        bridgeLengths[node]!++;
         bridgeCount++;
       }
     }
@@ -66,7 +69,7 @@ export class PositionValue {
   }
 
   private distanceToSide(side: number, bridgeCost: number) {
-    const { distances, queue, queued, costs, activeBridges } = this;
+    const { distances, queue, queued, costs, activeBridges, bridgeLengths } = this;
     const distance = distances[side]!;
     distance.fill(unreachable);
     queued.fill(0);
@@ -93,29 +96,33 @@ export class PositionValue {
     }
     while (length) {
       const current = queue[head]!;
-      head = (head + 1) % size;
+      if (++head === size) head = 0;
       length--;
       queued[current] = 0;
       const base = distance[current]!;
-      for (const next of neighbors[current]!) {
+      for (let i = neighborOffsets[current]!; i < neighborOffsets[current + 1]!; i++) {
+        const next = neighborCells[i]!;
         const candidate = base + costs[next]!;
         if (candidate >= distance[next]!) continue;
         distance[next] = candidate;
         if (!queued[next]) {
           queued[next] = 1;
           queue[end] = next;
-          end = (end + 1) % size;
+          if (++end === size) end = 0;
           length++;
         }
       }
-      for (const next of activeBridges[current]!) {
+      const start = current * bridgeCapacity;
+      const limit = start + bridgeLengths[current]!;
+      for (let i = start; i < limit; i++) {
+        const next = activeBridges[i]!;
         const candidate = base + bridgeCost;
         if (candidate >= distance[next]!) continue;
         distance[next] = candidate;
         if (!queued[next]) {
           queued[next] = 1;
           queue[end] = next;
-          end = (end + 1) % size;
+          if (++end === size) end = 0;
           length++;
         }
       }

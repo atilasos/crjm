@@ -13,7 +13,7 @@ import { boardRow } from '../../board-row';
  */
 
 import type { Side } from './types';
-import { squareIndex, indexToSquare, setBit, popCount } from './types';
+import { indexToSquare, popCount } from './types';
 
 // ============================================================================
 // Constants
@@ -82,21 +82,10 @@ export function applyMove(
   anchor: number,
   side: Side
 ): [number, number] {
-  const { row, col } = indexToSquare(anchor);
-  
-  let second: number;
-  if (side === 0) {
-    // Vertical: second cell is below
-    second = squareIndex(row + 1, col);
-  } else {
-    // Horizontal: second cell is to the right
-    second = squareIndex(row, col + 1);
-  }
-  
-  let [newLow, newHigh] = setBit(occupiedLow, occupiedHigh, anchor);
-  [newLow, newHigh] = setBit(newLow, newHigh, second);
-  
-  return [newLow, newHigh];
+  const second = anchor + (side === 0 ? 8 : 1);
+  if (second < 32) return [(occupiedLow | (1 << anchor) | (1 << second)) >>> 0, occupiedHigh];
+  if (anchor >= 32) return [occupiedLow, (occupiedHigh | (1 << anchor) | (1 << second)) >>> 0];
+  return [(occupiedLow | (1 << anchor)) >>> 0, (occupiedHigh | (1 << second)) >>> 0];
 }
 
 /**

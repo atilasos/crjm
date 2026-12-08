@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, spyOn, test } from 'bun:test';
 import { afterEach } from 'bun:test';
 import { criarEstadoInicial, isJogadaValida } from '../logic';
 import { REGRAS_CRJM_2027 } from '../types';
@@ -368,6 +368,13 @@ describe('AtariGoAIClient — worker (níveis reais, cancelamento, reinício)', 
 
   test('o arranque sem resposta acaba em recuo TS sem lançar pesquisa no worker', async () => {
     install();
+    const fastStartupTimer = new Proxy(globalThis.setTimeout, {
+      apply(target, receiver, args) {
+        if (args[1] === 1000) args[1] = 0;
+        return Reflect.apply(target, receiver, args);
+      },
+    });
+    const timer = spyOn(globalThis, 'setTimeout').mockImplementation(fastStartupTimer);
     const client = new AtariGoAIClient();
     const worker = FakeWorker.instances[0]!;
     try {
@@ -377,8 +384,10 @@ describe('AtariGoAIClient — worker (níveis reais, cancelamento, reinício)', 
       expect(decision).toMatchObject({ path: 'engine', engine: 'ts-fallback', assisted: true });
       expect(worker.posted).toHaveLength(0);
       expect(worker.terminated).toBe(true);
+      expect(timer.mock.calls.some(([, delay]) => delay === 1000)).toBe(true);
     } finally {
       client.terminate();
+      timer.mockRestore();
     }
   });
 

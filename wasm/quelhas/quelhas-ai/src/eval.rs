@@ -77,8 +77,10 @@ pub fn tempo_outcome(my: Metrics, opp: Metrics) -> Option<bool> {
 
 pub fn evaluate_misere(occ: Occupancy, side_to_move: u8) -> i32 {
     let counts = analyze_turn_counts(occ);
-    let my = counts[side_to_move as usize];
-    let opp = counts[(1 - side_to_move) as usize];
+    evaluate_counts(counts[side_to_move as usize], counts[(1 - side_to_move) as usize])
+}
+
+fn evaluate_counts(my: Metrics, opp: Metrics) -> i32 {
     if let Some(win) = tempo_outcome(my, opp) {
         return if win { 90_000 } else { -90_000 };
     }
@@ -97,8 +99,10 @@ pub fn evaluate_search_leaf(occ: Occupancy, side_to_move: u8) -> i32 {
 pub fn cheap_move_score(occ: Occupancy, mv: u16, side_to_move: u8) -> i32 {
     let child = apply_move(occ, mv);
     let opp = 1 - side_to_move;
-    if playable_mask(child, opp) == 0 {
+    let counts = analyze_turn_counts(child);
+    let theirs = counts[opp as usize];
+    if theirs.max == 0 {
         return -1_000_000;
     }
-    -evaluate_search_leaf(child, opp)
+    -evaluate_counts(theirs, counts[side_to_move as usize])
 }

@@ -28,13 +28,33 @@ function dentroDoTabuleiro(pos: Posicao): boolean {
   return Math.abs(pos.q) <= n && Math.abs(pos.r) <= n && Math.abs(pos.q + pos.r) <= n;
 }
 
-const POSITIONS = gerarPosicoesValidas();
-const KEYS = POSITIONS.map(posToKey);
+export const produtoPositions: readonly Readonly<Posicao>[] = gerarPosicoesValidas();
+const KEYS = produtoPositions.map(posToKey);
 const INDEX = new Map(KEYS.map((key, index) => [key, index]));
-const NEIGHBORS = POSITIONS.map(pos => getVizinhos(pos).flatMap(neighbor => {
-  const index = INDEX.get(posToKey(neighbor));
-  return index === undefined ? [] : [index];
-}));
+export const produtoNeighbors: readonly (readonly number[])[] = produtoPositions.map(pos =>
+  getVizinhos(pos).flatMap(neighbor => {
+    const index = INDEX.get(posToKey(neighbor));
+    return index === undefined ? [] : [index];
+  }));
+const positionIndex = Int8Array.from({ length: 81 }, (_, index) =>
+  INDEX.get(posToKey({ q: Math.floor(index / 9) - 4, r: index % 9 - 4 })) ?? -1);
+
+export function produtoCellIndex({ q, r }: Posicao): number {
+  return Number.isInteger(q) && Number.isInteger(r) && Math.abs(q) <= 4 && Math.abs(r) <= 4
+    ? positionIndex[(q + 4) * 9 + r + 4]! : -1;
+}
+
+export function indexedProdutoBoard(board: Record<string, Celula>): Uint8Array {
+  return Uint8Array.from(KEYS, key => {
+    switch (board[key]) {
+      case 'vazia': return 0;
+      case 'preta': return 1;
+      case 'branca': return 2;
+      default: return 3;
+    }
+  });
+}
+
 const visited = new Uint32Array(KEYS.length);
 const queue = new Uint8Array(KEYS.length);
 let stamp = 0;
@@ -53,7 +73,7 @@ function scanGroup(board: Record<string, Celula>, color: Grupo['cor'], index: nu
   queue[0] = index;
   let length = 1;
   for (let i = 0; i < length; i++) {
-    for (const neighbor of NEIGHBORS[queue[i]!]!) {
+    for (const neighbor of produtoNeighbors[queue[i]!]!) {
       if (visited[neighbor] === mark || board[KEYS[neighbor]!] !== color) continue;
       visited[neighbor] = mark;
       queue[length++] = neighbor;
@@ -81,7 +101,7 @@ export function encontrarGrupos(tabuleiro: Record<string, Celula>, cor: 'preta' 
     if (visited[index] === mark) continue;
     const length = scanGroup(tabuleiro, cor, index, mark);
     const celulas: Posicao[] = new Array(length);
-    for (let i = 0; i < length; i++) celulas[i] = { ...POSITIONS[queue[i]!]! };
+    for (let i = 0; i < length; i++) celulas[i] = { ...produtoPositions[queue[i]!]! };
     groups.push({ cor, celulas });
   }
   return groups;
@@ -158,13 +178,40 @@ export function calcularPontuacao(tabuleiro: Record<string, Celula>, cor: Grupo[
   return { maiorGrupo, segundoMaiorGrupo, produto: maiorGrupo * segundoMaiorGrupo, totalPecas };
 }
 
+/** Score a temporary indexed search position without decoding any coordinate keys. */
+export function scoreIndexedProduto(board: Uint8Array, color: 1 | 2): Pontuacao {
+  let maiorGrupo = 0, segundoMaiorGrupo = 0, totalPecas = 0;
+  const mark = startScan();
+  for (let cell = 0; cell < board.length; cell++) {
+    if (board[cell] !== color || visited[cell] === mark) continue;
+    visited[cell] = mark;
+    queue[0] = cell;
+    let length = 1;
+    for (let i = 0; i < length; i++) {
+      for (const neighbor of produtoNeighbors[queue[i]!]!) {
+        if (board[neighbor] !== color || visited[neighbor] === mark) continue;
+        visited[neighbor] = mark;
+        queue[length++] = neighbor;
+      }
+    }
+    totalPecas += length;
+    if (length > maiorGrupo) {
+      segundoMaiorGrupo = maiorGrupo;
+      maiorGrupo = length;
+    } else if (length > segundoMaiorGrupo) {
+      segundoMaiorGrupo = length;
+    }
+  }
+  return { maiorGrupo, segundoMaiorGrupo, produto: maiorGrupo * segundoMaiorGrupo, totalPecas };
+}
+
 // Obter casas vazias
 export function getCasasVazias(tabuleiro: Record<string, Celula>): Posicao[] {
   const vazias: Posicao[] = [];
   for (const key of Object.keys(tabuleiro)) {
     if (tabuleiro[key] !== 'vazia') continue;
     const index = INDEX.get(key);
-    vazias.push(index === undefined ? keyToPos(key) : { ...POSITIONS[index]! });
+    vazias.push(index === undefined ? keyToPos(key) : { ...produtoPositions[index]! });
   }
   return vazias;
 }

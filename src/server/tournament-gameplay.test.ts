@@ -19,17 +19,31 @@ const matches = (tournament: TournamentExport): ExportedMatch[] => [
 /** Real HTTP/WebSocket boundary, isolated from student data and other servers. */
 class Participant {
   messages: ServerMessage[] = [];
+  private readonly pending = new Set<() => void>();
   constructor(readonly socket: WebSocket) {
-    socket.addEventListener('message', event => this.messages.push(JSON.parse(String(event.data))));
+    socket.addEventListener('message', event => {
+      this.messages.push(JSON.parse(String(event.data)));
+      for (const receive of this.pending) receive();
+    });
   }
   send(message: ClientMessage) { this.socket.send(JSON.stringify(message)); }
   async next<T extends ServerMessage['type']>(type: T, accept: (message: Extract<ServerMessage, { type: T }>) => boolean = () => true): Promise<Extract<ServerMessage, { type: T }>> {
-    for (let attempt = 0; attempt < 300; attempt++) {
-      const index = this.messages.findIndex(message => message.type === type && accept(message as Extract<ServerMessage, { type: T }>));
-      if (index >= 0) return this.messages.splice(index, 1)[0] as Extract<ServerMessage, { type: T }>;
-      await Bun.sleep(10);
-    }
-    throw new Error(`No ${type} received; recent messages: ${this.messages.slice(-4).map(m => m.type)}`);
+    return new Promise((resolve, reject) => {
+      const receive = () => {
+        const index = this.messages.findIndex(message =>
+          message.type === type && accept(message as Extract<ServerMessage, { type: T }>));
+        if (index < 0) return;
+        clearTimeout(timeout);
+        this.pending.delete(receive);
+        resolve(this.messages.splice(index, 1)[0] as Extract<ServerMessage, { type: T }>);
+      };
+      const timeout = setTimeout(() => {
+        this.pending.delete(receive);
+        reject(new Error(`No ${type} received; recent messages: ${this.messages.slice(-4).map(m => m.type)}`));
+      }, 3000);
+      this.pending.add(receive);
+      receive();
+    });
   }
 }
 
@@ -78,7 +92,7 @@ async function isolatedTournament(gameId: string, cwd = process.cwd()) {
   throw new Error('Tournament test server failed to start');
 }
 
-test.each(['faisca', 'y'] as const)('%s real: autoridade, reconexão, espectador, administração e dupla eliminação', async gameId => {
+test.concurrent.each(['faisca', 'y'] as const)('%s real: autoridade, reconexão, espectador, administração e dupla eliminação', async gameId => {
   const { api, connect, close } = await isolatedTournament(gameId);
   const exported = async (): Promise<TournamentExport> => api(`tournaments/${gameId}/export`);
   try {
@@ -262,7 +276,7 @@ function yMove(state: YState, swap: boolean): YMove {
   return { type: 'place', node };
 }
 
-test('Atari Go: o torneio ainda aceita a 41.ª pedra após um empate de treino', async () => {
+test.concurrent('Atari Go: o torneio ainda aceita a 41.ª pedra após um empate de treino', async () => {
   const { api, connect, close } = await isolatedTournament('atari-go', process.env.CRJM_COMPAT_TOURNAMENT_CWD);
   try {
     const endpoint = 'tournaments/atari-go';

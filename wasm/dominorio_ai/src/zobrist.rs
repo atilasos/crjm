@@ -1,7 +1,5 @@
 //! Zobrist hashing for transposition table
 
-use getrandom::getrandom;
-
 /// Zobrist keys for hashing board positions
 pub struct ZobristKeys {
     /// Key for each square being occupied
@@ -11,35 +9,13 @@ pub struct ZobristKeys {
 }
 
 impl ZobristKeys {
-    /// Create new random Zobrist keys
     pub fn new() -> Self {
-        let mut keys = ZobristKeys {
-            square_keys: [0; 64],
-            side_key: 0,
-        };
-        
-        // Generate random keys
-        let mut bytes = [0u8; 8];
-        
-        for i in 0..64 {
-            if getrandom(&mut bytes).is_ok() {
-                keys.square_keys[i] = u64::from_le_bytes(bytes);
-            } else {
-                // Fallback to deterministic pseudo-random
-                keys.square_keys[i] = Self::deterministic_key(i as u64);
-            }
+        Self {
+            square_keys: std::array::from_fn(|i| Self::deterministic_key(i as u64)),
+            side_key: Self::deterministic_key(64),
         }
-        
-        if getrandom(&mut bytes).is_ok() {
-            keys.side_key = u64::from_le_bytes(bytes);
-        } else {
-            keys.side_key = Self::deterministic_key(64);
-        }
-        
-        keys
     }
-    
-    /// Deterministic fallback key generation
+
     fn deterministic_key(seed: u64) -> u64 {
         // Simple xorshift-based PRNG
         let mut x = seed.wrapping_add(0x9E3779B97F4A7C15);

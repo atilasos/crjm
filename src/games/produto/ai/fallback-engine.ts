@@ -1,16 +1,10 @@
-import { calcularPontuacao, getVizinhos } from '../logic';
-import type { Celula, JogadaDupla, Pontuacao, Posicao, ProdutoState } from '../types';
-import { gerarPosicoesValidas, posToKey } from '../types';
+import { indexedProdutoBoard, produtoCellIndex, produtoNeighbors, produtoPositions, scoreIndexedProduto } from '../logic';
+import type { JogadaDupla, Pontuacao, ProdutoState } from '../types';
 import { DIFFICULTY_PRESETS, type AIDifficulty, type ProdutoPackedMove, type ProdutoPackedState } from './types';
 
-const POSITIONS = gerarPosicoesValidas();
-const KEYS = POSITIONS.map(posToKey);
-const KEY_TO_INDEX = new Map<string, number>(KEYS.map((key, index) => [key, index]));
-const NEIGHBOR_KEYS = POSITIONS.map(pos => getVizinhos(pos).map(posToKey));
-const POSITION_INDEX = Int8Array.from({ length: 81 }, (_, index) =>
-  KEY_TO_INDEX.get(posToKey({ q: Math.floor(index / 9) - 4, r: index % 9 - 4 })) ?? -1);
-const indexOf = (pos: Posicao) => POSITION_INDEX[(pos.q + 4) * 9 + pos.r + 4]!;
-
+const centerDistances = produtoPositions.map(({ q, r }) => Math.abs(q) + Math.abs(r) + Math.abs(q + r));
+const stones = ['preta', 'branca'] as const;
+type Side = 0 | 1;
 
 interface DifficultyTuning {
   topCells: number;
@@ -28,99 +22,61 @@ const TUNING: Record<AIDifficulty, DifficultyTuning> = {
   max: { topCells: 14, maxCandidates: 120, responseCandidates: 18, lookahead: true, pickFromTop: 1 },
 };
 
-function getColorsForPlayer(state: ProdutoState): { own: 'preta' | 'branca'; opponent: 'preta' | 'branca' } {
-  const own: 'preta' | 'branca' = state.jogadorAtual === 'jogador1' ? 'preta' : 'branca';
-  return { own, opponent: own === 'preta' ? 'branca' : 'preta' };
-}
-
-function countAdjacentOccupied(board: Record<string, Celula>, index: number): number {
+function countAdjacentOccupied(board: Uint8Array, index: number): number {
   let count = 0;
-  for (const key of NEIGHBOR_KEYS[index]!) {
-    const cell = board[key];
-    if (cell && cell !== 'vazia') count++;
+  for (const neighbor of produtoNeighbors[index]!) {
+    const cell = board[neighbor];
+    if (cell === 1 || cell === 2) count++;
   }
   return count;
 }
 
-function distanceToCenter(pos: Posicao): number {
-  return Math.abs(pos.q) + Math.abs(pos.r) + Math.abs(pos.q + pos.r);
-}
-
-function rankEmptyCells(board: Record<string, Celula>): Posicao[] {
-  const candidates: Array<{ pos: Posicao; priority: number }> = [];
-  for (let index = 0; index < KEYS.length; index++) {
-    if (board[KEYS[index]!] !== 'vazia') continue;
-    const pos = POSITIONS[index]!;
-    candidates.push({ pos, priority: countAdjacentOccupied(board, index) * 32 - distanceToCenter(pos) });
+function buildCandidateMoves(
+  board: Uint8Array, side: Side, opening: boolean, topCells: number, limit: number,
+): ProdutoPackedMove[] {
+  const ranked: Array<{ index: number; priority: number }> = [];
+  for (let index = 0; index < board.length; index++) {
+    if (board[index] === 0) {
+      ranked.push({ index, priority: countAdjacentOccupied(board, index) * 32 - centerDistances[index]! });
+    }
   }
-  candidates.sort((a, b) => b.priority - a.priority);
-  return candidates.map(candidate => candidate.pos);
-}
-
-function buildCandidateMoves(state: ProdutoState, difficulty: AIDifficulty): JogadaDupla[] {
-  const tuning = TUNING[difficulty];
-  const empties = rankEmptyCells(state.tabuleiro).slice(0, tuning.topCells);
-  const { own, opponent } = getColorsForPlayer(state);
-  const colorPairs: Array<readonly ['preta' | 'branca', 'preta' | 'branca']> = [
-    [own, own],
-    [own, opponent],
-    [opponent, own],
-    [opponent, opponent],
-  ];
-
-  if (state.primeiraJogada) {
-    return empties.slice(0, tuning.topCells).flatMap((pos) => [
-      { pos1: pos, cor1: own, pos2: null, cor2: null },
-      { pos1: pos, cor1: opponent, pos2: null, cor2: null },
-    ]);
-  }
-
-  const candidates: JogadaDupla[] = [];
-  for (let i = 0; i < empties.length; i++) {
-    const pos1 = empties[i];
-    if (!pos1) continue;
-    for (let j = i + 1; j < empties.length; j++) {
-      const pos2 = empties[j];
-      if (!pos2) continue;
-      for (const [cor1, cor2] of colorPairs) {
-        candidates.push({ pos1, cor1, pos2, cor2 });
-        if (candidates.length >= tuning.maxCandidates) {
-          return candidates;
+  ranked.sort((a, b) => b.priority - a.priority);
+  const cells = ranked.slice(0, topCells);
+  const colors: readonly Side[] = [side, side === 0 ? 1 : 0];
+  const moves: ProdutoPackedMove[] = [];
+  for (let i = 0; i < cells.length; i++) {
+    const posA = cells[i]!.index;
+    if (opening) {
+      for (const colorA of colors) moves.push({ posA, colorA, posB: -1, colorB: colorA });
+      continue;
+    }
+    for (let j = i + 1; j < cells.length; j++) {
+      const posB = cells[j]!.index;
+      for (const colorA of colors) {
+        for (const colorB of colors) {
+          moves.push({ posA, colorA, posB, colorB });
+          if (moves.length === limit) return moves;
         }
       }
     }
   }
-  return candidates;
+  return moves;
 }
 
-function scoreBoard(board: Record<string, Celula>, state: ProdutoState): number {
-  const { own, opponent } = getColorsForPlayer(state);
-  const ownScore = calcularPontuacao(board, own);
-  const opponentScore = calcularPontuacao(board, opponent);
-  if (!Object.keys(board).some(key => board[key] === 'vazia')) {
-    return scoreTerminalResult(ownScore, opponentScore);
+function scoreBoard(board: Uint8Array, side: Side, empty: number): number {
+  const own = scoreIndexedProduto(board, side === 0 ? 1 : 2);
+  const opponent = scoreIndexedProduto(board, side === 0 ? 2 : 1);
+  if (empty === 0) return scoreTerminalResult(own, opponent);
+
+  let score = own.produto * 1.2 - opponent.produto * 1.45;
+  if (own.segundoMaiorGrupo === 0) score -= 220;
+  else score += own.segundoMaiorGrupo / own.maiorGrupo * 80;
+  if (opponent.segundoMaiorGrupo === 0) {
+    if (opponent.totalPecas > 0) score += 240;
+  } else {
+    score -= (opponent.maiorGrupo - opponent.segundoMaiorGrupo) * 4;
   }
-
-  let score = ownScore.produto * 1.2 - opponentScore.produto * 1.45;
-
-  if (ownScore.segundoMaiorGrupo === 0) score -= 220;
-  if (opponentScore.segundoMaiorGrupo === 0 && opponentScore.totalPecas > 0) score += 240;
-
-  if (ownScore.maiorGrupo > 0 && ownScore.segundoMaiorGrupo > 0) {
-    const balance =
-      Math.min(ownScore.maiorGrupo, ownScore.segundoMaiorGrupo) /
-      Math.max(ownScore.maiorGrupo, ownScore.segundoMaiorGrupo);
-    score += balance * 80;
-  }
-
-  if (opponentScore.segundoMaiorGrupo > 0) {
-    score -= Math.abs(opponentScore.maiorGrupo - opponentScore.segundoMaiorGrupo) * 4;
-  }
-
-  score -= ownScore.totalPecas * 0.12;
-  score += opponentScore.totalPecas * 0.08;
-
-  return score;
+  return score - own.totalPecas * 0.12 + opponent.totalPecas * 0.08;
 }
 
 function scoreTerminalResult(own: Pontuacao, opponent: Pontuacao): number {
@@ -142,57 +98,41 @@ function rankOpponentScores(scores: number[], limit: number): number[] {
   return [...scores].sort((a, b) => b - a).slice(0, Math.max(0, limit));
 }
 
-function scoreMove(
-  move: JogadaDupla,
-  state: ProdutoState,
-  difficulty: AIDifficulty,
-  deadline: number,
-): number {
-  const board = state.tabuleiro;
-  const first = indexOf(move.pos1);
-  const second = move.pos2 ? indexOf(move.pos2) : -1;
-  const firstKey = KEYS[first]!;
-  const secondKey = KEYS[second];
-  let placementBonus = 0;
-  if (state.primeiraJogada) {
-    placementBonus = Math.max(0, 20 - distanceToCenter(move.pos1) * 4);
-  } else {
-    placementBonus = countAdjacentOccupied(board, first) * 4;
-    if (secondKey) placementBonus += countAdjacentOccupied(board, second) * 4;
-  }
-  board[firstKey] = move.cor1;
-  if (secondKey && move.cor2) board[secondKey] = move.cor2;
-  const score = scoreBoard(board, state) + placementBonus;
-  const tuning = TUNING[difficulty];
-  let result = score;
+function put(board: Uint8Array, move: ProdutoPackedMove): void {
+  board[move.posA] = move.colorA + 1;
+  if (move.posB >= 0) board[move.posB] = move.colorB + 1;
+}
 
+function remove(board: Uint8Array, move: ProdutoPackedMove): void {
+  board[move.posA] = 0;
+  if (move.posB >= 0) board[move.posB] = 0;
+}
+
+function scoreMove(
+  board: Uint8Array, move: ProdutoPackedMove, side: Side, opening: boolean,
+  empty: number, tuning: DifficultyTuning, deadline: number,
+): number {
+  const placementBonus = opening ? Math.max(0, 20 - centerDistances[move.posA]! * 4)
+    : (countAdjacentOccupied(board, move.posA) + countAdjacentOccupied(board, move.posB)) * 4;
+  put(board, move);
+  const remaining = empty - (opening ? 1 : 2);
+  let score = scoreBoard(board, side, remaining) + placementBonus;
   if (tuning.lookahead) {
-    const replyState: ProdutoState = {
-      ...state,
-      jogadorAtual: state.jogadorAtual === 'jogador1' ? 'jogador2' : 'jogador1',
-      primeiraJogada: false,
-    };
-    const replies = buildCandidateMoves(replyState, difficulty).slice(0, tuning.responseCandidates * 3);
-    if (replies.length === 0) {
-      result += 400;
-    } else {
-      let bestReply = -Infinity;
-      for (const [i, reply] of replies.entries()) {
-        if (i > 0 && Date.now() >= deadline) break;
-        const a = KEYS[indexOf(reply.pos1)]!;
-        const b = reply.pos2 ? KEYS[indexOf(reply.pos2)] : undefined;
-        board[a] = reply.cor1;
-        if (b && reply.cor2) board[b] = reply.cor2;
-        bestReply = Math.max(bestReply, scoreBoard(board, replyState));
-        board[a] = 'vazia';
-        if (b) board[b] = 'vazia';
-      }
-      result -= bestReply * 0.8;
+    const opponent = side === 0 ? 1 : 0;
+    const replies = buildCandidateMoves(board, opponent, false, tuning.topCells,
+      Math.min(tuning.maxCandidates, tuning.responseCandidates * 3));
+    let bestReply = -Infinity;
+    for (let i = 0; i < replies.length; i++) {
+      if (i > 0 && Date.now() >= deadline) break;
+      const reply = replies[i]!;
+      put(board, reply);
+      bestReply = Math.max(bestReply, scoreBoard(board, opponent, remaining - 2));
+      remove(board, reply);
     }
+    score += replies.length ? -bestReply * 0.8 : 400;
   }
-  board[firstKey] = 'vazia';
-  if (secondKey) board[secondKey] = 'vazia';
-  return result;
+  remove(board, move);
+  return score;
 }
 
 function makeRng(seed: number): () => number {
@@ -203,78 +143,50 @@ function makeRng(seed: number): () => number {
   };
 }
 
+function chooseMove(
+  board: Uint8Array, side: Side, opening: boolean, difficulty: AIDifficulty,
+  seed: number, timeBudgetMs: number,
+): ProdutoPackedMove | null {
+  const tuning = TUNING[difficulty];
+  const candidates = buildCandidateMoves(board, side, opening, tuning.topCells, tuning.maxCandidates);
+  if (!candidates.length) return null;
+  let empty = 0;
+  for (const cell of board) if (cell === 0) empty++;
+  const deadline = Date.now() + Math.max(1, Math.trunc(timeBudgetMs));
+  const ranked: Array<{ move: ProdutoPackedMove; score: number }> = [];
+  for (const move of candidates) {
+    if (ranked.length && Date.now() >= deadline) break;
+    ranked.push({ move, score: scoreMove(board, move, side, opening, empty, tuning, deadline) });
+  }
+  ranked.sort((a, b) => b.score - a.score);
+  const count = Math.min(tuning.pickFromTop, ranked.length);
+  return (ranked[Math.floor(makeRng(seed)() * count)] ?? ranked[0])?.move ?? null;
+}
+
 export function chooseFallbackMoveFromState(
   state: ProdutoState,
   difficulty: AIDifficulty,
   seed = Date.now(),
   timeBudgetMs = DIFFICULTY_PRESETS[difficulty].timeMs,
 ): JogadaDupla | null {
-  const candidates = buildCandidateMoves(state, difficulty);
-  if (candidates.length === 0) return null;
-
-  const rng = makeRng(seed);
-  const position = { ...state, tabuleiro: { ...state.tabuleiro } };
-  const deadline = Date.now() + Math.max(1, Math.trunc(timeBudgetMs));
-  const ranked: Array<{ move: JogadaDupla; score: number }> = [];
-  for (const move of candidates) {
-    if (ranked.length > 0 && Date.now() >= deadline) break;
-    ranked.push({ move, score: scoreMove(move, position, difficulty, deadline) });
-  }
-  ranked.sort((a, b) => b.score - a.score);
-
-  const topPool = ranked.slice(0, TUNING[difficulty].pickFromTop);
-  const choice = topPool[Math.floor(rng() * topPool.length)] ?? ranked[0];
-  return choice?.move ?? null;
-}
-
-function unpackState(packed: ProdutoPackedState): ProdutoState {
-  const board: Record<string, Celula> = {};
-  for (const pos of POSITIONS) {
-    board[posToKey(pos)] = 'vazia';
-  }
-
-  for (let idx = 0; idx < POSITIONS.length; idx++) {
-    const pos = POSITIONS[idx];
-    if (!pos) continue;
-    const key = posToKey(pos);
-    const bit = idx < 32 ? 1 << idx : 1 << (idx - 32);
-    const isBlack = idx < 32 ? (packed.blackLo & bit) !== 0 : (packed.blackHi & bit) !== 0;
-    const isWhite = idx < 32 ? (packed.whiteLo & bit) !== 0 : (packed.whiteHi & bit) !== 0;
-    if (isBlack) board[key] = 'preta';
-    else if (isWhite) board[key] = 'branca';
-  }
-
+  const move = chooseMove(indexedProdutoBoard(state.tabuleiro), state.jogadorAtual === 'jogador1' ? 0 : 1,
+    state.primeiraJogada, difficulty, seed, timeBudgetMs);
+  if (!move) return null;
   return {
-    tabuleiro: board,
-    modo: 'vs-computador',
-    jogadorAtual: packed.playerToMove === 0 ? 'jogador1' : 'jogador2',
-    estado: 'a-jogar',
-    primeiraJogada: packed.primeiraJogada,
-    pontuacaoPretas: calcularPontuacao(board, 'preta'),
-    pontuacaoBrancas: calcularPontuacao(board, 'branca'),
-    jogadaEmCurso: { pos1: null, cor1: null },
-    casasVazias: POSITIONS.filter((pos) => board[posToKey(pos)] === 'vazia'),
+    pos1: { ...produtoPositions[move.posA]! },
+    cor1: stones[move.colorA],
+    pos2: move.posB < 0 ? null : { ...produtoPositions[move.posB]! },
+    cor2: move.posB < 0 ? null : stones[move.colorB],
   };
 }
 
 export function packMove(move: JogadaDupla): ProdutoPackedMove | null {
-  const posA = KEY_TO_INDEX.get(posToKey(move.pos1));
-  if (posA === undefined) return null;
-
+  const posA = produtoCellIndex(move.pos1);
+  if (posA < 0) return null;
   const colorA = move.cor1 === 'preta' ? 0 : 1;
-  if (!move.pos2 || !move.cor2) {
-    return { posA, colorA, posB: -1, colorB: colorA };
-  }
-
-  const posB = KEY_TO_INDEX.get(posToKey(move.pos2));
-  if (posB === undefined) return null;
-
-  return {
-    posA,
-    colorA,
-    posB,
-    colorB: move.cor2 === 'preta' ? 0 : 1,
-  };
+  if (!move.pos2 || !move.cor2) return { posA, colorA, posB: -1, colorB: colorA };
+  const posB = produtoCellIndex(move.pos2);
+  return posB < 0 ? null : { posA, colorA, posB, colorB: move.cor2 === 'preta' ? 0 : 1 };
 }
 
 export const __internal = { combineLookaheadScore, rankOpponentScores, scoreTerminalResult };
@@ -285,6 +197,11 @@ export function chooseFallbackPackedMove(
   seed = Date.now(),
   timeBudgetMs = DIFFICULTY_PRESETS[difficulty].timeMs,
 ): ProdutoPackedMove | null {
-  const move = chooseFallbackMoveFromState(unpackState(packed), difficulty, seed, timeBudgetMs);
-  return move ? packMove(move) : null;
+  const board = Uint8Array.from(produtoPositions, (_, index) => {
+    const bit = 1 << (index & 31);
+    const black = index < 32 ? packed.blackLo : packed.blackHi;
+    const white = index < 32 ? packed.whiteLo : packed.whiteHi;
+    return black & bit ? 1 : white & bit ? 2 : 0;
+  });
+  return chooseMove(board, packed.playerToMove, packed.primeiraJogada, difficulty, seed, timeBudgetMs);
 }

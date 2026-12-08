@@ -42,9 +42,10 @@ export function indexedPosition(state: YState): Uint8Array {
 }
 
 const words = Math.ceil(size / 32);
-const directNeighbors = new Int32Array(size * words);
+export const neighborOffsets = new Uint16Array(size + 1);
+export const neighborCells = Uint8Array.from(neighbors.flat());
 for (let node = 0; node < size; node++) {
-  for (const next of neighbors[node]!) directNeighbors[node * words + (next >>> 5)]! |= 1 << (next & 31);
+  neighborOffsets[node + 1] = neighborOffsets[node]! + neighbors[node]!.length;
 }
 
 /** Read the actual connected components after each hypothetical placement. */
@@ -54,41 +55,59 @@ export class Connections {
   private queue = new Uint8Array(size);
 
   private adjacentMasks = new Uint8Array(size);
-  private adjacentComponents = new Int32Array(size * words);
+  private freeIndices = new Int16Array(size);
+  private adjacentTargets = new Int32Array((size + 1) * words);
+  private sideTargets = new Int32Array(8 * words);
 
   prepareForks(free: readonly number[]) {
-    const { adjacentMasks, adjacentComponents, component, masks } = this;
-    adjacentComponents.fill(0);
-    for (const node of free) {
+    const { adjacentMasks, freeIndices, adjacentTargets, sideTargets, component, masks } = this;
+    freeIndices.fill(-1);
+    adjacentTargets.fill(0);
+    sideTargets.fill(0);
+    // Store targets in caller order so simultaneous wins preserve seeded ties.
+    for (let index = 0; index < free.length; index++) {
+      const node = free[index]!;
+      freeIndices[node] = index;
+      const word = index >>> 5;
+      const bit = 1 << (index & 31);
       let mask = sideMasks[node]!;
-      const offset = node * words;
-      for (const next of neighbors[node]!) {
-        const id = component[next]!;
+      for (let i = neighborOffsets[node]!; i < neighborOffsets[node + 1]!; i++) {
+        const id = component[neighborCells[i]!]!;
         mask |= masks[id]!;
-        if (id) {
-          const bit = id - 1;
-          adjacentComponents[offset + (bit >>> 5)]! |= 1 << (bit & 31);
-        }
+        if (id) adjacentTargets[id * words + word]! |= bit;
       }
       adjacentMasks[node] = mask;
+      // The target contributes every side that the move was missing.
+      for (let missing = mask; ; missing = (missing - 1) & mask) {
+        sideTargets[missing * words + word]! |= bit;
+        if (missing === 0) break;
+      }
     }
   }
 
   winningReplies(move: number, free: readonly number[], output: Uint8Array, limit: number): number {
-    const { adjacentMasks, adjacentComponents } = this;
-    const mask = adjacentMasks[move]!;
-    const offset = move * words;
+    const { adjacentMasks, freeIndices, adjacentTargets, sideTargets, component } = this;
+    const self = freeIndices[move]!;
+    const sideOffset = (7 ^ adjacentMasks[move]!) * words;
     let count = 0;
-    for (const target of free) {
-      if (target === move || (mask | adjacentMasks[target]!) !== 7) continue;
-      const otherOffset = target * words;
-      let touches = directNeighbors[offset + (target >>> 5)]! & (1 << (target & 31));
-      for (let word = 0; !touches && word < words; word++) {
-        touches = adjacentComponents[offset + word]! & adjacentComponents[otherOffset + word]!;
+    for (let word = 0; word < words; word++) {
+      const sideMatches = sideTargets[sideOffset + word]!;
+      if (!sideMatches) continue;
+      let linked = 0;
+      for (let i = neighborOffsets[move]!; i < neighborOffsets[move + 1]!; i++) {
+        const neighbor = neighborCells[i]!;
+        const index = freeIndices[neighbor]!;
+        if (index >= 0 && (index >>> 5) === word) linked |= 1 << (index & 31);
+        linked |= adjacentTargets[component[neighbor]! * words + word]!;
       }
-      if (!touches) continue;
-      output[count++] = target;
-      if (count === limit) break;
+      let wins = linked & sideMatches;
+      if ((self >>> 5) === word) wins &= ~(1 << (self & 31));
+      while (wins) {
+        const index = word * 32 + 31 - Math.clz32(wins & -wins);
+        output[count++] = free[index]!;
+        if (count === limit) return count;
+        wins &= wins - 1;
+      }
     }
     return count;
   }

@@ -461,3 +461,20 @@ fn n5_reads_consecutive_ataris_to_the_seventh_ply() {
     assert_eq!(engine.best_move(100, 5, || 0.0), 5);
     assert_eq!(engine.last_stats.depth, 7);
 }
+
+#[test]
+#[ignore = "fixed-depth release benchmark"]
+fn bench_release_throughput() {
+    let iterations = 12;
+    let start = std::time::Instant::now();
+    let mut nodes = 0;
+    for _ in 0..iterations {
+        let mut engine = Engine::new(42);
+        engine.set_position(1 << 40, 1 << 30, Color::Black);
+        let point = engine.best_move(500, 3, || 0.0);
+        assert!(point >= 0);
+        nodes += engine.last_stats.nodes;
+    }
+    let elapsed = start.elapsed().as_nanos();
+    println!("throughput\tatari-go depth 5\t{nodes}\t{elapsed}\t{iterations}");
+}

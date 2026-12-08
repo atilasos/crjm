@@ -1,4 +1,4 @@
-import { bridges, neighbors, opposite, sideMasks, sideNeighbors, size, type Stone } from './indexed-board';
+import { bridges, neighborCells, neighborOffsets, opposite, sideMasks, sideNeighbors, size, type Stone } from './indexed-board';
 
 const replies: number[][] = Array.from({ length: size }, () => []);
 function addBridge(a: number, b: number, first: number, second: number) {
@@ -84,7 +84,8 @@ export class PlayoutBoard {
   connectionAt(node: number, color: Stone): number {
     let mask = sideMasks[node]!;
     let connected = 0;
-    for (const next of neighbors[node]!) {
+    for (let i = neighborOffsets[node]!; i < neighborOffsets[node + 1]!; i++) {
+      const next = neighborCells[i]!;
       if (this.board[next] !== color) continue;
       mask |= this.mask[this.find(next)]!;
       connected++;
@@ -104,7 +105,8 @@ export class PlayoutBoard {
     this.board[node] = color;
     this.parent[node] = node;
     let mask = sideMasks[node]!;
-    for (const next of neighbors[node]!) {
+    for (let i = neighborOffsets[node]!; i < neighborOffsets[node + 1]!; i++) {
+      const next = neighborCells[i]!;
       if (this.board[next] !== color) continue;
       const root = this.find(next);
       this.parent[root] = node;
@@ -116,7 +118,8 @@ export class PlayoutBoard {
 
   winsAt(node: number, color: Stone): boolean {
     let mask = sideMasks[node]!;
-    for (const next of neighbors[node]!) {
+    for (let i = neighborOffsets[node]!; i < neighborOffsets[node + 1]!; i++) {
+      const next = neighborCells[i]!;
       if (this.board[next] === color) mask |= this.mask[this.find(next)]!;
     }
     return mask === 7;

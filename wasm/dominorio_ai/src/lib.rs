@@ -164,6 +164,23 @@ impl DominorioEngine {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    #[ignore = "fixed-depth release benchmark"]
+    fn bench_release_throughput() {
+        let iterations = 40;
+        let start = std::time::Instant::now();
+        let mut nodes = 0;
+        for _ in 0..iterations {
+            let occupied = 0x0510_001a_3230_7080u64;
+            let mut engine = DominorioEngine::new(14);
+            let result = engine.search(occupied as u32, (occupied >> 32) as u32, 0, f64::INFINITY, 6, 0, 0);
+            assert_eq!(result.depth_reached, 6);
+            nodes += result.nodes_searched;
+        }
+        let elapsed = start.elapsed().as_nanos();
+        println!("throughput\tdominorio depth 6\t{nodes}\t{elapsed}\t{iterations}");
+    }
+
     use super::*;
     
     #[test]

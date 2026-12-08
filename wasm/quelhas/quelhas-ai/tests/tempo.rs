@@ -121,3 +121,22 @@ fn expired_budget_still_returns_a_legal_action() {
         .best_move
         .is_some());
 }
+
+#[test]
+#[ignore = "fixed-depth release benchmark"]
+fn bench_release_throughput() {
+    let iterations = 40;
+    let start = std::time::Instant::now();
+    let mut nodes = 0;
+    for _ in 0..iterations {
+        let position = board(|r, c| (r * 10 + c) * 19 % 100 >= 38);
+        let mut tt = TranspositionTable::new(4096);
+        let keys = ZobristKeys::new();
+        let mut search = Searcher::new(&mut tt, &keys, 1, f64::INFINITY, 3);
+        let result = search.iterative_deepening(position, 1, 0, 0, || 0.0);
+        assert_eq!(result.depth_reached, 3);
+        nodes += result.nodes_searched;
+    }
+    let elapsed = start.elapsed().as_nanos();
+    println!("throughput\tquelhas depth 3\t{nodes}\t{elapsed}\t{iterations}");
+}

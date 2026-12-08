@@ -1,6 +1,7 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { parseArgs } from 'node:util';
 import type { AIRequestV1, GameId } from '../src/ai-core/types';
 import * as atari from '../src/games/atari-go/logic';
 import { chooseFallbackMoveIndex } from '../src/games/atari-go/ai/fallback-engine';
@@ -106,28 +107,44 @@ interface Measurement {
   sampleCount: number;
   nsPerOp: number;
   opsPerSec: number;
+  nodesPerOp?: number;
+  nodesPerSec?: number;
 }
 
+type BenchmarkCase =
+  | [name: string, operation: () => unknown]
+  | [name: string, operation: () => number, unit: 'nodes'];
+
 let sink: unknown;
-function measure(name: string, operation: () => unknown): Measurement {
+function measure(bench: BenchmarkCase): Measurement {
+  const [name, operation, unit] = bench;
   const targetNs = 120_000_000;
   let sampleIterations = 1;
   function sample() {
     const start = Bun.nanoseconds();
-    for (let i = 0; i < sampleIterations; i++) sink = operation();
-    return Bun.nanoseconds() - start;
+    let nodes = 0;
+    if (bench.length === 3) {
+      for (let i = 0; i < sampleIterations; i++) nodes += bench[1]();
+    } else {
+      for (let i = 0; i < sampleIterations; i++) sink = operation();
+    }
+    return { duration: Bun.nanoseconds() - start, nodes };
   }
 
   // Warm up and size each batch before measuring five independent samples.
-  let duration = sample();
+  let { duration } = sample();
   while (duration < targetNs / 4) {
     sampleIterations *= 2;
-    duration = sample();
+    ({ duration } = sample());
   }
   sampleIterations = Math.max(1, Math.round(sampleIterations * targetNs / duration));
-  const samples = Array.from({ length: 5 }, () => sample() / sampleIterations).sort((a, b) => a - b);
-  const nsPerOp = samples[2]!;
-  return { name, sampleIterations, sampleCount: samples.length, nsPerOp, opsPerSec: 1e9 / nsPerOp };
+  const samples = Array.from({ length: 5 }, sample).sort((a, b) => a.duration - b.duration);
+  const median = samples[2]!;
+  const nsPerOp = median.duration / sampleIterations;
+  return {
+    name, sampleIterations, sampleCount: samples.length, nsPerOp, opsPerSec: 1e9 / nsPerOp,
+    ...(unit ? { nodesPerOp: median.nodes / sampleIterations, nodesPerSec: median.nodes * 1e9 / median.duration } : {}),
+  };
 }
 
 function benchmark() {
@@ -149,7 +166,7 @@ function benchmark() {
     Math.random = previousRandom;
   }
   const player = fixture.players.at(-1)!;
-  const cases: Array<[string, () => unknown]> = [
+  const cases: BenchmarkCase[] = [
     ['Atari Go encontrarGrupo', () => atari.encontrarGrupo(go.tabuleiro, { linha: 2, coluna: 2 })],
     ['Atari Go encontrarGruposEmAtari', () => atari.encontrarGruposEmAtari(go.tabuleiro, 'preta')],
     ['Atari Go calcularJogadasValidas', () => atari.calcularJogadasValidas(go.tabuleiro, 'jogador1')],
@@ -170,7 +187,10 @@ function benchmark() {
     ['Quelhas analyzeTurnCounts', () => analyzeTurnCounts(lines)],
     ['Quelhas searchBestMove', () => searchBestMove(lines, 'horizontal', {
       maxDepth: 3, timeBudgetMs: 200, topN: 3, scoreDelta: 0,
-    })],
+    }).nodesSearched, 'nodes'],
+    ['Quelhas searchBestMove (200 ms budget)', () => searchBestMove(lines, 'horizontal', {
+      maxDepth: 18, timeBudgetMs: 200, topN: 0, scoreDelta: 0,
+    }).nodesSearched, 'nodes'],
     ['Dominório calcularJogadasValidas', () => dominorio.calcularJogadasValidas(dom, 'jogador1')],
     ['Dominório boardToBitboard/eval', () => evaluateAdvanced(...boardToBitboard(dom), 0)],
     ['Gatos & Cães calcularJogadasValidas', () => gatos.calcularJogadasValidas(
@@ -179,12 +199,14 @@ function benchmark() {
     ['Gatos & Cães toCompactBoard', () => toCompactBoard(animals)],
     ['Gatos & Cães search', () => computeBestMove(animals, 3, { maxDepth: 2, timeLimit: 500, ttSize: 4096 })],
     ['Faísca getJogadasValidas', () => faisca.getJogadasValidas(spark)],
-    ['Faísca computeFaisca', () => computeFaisca(sparkRequest)],
+    ['Faísca computeFaisca', () => computeFaisca(sparkRequest).stats.nodes ?? 0, 'nodes'],
+    ['Faísca computeFaisca (depth 6)', () => computeFaisca(sparkRequest, { maxDepth: 6 }).stats.nodes ?? 0, 'nodes'],
     ['Y PlayoutBoard', () => { playout.reset(); return playout.finish(1, -1, rng(), true); }],
     ['Y solveTactics', () => solveTactics({
       board: indexed, color: 1, free, connections, available: () => true, complete: () => {},
     })],
-    ['Y computeY', () => computeY(triangleRequest, { workLimit: 200 })],
+    ['Y computeY', () => computeY(triangleRequest, { workLimit: 200 }).stats.nodes ?? 0, 'nodes'],
+    ['Y computeY (200 ms budget)', () => computeY(triangleRequest).stats.nodes ?? 0, 'nodes'],
     ['Tournament active match lookup', () => tournament.findActiveMatchForPlayer(fixture, player.id)],
     ['Tournament player code lookup', () => tournament.findPlayerByCode(fixture, player.reconnectionCode)],
     ['Tournament scheduleMatches', () => tournament.scheduleMatches(fixture)],
@@ -207,7 +229,7 @@ function benchmark() {
         return db.query('UPDATE users SET last_login_at = ? WHERE id = ?')
           .run(alternate ? '2026-01-02T00:00:00Z' : timestamp, player.name);
       }]);
-      return cases.map(([name, operation]) => measure(name, operation));
+      return cases.map(measure);
     } finally {
       db.close();
     }
@@ -216,15 +238,39 @@ function benchmark() {
   }
 }
 
+function benchmarkRust(): Measurement[] {
+  const workspaces = ['atari_go_ai', 'dominorio_ai', 'nex_ai', 'produto_ai', 'quelhas'];
+  return workspaces.map(workspace => {
+    const manifest = join(import.meta.dir, '..', 'wasm', workspace, 'Cargo.toml');
+    const child = Bun.spawnSync([
+      'cargo', 'test', '--release', '--manifest-path', manifest,
+      'bench_release_throughput', '--', '--ignored', '--nocapture',
+    ], { stdout: 'pipe', stderr: 'inherit' });
+    const output = child.stdout.toString();
+    const match = /^throughput\t([^\t]+)\t(\d+)\t(\d+)\t(\d+)$/m.exec(output);
+    if (child.exitCode !== 0 || !match) throw new Error(`Rust benchmark failed for ${workspace}\n${output}`);
+    const [, name, nodesText, durationText, iterationsText] = match;
+    const nodes = Number(nodesText);
+    const duration = Number(durationText);
+    const sampleIterations = Number(iterationsText);
+    const nsPerOp = duration / sampleIterations;
+    return {
+      name: name!, sampleIterations, sampleCount: 1, nsPerOp, opsPerSec: 1e9 / nsPerOp,
+      nodesPerOp: nodes / sampleIterations, nodesPerSec: nodes * 1e9 / duration,
+    };
+  });
+}
+
 if (import.meta.main) {
-  const args = Bun.argv.slice(2);
-  if (args.length && (args.length !== 2 || args[0] !== '--out' || !args[1])) {
-    throw new Error('Usage: bun run scripts/perf-benchmark.ts [--out <path>]');
-  }
+  const { values } = parseArgs({
+    args: Bun.argv.slice(2), options: { out: { type: 'string' }, 'skip-rust': { type: 'boolean' } },
+  });
   const results = benchmark();
-  console.table(results.map(({ name, nsPerOp, opsPerSec }) => ({
+  const rust = values['skip-rust'] ? [] : benchmarkRust();
+  console.table([...results, ...rust].map(({ name, nsPerOp, opsPerSec, nodesPerOp, nodesPerSec }) => ({
     operation: name, 'ns/op': nsPerOp.toFixed(1), 'ops/sec': opsPerSec.toFixed(1),
+    'nodes/op': nodesPerOp?.toFixed(0) ?? '', 'nodes/sec': nodesPerSec?.toFixed(0) ?? '',
   })));
-  if (args[1]) await Bun.write(args[1], JSON.stringify({ seed, bun: Bun.version, results }, null, 2) + '\n');
+  if (values.out) await Bun.write(values.out, JSON.stringify({ seed, bun: Bun.version, results, rust }, null, 2) + '\n');
   void sink;
 }

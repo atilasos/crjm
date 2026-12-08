@@ -6,9 +6,9 @@
 //! antigo bandit UCT plano sem árvore. O endgame exato (empty <= endgameEmptyN)
 //! mantém-se, agora com proteção de deadline.
 
-use super::board::{bit, Board, CELLS};
+use super::board::{bit, Board};
 use super::groups::{GroupUndo, GroupsInc};
-use super::movegen::{apply_move, empty_mask, for_candidate_move, generate_candidate_moves, Move, StateView, Stone, EMPTY_MOVE};
+use super::movegen::{apply_move, empty_mask, for_candidate_move, generate_candidate_moves, visit_moves, Move, StateView, Stone, EMPTY_MOVE};
 use super::scoring::{winner, Winner};
 
 
@@ -325,90 +325,46 @@ fn negamax<F: Fn() -> f64>(
     }
 
     const CAPACITY: usize = 12 * 11 * 2;
-    let mut moves = [EMPTY_MOVE; CAPACITY];
+    let mut ordered = [(0, EMPTY_MOVE); CAPACITY];
     let mut len = 0;
     for_candidate_move(st, ctx.board, inner_cells(depth), |mv| {
-        moves[len] = mv;
+        ordered[len].1 = mv;
         len += 1;
     });
-    let moves = &moves[..len];
+    let moves = &mut ordered[..len];
     if moves.is_empty() {
         ctx.leaves += 1;
         return signed(eval_black(gb, gw), st.player_to_move);
     }
+    if depth > 1 {
+        for (i, (score, mv)) in moves.iter_mut().enumerate() {
+            if i & 31 == 0 {
+                ctx.check_time();
+                if ctx.stopped { return -INF; }
+            }
+            let undo = apply_groups(gb, gw, *mv, ctx.board);
+            *score = signed(eval_black(gb, gw), st.player_to_move);
+            undo_groups(gb, gw, *mv, undo);
+        }
+        moves.sort_unstable_by(|a, b| b.0.cmp(&a.0));
+    }
 
     let alpha0 = alpha;
     let mut best = -INF;
-
-    if depth == 1 {
-        // Nós pré-folha: itera preguiçosamente, sem vetor de filhos.
-        for mv in moves {
-            if ctx.stopped {
-                return best;
-            }
-            let Some(next) = apply_move(st, *mv) else { continue };
-            let undo = apply_groups(gb, gw, *mv, ctx.board);
+    for &(_, mv) in moves.iter() {
+        let Some(next) = apply_move(st, mv) else { continue };
+        let undo = apply_groups(gb, gw, mv, ctx.board);
+        let value = if depth == 1 {
             ctx.leaves += 1;
-            let child_empty = empty_mask(next).count_ones();
-            let e_black = if child_empty == 0 {
-                eval_terminal_black(gb, gw)
-            } else {
-                eval_black(gb, gw)
-            };
-            undo_groups(gb, gw, *mv, undo);
-            let v = signed(e_black, st.player_to_move);
-            if v > best {
-                best = v;
-            }
-            if v > alpha {
-                alpha = v;
-            }
-            if alpha >= beta {
-                break;
-            }
-        }
-    } else {
-        // Nós interiores: expande filhos com grupos incrementais e ordena por
-        // avaliação estática (melhora drasticamente os cortes alpha-beta).
-        let mut children = [(0, EMPTY_MOVE); CAPACITY];
-        let mut children_len = 0;
-        for (i, mv) in moves.iter().enumerate() {
-            if i & 31 == 0 {
-                ctx.check_time();
-                if ctx.stopped {
-                    return best;
-                }
-            }
-            let undo = apply_groups(gb, gw, *mv, ctx.board);
-            let order = signed(eval_black(gb, gw), st.player_to_move);
-            undo_groups(gb, gw, *mv, undo);
-            children[children_len] = (order, *mv);
-            children_len += 1;
-        }
-        let children = &mut children[..children_len];
-        children.sort_unstable_by(|a, b| b.0.cmp(&a.0));
-
-        for &(_, mv) in children.iter() {
-            if ctx.stopped {
-                return best;
-            }
-            let Some(next) = apply_move(st, mv) else { continue };
-            let undo = apply_groups(gb, gw, mv, ctx.board);
-            let v = -negamax(next, gb, gw, depth - 1, -beta, -alpha, ctx);
-            undo_groups(gb, gw, mv, undo);
-            if ctx.stopped {
-                return best;
-            }
-            if v > best {
-                best = v;
-            }
-            if v > alpha {
-                alpha = v;
-            }
-            if alpha >= beta {
-                break;
-            }
-        }
+            signed(eval_child(next, gb, gw), st.player_to_move)
+        } else {
+            -negamax(next, gb, gw, depth - 1, -beta, -alpha, ctx)
+        };
+        undo_groups(gb, gw, mv, undo);
+        if ctx.stopped { return best; }
+        best = best.max(value);
+        alpha = alpha.max(value);
+        if alpha >= beta { break; }
     }
 
     if !ctx.stopped {
@@ -473,89 +429,22 @@ fn exact_minimax<F: Fn() -> f64>(state: StateView, ctx: &mut ExactCtx<'_, F>) ->
         return v;
     }
 
-    let mut empties = [0; CELLS];
-    let mut count = 0;
-    let mut tmp = empty;
-    while tmp != 0 {
-        empties[count] = tmp.trailing_zeros() as u8;
-        count += 1;
-        tmp &= tmp - 1;
-    }
-    let empties = &empties[..count];
-
-    let colors = [Stone::Black, Stone::White];
-    let mut best: i8 = if state.player_to_move == Stone::Black { -2 } else { 2 };
-
-    'outer: {
-        if state.first_move {
-            for &pos in empties {
-                for &c in &colors {
-                    let mv = Move { pos_a: pos, color_a: c, pos_b: -1, color_b: c };
-                    if let Some(next) = apply_move(state, mv) {
-                        let u = exact_minimax(next, ctx);
-                        if ctx.stopped {
-                            return 0;
-                        }
-                        if state.player_to_move == Stone::Black {
-                            if u > best {
-                                best = u;
-                            }
-                            if best == 1 {
-                                break 'outer;
-                            }
-                        } else {
-                            if u < best {
-                                best = u;
-                            }
-                            if best == -1 {
-                                break 'outer;
-                            }
-                        }
-                    }
-                }
-            }
-        } else {
-            for i in 0..empties.len() {
-                for j in (i + 1)..empties.len() {
-                    let a = empties[i];
-                    let b = empties[j];
-                    for &c1 in &colors {
-                        for &c2 in &colors {
-                            let mv = Move { pos_a: a, color_a: c1, pos_b: b as i8, color_b: c2 };
-                            if let Some(next) = apply_move(state, mv) {
-                                let u = exact_minimax(next, ctx);
-                                if ctx.stopped {
-                                    return 0;
-                                }
-                                if state.player_to_move == Stone::Black {
-                                    if u > best {
-                                        best = u;
-                                    }
-                                    if best == 1 {
-                                        break 'outer;
-                                    }
-                                } else {
-                                    if u < best {
-                                        best = u;
-                                    }
-                                    if best == -1 {
-                                        break 'outer;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    if best == -2 {
-        best = -1;
-    }
-    if best == 2 {
-        best = 1;
-    }
+    let mut remaining = empty;
+    let cells = std::iter::from_fn(move || {
+        if remaining == 0 { return None; }
+        let cell = remaining.trailing_zeros() as u8;
+        remaining &= remaining - 1;
+        Some(cell)
+    });
+    let factor = if state.player_to_move == Stone::Black { 1 } else { -1 };
+    let mut best = -1;
+    visit_moves(cells, state.first_move, |mv| {
+        let Some(next) = apply_move(state, mv) else { return false };
+        best = best.max(factor * exact_minimax(next, ctx));
+        ctx.stopped || best == 1
+    });
+    if ctx.stopped { return 0; }
+    let best = factor * best;
 
     ctx.memo.insert(key, best);
     best
@@ -673,12 +562,7 @@ fn search_root<F: Fn() -> f64>(
         let Some(next) = apply_move(state, *mv) else { continue };
         let undo = apply_groups(&mut gb0, &mut gw0, *mv, board);
         ctx.leaves += 1;
-        let child_empty = empty_mask(next).count_ones();
-        let e_black = if child_empty == 0 {
-            eval_terminal_black(&gb0, &gw0)
-        } else {
-            eval_black(&gb0, &gw0)
-        };
+        let e_black = eval_child(next, &gb0, &gw0);
         undo_groups(&mut gb0, &mut gw0, *mv, undo);
         children.push(RootChild {
             mv: *mv,
@@ -783,37 +667,34 @@ pub fn choose_move_with_stats(
     (mv, stats)
 }
 
+fn eval_child(state: StateView, black: &GroupsInc, white: &GroupsInc) -> i32 {
+    if empty_mask(state) == 0 { eval_terminal_black(black, white) }
+    else { eval_black(black, white) }
+}
+
 fn greedy_move(
     state: StateView,
     board: &Board,
     candidate_cells: usize,
     stats: &mut SearchStats,
 ) -> Option<Move> {
-    let moves = generate_candidate_moves(state, board, candidate_cells);
-    if moves.is_empty() {
-        return None;
-    }
     let mut gb0 = GroupsInc::from_mask(state.black, board);
     let mut gw0 = GroupsInc::from_mask(state.white, board);
     let mut best_mv = None;
     let mut best_score = -INF;
-    for mv in moves {
-        let Some(next) = apply_move(state, mv) else { continue };
+    for_candidate_move(state, board, candidate_cells, |mv| {
+        let Some(next) = apply_move(state, mv) else { return };
         let undo = apply_groups(&mut gb0, &mut gw0, mv, board);
         stats.rollouts += 1;
-        let e_black = if empty_mask(next) == 0 {
-            eval_terminal_black(&gb0, &gw0)
-        } else {
-            eval_black(&gb0, &gw0)
-        };
+        let e_black = eval_child(next, &gb0, &gw0);
         undo_groups(&mut gb0, &mut gw0, mv, undo);
         let s = signed(e_black, state.player_to_move);
         if s > best_score {
             best_score = s;
             best_mv = Some(mv);
         }
-    }
-    stats.best_score = best_score;
+    });
+    if best_mv.is_some() { stats.best_score = best_score; }
     best_mv
 }
 

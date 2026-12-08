@@ -30,31 +30,6 @@ impl<Clock: Fn() -> f64> Search<'_, Clock> {
         Some(Turn::new(state))
     }
 
-    // With no immediate capture, a three-ply win needs an atari on the
-    // first move. Replies that leave a capture are losing, except when the
-    // attacker has exhausted the reserve and cannot play the capture.
-    fn mate_in_three(&mut self, state: State, turn: &Turn) -> Option<Option<u8>> {
-        if turn.captures != 0 {
-            return Some(Some(turn.captures.trailing_zeros() as u8));
-        }
-        if turn.next_player_exhausted {
-            return Some(None);
-        }
-        let mut attacks = turn.attacks & turn.legal;
-        if turn.own_atari != 0 {
-            attacks &= turn.own_atari;
-        }
-        while attacks != 0 {
-            let point = take_point(&mut attacks);
-            let next = state.place(point);
-            let reply = self.visit(next)?;
-            if reply.legal != 0 && reply.safe_moves(next, self.board) == 0 {
-                return Some(Some(point));
-            }
-        }
-        Some(None)
-    }
-
     fn wins_in_five(&mut self, state: State, reply: &Turn) -> Option<bool> {
         if reply.legal == 0 || reply.captures != 0 || reply.next_player_exhausted {
             return Some(false);
@@ -66,7 +41,7 @@ impl<Clock: Fn() -> f64> Search<'_, Clock> {
         for candidate in rank_moves(state, safe, self.board, false, &mut buffer) {
             let next = state.place(candidate.point);
             let attack = self.visit(next)?;
-            if self.mate_in_three(next, &attack)?.is_none() {
+            if self.forced_atari_win(next, &attack, 3)?.is_none() {
                 self.stats.cutoffs += 1;
                 return Some(false);
             }
@@ -99,6 +74,7 @@ impl<Clock: Fn() -> f64> Search<'_, Clock> {
             if safe == 0 {
                 return Some(Some(point));
             }
+            if plies == 3 { continue; }
             debug_assert_eq!(safe.count_ones(), 1);
             let counter = defended.place(safe.trailing_zeros() as u8);
             let turn = self.visit(counter)?;
@@ -354,7 +330,7 @@ fn select_move(
     if allowed.count_ones() == 1 || turn.next_player_exhausted || safe == 0 {
         return Some(fallback);
     }
-    match search.mate_in_three(state, &turn) {
+    match search.forced_atari_win(state, &turn, 3) {
         Some(Some(winning)) => {
             search.stats.depth = 3;
             return Some(winning);
@@ -374,7 +350,7 @@ fn select_move(
         let Some(reply) = search.visit(next) else {
             return Some(fallback);
         };
-        let Some(refutation) = search.mate_in_three(next, &reply) else {
+        let Some(refutation) = search.forced_atari_win(next, &reply, 3) else {
             return Some(fallback);
         };
         if refutation.is_none() {

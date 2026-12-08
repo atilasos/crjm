@@ -172,28 +172,8 @@ impl<'a> Searcher<'a> {
                 if Self::time_up(now(), self.deadline_ms) {
                     break;
                 }
-                let child = apply_move(occ, mv);
-                let opp = 1u8 - side;
-
-                let score = if first {
-                    first = false;
-                    -self.negamax(child, opp, depth as i32 - 1, -beta_i, -alpha_i, 1, &now)
-                } else {
-                    let narrow = -self.negamax(
-                        child,
-                        opp,
-                        depth as i32 - 1,
-                        -alpha_i - 1,
-                        -alpha_i,
-                        1,
-                        &now,
-                    );
-                    if narrow > alpha_i && narrow < beta_i {
-                        -self.negamax(child, opp, depth as i32 - 1, -beta_i, -alpha_i, 1, &now)
-                    } else {
-                        narrow
-                    }
-                };
+                let score = self.search_child(occ, mv, side, depth as i32, alpha_i, beta_i, 1, first, &now);
+                first = false;
 
                 if Self::time_up(now(), self.deadline_ms) {
                     break;
@@ -281,6 +261,27 @@ impl<'a> Searcher<'a> {
         }
     }
 
+    fn search_child(
+        &mut self,
+        occ: Occupancy,
+        mv: EncMove,
+        side: u8,
+        depth: i32,
+        alpha: i32,
+        beta: i32,
+        ply: i32,
+        first: bool,
+        now: &impl Fn() -> f64,
+    ) -> i32 {
+        let child = apply_move(occ, mv);
+        let opp = 1 - side;
+        if !first {
+            let narrow = -self.negamax(child, opp, depth - 1, -alpha - 1, -alpha, ply, now);
+            if narrow <= alpha || narrow >= beta || self.aborted { return narrow; }
+        }
+        -self.negamax(child, opp, depth - 1, -beta, -alpha, ply, now)
+    }
+
     fn negamax(
         &mut self,
         occ: Occupancy,
@@ -345,19 +346,8 @@ impl<'a> Searcher<'a> {
                 self.aborted = true;
                 return 0;
             }
-            let child = apply_move(occ, mv);
-            let opp = 1u8 - side;
-            let score = if first {
-                first = false;
-                -self.negamax(child, opp, depth - 1, -beta, -alpha, ply + 1, now)
-            } else {
-                let narrow = -self.negamax(child, opp, depth - 1, -alpha - 1, -alpha, ply + 1, now);
-                if narrow > alpha && narrow < beta {
-                    -self.negamax(child, opp, depth - 1, -beta, -alpha, ply + 1, now)
-                } else {
-                    narrow
-                }
-            };
+            let score = self.search_child(occ, mv, side, depth, alpha, beta, ply + 1, first, now);
+            first = false;
 
             if self.aborted {
                 return 0;
