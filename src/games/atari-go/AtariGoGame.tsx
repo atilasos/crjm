@@ -43,8 +43,11 @@ import {
 import { INITIAL_METRICS, type AIDifficulty, type AIMetrics } from './ai/types';
 import { decideAiMove, type AiMoveDecision } from './ai/play-move';
 import { LevelCreditTracker } from './ai/level-credit';
-import { TutorHintCard } from './components/TutorHintCard';
-import { TopMovesRail } from './components/TopMovesRail';
+import { TutorHintCard } from '../../components/ai/TutorHintCard';
+import { TopMovesRail } from '../../components/ai/TopMovesRail';
+import { PatternDiscoveredNote, ReviewRewardButton } from '../../components/game/QuickReviewSection';
+import { CriticalThreatCard } from '../../components/ai/CriticalThreatCard';
+import { startTutorRequest } from '../../components/game/tutor-request';
 
 interface AtariGoGameProps {
   onVoltar: () => void;
@@ -116,18 +119,6 @@ export function getSuggestedAction(
     : 'Se estiveres em dúvida, começa pela interseção destacada e verifica se ficas com mais liberdades do que antes.';
 }
 
-function getThreatClasses(severity: 'low' | 'medium' | 'high'): string {
-  if (severity === 'high') {
-    return '[border-color:color-mix(in_srgb,var(--perigo)_45%,var(--linha))] [background:color-mix(in_srgb,var(--perigo)_12%,var(--painel))] [color:var(--tinta)]';
-  }
-
-  if (severity === 'medium') {
-    return '[border-color:color-mix(in_srgb,var(--ouro)_55%,var(--linha))] [background:color-mix(in_srgb,var(--ouro)_12%,var(--painel))] [color:var(--tinta)]';
-  }
-
-  return '[border-color:var(--linha)] [background:var(--painel)] [color:var(--tinta)]';
-}
-
 function getPostGameTurningPoint(
   history: Array<AtariGoHintResponse>,
 ): NonNullable<AIResponseV1<Posicao, AtariGoState>['turningPoints']>[number] | null {
@@ -147,8 +138,6 @@ export function AtariGoGame({ onVoltar }: AtariGoGameProps) {
     getDifficultyRecommendation,
     recordAdaptiveDecision,
     recordGameCompleted,
-    recordPatternProgress,
-    recordReviewCompleted,
     resetAdaptiveSession,
   } = useGamification();
   const [state, setState] = useState<AtariGoState>(() => novoEstado('vs-computador'));
@@ -223,31 +212,19 @@ export function AtariGoGame({ onVoltar }: AtariGoGameProps) {
       locale: 'pt-PT',
     };
 
-    let cancelled = false;
-    setTutorLoading(true);
-
-    adapter
-      .compute(request)
-      .then((response) => {
-        if (cancelled) return;
+    return startTutorRequest({
+      compute: () => adapter.compute(request),
+      cancel: () => adapter.cancel(),
+      setLoading: setTutorLoading,
+      onResponse: (response) => {
         setTutorResponse(response);
         setTutorPosition(tutorTurn);
         setTutorHistory((prev) => [...prev.slice(-11), response]);
-      })
-      .catch(() => {
-        if (cancelled) return;
+      },
+      onError: () => {
         setTutorResponse(null);
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setTutorLoading(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-      adapter.cancel();
-    };
+      },
+    });
   }, [
     state,
     isVezDaIA,
@@ -741,6 +718,7 @@ export function AtariGoGame({ onVoltar }: AtariGoGameProps) {
                   <HintLegend showThreat={Boolean(criticalThreat?.counterMove)} showAlternative />
                 )}
                 <TutorHintCard
+                  game="atari-go"
                   insight={
                     tutorResponse?.explainText ||
                     'Mantém a leitura local de liberdades antes de atacar.'
@@ -753,21 +731,10 @@ export function AtariGoGame({ onVoltar }: AtariGoGameProps) {
                 />
 
                 {!tutorResponse?.forcedLoss && (
-                  <TopMovesRail moves={tutorResponse?.topMoves ?? []} isLoading={tutorLoading} />
+                  <TopMovesRail moves={tutorResponse?.topMoves ?? []} isLoading={tutorLoading} formatMove={formatMove} />
                 )}
 
-                {criticalThreat && (
-                  <section
-                    className={`rounded-xl border px-4 py-3 text-sm ${getThreatClasses(criticalThreat.severity)}`}
-                  >
-                    <p className="font-semibold">{t("Ameaça crítica: ")}{t(criticalThreat.title)}</p>
-                    <p className="mt-1">{t(criticalThreat.description)}</p>
-                    {criticalThreat.counterMove && (
-                      <p className="mt-1 font-medium">{t("Resposta mínima: ")}{t(formatMove(criticalThreat.counterMove))}
-                      </p>
-                    )}
-                  </section>
-                )}
+                {criticalThreat && <CriticalThreatCard game="atari-go" threat={criticalThreat} formatMove={formatMove} />}
               </>}
             </ThinkingTutor>
           </div>
@@ -777,25 +744,10 @@ export function AtariGoGame({ onVoltar }: AtariGoGameProps) {
           <section className="order-7 md:order-none rounded-xl border px-4 py-3 text-sm [border-color:color-mix(in_srgb,var(--sucesso)_45%,var(--linha))] [background:color-mix(in_srgb,var(--sucesso)_10%,var(--painel))] [color:var(--tinta)]">
             <p className="font-semibold">{t("Turning point pós-jogo")}</p>
             <p className="mt-1 [color:var(--tinta-suave)]">{t(postGameTurningPoint.explanation)}</p>
-            <p className="mt-2 rounded-lg px-3 py-2 font-medium [background:color-mix(in_srgb,var(--sucesso)_18%,var(--painel))]">{t("Cartão descoberto: ")}{t(reviewPattern.title)} — {t(reviewPattern.description)}
-            </p>
+            <PatternDiscoveredNote pattern={reviewPattern} className="mt-2 rounded-lg px-3 py-2 font-medium [background:color-mix(in_srgb,var(--sucesso)_18%,var(--painel))]" />
             <p className="mt-1 font-medium">{t("Jogada recomendada: ")}{t(formatMove(postGameTurningPoint.bestMove ?? postGameTurningPoint.playedMove))}
             </p>
-            <button
-              type="button"
-              disabled={reviewRewarded}
-              onClick={() => {
-                if (reviewRewarded) return;
-                recordReviewCompleted('atari-go');
-                recordPatternProgress({
-                  gameId: 'atari-go', patternId: reviewPattern.id, evidence: 'seen', contextId: `review-${Date.now()}`,
-                });
-                setReviewRewarded(true);
-              }}
-              className="mt-3 rounded-lg px-3 py-2 text-sm font-semibold text-white transition-[filter,opacity] [background:var(--sucesso)] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {t(reviewRewarded ? 'Revisão registada' : 'Marcar revisão concluída (+10 XP)')}
-            </button>
+            <ReviewRewardButton gameId="atari-go" pattern={reviewPattern} rewarded={reviewRewarded} onRewarded={() => setReviewRewarded(true)} className="mt-3 rounded-lg px-3 py-2 text-sm font-semibold text-white transition-[filter,opacity] [background:var(--sucesso)] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50" />
           </section>
         )}
       </div>

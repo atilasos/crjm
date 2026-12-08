@@ -29,8 +29,11 @@ import { INITIAL_METRICS } from './ai/types';
 import { withTimeout } from '../../utils/withTimeout';
 import { ProdutoV1Adapter, mapLevelToProdutoDifficulty } from './ai/v1-adapter';
 import { buildQuickReviewItems } from './ai/pedagogy-mvp';
-import { TutorHintCard } from './components/TutorHintCard';
-import { TopMovesRail } from './components/TopMovesRail';
+import { TutorHintCard } from '../../components/ai/TutorHintCard';
+import { TopMovesRail } from '../../components/ai/TopMovesRail';
+import { QuickReviewSection } from '../../components/game/QuickReviewSection';
+import { CriticalThreatCard } from '../../components/ai/CriticalThreatCard';
+import { startTutorRequest } from '../../components/game/tutor-request';
 
 interface ProdutoGameProps {
   onVoltar: () => void;
@@ -90,14 +93,6 @@ function getSuggestedAction(
   return 'Se estiveres bloqueado, começa pela opção destacada e confirma que no fim do turno continuas com dois grupos úteis.';
 }
 
-function getThreatClasses(severity: 'low' | 'medium' | 'high'): string {
-  if (severity === 'high')
-    return '[border-color:color-mix(in_srgb,var(--perigo)_55%,var(--linha))] [background:color-mix(in_srgb,var(--perigo)_10%,var(--painel))] [color:var(--tinta)]';
-  if (severity === 'medium')
-    return '[border-color:color-mix(in_srgb,var(--ouro)_55%,var(--linha))] [background:color-mix(in_srgb,var(--ouro)_10%,var(--painel))] [color:var(--tinta)]';
-  return '[border-color:var(--linha)] [background:var(--painel)] [color:var(--tinta)]';
-}
-
 export function ProdutoGame({ onVoltar }: ProdutoGameProps) {
   const { t, msg } = useTranslation();
   const {
@@ -105,8 +100,6 @@ export function ProdutoGame({ onVoltar }: ProdutoGameProps) {
     getDifficultyRecommendation,
     recordAdaptiveDecision,
     recordGameCompleted,
-    recordPatternProgress,
-    recordReviewCompleted,
     resetAdaptiveSession,
   } = useGamification();
   const [state, setState] = useState<ProdutoState>(() =>
@@ -299,7 +292,6 @@ export function ProdutoGame({ onVoltar }: ProdutoGameProps) {
       return;
     }
 
-    let cancelled = false;
     const request: AIRequestV1<ProdutoState, JogadaDupla> = {
       version: '1.0',
       requestId: `produto-tutor-${Date.now()}`,
@@ -310,32 +302,19 @@ export function ProdutoGame({ onVoltar }: ProdutoGameProps) {
       locale: 'pt-PT',
     };
 
-    setTutorLoading(true);
-
-    void tutorAdapterRef
-      .compute(request)
-      .then((response) => {
-        if (!cancelled) {
-          setTutorResponse(response);
-          setTutorPosition(tutorTurn);
-          setTutorHistory((prev) => [...prev, response]);
-        }
-      })
-      .catch((error) => {
-        if (!cancelled) {
-          console.error('[ProdutoGame] Tutor error:', error);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setTutorLoading(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-      tutorAdapterRef.cancel();
-    };
+    return startTutorRequest({
+      compute: () => tutorAdapterRef.compute(request),
+      cancel: () => tutorAdapterRef.cancel(),
+      setLoading: setTutorLoading,
+      onResponse: (response) => {
+        setTutorResponse(response);
+        setTutorPosition(tutorTurn);
+        setTutorHistory((prev) => [...prev, response]);
+      },
+      onError: (error) => {
+        console.error('[ProdutoGame] Tutor error:', error);
+      },
+    });
   }, [difficultyLevel, humanPlayer, tutorTurn, tutorAdapterRef]);
 
   // Converter coordenadas axiais para posição no ecrã (pointy-top orientation)
@@ -478,6 +457,7 @@ export function ProdutoGame({ onVoltar }: ProdutoGameProps) {
                 <TutorContextBar items={buildTutorContextItems(tutorResponse)} />
                 <HintLegend showThreat={Boolean(criticalThreat)} showAlternative />
                 <TutorHintCard
+                  game="produto"
                   insight={
                     tutorResponse?.explainText ??
                     'Procura duas peças que criem grupos teus e, se possível, prejudiquem o produto adversário.'
@@ -487,16 +467,8 @@ export function ProdutoGame({ onVoltar }: ProdutoGameProps) {
                   errorCode={tutorResponse?.pedagogy?.errorCode}
                   isLoading={tutorLoading}
                 />
-                <TopMovesRail moves={tutorResponse?.topMoves ?? []} isLoading={tutorLoading} />
-                {criticalThreat && (
-                  <section className={`rounded-xl border px-4 py-3 text-sm ${getThreatClasses(criticalThreat.severity)}`}>
-                    <p className="font-semibold">{t("Ameaça crítica: ")}{t(criticalThreat.title)}</p>
-                    <p className="mt-1">{t(criticalThreat.description)}</p>
-                    {criticalThreat.counterMove && (
-                      <p className="mt-1 font-medium">{t("Resposta mínima: ")}{t(formatMove(criticalThreat.counterMove))}</p>
-                    )}
-                  </section>
-                )}
+                <TopMovesRail moves={tutorResponse?.topMoves ?? []} isLoading={tutorLoading} formatMove={formatMove} />
+                {criticalThreat && <CriticalThreatCard game="produto" threat={criticalThreat} formatMove={formatMove} />}
               </>}
             </ThinkingTutor>
           </div>
@@ -622,41 +594,14 @@ export function ProdutoGame({ onVoltar }: ProdutoGameProps) {
             <strong>{t("Dica:")}</strong>{t(" Podes colocar peças do adversário para unir os grupos dele e reduzir a pontuação a 0!")}</div>
         </div>
         {state.estado !== 'a-jogar' && quickReviewItems.length > 0 && (
-          <section className="rounded-xl border px-4 py-3 text-sm order-8 lg:order-8 [border-color:color-mix(in_srgb,var(--sucesso)_45%,var(--linha))] [background:color-mix(in_srgb,var(--sucesso)_8%,var(--painel))] [color:var(--tinta)]">
-            <div className="flex items-center justify-between gap-3">
-              <p className="font-semibold">{t("Revisão rápida pós-jogo")}</p>
-              <span className="rounded-full px-2 py-0.5 text-xs font-medium [background:color-mix(in_srgb,var(--sucesso)_18%,var(--painel))] [color:var(--tinta)]">{t("2-4 min")}</span>
-            </div>
-            <p className="mt-1 [color:var(--tinta-suave)]">{t("Revê até 2 momentos e confirma onde podias melhorar o teu produto sem ajudar o adversário.")}</p>
-            <p className="mt-2 rounded-lg px-3 py-2 font-medium [background:color-mix(in_srgb,var(--sucesso)_18%,var(--painel))]">{t("Cartão descoberto: ")}{t(reviewPattern.title)} — {t(reviewPattern.description)}
-            </p>
-            <div className="mt-2 space-y-2">
-              {quickReviewItems.map((item) => (
-                <div
-                  key={item.title}
-                  className="rounded-lg border px-3 py-2 [border-color:var(--linha)] [background:var(--painel)]"
-                >
-                  <p className="font-medium [color:var(--tinta)]">{t(item.title)}</p>
-                  <p className="mt-1 [color:var(--tinta-suave)]">{t(item.insight)}</p>
-                </div>
-              ))}
-            </div>
-            <button
-              type="button"
-              disabled={reviewRewarded}
-              onClick={() => {
-                if (reviewRewarded) return;
-                recordReviewCompleted('produto');
-                recordPatternProgress({
-                  gameId: 'produto', patternId: reviewPattern.id, evidence: 'seen', contextId: `review-${Date.now()}`,
-                });
-                setReviewRewarded(true);
-              }}
-              className="mt-3 rounded-lg px-3 py-2 text-sm font-semibold text-white transition-colors [background:var(--sucesso)] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-100 disabled:[background:var(--linha)] disabled:[color:var(--tinta-suave)]"
-            >
-              {t(reviewRewarded ? 'Revisão registada' : 'Marcar revisão concluída (+10 XP)')}
-            </button>
-          </section>
+          <QuickReviewSection
+            gameId="produto"
+            description="Revê até 2 momentos e confirma onde podias melhorar o teu produto sem ajudar o adversário."
+            items={quickReviewItems}
+            pattern={reviewPattern}
+            rewarded={reviewRewarded}
+            onRewarded={() => setReviewRewarded(true)}
+          />
         )}
       </div>
 

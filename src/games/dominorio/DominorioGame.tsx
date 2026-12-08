@@ -31,8 +31,11 @@ import {
   INITIAL_METRICS,
 } from './ai';
 import { withTimeout } from '../../utils/withTimeout';
-import { TutorHintCard } from './components/TutorHintCard';
-import { TopMovesRail } from './components/TopMovesRail';
+import { TutorHintCard } from '../../components/ai/TutorHintCard';
+import { TopMovesRail } from '../../components/ai/TopMovesRail';
+import { QuickReviewSection } from '../../components/game/QuickReviewSection';
+import { CriticalThreatCard } from '../../components/ai/CriticalThreatCard';
+import { startTutorRequest } from '../../components/game/tutor-request';
 import {
   buildQuickReviewItems,
   type TutorHintLevel,
@@ -94,18 +97,6 @@ function getSuggestedAction(
   return 'Se estiveres perdido, compara primeiro a opção #1 com o número de respostas que te deixa no turno seguinte.';
 }
 
-function getThreatClasses(severity: 'low' | 'medium' | 'high'): string {
-  if (severity === 'high') {
-    return '[background:color-mix(in_srgb,#E5484D_14%,var(--painel))] [border-color:color-mix(in_srgb,#E5484D_45%,var(--linha))] [color:var(--tinta)]';
-  }
-
-  if (severity === 'medium') {
-    return '[background:color-mix(in_srgb,var(--ouro)_16%,var(--painel))] [border-color:color-mix(in_srgb,var(--ouro)_50%,var(--linha))] [color:var(--tinta)]';
-  }
-
-  return '[background:var(--painel)] [border-color:var(--linha)] [color:var(--tinta)]';
-}
-
 function isPartOfDomino(move: Domino | null | undefined, linha: number, coluna: number): boolean {
   if (!move) return false;
   return (
@@ -121,8 +112,6 @@ export function DominorioGame({ onVoltar }: DominorioGameProps) {
     getDifficultyRecommendation,
     recordAdaptiveDecision,
     recordGameCompleted,
-    recordPatternProgress,
-    recordReviewCompleted,
     resetAdaptiveSession,
   } = useGamification();
   const [state, setState] = useState<DominorioState>(() =>
@@ -211,32 +200,20 @@ export function DominorioGame({ onVoltar }: DominorioGameProps) {
       locale: 'pt-PT',
     };
 
-    let cancelled = false;
-    setTutorLoading(true);
-
-    tutorAdapterRef.current
-      .compute(request)
-      .then((response) => {
-        if (cancelled) return;
+    return startTutorRequest({
+      compute: () => tutorAdapterRef.current!.compute(request),
+      cancel: () => tutorAdapterRef.current?.cancel(),
+      setLoading: setTutorLoading,
+      onResponse: (response) => {
         setTutorResponse(response);
         setTutorPosition(tutorTurn);
         setTutorHistory((prev) => [...prev.slice(-11), response]);
         lastSuggestedMoveRef.current = response.bestMove;
-      })
-      .catch(() => {
-        if (cancelled) return;
+      },
+      onError: () => {
         setTutorResponse(null);
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setTutorLoading(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-      tutorAdapterRef.current?.cancel();
-    };
+      },
+    });
   }, [
     state.tabuleiro,
     state.jogadorAtual,
@@ -582,6 +559,7 @@ export function DominorioGame({ onVoltar }: DominorioGameProps) {
                 <TutorContextBar items={buildTutorContextItems(tutorResponse)} />
                 <HintLegend showThreat={Boolean(criticalThreat)} showAlternative />
                 <TutorHintCard
+                  game="dominorio"
                   insight={
                     tutorResponse?.explainText ||
                     'Mantém a posição equilibrada e evita reduzir demasiado as opções.'
@@ -592,58 +570,23 @@ export function DominorioGame({ onVoltar }: DominorioGameProps) {
                   isLoading={tutorLoading}
                 />
 
-                <TopMovesRail moves={tutorResponse?.topMoves ?? []} isLoading={tutorLoading} />
+                <TopMovesRail moves={tutorResponse?.topMoves ?? []} isLoading={tutorLoading} formatMove={formatMove} layout="labelled" />
 
-                {criticalThreat && (
-                  <section
-                    className={`rounded-xl border px-4 py-3 text-sm ${getThreatClasses(criticalThreat.severity)}`}
-                  >
-                    <p className="font-semibold">{t("Ameaça crítica: ")}{t(criticalThreat.title)}</p>
-                    <p className="mt-1">{t(criticalThreat.description)}</p>
-                    {criticalThreat.counterMove && (
-                      <p className="mt-1 font-medium">{t("Resposta mínima: ")}{t(formatMove(criticalThreat.counterMove))}
-                      </p>
-                    )}
-                  </section>
-                )}
+                {criticalThreat && <CriticalThreatCard game="dominorio" threat={criticalThreat} formatMove={formatMove} />}
               </>}
             </ThinkingTutor>
           </div>
         )}
 
         {state.estado !== 'a-jogar' && quickReviewItems.length > 0 && (
-          <section className="rounded-xl border px-4 py-3 text-sm order-5 [background:var(--painel)] [border-color:color-mix(in_srgb,var(--jogo-produto)_35%,var(--linha))] [color:var(--tinta)]">
-            <div className="flex items-center justify-between gap-3">
-              <p className="font-semibold">{t("Revisão rápida pós-jogo")}</p>
-              <span className="rounded-full px-2 py-0.5 text-xs font-medium [background:color-mix(in_srgb,var(--jogo-produto)_18%,var(--painel))] [color:var(--tinta)]">{t("2-4 min")}</span>
-            </div>
-            <p className="mt-1 [color:var(--tinta-suave)]">{t("Revê até 2 momentos e tenta repetir a melhor alternativa.")}</p>
-            <p className="mt-2 rounded-lg px-3 py-2 font-medium [background:color-mix(in_srgb,var(--jogo-produto)_12%,var(--painel))]">{t("Cartão descoberto: ")}{t(reviewPattern.title)} — {t(reviewPattern.description)}
-            </p>
-            <div className="mt-2 space-y-2">
-              {quickReviewItems.map((item) => (
-                <div key={item.title} className="rounded-lg border px-3 py-2 [border-color:var(--linha)] [background:var(--fundo)]">
-                  <p className="font-semibold [color:var(--tinta)]">{t(item.title)}</p>
-                  <p className="mt-1 [color:var(--tinta-suave)]">{t(item.insight)}</p>
-                </div>
-              ))}
-            </div>
-            <button
-              type="button"
-              disabled={reviewRewarded}
-              onClick={() => {
-                if (reviewRewarded) return;
-                recordReviewCompleted('dominorio');
-                recordPatternProgress({
-                  gameId: 'dominorio', patternId: reviewPattern.id, evidence: 'seen', contextId: `review-${Date.now()}`,
-                });
-                setReviewRewarded(true);
-              }}
-              className="mt-3 rounded-lg px-3 py-2 text-sm font-semibold text-white transition-colors [background:var(--jogo-produto)] hover:[background:color-mix(in_srgb,var(--jogo-produto)_85%,black)] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {t(reviewRewarded ? 'Revisão registada' : 'Marcar revisão concluída (+10 XP)')}
-            </button>
-          </section>
+          <QuickReviewSection
+            gameId="dominorio"
+            description="Revê até 2 momentos e tenta repetir a melhor alternativa."
+            items={quickReviewItems}
+            pattern={reviewPattern}
+            rewarded={reviewRewarded}
+            onRewarded={() => setReviewRewarded(true)}
+          />
         )}
       </div>
 

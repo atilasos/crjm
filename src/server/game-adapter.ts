@@ -4,7 +4,7 @@ import { fromNetworkYMove } from '../tournament/game-protocol';
 import { criarEstadoInicial as criarFaisca, colocarPeca as colocarFaisca, isJogadaValida as isFaiscaValida } from '../games/faisca/logic';
 import type { FaiscaState, Jogada as FaiscaMove } from '../games/faisca/types';
 import { fromNetworkFaiscaMove } from '../tournament/game-protocol';
-import { getGame, GAME_IDS } from '../games/catalog';
+import { getGame } from '../games/catalog';
 /**
  * Adaptador de jogos para o servidor de torneios.
  * 
@@ -91,11 +91,24 @@ export interface GameAdapter {
   getCurrentPlayer(state: GameState): 'jogador1' | 'jogador2';
 }
 
+type GameRules = Pick<GameAdapter, 'createInitialState' | 'applyMove' | 'isValidMove'> & ThisType<GameAdapter>;
+
+/** Every game ends, names its winner and its current player the same way. */
+function defineAdapter(rules: GameRules): GameAdapter {
+  return {
+    ...rules,
+    isGameOver: state => state.estado !== 'a-jogar',
+    getWinner: state => state.estado === 'vitoria-jogador1' ? 'jogador1'
+      : state.estado === 'vitoria-jogador2' ? 'jogador2' : null,
+    getCurrentPlayer: state => state.jogadorAtual,
+  };
+}
+
 // ============================================================================
 // Adaptador para Gatos & Cães
 // ============================================================================
 
-const gatosCaesAdapter: GameAdapter = {
+const gatosCaesAdapter = defineAdapter({
   createInitialState(): GatosCaesState {
     return criarGatosCaes('dois-jogadores');
   },
@@ -122,27 +135,13 @@ const gatosCaesAdapter: GameAdapter = {
 
     return isJogadaValidaGatosCaes(gcState, pos);
   },
-
-  isGameOver(state: GameState): boolean {
-    return state.estado !== 'a-jogar';
-  },
-
-  getWinner(state: GameState): 'jogador1' | 'jogador2' | null {
-    if (state.estado === 'vitoria-jogador1') return 'jogador1';
-    if (state.estado === 'vitoria-jogador2') return 'jogador2';
-    return null;
-  },
-
-  getCurrentPlayer(state: GameState): 'jogador1' | 'jogador2' {
-    return state.jogadorAtual;
-  },
-};
+});
 
 // ============================================================================
 // Adaptador para Dominório
 // ============================================================================
 
-const dominorioAdapter: GameAdapter = {
+const dominorioAdapter = defineAdapter({
   createInitialState(): DominorioState {
     return criarDominorio('dois-jogadores');
   },
@@ -175,21 +174,7 @@ const dominorioAdapter: GameAdapter = {
 
     return isJogadaValidaDominorio(domState, domino);
   },
-
-  isGameOver(state: GameState): boolean {
-    return state.estado !== 'a-jogar';
-  },
-
-  getWinner(state: GameState): 'jogador1' | 'jogador2' | null {
-    if (state.estado === 'vitoria-jogador1') return 'jogador1';
-    if (state.estado === 'vitoria-jogador2') return 'jogador2';
-    return null;
-  },
-
-  getCurrentPlayer(state: GameState): 'jogador1' | 'jogador2' {
-    return state.jogadorAtual;
-  },
-};
+});
 
 // ============================================================================
 // Adaptador para Quelhas
@@ -286,7 +271,7 @@ function parseQuelhasMove(move: unknown): { kind: 'swap' } | { kind: 'segmento';
   return null;
 }
 
-const quelhasAdapter: GameAdapter = {
+const quelhasAdapter = defineAdapter({
   createInitialState(): QuelhasState {
     return criarQuelhas('dois-jogadores');
   },
@@ -316,26 +301,7 @@ const quelhasAdapter: GameAdapter = {
 
     return isSegmentoValidoQuelhas(qState, parsed.segmento);
   },
-
-  isGameOver(state: GameState): boolean {
-    return state.estado !== 'a-jogar';
-  },
-
-  getWinner(state: GameState): 'jogador1' | 'jogador2' | null {
-    const qState = state as QuelhasState;
-    if (qState.estado === 'vitoria-jogador1') return 'jogador1';
-    if (qState.estado === 'vitoria-jogador2') return 'jogador2';
-    return null;
-  },
-
-  getCurrentPlayer(state: GameState): 'jogador1' | 'jogador2' {
-    return state.jogadorAtual;
-  },
-};
-
-// ============================================================================
-// Adaptador para Produto
-// ============================================================================
+});
 
 // ============================================================================
 // Adaptador para Produto
@@ -389,7 +355,7 @@ function parseProdutoMove(move: unknown, state: ProdutoState): Array<{ pos: Prod
   return null;
 }
 
-const produtoAdapter: GameAdapter = {
+const produtoAdapter = defineAdapter({
   createInitialState(): ProdutoState {
     return criarProduto('dois-jogadores');
   },
@@ -441,25 +407,7 @@ const produtoAdapter: GameAdapter = {
 
     return true;
   },
-
-  isGameOver(state: GameState): boolean {
-    return state.estado !== 'a-jogar';
-  },
-
-  getWinner(state: GameState): 'jogador1' | 'jogador2' | null {
-    if (state.estado === 'vitoria-jogador1') return 'jogador1';
-    if (state.estado === 'vitoria-jogador2') return 'jogador2';
-    return null;
-  },
-
-  getCurrentPlayer(state: GameState): 'jogador1' | 'jogador2' {
-    return state.jogadorAtual;
-  },
-};
-
-// ============================================================================
-// Adaptador para Atari Go
-// ============================================================================
+});
 
 // ============================================================================
 // Adaptador para Atari Go
@@ -483,7 +431,7 @@ function parseAtariGoMove(move: unknown): AtariGoPosicao | null {
   return null;
 }
 
-const atariGoAdapter: GameAdapter = {
+const atariGoAdapter = defineAdapter({
   createInitialState(): AtariGoState {
     return criarAtariGo('dois-jogadores');
   },
@@ -507,25 +455,7 @@ const atariGoAdapter: GameAdapter = {
 
     return isJogadaValidaAtariGo(agState, parsed);
   },
-
-  isGameOver(state: GameState): boolean {
-    return state.estado !== 'a-jogar';
-  },
-
-  getWinner(state: GameState): 'jogador1' | 'jogador2' | null {
-    if (state.estado === 'vitoria-jogador1') return 'jogador1';
-    if (state.estado === 'vitoria-jogador2') return 'jogador2';
-    return null;
-  },
-
-  getCurrentPlayer(state: GameState): 'jogador1' | 'jogador2' {
-    return state.jogadorAtual;
-  },
-};
-
-// ============================================================================
-// Adaptador para Nex
-// ============================================================================
+});
 
 // ============================================================================
 // Adaptador para Nex
@@ -568,7 +498,7 @@ function parseNexMove(move: unknown): NexAcao | { type: 'nex_swap' | 'swap' } | 
   return null;
 }
 
-const nexAdapter: GameAdapter = {
+const nexAdapter = defineAdapter({
   createInitialState(): NexState {
     return criarNex('dois-jogadores');
   },
@@ -639,27 +569,13 @@ const nexAdapter: GameAdapter = {
 
     return false;
   },
-
-  isGameOver(state: GameState): boolean {
-    return state.estado !== 'a-jogar';
-  },
-
-  getWinner(state: GameState): 'jogador1' | 'jogador2' | null {
-    if (state.estado === 'vitoria-jogador1') return 'jogador1';
-    if (state.estado === 'vitoria-jogador2') return 'jogador2';
-    return null;
-  },
-
-  getCurrentPlayer(state: GameState): 'jogador1' | 'jogador2' {
-    return state.jogadorAtual;
-  },
-};
+});
 
 // ============================================================================
 // Mapa de adaptadores
 // ============================================================================
 
-const faiscaAdapter: GameAdapter = {
+const faiscaAdapter = defineAdapter({
   createInitialState: criarFaisca,
   applyMove(state, value) {
     const move = fromNetworkFaiscaMove(value);
@@ -671,13 +587,9 @@ const faiscaAdapter: GameAdapter = {
     const move = fromNetworkFaiscaMove(value);
     return move !== null && isFaiscaValida(state as FaiscaState, move);
   },
-  isGameOver: state => state.estado !== 'a-jogar',
-  getWinner: state => state.estado === 'vitoria-jogador1' ? 'jogador1'
-    : state.estado === 'vitoria-jogador2' ? 'jogador2' : null,
-  getCurrentPlayer: state => state.jogadorAtual,
-};
+});
 
-const yAdapter: GameAdapter = {
+const yAdapter = defineAdapter({
   createInitialState: criarY,
   applyMove(state, value) {
     const move = fromNetworkYMove(value);
@@ -686,11 +598,7 @@ const yAdapter: GameAdapter = {
     return next === state ? null : next;
   },
   isValidMove(state, value) { return this.applyMove(state, value) !== null; },
-  isGameOver: state => state.estado !== 'a-jogar',
-  getWinner: state => state.estado === 'vitoria-jogador1' ? 'jogador1'
-    : state.estado === 'vitoria-jogador2' ? 'jogador2' : null,
-  getCurrentPlayer: state => state.jogadorAtual,
-};
+});
 
 const adapters: Partial<Record<GameId, GameAdapter>> = {
   'gatos-caes': gatosCaesAdapter,
@@ -709,10 +617,6 @@ const adapters: Partial<Record<GameId, GameAdapter>> = {
 
 export function getGameAdapter(gameId: GameId): GameAdapter | null {
   return getGame(gameId)?.capabilities.includes('tournament') ? adapters[gameId] ?? null : null;
-}
-
-export function getSupportedGames(): GameId[] {
-  return GAME_IDS.filter(isGameSupported);
 }
 
 export function isGameSupported(gameId: GameId): boolean {

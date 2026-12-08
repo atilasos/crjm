@@ -39,8 +39,11 @@ import {
   type AIDifficulty,
   type AIMetrics,
 } from './ai';
-import { TutorHintCard } from './components/TutorHintCard';
-import { TopMovesRail } from './components/TopMovesRail';
+import { TutorHintCard } from '../../components/ai/TutorHintCard';
+import { TopMovesRail } from '../../components/ai/TopMovesRail';
+import { QuickReviewSection } from '../../components/game/QuickReviewSection';
+import { CriticalThreatCard } from '../../components/ai/CriticalThreatCard';
+import { startTutorRequest } from '../../components/game/tutor-request';
 import { searchBestMove } from './ai/engine';
 import { withTimeout } from '../../utils/withTimeout';
 
@@ -70,14 +73,8 @@ function formatSegmento(segmento: QuelhasState['jogadasValidas'][number]): strin
   return `L${segmento.inicio.linha + 1} C${segmento.inicio.coluna + 1}, ${segmento.orientacao}, ${segmento.comprimento} casas`;
 }
 
-function getThreatClasses(severity: 'low' | 'medium' | 'high'): string {
-  if (severity === 'high') {
-    return '[border-color:var(--perigo)] [background:color-mix(in_srgb,var(--perigo)_12%,var(--painel))] [color:var(--tinta)]';
-  }
-  if (severity === 'medium') {
-    return '[border-color:var(--ouro)] [background:color-mix(in_srgb,var(--ouro)_14%,var(--painel))] [color:var(--tinta)]';
-  }
-  return '[border-color:color-mix(in_srgb,var(--jogo-dominorio)_55%,var(--linha))] [background:color-mix(in_srgb,var(--jogo-dominorio)_10%,var(--painel))] [color:var(--tinta)]';
+function formatRailMove(move: QuelhasState['jogadasValidas'][number]): string {
+  return `L${move.inicio.linha + 1} C${move.inicio.coluna + 1} • ${move.orientacao} • ${move.comprimento}`;
 }
 
 export function QuelhasGame({ onVoltar }: QuelhasGameProps) {
@@ -87,8 +84,6 @@ export function QuelhasGame({ onVoltar }: QuelhasGameProps) {
     getDifficultyRecommendation,
     recordAdaptiveDecision,
     recordGameCompleted,
-    recordPatternProgress,
-    recordReviewCompleted,
     resetAdaptiveSession,
   } = useGamification();
   const [state, setState] = useState<QuelhasState>(() =>
@@ -237,7 +232,6 @@ export function QuelhasGame({ onVoltar }: QuelhasGameProps) {
       return;
     }
 
-    let cancelled = false;
     const adapter = tutorAdapterRef.current;
     const request: AIRequestV1<QuelhasState, QuelhasState['jogadasValidas'][number]> = {
       version: '1.0',
@@ -249,31 +243,19 @@ export function QuelhasGame({ onVoltar }: QuelhasGameProps) {
       locale: 'pt-PT',
     };
 
-    setTutorLoading(true);
-
-    void adapter
-      .compute(request)
-      .then((response) => {
-        if (cancelled) return;
+    return startTutorRequest({
+      compute: () => adapter.compute(request),
+      cancel: () => adapter.cancel(),
+      setLoading: setTutorLoading,
+      onResponse: (response) => {
         setTutorResponse(response);
         setTutorPosition(tutorTurn);
         setTutorHistory((prev) => [...prev.slice(-5), response]);
-      })
-      .catch((error) => {
-        if (!cancelled) {
-          console.error('[QuelhasGame] Tutor error:', error);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setTutorLoading(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-      adapter.cancel();
-    };
+      },
+      onError: (error) => {
+        console.error('[QuelhasGame] Tutor error:', error);
+      },
+    });
   }, [difficultyLevel, isVezDoHumano, tutorTurn]);
 
   // Mostrar anúncio de vencedor quando o jogo termina
@@ -631,6 +613,7 @@ export function QuelhasGame({ onVoltar }: QuelhasGameProps) {
                 <TutorContextBar items={buildTutorContextItems(tutorResponse)} />
                 <HintLegend showThreat={Boolean(criticalThreat)} showAlternative={false} />
                 <TutorHintCard
+                  game="quelhas"
                   insight={
                     tutorResponse?.explainText ||
                     'Compara segmentos de comprimentos diferentes e prevê quem ficará sem jogadas primeiro.'
@@ -641,61 +624,23 @@ export function QuelhasGame({ onVoltar }: QuelhasGameProps) {
                   isLoading={tutorLoading}
                 />
 
-                <TopMovesRail moves={tutorResponse?.topMoves ?? []} isLoading={tutorLoading} />
+                <TopMovesRail moves={tutorResponse?.topMoves ?? []} isLoading={tutorLoading} formatMove={formatRailMove} />
 
-                {criticalThreat && (
-                  <section
-                    className={`rounded-xl border px-4 py-3 text-sm ${getThreatClasses(criticalThreat.severity)}`}
-                  >
-                    <p className="font-semibold">{t("Ameaça crítica: ")}{t(criticalThreat.title)}</p>
-                    <p className="mt-1">{t(criticalThreat.description)}</p>
-                    {criticalThreat.counterMove && (
-                      <p className="mt-1 font-medium">{t("Resposta mínima: ")}{t(formatSegmento(criticalThreat.counterMove))}
-                      </p>
-                    )}
-                  </section>
-                )}
+                {criticalThreat && <CriticalThreatCard game="quelhas" threat={criticalThreat} formatMove={formatSegmento} />}
               </>}
             </ThinkingTutor>
           </div>
         )}
 
         {state.estado !== 'a-jogar' && quickReviewItems.length > 0 && (
-          <section className="order-7 lg:order-none rounded-xl border px-4 py-3 text-sm [background:var(--painel)] [border-color:color-mix(in_srgb,var(--sucesso)_45%,var(--linha))] [color:var(--tinta)]">
-            <div className="flex items-center justify-between gap-3">
-              <p className="font-semibold">{t("Revisão rápida pós-jogo")}</p>
-              <span className="rounded-full px-2 py-0.5 text-xs font-medium [background:color-mix(in_srgb,var(--sucesso)_15%,var(--painel))] [color:var(--sucesso)]">{t("2-4 min")}</span>
-            </div>
-            <p className="mt-1 [color:var(--tinta-suave)]">{t("Revê até 2 momentos e tenta repetir a alternativa mais segura.")}</p>
-            <p className="mt-2 rounded-lg px-3 py-2 font-medium [background:color-mix(in_srgb,var(--sucesso)_12%,var(--painel))]">{t("Cartão descoberto: ")}{t(reviewPattern.title)} — {t(reviewPattern.description)}
-            </p>
-            <div className="mt-2 space-y-2">
-              {quickReviewItems.map((item) => (
-                <div
-                  key={item.title}
-                  className="rounded-lg border px-3 py-2 [border-color:var(--linha)] [background:var(--fundo)]"
-                >
-                  <p className="font-medium [color:var(--tinta)]">{t(item.title)}</p>
-                  <p className="mt-1 [color:var(--tinta-suave)]">{t(item.insight)}</p>
-                </div>
-              ))}
-            </div>
-            <button
-              type="button"
-              disabled={reviewRewarded}
-              onClick={() => {
-                if (reviewRewarded) return;
-                recordReviewCompleted('quelhas');
-                recordPatternProgress({
-                  gameId: 'quelhas', patternId: reviewPattern.id, evidence: 'seen', contextId: `review-${Date.now()}`,
-                });
-                setReviewRewarded(true);
-              }}
-              className="mt-3 rounded-lg px-3 py-2 text-sm font-semibold text-white transition-[filter] [background:var(--sucesso)] hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {t(reviewRewarded ? 'Revisão registada' : 'Marcar revisão concluída (+10 XP)')}
-            </button>
-          </section>
+          <QuickReviewSection
+            gameId="quelhas"
+            description="Revê até 2 momentos e tenta repetir a alternativa mais segura."
+            items={quickReviewItems}
+            pattern={reviewPattern}
+            rewarded={reviewRewarded}
+            onRewarded={() => setReviewRewarded(true)}
+          />
         )}
       </div>
 

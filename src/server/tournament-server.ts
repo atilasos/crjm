@@ -1315,6 +1315,12 @@ async function handleHttpRequest(req: Request): Promise<Response> {
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
   };
 
+  const isAdmin = () => isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader);
+  const unauthorizedJson = () =>
+    Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
+  const unauthorizedPage = () =>
+    new Response('Admin authentication required', { status: 401, headers: adminChallengeHeaders(corsHeaders) });
+
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
@@ -1341,12 +1347,7 @@ async function handleHttpRequest(req: Request): Promise<Response> {
 
   // Admin page
   if (url.pathname === '/' || url.pathname === '/admin') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return new Response('Admin authentication required', {
-        status: 401,
-        headers: adminChallengeHeaders(corsHeaders),
-      });
-    }
+    if (!isAdmin()) return unauthorizedPage();
 
     const headers = new Headers({
       'Content-Type': 'text/html; charset=utf-8',
@@ -1361,12 +1362,7 @@ async function handleHttpRequest(req: Request): Promise<Response> {
 
   // Admin spectator page
   if (url.pathname === '/admin/spectator') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return new Response('Admin authentication required', {
-        status: 401,
-        headers: adminChallengeHeaders(corsHeaders),
-      });
-    }
+    if (!isAdmin()) return unauthorizedPage();
 
     try {
       const distPath = './dist/admin/spectator.html';
@@ -1393,9 +1389,7 @@ async function handleHttpRequest(req: Request): Promise<Response> {
 
   // Listar torneios
   if (url.pathname === '/api/tournaments') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
+    if (!isAdmin()) return unauthorizedJson();
 
     return Response.json(
       Array.from(tournaments.entries()).map(([gameId, t]) => ({
@@ -1420,9 +1414,7 @@ async function handleHttpRequest(req: Request): Promise<Response> {
 
   // Iniciar torneio (requer admin key)
   if (url.pathname.startsWith('/api/tournaments/') && url.pathname.endsWith('/start') && req.method === 'POST') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
+    if (!isAdmin()) return unauthorizedJson();
 
     const gameId = url.pathname.split('/')[3] as GameId;
     const tournament = tournaments.get(gameId);
@@ -1461,9 +1453,7 @@ async function handleHttpRequest(req: Request): Promise<Response> {
 
   // Reset torneio (requer admin key)
   if (url.pathname.startsWith('/api/tournaments/') && url.pathname.endsWith('/reset') && req.method === 'POST') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
+    if (!isAdmin()) return unauthorizedJson();
 
     const gameId = url.pathname.split('/')[3] as GameId;
     tournaments.delete(gameId);
@@ -1480,9 +1470,7 @@ async function handleHttpRequest(req: Request): Promise<Response> {
   // POST /api/tournaments/:gameId/players/:playerId/eliminate
   const eliminateMatch = url.pathname.match(/^\/api\/tournaments\/([^/]+)\/players\/([^/]+)\/eliminate$/);
   if (eliminateMatch && req.method === 'POST') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
+    if (!isAdmin()) return unauthorizedJson();
 
     const gameId = eliminateMatch[1] as GameId;
     const playerId = requiredRouteCapture(eliminateMatch, 2);
@@ -1542,9 +1530,7 @@ async function handleHttpRequest(req: Request): Promise<Response> {
   // POST /api/tournaments/:gameId/players/:playerId/suspend
   const suspendMatch = url.pathname.match(/^\/api\/tournaments\/([^/]+)\/players\/([^/]+)\/suspend$/);
   if (suspendMatch && req.method === 'POST') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
+    if (!isAdmin()) return unauthorizedJson();
 
     const gameId = suspendMatch[1] as GameId;
     const playerId = requiredRouteCapture(suspendMatch, 2);
@@ -1607,9 +1593,7 @@ async function handleHttpRequest(req: Request): Promise<Response> {
   // GET /api/tournaments/:gameId/players/:playerId/code
   const codeMatch = url.pathname.match(/^\/api\/tournaments\/([^/]+)\/players\/([^/]+)\/code$/);
   if (codeMatch && req.method === 'GET') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
+    if (!isAdmin()) return unauthorizedJson();
 
     const gameId = codeMatch[1] as GameId;
     const playerId = requiredRouteCapture(codeMatch, 2);
@@ -1636,9 +1620,7 @@ async function handleHttpRequest(req: Request): Promise<Response> {
   // GET /api/tournaments/:gameId/export
   const exportMatch = url.pathname.match(/^\/api\/tournaments\/([^/]+)\/export$/);
   if (exportMatch && req.method === 'GET') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
+    if (!isAdmin()) return unauthorizedJson();
 
     const gameId = exportMatch[1] as GameId;
     const tournament = tournaments.get(gameId);
@@ -1667,9 +1649,7 @@ async function handleHttpRequest(req: Request): Promise<Response> {
   // POST /api/tournaments/:gameId/import
   const importMatch = url.pathname.match(/^\/api\/tournaments\/([^/]+)\/import$/);
   if (importMatch && req.method === 'POST') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
+    if (!isAdmin()) return unauthorizedJson();
 
     const gameId = importMatch[1] as GameId;
 
@@ -1752,9 +1732,7 @@ async function handleHttpRequest(req: Request): Promise<Response> {
   // POST /api/tournaments/:gameId/create-with-players
   const createWithPlayersMatch = url.pathname.match(/^\/api\/tournaments\/([^/]+)\/create-with-players$/);
   if (createWithPlayersMatch && req.method === 'POST') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
+    if (!isAdmin()) return unauthorizedJson();
 
     const gameId = createWithPlayersMatch[1] as GameId;
 
@@ -1828,9 +1806,7 @@ async function handleHttpRequest(req: Request): Promise<Response> {
 
   // Logs
   if (url.pathname === '/api/logs') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
+    if (!isAdmin()) return unauthorizedJson();
 
     return Response.json(eventLog, { headers: corsHeaders });
   }
@@ -1839,9 +1815,7 @@ async function handleHttpRequest(req: Request): Promise<Response> {
   // POST /api/tournaments/:gameId/matches/:matchId/restart-game
   const restartGameMatch = url.pathname.match(/^\/api\/tournaments\/([^/]+)\/matches\/([^/]+)\/restart-game$/);
   if (restartGameMatch && req.method === 'POST') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
+    if (!isAdmin()) return unauthorizedJson();
 
     const gameId = restartGameMatch[1] as GameId;
     const matchId = requiredRouteCapture(restartGameMatch, 2);
@@ -1903,9 +1877,7 @@ async function handleHttpRequest(req: Request): Promise<Response> {
   // POST /api/tournaments/:gameId/matches/:matchId/restart-match
   const restartMatchPattern = url.pathname.match(/^\/api\/tournaments\/([^/]+)\/matches\/([^/]+)\/restart-match$/);
   if (restartMatchPattern && req.method === 'POST') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
+    if (!isAdmin()) return unauthorizedJson();
 
     const gameId = restartMatchPattern[1] as GameId;
     const matchId = requiredRouteCapture(restartMatchPattern, 2);
@@ -1969,9 +1941,7 @@ async function handleHttpRequest(req: Request): Promise<Response> {
 
   // Listar turmas (requer admin key)
   if (url.pathname === '/api/classes' && req.method === 'GET') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
+    if (!isAdmin()) return unauthorizedJson();
 
     return Response.json({ classes: classStore.listClasses() }, { headers: corsHeaders });
   }
@@ -1979,9 +1949,7 @@ async function handleHttpRequest(req: Request): Promise<Response> {
   // Criar turma (requer admin key)
   // POST /api/classes  body: { name: string, students: string[] }
   if (url.pathname === '/api/classes' && req.method === 'POST') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
+    if (!isAdmin()) return unauthorizedJson();
 
     try {
       const body = await req.json() as { name?: unknown; students?: unknown };
@@ -2014,9 +1982,7 @@ async function handleHttpRequest(req: Request): Promise<Response> {
   // DELETE /api/classes/:id
   const deleteClassMatch = url.pathname.match(/^\/api\/classes\/([^/]+)$/);
   if (deleteClassMatch && req.method === 'DELETE') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
+    if (!isAdmin()) return unauthorizedJson();
 
     const classId = requiredRouteCapture(deleteClassMatch, 1);
     const removed = classStore.deleteClass(classId);
@@ -2033,9 +1999,7 @@ async function handleHttpRequest(req: Request): Promise<Response> {
   // POST /api/classes/:id/students  body: { names: string[] }
   const addStudentsMatch = url.pathname.match(/^\/api\/classes\/([^/]+)\/students$/);
   if (addStudentsMatch && req.method === 'POST') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
+    if (!isAdmin()) return unauthorizedJson();
 
     const classId = requiredRouteCapture(addStudentsMatch, 1);
 
@@ -2069,9 +2033,7 @@ async function handleHttpRequest(req: Request): Promise<Response> {
   // DELETE /api/classes/:id/students/:studentId
   const removeStudentMatch = url.pathname.match(/^\/api\/classes\/([^/]+)\/students\/([^/]+)$/);
   if (removeStudentMatch && req.method === 'DELETE') {
-    if (!isAdminAuthorized(authHeader, ADMIN_KEY, cookieHeader)) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: adminChallengeHeaders(corsHeaders) });
-    }
+    if (!isAdmin()) return unauthorizedJson();
 
     const classId = requiredRouteCapture(removeStudentMatch, 1);
     const studentId = requiredRouteCapture(removeStudentMatch, 2);

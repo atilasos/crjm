@@ -38,8 +38,11 @@ import { withTimeout } from '../../utils/withTimeout';
 import type { NexAiAction } from './ai/types';
 import { NexV1Adapter, mapLevelToNexDifficulty } from './ai/v1-adapter';
 import { buildQuickReviewItems } from './ai/pedagogy-mvp';
-import { TutorHintCard } from './components/TutorHintCard';
-import { TopMovesRail } from './components/TopMovesRail';
+import { TutorHintCard } from '../../components/ai/TutorHintCard';
+import { TopMovesRail } from '../../components/ai/TopMovesRail';
+import { QuickReviewSection } from '../../components/game/QuickReviewSection';
+import { CriticalThreatCard } from '../../components/ai/CriticalThreatCard';
+import { startTutorRequest } from '../../components/game/tutor-request';
 
 interface NexGameProps {
   onVoltar: () => void;
@@ -67,6 +70,15 @@ function formatAction(action: NexAiAction): string {
     return `substituir ${formatPos(action.n1)} + ${formatPos(action.n2)} / ${formatPos(action.sacrifice)}`;
   }
   return `colocar própria em ${formatPos(action.own)} e neutra em ${formatPos(action.neutral)}`;
+}
+
+function formatRailMove(move: NexAiAction): string {
+  if (move.type === 'swap') return 'Fazer swap';
+  if (move.type === 'recusar_swap') return 'Recusar swap';
+  if (move.type === 'substituir') {
+    return `Substituir ${formatPos(move.n1)} + ${formatPos(move.n2)} / ${formatPos(move.sacrifice)}`;
+  }
+  return `Própria ${formatPos(move.own)} + neutra ${formatPos(move.neutral)}`;
 }
 
 function sameNexAction(a: NexAiAction, b: NexAiAction): boolean {
@@ -112,16 +124,6 @@ function getSuggestedAction(
   return 'Se estiveres indeciso, testa primeiro a ação destacada e verifica quem fica com a rota mais curta depois dela.';
 }
 
-function getThreatClasses(severity: 'low' | 'medium' | 'high'): string {
-  if (severity === 'high') {
-    return '[border-color:color-mix(in_srgb,var(--perigo)_45%,var(--linha))] [background:color-mix(in_srgb,var(--perigo)_12%,var(--painel))] [color:var(--tinta)]';
-  }
-  if (severity === 'medium') {
-    return '[border-color:color-mix(in_srgb,var(--ouro)_55%,var(--linha))] [background:color-mix(in_srgb,var(--ouro)_14%,var(--painel))] [color:var(--tinta)]';
-  }
-  return '[border-color:var(--linha)] [background:var(--painel)] [color:var(--tinta)]';
-}
-
 function actionTouchesPos(action: NexAiAction | undefined | null, pos: Posicao): boolean {
   if (!action) return false;
   if (action.type === 'swap' || action.type === 'recusar_swap') return false;
@@ -142,8 +144,6 @@ export function NexGame({ onVoltar }: NexGameProps) {
     getDifficultyRecommendation,
     recordAdaptiveDecision,
     recordGameCompleted,
-    recordPatternProgress,
-    recordReviewCompleted,
     resetAdaptiveSession,
   } = useGamification();
   const [state, setState] = useState<NexState>(() =>
@@ -297,7 +297,6 @@ export function NexGame({ onVoltar }: NexGameProps) {
       return;
     }
 
-    let cancelled = false;
     const adapter = tutorAdapterRef.current;
     const request: AIRequestV1<NexState, NexAiAction> = {
       version: '1.0',
@@ -309,32 +308,19 @@ export function NexGame({ onVoltar }: NexGameProps) {
       locale: 'pt-PT',
     };
 
-    setTutorLoading(true);
-
-    void adapter
-      .compute(request)
-      .then((response) => {
-        if (!cancelled) {
-          setTutorResponse(response);
-          setTutorPosition(tutorTurn);
-          setTutorHistory((prev) => [...prev, response]);
-        }
-      })
-      .catch((error) => {
-        if (!cancelled) {
-          console.error('[NexGame] Tutor error:', error);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setTutorLoading(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-      adapter.cancel();
-    };
+    return startTutorRequest({
+      compute: () => adapter.compute(request),
+      cancel: () => adapter.cancel(),
+      setLoading: setTutorLoading,
+      onResponse: (response) => {
+        setTutorResponse(response);
+        setTutorPosition(tutorTurn);
+        setTutorHistory((prev) => [...prev, response]);
+      },
+      onError: (error) => {
+        console.error('[NexGame] Tutor error:', error);
+      },
+    });
   }, [difficultyLevel, humanPlayer, tutorTurn]);
 
   // Mostrar anúncio de vencedor quando o jogo termina
@@ -704,6 +690,7 @@ export function NexGame({ onVoltar }: NexGameProps) {
                 <TutorContextBar items={buildTutorContextItems(tutorResponse)} />
                 <HintLegend showThreat={Boolean(criticalThreat)} showAlternative />
                 <TutorHintCard
+                  game="nex"
                   insight={
                     tutorResponse?.explainText ??
                     'Compara a tua distância de ligação com a do adversário e usa a neutra como bloqueio ativo.'
@@ -713,16 +700,8 @@ export function NexGame({ onVoltar }: NexGameProps) {
                   errorCode={tutorResponse?.pedagogy?.errorCode}
                   isLoading={tutorLoading}
                 />
-                <TopMovesRail moves={tutorResponse?.topMoves ?? []} isLoading={tutorLoading} />
-                {criticalThreat && (
-                  <section className={`rounded-xl border px-4 py-3 text-sm ${getThreatClasses(criticalThreat.severity)}`}>
-                    <p className="font-semibold">{t("Ameaça crítica: ")}{t(criticalThreat.title)}</p>
-                    <p className="mt-1">{t(criticalThreat.description)}</p>
-                    {criticalThreat.counterMove && (
-                      <p className="mt-1 font-medium">{t("Resposta mínima: ")}{t(formatAction(criticalThreat.counterMove))}</p>
-                    )}
-                  </section>
-                )}
+                <TopMovesRail moves={tutorResponse?.topMoves ?? []} isLoading={tutorLoading} formatMove={formatRailMove} />
+                {criticalThreat && <CriticalThreatCard game="nex" threat={criticalThreat} formatMove={formatAction} />}
               </>}
             </ThinkingTutor>
           </div>
@@ -1006,41 +985,14 @@ export function NexGame({ onVoltar }: NexGameProps) {
         </div>
 
         {state.estado !== 'a-jogar' && quickReviewItems.length > 0 && (
-          <section className="order-8 lg:order-none rounded-xl border [border-color:color-mix(in_srgb,var(--sucesso)_40%,var(--linha))] [background:color-mix(in_srgb,var(--sucesso)_10%,var(--painel))] px-4 py-3 text-sm [color:var(--tinta)]">
-            <div className="flex items-center justify-between gap-3">
-              <p className="font-semibold">{t("Revisão rápida pós-jogo")}</p>
-              <span className="rounded-full [background:color-mix(in_srgb,var(--sucesso)_18%,var(--painel))] px-2 py-0.5 text-xs font-medium [color:var(--tinta)]">{t("2-4 min")}</span>
-            </div>
-            <p className="mt-1 [color:var(--tinta-suave)]">{t("Revê até 2 momentos e confirma onde podias encurtar a tua ligação ou bloquear melhor a do adversário.")}</p>
-            <p className="mt-2 rounded-lg [background:color-mix(in_srgb,var(--sucesso)_16%,var(--painel))] px-3 py-2 font-medium">{t("Cartão descoberto: ")}{t(reviewPattern.title)} — {t(reviewPattern.description)}
-            </p>
-            <div className="mt-2 space-y-2">
-              {quickReviewItems.map((item) => (
-                <div
-                  key={item.title}
-                  className="rounded-lg border [border-color:var(--linha)] [background:var(--painel)] px-3 py-2"
-                >
-                  <p className="font-medium [color:var(--tinta)]">{t(item.title)}</p>
-                  <p className="mt-1 [color:var(--tinta-suave)]">{t(item.insight)}</p>
-                </div>
-              ))}
-            </div>
-            <button
-              type="button"
-              disabled={reviewRewarded}
-              onClick={() => {
-                if (reviewRewarded) return;
-                recordReviewCompleted('nex');
-                recordPatternProgress({
-                  gameId: 'nex', patternId: reviewPattern.id, evidence: 'seen', contextId: `review-${Date.now()}`,
-                });
-                setReviewRewarded(true);
-              }}
-              className="mt-3 rounded-lg [background:var(--sucesso)] px-3 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {t(reviewRewarded ? 'Revisão registada' : 'Marcar revisão concluída (+10 XP)')}
-            </button>
-          </section>
+          <QuickReviewSection
+            gameId="nex"
+            description="Revê até 2 momentos e confirma onde podias encurtar a tua ligação ou bloquear melhor a do adversário."
+            items={quickReviewItems}
+            pattern={reviewPattern}
+            rewarded={reviewRewarded}
+            onRewarded={() => setReviewRewarded(true)}
+          />
         )}
       </div>
 

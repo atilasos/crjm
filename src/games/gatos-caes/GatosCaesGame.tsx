@@ -29,8 +29,11 @@ import {
   GatosCaesV1Adapter,
   buildQuickReviewItems,
 } from './ai';
-import { TutorHintCard } from './components/TutorHintCard';
-import { TopMovesRail } from './components/TopMovesRail';
+import { TutorHintCard } from '../../components/ai/TutorHintCard';
+import { TopMovesRail } from '../../components/ai/TopMovesRail';
+import { QuickReviewSection } from '../../components/game/QuickReviewSection';
+import { CriticalThreatCard } from '../../components/ai/CriticalThreatCard';
+import { startTutorRequest } from '../../components/game/tutor-request';
 
 interface GatosCaesGameProps {
   onVoltar: () => void;
@@ -70,16 +73,6 @@ function getSuggestedAction(
     : 'Escolhe a casa que te deixe mais espaço livre à volta e pelo menos uma resposta clara a seguir.';
 }
 
-function getThreatClasses(severity: 'low' | 'medium' | 'high'): string {
-  if (severity === 'high') {
-    return '[border-color:color-mix(in_srgb,#E05252_50%,var(--linha))] [background:color-mix(in_srgb,#E05252_12%,var(--painel))] [color:var(--tinta)]';
-  }
-  if (severity === 'medium') {
-    return '[border-color:color-mix(in_srgb,var(--ouro)_55%,var(--linha))] [background:color-mix(in_srgb,var(--ouro)_12%,var(--painel))] [color:var(--tinta)]';
-  }
-  return '[border-color:color-mix(in_srgb,var(--jogo-dominorio)_45%,var(--linha))] [background:color-mix(in_srgb,var(--jogo-dominorio)_10%,var(--painel))] [color:var(--tinta)]';
-}
-
 export function GatosCaesGame({ onVoltar }: GatosCaesGameProps) {
   const { t } = useTranslation();
   const {
@@ -87,8 +80,6 @@ export function GatosCaesGame({ onVoltar }: GatosCaesGameProps) {
     getDifficultyRecommendation,
     recordAdaptiveDecision,
     recordGameCompleted,
-    recordPatternProgress,
-    recordReviewCompleted,
     resetAdaptiveSession,
   } = useGamification();
   const [state, setState] = useState<GatosCaesState>(() =>
@@ -184,7 +175,6 @@ export function GatosCaesGame({ onVoltar }: GatosCaesGameProps) {
       return;
     }
 
-    let cancelled = false;
     const request: AIRequestV1<GatosCaesState, Posicao> = {
       version: '1.0',
       requestId: `gatos-tutor-${Date.now()}`,
@@ -195,31 +185,19 @@ export function GatosCaesGame({ onVoltar }: GatosCaesGameProps) {
       locale: 'pt-PT',
     };
 
-    setTutorLoading(true);
-
-    void tutorAdapterRef.current
-      .compute(request)
-      .then((response) => {
-        if (cancelled) return;
+    return startTutorRequest({
+      compute: () => tutorAdapterRef.current!.compute(request),
+      cancel: () => tutorAdapterRef.current?.cancel(),
+      setLoading: setTutorLoading,
+      onResponse: (response) => {
         setTutorResponse(response);
         setTutorPosition(tutorTurn);
         setTutorHistory((prev) => [...prev.slice(-5), response]);
-      })
-      .catch((error) => {
-        if (!cancelled) {
-          console.error('[GatosCaes] Tutor error:', error);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setTutorLoading(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-      tutorAdapterRef.current?.cancel();
-    };
+      },
+      onError: (error) => {
+        console.error('[GatosCaes] Tutor error:', error);
+      },
+    });
   }, [aiThinking, difficulty, isVezDoHumano, state]);
 
   // Mostrar anúncio de vencedor quando o jogo termina
@@ -462,6 +440,7 @@ export function GatosCaesGame({ onVoltar }: GatosCaesGameProps) {
                 <TutorContextBar items={buildTutorContextItems(tutorResponse)} />
                 <HintLegend showThreat={Boolean(criticalThreat)} showAlternative={false} />
                 <TutorHintCard
+                  game="gatos-caes"
                   insight={
                     tutorResponse?.explainText ||
                     'Procura uma casa que te deixe várias respostas simples para o turno seguinte.'
@@ -472,61 +451,23 @@ export function GatosCaesGame({ onVoltar }: GatosCaesGameProps) {
                   isLoading={tutorLoading}
                 />
 
-                <TopMovesRail moves={tutorResponse?.topMoves ?? []} isLoading={tutorLoading} />
+                <TopMovesRail moves={tutorResponse?.topMoves ?? []} isLoading={tutorLoading} formatMove={formatMove} tone="tinta" />
 
-                {criticalThreat && (
-                  <section
-                    className={`rounded-xl border px-4 py-3 text-sm ${getThreatClasses(criticalThreat.severity)}`}
-                  >
-                    <p className="font-semibold">{t("Atenção: ")}{t(criticalThreat.title)}</p>
-                    <p className="mt-1">{t(criticalThreat.description)}</p>
-                    {criticalThreat.counterMove && (
-                      <p className="mt-1 font-medium">{t("Resposta mínima: ")}{t(formatMove(criticalThreat.counterMove))}
-                      </p>
-                    )}
-                  </section>
-                )}
+                {criticalThreat && <CriticalThreatCard game="gatos-caes" threat={criticalThreat} formatMove={formatMove} softLabel />}
               </>}
             </ThinkingTutor>
           </div>
         )}
 
         {state.estado !== 'a-jogar' && quickReviewItems.length > 0 && (
-          <section className="order-4 rounded-xl border [border-color:var(--linha)] [background:var(--painel)] px-4 py-3 text-sm [color:var(--tinta)]">
-            <div className="flex items-center justify-between gap-3">
-              <p className="font-semibold">{t("Revisão rápida pós-jogo")}</p>
-              <span className="rounded-full [background:color-mix(in_srgb,var(--ouro)_18%,transparent)] px-2 py-0.5 text-xs font-medium [color:var(--tinta)]">{t("2-3 min")}</span>
-            </div>
-            <p className="mt-1 [color:var(--tinta-suave)]">{t("Revê os momentos em que perdeste mais espaço e experimenta a alternativa sugerida.")}</p>
-            <p className="mt-2 rounded-lg border [border-color:color-mix(in_srgb,var(--ouro)_45%,var(--linha))] [background:color-mix(in_srgb,var(--ouro)_12%,var(--painel))] px-3 py-2 font-medium">{t("Cartão descoberto: ")}{t(reviewPattern.title)} — {t(reviewPattern.description)}
-            </p>
-            <div className="mt-2 space-y-2">
-              {quickReviewItems.map((item) => (
-                <div
-                  key={item.title}
-                  className="rounded-lg border [border-color:var(--linha)] [background:color-mix(in_srgb,var(--tinta)_4%,var(--painel))] px-3 py-2"
-                >
-                  <p className="font-medium [color:var(--tinta)]">{t(item.title)}</p>
-                  <p className="mt-1 [color:var(--tinta-suave)]">{t(item.insight)}</p>
-                </div>
-              ))}
-            </div>
-            <button
-              type="button"
-              disabled={reviewRewarded}
-              onClick={() => {
-                if (reviewRewarded) return;
-                recordReviewCompleted('gatos-caes');
-                recordPatternProgress({
-                  gameId: 'gatos-caes', patternId: reviewPattern.id, evidence: 'seen', contextId: `review-${Date.now()}`,
-                });
-                setReviewRewarded(true);
-              }}
-              className="mt-3 rounded-lg [background:var(--tinta)] px-3 py-2 text-sm font-semibold [color:var(--fundo)] transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {t(reviewRewarded ? 'Revisão registada' : 'Marcar revisão concluída (+10 XP)')}
-            </button>
-          </section>
+          <QuickReviewSection
+            gameId="gatos-caes"
+            description="Revê os momentos em que perdeste mais espaço e experimenta a alternativa sugerida."
+            items={quickReviewItems}
+            pattern={reviewPattern}
+            rewarded={reviewRewarded}
+            onRewarded={() => setReviewRewarded(true)}
+          />
         )}
       </div>
 

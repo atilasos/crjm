@@ -1,9 +1,7 @@
-import { criarEstadoInicial as criarY, aplicarJogada as aplicarY, getJogadasValidas as getYMoves } from '../games/y/logic';
-import type { YState } from '../games/y/types';
-import { fromNetworkYMove } from './game-protocol';
-import { criarEstadoInicial as criarFaisca, colocarPeca as colocarFaisca, getJogadasValidas as getFaiscaMoves } from '../games/faisca/logic';
+import { aplicarJogada as aplicarY, getJogadasValidas as getYMoves } from '../games/y/logic';
+import { colocarPeca as colocarFaisca, getJogadasValidas as getFaiscaMoves } from '../games/faisca/logic';
 import type { FaiscaState } from '../games/faisca/types';
-import { fromNetworkFaiscaMove } from './game-protocol';
+import { applyGameMove, createGameState as createAdapterGameState, type GameState } from '../server/game-adapter';
 /**
  * Cliente mock para testar a UI de campeonato sem servidor real.
  * 
@@ -37,41 +35,24 @@ import type {
 
 import { toNetworkGameState } from './game-protocol';
 
-// Importar lógica dos jogos
-import { criarEstadoInicial as criarGatosCaes, colocarPeca as colocarGatosCaes, jogadaComputador as iaGatosCaes } from '../games/gatos-caes/logic';
-import { criarEstadoInicial as criarDominorio, colocarDomino as colocarDominorio, jogadaComputador as iaDominorio } from '../games/dominorio/logic';
+// Importar lógica dos jogos (bots)
+import { jogadaComputador as iaGatosCaes } from '../games/gatos-caes/logic';
+import { jogadaComputador as iaDominorio } from '../games/dominorio/logic';
 import {
-  criarEstadoInicial as criarQuelhas,
-  colocarSegmento as colocarQuelhasSegmento,
-  isSegmentoValido as isSegmentoValidoQuelhas,
   trocarOrientacoes as trocarOrientacoesQuelhas,
   decidirTrocaComputador as decidirTrocaQuelhas,
   jogadaComputador as iaQuelhas,
 } from '../games/quelhas/logic';
-import {
-  criarEstadoInicial as criarProduto,
-  colocarPeca as colocarProdutoPeca,
-  jogadaComputador as iaProduto,
-} from '../games/produto/logic';
-import {
-  criarEstadoInicial as criarAtariGo,
-  colocarPedra as colocarAtariGoPedra,
-  isJogadaValida as isJogadaValidaAtariGo,
-  jogadaComputador as iaAtariGo,
-} from '../games/atari-go/logic';
-import {
-  criarEstadoInicial as criarNex,
-  executarAcao as executarNexAcao,
-  executarSwap as executarNexSwap,
-  jogadaComputador as iaNex,
-} from '../games/nex/logic';
+import { jogadaComputador as iaProduto } from '../games/produto/logic';
+import { jogadaComputador as iaAtariGo } from '../games/atari-go/logic';
+import { jogadaComputador as iaNex } from '../games/nex/logic';
 
-import type { GatosCaesState, Posicao as GatosCaesPosicao } from '../games/gatos-caes/types';
-import type { DominorioState, Domino } from '../games/dominorio/types';
-import type { QuelhasState, Segmento as QuelhasSegmento } from '../games/quelhas/types';
-import type { ProdutoState, Posicao as ProdutoPosicao } from '../games/produto/types';
-import type { AtariGoState, Posicao as AtariGoPosicao } from '../games/atari-go/types';
-import type { NexState, Acao as NexAcao } from '../games/nex/types';
+import type { GatosCaesState } from '../games/gatos-caes/types';
+import type { DominorioState } from '../games/dominorio/types';
+import type { QuelhasState } from '../games/quelhas/types';
+import type { ProdutoState } from '../games/produto/types';
+import type { AtariGoState } from '../games/atari-go/types';
+import type { NexState } from '../games/nex/types';
 
 // Nomes fictícios para bots
 const BOT_NAMES = [
@@ -93,7 +74,6 @@ function generateId(): string {
   return Math.random().toString(36).substring(2, 10);
 }
 
-type GameState = YState | FaiscaState | GatosCaesState | DominorioState | QuelhasState | ProdutoState | AtariGoState | NexState;
 
 // Internal match tracking (includes game number etc.)
 interface InternalMatch extends Match {
@@ -745,117 +725,15 @@ export class TournamentClientMock implements TournamentClient {
   // ============================================================================
 
   private createGameState(gameId: GameId): GameState {
-    switch (gameId) {
-      case 'gatos-caes':
-        return criarGatosCaes('dois-jogadores');
-      case 'dominorio':
-        return criarDominorio('dois-jogadores');
-      case 'quelhas':
-        return criarQuelhas('dois-jogadores');
-      case 'produto':
-        return criarProduto('dois-jogadores');
-      case 'atari-go':
-        return criarAtariGo('dois-jogadores');
-      case 'y':
-        return criarY();
-      case 'faisca':
-        return criarFaisca();
-      case 'nex':
-        return criarNex('dois-jogadores');
-      default:
-        throw new Error(`Unsupported tournament game: ${gameId}`);
-    }
+    const state = createAdapterGameState(gameId);
+    if (!state) throw new Error(`Unsupported tournament game: ${gameId}`);
+    return state;
   }
 
+  /** Same validation as the real server (src/server/game-adapter). */
   private applyMove(gameId: GameId, state: GameState, move: unknown): GameState | null {
     try {
-      switch (gameId) {
-        case 'gatos-caes': {
-          const pos = move as GatosCaesPosicao;
-          const gcState = state as GatosCaesState;
-          // Verifica se é válida
-          if (!gcState.jogadasValidas.some(j => j.linha === pos.linha && j.coluna === pos.coluna)) {
-            return null;
-          }
-          return colocarGatosCaes(gcState, pos);
-        }
-        case 'dominorio': {
-          const domino = move as Domino;
-          const domState = state as DominorioState;
-          // Verifica se o dominó é uma jogada válida
-          const isValid = domState.jogadasValidas.some(d =>
-            d.pos1.linha === domino.pos1.linha &&
-            d.pos1.coluna === domino.pos1.coluna &&
-            d.pos2.linha === domino.pos2.linha &&
-            d.pos2.coluna === domino.pos2.coluna
-          );
-          if (!isValid) return null;
-          return colocarDominorio(domState, domino);
-        }
-        case 'quelhas': {
-          const qState = state as QuelhasState;
-          const anyMove = move as any;
-          if (anyMove && typeof anyMove === 'object' && anyMove.swap === true) {
-            if (!qState.trocaDisponivel || qState.estado !== 'a-jogar') return null;
-            const next = trocarOrientacoesQuelhas(qState);
-            return next === qState ? null : next;
-          }
-
-          const segmento = move as QuelhasSegmento;
-          if (
-            !segmento ||
-            !segmento.inicio ||
-            typeof segmento.inicio.linha !== 'number' ||
-            typeof segmento.inicio.coluna !== 'number' ||
-            typeof segmento.comprimento !== 'number' ||
-            (segmento.orientacao !== 'vertical' && segmento.orientacao !== 'horizontal')
-          ) {
-            return null;
-          }
-          if (!isSegmentoValidoQuelhas(qState, segmento)) return null;
-          return colocarQuelhasSegmento(qState, segmento);
-        }
-        case 'produto': {
-          const pState = state as ProdutoState;
-          const anyMove = move as any;
-          const pPos = anyMove?.pos || { q: anyMove?.q, r: anyMove?.r };
-          const pCor = anyMove?.cor;
-          if (!pPos || typeof pPos.q !== 'number' || typeof pPos.r !== 'number') return null;
-          if (pCor !== 'preta' && pCor !== 'branca') return null;
-          if (pState.tabuleiro[`${pPos.q},${pPos.r}`] !== 'vazia') return null;
-          return colocarProdutoPeca(pState, pPos, pCor);
-        }
-        case 'atari-go': {
-          const agState = state as AtariGoState;
-          const pos = move as AtariGoPosicao;
-          if (!isJogadaValidaAtariGo(agState, pos)) return null;
-          return colocarAtariGoPedra(agState, pos);
-        }
-        case 'y': {
-          const action = fromNetworkYMove(move);
-          if (!action || !('cores' in state)) return null;
-          const next = aplicarY(state, action);
-          return next === state ? null : next;
-        }
-        case 'faisca': {
-          const moveLocal = fromNetworkFaiscaMove(move);
-          if (!moveLocal) return null;
-          const next = colocarFaisca(state as FaiscaState, moveLocal);
-          return next === state ? null : next;
-        }
-        case 'nex': {
-          const nState = state as NexState;
-          const nMove = move as any;
-          if (nMove?.type === 'nex_swap') {
-            if (!nState.swapDisponivel) return null;
-            return executarNexSwap(nState);
-          }
-          const tempState = { ...nState, acaoEmCurso: nMove as any };
-          return executarNexAcao(tempState);
-        }
-        default:
-          return null;
-      }
+      return applyGameMove(gameId, state, move);
     } catch {
       return null;
     }
@@ -899,9 +777,7 @@ export class TournamentClientMock implements TournamentClient {
   }
 
   private getWinner(state: GameState): 'jogador1' | 'jogador2' | null {
-    if (state.estado === 'vitoria-jogador1') return 'jogador1';
-    if (state.estado === 'vitoria-jogador2') return 'jogador2';
-    return null;
+    return state.estado === 'vitoria-jogador1' ? 'jogador1' : state.estado === 'vitoria-jogador2' ? 'jogador2' : null;
   }
 
   private emit(message: ServerMessage): void {
